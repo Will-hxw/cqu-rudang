@@ -3,7 +3,7 @@ import { NEON_AUTH_SESSION_COOKIE_NAME, validateSessionData } from '@neon/auth/s
 import { SignJWT } from 'jose'
 
 export const SESSION_COOKIE_TTL_SECONDS = 60 * 60 * 24 * 7
-const MEMORY_CACHE_TTL_MS = 5 * 60 * 1000
+const MEMORY_CACHE_TTL_MS = 30 * 60 * 1000
 const MEMORY_CACHE_MAX_ENTRIES = 2000
 
 export type VerifiedSessionUser = {
@@ -182,6 +182,60 @@ export function evictMemorySession(secret: string | undefined, cookieHeader: str
   const token = extractSessionTokenFromHeader(cookieHeader)
   if (!token) return
   memoryCache.delete(sessionCacheKey(secret, token))
+}
+
+export async function fetchUpstreamSession(
+  baseUrl: string,
+  tokenCookiePair: string,
+  retryDelayMs = 350,
+): Promise<{ record: SessionRecord | null; setCookies: string[] }> {
+  const url = `${baseUrl.replace(/\/+$/, '')}/get-session?disableCookieCache=true`
+  const timeouts = [8_000, 10_000]
+  let lastError: unknown
+
+  for (let attempt = 0; attempt < timeouts.length; attempt++) {
+    try {
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          Cookie: tokenCookiePair,
+          Accept: 'application/json',
+        },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(timeouts[attempt]),
+      })
+      if (response.status === 401 || response.status === 403) {
+        return { record: null, setCookies: [] }
+      }
+      if (!response.ok) {
+        if (response.status >= 500 && attempt + 1 < timeouts.length) {
+          if (retryDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, retryDelayMs))
+          continue
+        }
+        throw new Error(`Session lookup failed (${response.status})`)
+      }
+      const data: unknown = await response.json().catch(() => null)
+      if (!data || typeof data !== 'object' || !('session' in data) || !('user' in data)) {
+        return { record: null, setCookies: [] }
+      }
+      const record = data as Partial<SessionRecord>
+      if (!record.session || !record.user) {
+        return { record: null, setCookies: [] }
+      }
+      return {
+        record: { session: record.session, user: record.user },
+        setCookies: typeof response.headers.getSetCookie === 'function' ? response.headers.getSetCookie() : [],
+      }
+    } catch (error) {
+      lastError = error
+      if (attempt + 1 < timeouts.length) {
+        if (retryDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, retryDelayMs))
+        continue
+      }
+    }
+  }
+
+  throw lastError instanceof Error ? lastError : new Error('Session lookup failed')
 }
 
 export function clearMemorySessionCacheForTests() {

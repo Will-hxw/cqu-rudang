@@ -26,5 +26,5 @@ export async function query<Row>(text: string, values: readonly unknown[] = []):
   }
 
   neonClient ??= neon(connectionString, { fetchOptions: { cache: 'no-store' } })
-  return await neonClient.query(text, [...values], { fetchOptions: { signal: AbortSignal.timeout(7500) } }) as Row[]
+  return await neonClient.query(text, [...values], { fetchOptions: { signal: AbortSignal.timeout(12_000) } }) as Row[]
 }

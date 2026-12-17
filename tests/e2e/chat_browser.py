@@ -7,6 +7,7 @@ from playwright.sync_api import expect
 
 
 FEIYU_AVATAR_PATH = re.compile(r'/ui-images/feiyu\.[a-f0-9]{10}\.webp$')
+AUTHOR_AVATAR_PATH = re.compile(r'/ui-images/author\.[a-f0-9]{10}\.webp$')
 
 
 def send_with_receipt(page, body, path):
@@ -394,9 +395,9 @@ def check_author_chat(browser, mobile_context, origin, host, cookie_name):
 
         inbox = owner.new_page()
         inbox.goto(origin + '/#chat', wait_until='domcontentloaded')
-        owner_profile = inbox.locator('header [title="AI（可@）"]')
-        expect(owner_profile).to_have_text('AI（可@）')
-        expect(owner_profile.locator('img')).to_have_attribute('src', FEIYU_AVATAR_PATH)
+        owner_profile = inbox.locator('header [title="Xiaowei Hua（作者）"]')
+        expect(owner_profile).to_have_text('Xiaowei Hua（作者）')
+        expect(owner_profile.locator('img')).to_have_attribute('src', AUTHOR_AVATAR_PATH)
         expect(inbox.get_by_role('button', name='修改昵称')).to_have_count(0)
         inbox.goto(origin + '/#feedback', wait_until='domcontentloaded')
         inbox.get_by_role('link', name='作者对话').click()

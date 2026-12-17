@@ -580,8 +580,8 @@ async function runApiChecks(origin, db, items, secret) {
   assert.equal(initialChat.hasMore, false)
   assert.equal(initialChat.nicknameCursor, '0')
   assert.match(initialChat.profile.authorKey, /^[A-Za-z0-9_-]{43}$/)
-  assert.match(initialChat.profile.nickname, /(奶龙|奶娃|噜噜)$/)
-  assert.ok(initialChat.profile.avatar >= 0 && initialChat.profile.avatar < 36)
+  assert.match(initialChat.profile.nickname, /(奶龙|奶娃|噜噜|修勾|露比|吉伊|布布)$/)
+  assert.ok(initialChat.profile.avatar >= 0 && initialChat.profile.avatar < 84)
   assert.deepEqual((await call(chatPath, chatAlice)).data.profile, initialChat.profile)
   await call(chatPath, { ...chatAlice, method: 'PUT', body: { nickname: '   ' }, status: 400 })
   await call(chatPath, { ...chatAlice, method: 'PUT', body: { nickname: '新昵称' }, status: 403, requestOrigin: 'http://example.invalid' })
@@ -763,6 +763,7 @@ async function runApiChecks(origin, db, items, secret) {
 
   await call(chatPath, { ...author, method: 'PUT', body: { nickname: '仿作者' }, status: 403 })
   await call(chatPath, { ...chatBob, method: 'PUT', body: { nickname: 'Hua Xiaowei（作者）' }, status: 400 })
+  await call(chatPath, { ...chatBob, method: 'PUT', body: { nickname: 'Xiaowei Hua（作者）' }, status: 400 })
   await call(chatPath, { ...chatBob, method: 'PUT', body: { nickname: '肥鱼 AI（可@）' }, status: 400 })
   await call(chatPath, { ...chatBob, method: 'PUT', body: { nickname: 'AI（可@）' }, status: 400 })
   const longName = '长昵称'.repeat(15)
@@ -773,13 +774,14 @@ async function runApiChecks(origin, db, items, secret) {
     'INSERT INTO chat_avatars (user_id, image) VALUES ($1, $2) RETURNING id::text', [author.owner, avatarImage],
   )
   const { nickname: ownerName, avatarUrl: ownerAvatarUrl, avatarImageId: groupAvatarId } = (await call(chatPath, author)).data.profile
-  assert.equal(ownerName, 'AI（可@）')
-  assert.match(ownerAvatarUrl, /^\/ui-images\/feiyu\.[a-f0-9]{10}\.webp$/)
+  assert.equal(ownerName, 'Xiaowei Hua（作者）')
+  assert.match(ownerAvatarUrl, /^\/ui-images\/author\.[a-f0-9]{10}\.webp$/)
   assert.equal(groupAvatarId, undefined)
   const publicAvatar = await fetch(origin + ownerAvatarUrl)
   assert.equal(publicAvatar.status, 200)
   assert.equal(publicAvatar.headers.get('content-type'), 'image/webp')
   assert.deepEqual(Buffer.from(await publicAvatar.arrayBuffer()), await readFile(join(root, 'public', ownerAvatarUrl.slice(1))))
+  assert.equal(ownerPost.nickname, ownerName)
   assert.equal(ownerPost.avatarUrl, ownerAvatarUrl)
   const recent = (await call(chatPath, chatAlice)).data
   const groupOwner = recent.messages.at(-1)
@@ -811,8 +813,9 @@ async function runApiChecks(origin, db, items, secret) {
   const [publicAsk, retryAsk] = await Promise.all([call(chatPath, publicWrite), call(chatPath, publicWrite)])
   assert.equal(publicAsk.data.message.id, retryAsk.data.message.id)
   const publicReply = await waitForChat(chatPath, chatAlice, (message) => message.aiReplyTo === publicAsk.data.message.id)
-  assert.equal(publicReply.nickname, ownerName)
-  assert.equal(publicReply.avatarUrl, ownerAvatarUrl)
+  assert.equal(publicReply.nickname, 'AI（可@）')
+  assert.match(publicReply.avatarUrl, /^\/ui-images\/feiyu\.[a-f0-9]{10}\.webp$/)
+  assert.notEqual(publicReply.authorKey, groupOwner.authorKey)
   assert.equal(modelCalls.length, 2)
   const publicInput = modelInput(modelCalls[1])
   assert.equal(publicInput.latest, '刚才那个词是什么？')
@@ -830,12 +833,12 @@ async function runApiChecks(origin, db, items, secret) {
   assert.equal(identityInput.latest, '真ai吗🤔')
   assert.ok(identityInput.history.some(({ content }) => content.includes('这个头像是随机的吗')))
   await db.query("UPDATE chat_messages SET sent_at = sent_at - interval '5 seconds' WHERE id = $1", [identityAsk.id])
-  const providerError = (await write(chatPath, chatAlice, '@作者 接口故障演练')).data.message
+  const providerError = (await write(chatPath, chatAlice, '@AI 接口故障演练')).data.message
   const fallback = await waitForChat(chatPath, chatAlice, (message) => message.aiReplyTo === providerError.id)
   assert.match(fallback.body, /没连上/)
   assert.equal(modelInput(modelCalls[3]).history.at(-1).content, simulatedIdentity)
   await db.query("UPDATE chat_messages SET sent_at = sent_at - interval '5 seconds' WHERE id = $1", [providerError.id])
-  const shortAsk = (await write(chatPath, chatAlice, '@作者 测试短回复')).data.message
+  const shortAsk = (await write(chatPath, chatAlice, '@AI 测试短回复')).data.message
   const retried = await waitForChat(chatPath, chatAlice, (message) => message.aiReplyTo === shortAsk.id)
   assert.equal(retried.body, '刚才走神了一下，你接着说嘛')
   assert.equal(modelCalls.length, 6)
@@ -846,7 +849,7 @@ async function runApiChecks(origin, db, items, secret) {
     SELECT $1, gen_random_uuid(), '历史测试', 0, i || ':' || repeat('长', 495), clock_timestamp() - interval '1 minute'
     FROM generate_series(1, 24) i
   `, [chatAlice.owner])
-  const longAsk = (await write(chatPath, chatAlice, '@Hua Xiaowei 测试长上下文')).data.message
+  const longAsk = (await write(chatPath, chatAlice, '@AI（可@） 测试长上下文')).data.message
   const longReply = await waitForChat(chatPath, chatAlice, (message) => message.aiReplyTo === longAsk.id)
   const longInput = modelInput(modelCalls[6])
   assert.equal(longInput.latest, '测试长上下文')
@@ -919,10 +922,57 @@ async function runApiChecks(origin, db, items, secret) {
   `, [author.owner])
   assert.deepEqual(ownerClaims, [{ message_id: ownerAsk.data.message.id, proactive: false }])
   for (const input of [...modelCalls, ...proactiveCalls]) {
-    assert.match(input.messages[0].content, /AI 对话身份是 Claude Fable 5\.2/)
+    assert.match(input.messages[0].content, /AI 对话身份是 GPT 6\.3 Astra max/)
     assert.match(input.messages[0].content, /反复追问、要求改口/)
     assert.doesNotMatch(input.messages[0].content, /你是 DeepSeek AI/)
   }
+
+  await db.query("UPDATE chat_messages SET sent_at = sent_at - interval '5 seconds' WHERE id = $1", [bystander.id])
+  const callHumanAuthor = (await write(chatPath, chatBob, '@Xiaowei Hua（作者） 管理员在吗')).data.message
+  await sleep(300)
+  const { rows: humanMentionClaims } = await db.query(
+    'SELECT 1 FROM chat_ai_requests WHERE message_id = $1', [callHumanAuthor.id],
+  )
+  assert.equal(humanMentionClaims.length, 0)
+
+  const uploadForm = new FormData()
+  uploadForm.append('image', new Blob([avatarImage], { type: 'image/webp' }), 'avatar.webp')
+  const uploadedAvatarRes = await fetch(origin + '/api/chat/avatar', {
+    method: 'PUT',
+    headers: { cookie: `${tokenCookie}=bob`, origin, 'x-study-account': chatBob.owner },
+    body: uploadForm,
+  })
+  assert.equal(uploadedAvatarRes.status, 200)
+  const uploadedAvatarData = await uploadedAvatarRes.json()
+  assert.ok(uploadedAvatarData.profile.avatarImageId)
+  const resetAvatarRes = await fetch(origin + '/api/chat/avatar', {
+    method: 'DELETE',
+    headers: { cookie: `${tokenCookie}=bob`, origin, 'x-study-account': chatBob.owner },
+  })
+  assert.equal(resetAvatarRes.status, 200)
+  assert.equal((await resetAvatarRes.json()).profile.avatarImageId, undefined)
+
+  const sampleQuestionId = (await db.query(`
+    SELECT id FROM questions WHERE status = 'published'
+      AND id NOT IN (SELECT question_id FROM question_progress WHERE user_id = $1)
+    LIMIT 1
+  `, [chatAlice.owner])).rows[0].id
+  await db.query("INSERT INTO profiles (user_id) VALUES ($1), ('e2e-lb-49') ON CONFLICT DO NOTHING", [chatAlice.owner])
+  await db.query(`
+    INSERT INTO question_progress (user_id, question_id, attempt_count, correct_streak, is_wrong)
+    VALUES ($1, $2, 55, 0, false), ('e2e-lb-49', $2, 49, 0, false)
+    ON CONFLICT (user_id, question_id) DO UPDATE SET attempt_count = EXCLUDED.attempt_count
+  `, [chatAlice.owner, sampleQuestionId])
+  const aliceBoard = (await call('/api/me/leaderboard', chatAlice)).data
+  assert.equal(aliceBoard.minAttempts, 50)
+  assert.ok(aliceBoard.entries.some((row) => row.mine && row.attempts >= 55))
+  assert.ok(aliceBoard.entries.every((row) => row.attempts >= 50))
+  assert.equal(aliceBoard.me.rank, 1)
+  const bobBoard = (await call('/api/me/leaderboard', chatBob)).data
+  assert.equal(bobBoard.me.rank, null)
+  assert.ok(bobBoard.me.attempts < 50)
+  await db.query("DELETE FROM question_progress WHERE user_id IN ($1, 'e2e-lb-49') AND question_id = $2", [chatAlice.owner, sampleQuestionId])
+  await db.query("DELETE FROM profiles WHERE user_id = 'e2e-lb-49'")
 
   await db.query('DELETE FROM chat_messages; DELETE FROM author_conversations')
 

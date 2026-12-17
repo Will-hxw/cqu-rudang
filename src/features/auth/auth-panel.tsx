@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
+import { hasOwnKey } from "@/browser-compat"
 import { EyeIcon } from "@/components/icons"
 import { Button, TextInput } from "@/components/ui"
 import { messages } from "@/config/messages"
@@ -25,7 +26,7 @@ const neutralFooterLink = "auth-footer-link text-ink-secondary hover:text-ink-pr
 
 function readAuthFlow(value: unknown): AuthFlow | null {
   const flow = value as Partial<AuthFlow> | null
-  if (typeof flow?.step !== "string" || !Object.hasOwn(views, flow.step) || typeof flow.email !== "string" || flow.email.length > 254) return null
+  if (typeof flow?.step !== "string" || !hasOwnKey(views, flow.step) || typeof flow.email !== "string" || flow.email.length > 254) return null
   if ((flow.step === "verify" || flow.step === "reset") && !flow.email) return null
   const resendAt = typeof flow.resendAt === "number" && Number.isSafeInteger(flow.resendAt) ? flow.resendAt : 0
   return { step: flow.step, email: flow.email, resendAt }

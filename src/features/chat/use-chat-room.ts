@@ -1,8 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { lastItem, withTimeoutSignal } from '@/browser-compat'
 import { requestJson, StudyRequestError, writeJson } from '@/features/study/api'
-import { currentSharedRoom, refreshSharedChatSnapshot, sharedChatPath as chatPath, warmSharedChat } from './shared-chat-cache'
+import { currentSharedRoom, refreshSharedChatSnapshot, sharedChatPath as chatPath, updateSharedChatAvatar, warmSharedChat } from './shared-chat-cache'
 import { authorChatPath, type AuthorChatRoom, type AuthorChatPeer, type ChatAuthor, type ChatMessage, type ChatPage, type ChatProfile, type ChatUpdates } from './types'
 
 export function chatError(error: unknown, fallback: string) {
@@ -25,7 +26,7 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
   const [readError, setReadError] = useState('')
   const [historyError, setHistoryError] = useState('')
   const [revision, setRevision] = useState(0)
-  const cursor = useRef<string | null>(cached ? cached.messages.at(-1)?.id ?? '0' : null)
+  const cursor = useRef<string | null>(cached ? lastItem(cached.messages)?.id ?? '0' : null)
   const nicknameCursor = useRef(cached?.nicknameCursor ?? '0')
   const [thread, setThread] = useState(requestedThread)
   const threadRef = useRef(requestedThread)
@@ -85,11 +86,12 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
       fetching = true
       lastCheckedAt = Date.now()
       let delay = idleDelay()
+      const { signal, cleanup } = withTimeoutSignal(12_000, stop.signal)
       try {
         const after = cursor.current
         const options = {
           headers: { 'X-Study-Account': userId },
-          signal: AbortSignal.any([stop.signal, AbortSignal.timeout(9000)]),
+          signal,
         }
         if (after === null) {
           const initial = privateRoom
@@ -111,7 +113,7 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
           mergeAuthors([initial.profile])
           setHasOlder(initial.hasMore)
           merge(initial.messages)
-          cursor.current = initial.messages.at(-1)?.id ?? '0'
+          cursor.current = lastItem(initial.messages)?.id ?? '0'
           nicknameCursor.current = initial.nicknameCursor ?? '0'
           emptyPolls = 0
           delay = idleDelay()
@@ -132,9 +134,9 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
             delay = idleDelay()
           }
           mergeAuthors(nicknames)
-          cursor.current = page.messages.at(-1)?.id ?? after
+          cursor.current = lastItem(page.messages)?.id ?? after
           if ('nicknames' in page) {
-            nicknameCursor.current = nicknames.at(-1)?.nicknameRevision ?? nicknameCursor.current
+            nicknameCursor.current = lastItem(nicknames)?.nicknameRevision ?? nicknameCursor.current
             refreshSharedChatSnapshot(userId, page)
           }
           if (page.hasMore || ('hasMoreNicknames' in page && page.hasMoreNicknames)) delay = 0
@@ -146,6 +148,7 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
         setReadError(chatError(error, '消息暂未同步，请检查网络。'))
         delay = 10000
       } finally {
+        cleanup()
         fetching = false
         if (!stop.signal.aborted && !halted && !document.hidden && navigator.onLine) {
           timer = setTimeout(refresh, delay)
@@ -219,6 +222,16 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
     mergeAuthors([updated.profile])
   }
 
+  const updateAvatar = useCallback((updated: ChatProfile) => {
+    setProfile((previous) => (previous ? { ...previous, avatar: updated.avatar, avatarImageId: updated.avatarImageId } : updated))
+    setMessages((previous) => previous.map((message) => (
+      message.mine && !message.aiReplyTo
+        ? { ...message, avatar: updated.avatar, avatarImageId: updated.avatarImageId }
+        : message
+    )))
+    if (!privateRoom) updateSharedChatAvatar(userId, updated)
+  }, [privateRoom, userId])
+
   const readPath = privateRoom ? path : `${chatPath}/read`
   const markRead = useCallback((through: string) => writeJson<{ unread: boolean }>(
     readPath, userId, 'PUT', { through }, true,
@@ -227,6 +240,6 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
   return { profile: profile && { ...profile, nickname: displayNickname(profile) },
     peer: peer && { ...peer, nickname: displayNickname(peer) }, authorAvatar, messages, displayNickname,
     markRead: !privateRoom || thread ? markRead : undefined,
-    hasOlder, loadingOlder, readError, historyError, loadOlder, send, rename,
+    hasOlder, loadingOlder, readError, historyError, loadOlder, send, rename, updateAvatar,
     retry: () => setRevision((key) => key + 1) }
 }

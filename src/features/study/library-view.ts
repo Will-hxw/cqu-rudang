@@ -1,3 +1,4 @@
+import { hasOwnKey } from '../../browser-compat.ts'
 import { libraryPageSize, type QuestionType, type Status } from './api'
 
 export type LibraryList = 'all' | 'wrong' | 'favorite'
@@ -18,5 +19,5 @@ export function readLibraryView(value: unknown): LibraryView {
 
 export function validLibraryEdits(value: object) {
   const fields: Record<string, unknown> = readLibraryView(value)
-  return Object.entries(value).every(([name, edit]) => Object.hasOwn(fields, name) && fields[name] === edit)
+  return Object.entries(value).every(([name, edit]) => hasOwnKey(fields, name) && fields[name] === edit)
 }

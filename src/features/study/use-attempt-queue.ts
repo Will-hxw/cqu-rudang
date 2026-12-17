@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createUuid } from '@/browser-compat'
 import { type Attempt, StudyRequestError, writeJson } from './api'
 
 type PendingAttempt = Attempt & { createdAt: number }
@@ -79,7 +80,7 @@ export function useAttemptQueue(userId: string, onSynced: () => void) {
   }, [flush])
 
   function enqueue(questionId: string, optionIds: string[], contentRevision?: string) {
-    const item: PendingAttempt = { eventId: crypto.randomUUID(), mode: 'practice', questionId, optionIds, contentRevision, createdAt: Date.now() }
+    const item: PendingAttempt = { eventId: createUuid(), mode: 'practice', questionId, optionIds, contentRevision, createdAt: Date.now() }
     try {
       localStorage.setItem(`${prefix}${item.eventId}`, JSON.stringify(item))
     } catch {

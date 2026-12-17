@@ -1,3 +1,5 @@
+import { hasOwnKey } from '../../browser-compat.ts'
+
 export type ExamDraft = { answers: Record<string, string[]>; marked: string[]; position: number; revision: number }
 export type StoredExamDraft = { draft: ExamDraft; base: ExamDraft | null; sent?: ExamDraft }
 export type ExamAnswerConflict = { id: string; local: string[]; cloud: string[] }
@@ -41,8 +43,8 @@ export function mergeExamDraft(local: ExamDraft, cloud: ExamDraft, base: ExamDra
     const here = local.answers[id] ?? []
     const there = cloud.answers[id] ?? []
     const before = base?.answers[id] ?? []
-    const changedHere = base ? !sameIds(here, before) : Object.hasOwn(local.answers, id)
-    const changedThere = base ? !sameIds(there, before) : Object.hasOwn(cloud.answers, id)
+    const changedHere = base ? !sameIds(here, before) : hasOwnKey(local.answers, id)
+    const changedThere = base ? !sameIds(there, before) : hasOwnKey(cloud.answers, id)
     if (changedHere && changedThere && !sameIds(here, there)) conflicts.push({ id, local: here, cloud: there })
     return [id, changedHere ? here : there]
   }))

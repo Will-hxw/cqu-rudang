@@ -1,3 +1,4 @@
+import { lastItem } from '@/browser-compat'
 import { requestJson } from '@/features/study/api'
 import { chatPageSize, type ChatAuthor, type ChatRoom, type ChatUpdates } from './types'
 
@@ -41,7 +42,27 @@ export function refreshSharedChatSnapshot(userId: string, page: ChatUpdates) {
   const messages = [...recent.values()].sort((left, right) => BigInt(left.id) < BigInt(right.id) ? -1 : 1)
   entry.data = {
     ...entry.data, messages: messages.slice(-chatPageSize).map(update), hasMore: entry.data.hasMore || messages.length > chatPageSize,
-    profile: update(entry.data.profile), nicknameCursor: page.nicknames.at(-1)?.nicknameRevision ?? entry.data.nicknameCursor,
+    profile: update(entry.data.profile), nicknameCursor: lastItem(page.nicknames)?.nicknameRevision ?? entry.data.nicknameCursor,
+  }
+  entry.pending = Promise.resolve(entry.data)
+}
+
+export function updateSharedChatAvatar(userId: string, profile: Pick<ChatRoom['profile'], 'avatar' | 'avatarImageId'>) {
+  const entry = sharedRoom
+  if (!entry?.data || entry.userId !== userId) return
+  const nextAvatarImageId = profile.avatarImageId
+  entry.data = {
+    ...entry.data,
+    profile: {
+      ...entry.data.profile,
+      avatar: profile.avatar,
+      avatarImageId: nextAvatarImageId,
+    },
+    messages: entry.data.messages.map((message) => (
+      message.mine && !message.aiReplyTo
+        ? { ...message, avatar: profile.avatar, avatarImageId: nextAvatarImageId }
+        : message
+    )),
   }
   entry.pending = Promise.resolve(entry.data)
 }

@@ -1,5 +1,6 @@
-import { Button } from '@/components/ui'
+import { ActionLink, Button } from '@/components/ui'
 import { messages } from '@/config/messages'
+import { siteConfig } from '@/config/site'
 import { letter, type Explanation } from './api'
 
 export function ExplanationPanel({
@@ -71,11 +72,16 @@ export function LoadMessage({
     return (
       <div className="p-5 rounded-option bg-wrong-fill text-wrong-ink flex items-center justify-between gap-3 flex-wrap" role="alert">
         <span className="text-sm">{error}</span>
-        {retry && (
-          <Button variant="surface" size="xs" className="bg-canvas text-ink-primary" onClick={retry}>
-            {messages.common.retry}
-          </Button>
-        )}
+        <div className="flex items-center gap-2 shrink-0">
+          {retry && (
+            <Button variant="surface" size="xs" className="bg-canvas text-ink-primary" onClick={retry}>
+              {messages.common.retry}
+            </Button>
+          )}
+          <ActionLink variant="surface" size="xs" className="bg-canvas text-ink-primary" href={siteConfig.hashes.feedback}>
+            {messages.shell.feedbackLink}
+          </ActionLink>
+        </div>
       </div>
     )
   }

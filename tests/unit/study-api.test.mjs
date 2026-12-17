@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
+import { detectAvatarImageType } from '../../src/features/chat/avatar-validation.ts'
+import { createUuid, findLastItem, hasOwnKey, lastItem, withTimeoutSignal } from '../../src/browser-compat.ts'
 import { requestJson } from '../../src/features/study/api.ts'
 import { feedbackMail } from '../../src/features/auth/feedback-template.ts'
+import { detectFeedbackImageType } from '../../src/features/study/feedback.ts'
+import { chatAiIdentityName, chatAiKnowledgeBase, chatAiPersona } from '../../src/server/chat-ai-knowledge.ts'
 import { initialUndonePosition, stepUndonePosition } from '../../src/features/study/practice-undone.ts'
 import { addPracticeBookmark, findPracticeBookmark, practiceHistoryLimit, restorePracticeHistory } from '../../src/features/study/practice-history.ts'
 
@@ -194,4 +198,61 @@ test('public library browsing, search, and explanations resolve locally from the
   const explanation = await api.readPublic(`/api/public/questions/${q2.id}/explanation`)
   assert.equal(explanation.explanation, '第二题总解析')
   assert.deepEqual(paths, ['/bank/manifest.json', '/api/public/bank-release', shardPath, catalogPath])
+})
+
+test('browser-compat helpers work without AbortSignal.timeout, randomUUID, findLast, or Object.hasOwn', async () => {
+  const timed = withTimeoutSignal(25)
+  assert.equal(timed.signal.aborted, false)
+  await new Promise((resolve) => setTimeout(resolve, 60))
+  assert.equal(timed.signal.aborted, true)
+  timed.cleanup()
+
+  const external = new AbortController()
+  const linked = withTimeoutSignal(5000, external.signal)
+  assert.equal(linked.signal.aborted, false)
+  external.abort()
+  assert.equal(linked.signal.aborted, true)
+  linked.cleanup()
+
+  assert.match(createUuid(), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+  assert.equal(findLastItem([1, 2, 3, 2], (value) => value === 2), 2)
+  assert.equal(lastItem(['a', 'b']), 'b')
+  assert.equal(lastItem([]), undefined)
+  assert.equal(hasOwnKey({ a: 1 }, 'a'), true)
+  assert.equal(hasOwnKey({ a: 1 }, 'toString'), false)
+})
+
+test('feedback image magic bytes and multipart mail template validate images and escape HTML', () => {
+  assert.deepEqual(detectFeedbackImageType(new Uint8Array([0xff, 0xd8, 0xff, 0xe0])), { mime: 'image/jpeg', ext: 'jpg' })
+  assert.deepEqual(detectFeedbackImageType(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), { mime: 'image/png', ext: 'png' })
+  assert.deepEqual(detectFeedbackImageType(new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50])), { mime: 'image/webp', ext: 'webp' })
+  assert.deepEqual(detectFeedbackImageType(new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61])), { mime: 'image/gif', ext: 'gif' })
+  assert.equal(detectFeedbackImageType(new TextEncoder().encode('<svg></svg>')), null)
+
+  const mail = feedbackMail('夯', '有 <script> 报错', 'student@example.test', [
+    { filename: 'feedback-1.jpg', contentType: 'image/jpeg', content: Buffer.from([0xff, 0xd8, 0xff]) },
+  ])
+  assert.match(mail.text, /附带截图：1 张/)
+  assert.ok('html' in mail && typeof mail.html === 'string')
+  assert.match(mail.html, /&lt;script&gt;/)
+  assert.match(mail.html, /cid:feedback-image-1@cqu\.xiaoweihua\.cn/)
+  assert.equal(mail.attachments.length, 1)
+  assert.equal(mail.attachments[0].filename, 'feedback-1.jpg')
+})
+
+test('chat AI persona uses GPT 6.3 Astra max and grounds CQU exam types strictly to single/multiple choice', () => {
+  assert.equal(chatAiIdentityName, 'GPT 6.3 Astra max')
+  assert.match(chatAiPersona, /AI 对话身份是 GPT 6\.3 Astra max/)
+  assert.doesNotMatch(chatAiPersona, /Claude Fable/)
+  assert.doesNotMatch(chatAiPersona, /你是 DeepSeek AI/)
+  assert.match(chatAiKnowledgeBase, /正式考试题型只有单选题和多选题/)
+  assert.match(chatAiKnowledgeBase, /1,027 道题/)
+  assert.match(chatAiKnowledgeBase, /单选题 867 道、多选题 160 道/)
+})
+
+test('avatar magic-byte validation accepts WebP/JPEG/PNG and rejects non-images', () => {
+  assert.deepEqual(detectAvatarImageType(new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50])), { mime: 'image/webp', ext: 'webp' })
+  assert.deepEqual(detectAvatarImageType(new Uint8Array([0xff, 0xd8, 0xff, 0xe1])), { mime: 'image/jpeg', ext: 'jpg' })
+  assert.deepEqual(detectAvatarImageType(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), { mime: 'image/png', ext: 'png' })
+  assert.equal(detectAvatarImageType(new TextEncoder().encode('<html>bad</html>')), null)
 })

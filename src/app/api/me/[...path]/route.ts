@@ -1,13 +1,19 @@
+import { requireStudyAccount } from '@/features/auth/server'
 import { practiceUndonePositions, questionFilters, questionPage } from '@/server/content'
 import { HttpError, parseBody, route, uuid } from '@/server/http'
+import { studyLeaderboard } from '@/server/leaderboard'
 import { account, dismissWrong, favorite, questionStates, saveStudyPreferences, studyStats } from '@/server/learning'
 
 type RouteContext = { params: Promise<{ path: string[] }> }
 
 export const GET = route(async (request: Request, context: RouteContext) => {
-  const user = await account(request)
   const { path } = await context.params
   if (path.length !== 1) throw new HttpError(404, '接口不存在。')
+  if (path[0] === 'leaderboard') {
+    const user = await requireStudyAccount(request)
+    return studyLeaderboard(user)
+  }
+  const user = await account(request)
   const url = new URL(request.url)
   switch (path[0]) {
     case 'stats': return studyStats(user)

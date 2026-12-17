@@ -2,12 +2,14 @@
 
 import Image from 'next/image'
 import { type FormEvent, type MouseEventHandler, type PointerEvent, type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { BackArrowIcon, EditPencilIcon, EmojiIcon, MentionIcon } from '@/components/icons'
+import { BackArrowIcon, CameraIcon, EditPencilIcon, EmojiIcon, MentionIcon } from '@/components/icons'
+import { createUuid, findLastItem, lastItem } from '@/browser-compat'
 import { Button, TextInput } from '@/components/ui'
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
 import { useTabDraft } from '@/use-tab-draft'
-import { authorMention, messageLimit, nicknameLimit, publicAuthorMention, type ChatMessage, type ChatProfile } from './types'
+import { AvatarCropDrawer, useAvatarUploader } from './avatar-cropper'
+import { authorMention, messageLimit, nicknameLimit, publicAuthorMention, publicHumanAuthorMention, type ChatMessage, type ChatProfile } from './types'
 import { chatError, useChatRoom } from './use-chat-room'
 
 const emojis = siteConfig.chatEmojis
@@ -189,10 +191,11 @@ export function PublicChat({ userId, backHref, onBack, onRead }: {
   onRead: (unread: boolean) => void
 }) {
   const room = useChatRoom(userId)
-  return <ChatPage room={room} draftKey={siteConfig.storageKeys.chatDraft(userId, 'public')} backHref={backHref} onBack={onBack} onRead={onRead} />
+  return <ChatPage userId={userId} room={room} draftKey={siteConfig.storageKeys.chatDraft(userId, 'public')} backHref={backHref} onBack={onBack} onRead={onRead} />
 }
 
-export default function ChatPage({ backHref, backLabel = messages.common.backToPractice, direct = false, room, draftKey, onBack, onRead }: {
+export default function ChatPage({ userId, backHref, backLabel = messages.common.backToPractice, direct = false, room, draftKey, onBack, onRead }: {
+  userId?: string
   backHref: string
   backLabel?: string
   direct?: boolean
@@ -224,6 +227,8 @@ export default function ChatPage({ backHref, backLabel = messages.common.backToP
   const [sendingId, setSendingId] = useState<string>()
   const sending = sendingId !== undefined
   const [showEmoji, setShowEmoji] = useState(false)
+  const avatarInputRef = useRef<HTMLInputElement>(null)
+  const avatarUpload = useAvatarUploader(userId ?? '', avatarInputRef, room.updateAvatar)
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true })
@@ -249,7 +254,7 @@ export default function ChatPage({ backHref, backLabel = messages.common.backToP
   useLayoutEffect(() => {
     const log = list.current
     if (!log) return
-    const last = room.messages.at(-1)?.id
+    const last = lastItem(room.messages)?.id
     const anchor = prepend.current
     prepend.current = null
     if (anchor && log.contains(anchor.element)) {
@@ -263,7 +268,7 @@ export default function ChatPage({ backHref, backLabel = messages.common.backToP
     newestSeen.current = last
   }, [room.messages, outboxSnapshot])
 
-  const newestIncoming = room.messages.findLast((message) => !message.mine)?.id
+  const newestIncoming = findLastItem(room.messages, (message) => !message.mine)?.id
   const { markRead } = room
   useEffect(() => {
     if (!newestIncoming || !markRead || newMessages) return
@@ -354,7 +359,7 @@ export default function ChatPage({ backHref, backLabel = messages.common.backToP
     const body = draft.trim()
     if (!room.profile || !body || sendingNow.current) return
     setShowEmoji(false)
-    void deliver({ body, id: storedDraft?.clientId ?? crypto.randomUUID(), sentAt: new Date().toISOString() })
+    void deliver({ body, id: storedDraft?.clientId ?? createUuid(), sentAt: new Date().toISOString() })
     save(null)
   }
 
@@ -374,10 +379,23 @@ export default function ChatPage({ backHref, backLabel = messages.common.backToP
     })
   }
 
-  function mention(profile?: ChatProfile) {
+  function mention(profile?: ChatProfile | ChatMessage) {
     if (!room.profile) return
-    const ownerMention = direct ? authorMention : publicAuthorMention
-    const name = !profile || profile.author ? ownerMention : `@${room.displayNickname(profile)}`
+    if (!profile) {
+      insertText((direct ? authorMention : publicAuthorMention) + ' ', true)
+      return
+    }
+    if (direct) {
+      const name = profile.author ? authorMention : `@${room.displayNickname(profile)}`
+      insertText(name + ' ', true)
+      return
+    }
+    const isAiMessage = 'aiReplyTo' in profile && Boolean(profile.aiReplyTo)
+    const name = isAiMessage
+      ? publicAuthorMention
+      : profile.author
+        ? publicHumanAuthorMention
+        : `@${room.displayNickname(profile)}`
     insertText(name + ' ', true)
   }
 
@@ -403,54 +421,116 @@ export default function ChatPage({ backHref, backLabel = messages.common.backToP
           </div>
         )}
         {!direct && room.profile && !room.profile.author && (
-          <button
-            type="button"
-            className="btn-surface h-9.5 px-3 rounded-compact inline-flex items-center gap-2 text-meta font-medium"
-            ref={nicknameButton}
-            aria-label={messages.chat.editNicknameAria}
-            aria-controls="chat-edit-name"
-            aria-expanded={editingName}
-            onClick={() => {
-              if (editingName) {
-                if (!savingName) closeNickname()
-                return
-              }
-              setNickname(room.profile!.nickname)
-              setNameError('')
-              setEditingName(true)
-            }}
-          >
-            <Avatar profile={room.profile} size={26} authorAvatar={room.authorAvatar} />
-            <span className="max-w-nickname truncate">{room.profile.nickname}</span>
-            <EditPencilIcon />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              className="btn-surface h-9.5 px-3 rounded-compact inline-flex items-center gap-2 text-meta font-medium"
+              ref={nicknameButton}
+              aria-label={messages.chat.editNicknameAria}
+              aria-controls="chat-edit-name"
+              aria-expanded={editingName}
+              onClick={() => {
+                if (editingName) {
+                  if (!savingName) closeNickname()
+                  return
+                }
+                setNickname(room.profile!.nickname)
+                setNameError('')
+                setEditingName(true)
+              }}
+            >
+              <Avatar profile={room.profile} size={26} authorAvatar={room.authorAvatar} />
+              <span className="max-w-nickname truncate">{room.profile.nickname}</span>
+              <EditPencilIcon />
+            </button>
+            {userId && (
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={messages.chat.changeAvatarAria}
+                title={messages.chat.changeAvatar}
+                disabled={avatarUpload.uploading || avatarUpload.resetting}
+                onClick={avatarUpload.openPicker}
+              >
+                <CameraIcon size={16} />
+              </button>
+            )}
+          </div>
         )}
       </ChatHeader>
+
+      {!direct && userId && room.profile && !room.profile.author && (
+        <input
+          ref={avatarInputRef}
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          onChange={(event) => void avatarUpload.onFileChange(event)}
+        />
+      )}
+
+      {!direct && avatarUpload.error && !avatarUpload.source && (
+        <p className="m-0 px-4 py-2 rounded-control bg-wrong-fill text-wrong-ink text-xs" role="alert">
+          {avatarUpload.error}
+        </p>
+      )}
 
       {editingName && (
         <form
           id="chat-edit-name"
-          className="p-3.5 rounded-option bg-surface shrink-0 flex items-center gap-2 flex-wrap"
+          className="p-3.5 rounded-option bg-surface shrink-0 flex flex-col gap-3"
           onSubmit={saveNickname}
           onKeyDown={(event) => { if (event.key === 'Escape' && !savingName && !event.nativeEvent.isComposing) closeNickname() }}
         >
-          <label htmlFor="chat-nickname" className="text-xs font-medium text-ink-secondary">{messages.chat.nicknameLabel}</label>
-          <TextInput
-            id="chat-nickname"
-            ref={nicknameInput}
-            className="h-9.5 flex-1 min-w-40 bg-canvas"
-            value={nickname}
-            onChange={(event) => setNickname(event.target.value)}
-            maxLength={nicknameLimit}
-            readOnly={savingName}
-            required
-          />
-          <Button variant="surface" size="sm" className="h-9.5 px-3 bg-canvas text-xs" disabled={savingName} onClick={closeNickname}>
-            {messages.common.cancel}
-          </Button>
-          <Button variant="cta" size="sm" type="submit" className="h-9.5 px-3.5 text-xs" disabled={savingName || !nickname.trim()}>
-            {messages.common.save}
-          </Button>
+          <div className="flex items-center gap-2 flex-wrap">
+            <label htmlFor="chat-nickname" className="text-xs font-medium text-ink-secondary">{messages.chat.nicknameLabel}</label>
+            <TextInput
+              id="chat-nickname"
+              ref={nicknameInput}
+              className="h-9.5 flex-1 min-w-40 bg-canvas"
+              value={nickname}
+              onChange={(event) => setNickname(event.target.value)}
+              maxLength={nicknameLimit}
+              readOnly={savingName}
+              required
+            />
+            <Button variant="surface" size="sm" className="h-9.5 px-3 bg-canvas text-xs" disabled={savingName} onClick={closeNickname}>
+              {messages.common.cancel}
+            </Button>
+            <Button variant="cta" size="sm" type="submit" className="h-9.5 px-3.5 text-xs" disabled={savingName || !nickname.trim()}>
+              {messages.common.save}
+            </Button>
+          </div>
+          {userId && room.profile && !room.profile.author && (
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-0 border-solid border-surface-hover">
+              <div className="flex items-center gap-2 text-xs text-ink-secondary">
+                <Avatar profile={room.profile} size={28} authorAvatar={room.authorAvatar} />
+                <span>{messages.chat.changeAvatar}</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Button
+                  variant="surface"
+                  size="xs"
+                  className="bg-canvas"
+                  disabled={avatarUpload.uploading || avatarUpload.resetting}
+                  onClick={avatarUpload.openPicker}
+                >
+                  <CameraIcon size={13} />
+                  {messages.chat.changeAvatar}
+                </Button>
+                {room.profile.avatarImageId && (
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    disabled={avatarUpload.uploading || avatarUpload.resetting}
+                    onClick={() => void avatarUpload.resetAvatar()}
+                  >
+                    {messages.chat.resetAvatar}
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
           {nameError && <p className="m-0 w-full text-xs text-wrong-ink" role="alert">{nameError}</p>}
         </form>
       )}
@@ -508,7 +588,7 @@ export default function ChatPage({ backHref, backLabel = messages.common.backToP
                   key={item.id}
                   message={{ ...profile, ...item, mine: true }}
                   nickname={profile.nickname}
-                  previous={room.messages.at(-1)}
+                  previous={lastItem(room.messages)}
                   authorAvatar={room.authorAvatar}
                   onMention={() => {}}
                   delivery={sendingId !== item.id ? (
@@ -614,6 +694,14 @@ export default function ChatPage({ backHref, backLabel = messages.common.backToP
           </div>
         )}
       </form>
+      <AvatarCropDrawer
+        source={avatarUpload.source}
+        uploading={avatarUpload.uploading}
+        error={avatarUpload.error}
+        onClose={avatarUpload.closeCropper}
+        onRepick={avatarUpload.openPicker}
+        onConfirm={(zoom, x, y) => void avatarUpload.confirmCrop(zoom, x, y)}
+      />
     </section>
   )
 }

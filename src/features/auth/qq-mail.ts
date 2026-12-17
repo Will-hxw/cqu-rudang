@@ -9,16 +9,22 @@ import { crestContentId, otpTemplate, practiceSiteName } from "./otp-template"
 export const smtpAccount = "1176843521@qq.com"
 const smtpHost = "smtp.qq.com"
 
-function qqTransport(smtpAuthorizationCode: string, pool = false) {
+type QqTransportTimeouts = {
+  connectionTimeout?: number
+  greetingTimeout?: number
+  socketTimeout?: number
+}
+
+function qqTransport(smtpAuthorizationCode: string, pool = false, timeouts?: QqTransportTimeouts) {
   return nodemailer.createTransport({
     host: smtpHost,
     port: 465,
     secure: true,
     auth: { user: smtpAccount, pass: smtpAuthorizationCode },
     tls: { minVersion: "TLSv1.2", servername: smtpHost },
-    connectionTimeout: 2_500,
-    greetingTimeout: 2_000,
-    socketTimeout: 4_000,
+    connectionTimeout: timeouts?.connectionTimeout ?? 2_500,
+    greetingTimeout: timeouts?.greetingTimeout ?? 2_000,
+    socketTimeout: timeouts?.socketTimeout ?? 4_000,
     disableFileAccess: true,
     disableUrlAccess: true,
     ...(pool ? { pool: true, maxConnections: 1, maxMessages: 3, maxRequeues: 0 } : {}),
@@ -35,8 +41,12 @@ async function sendFromQq(transport: ReturnType<typeof qqTransport>, message: Om
   }
 }
 
-export function sendQqMail(smtpAuthorizationCode: string, message: Omit<SendMailOptions, "from">) {
-  return sendFromQq(qqTransport(smtpAuthorizationCode), message)
+export function sendQqMail(
+  smtpAuthorizationCode: string,
+  message: Omit<SendMailOptions, "from">,
+  timeouts?: QqTransportTimeouts,
+) {
+  return sendFromQq(qqTransport(smtpAuthorizationCode, false, timeouts), message)
 }
 
 export async function sendOtpMail(event: OtpEvent, smtpAuthorizationCode: string) {

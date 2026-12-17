@@ -1,24 +1,154 @@
 'use client'
 
-import { type FormEvent, type MouseEventHandler, useEffect, useRef, useState } from 'react'
-import { MailboxIcon } from '@/components/icons'
+import Image from 'next/image'
+import { type ChangeEvent, type ClipboardEvent, type FormEvent, type MouseEventHandler, useEffect, useRef, useState } from 'react'
+import { createUuid, withTimeoutSignal } from '@/browser-compat'
+import { CrossIcon, ImagePlusIcon, MailboxIcon } from '@/components/icons'
 import { ActionLink, Button, TextArea, UnreadDot } from '@/components/ui'
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
 import { authorChatHash, unreadDescriptionId } from '@/features/chat/types'
 import { useTabDraft } from '@/use-tab-draft'
 import { requestJson, StudyRequestError } from './api'
-import { feedbackMaxLength, feedbackRatings } from './feedback'
+import {
+  detectFeedbackImageType,
+  feedbackImageAccept,
+  feedbackMaxImageBytes,
+  feedbackMaxImages,
+  feedbackMaxLength,
+  feedbackMaxTotalImageBytes,
+  feedbackRatings,
+} from './feedback'
 
 export { MailboxIcon }
 
 type FeedbackDraft = { rating: typeof feedbackRatings[number] | ''; message: string }
+type FeedbackAttachment = {
+  id: string
+  previewUrl: string
+  blob: Blob
+  filename: string
+  size: number
+}
+
 const emptyDraft: FeedbackDraft = { rating: '', message: '' }
+const maxRawFileBytes = 25 * 1024 * 1024
+const losslessThresholdBytes = 400 * 1024
 
 function readFeedbackDraft(value: unknown): FeedbackDraft | null {
   const draft = value as Partial<FeedbackDraft> | null
   if (typeof draft?.message !== 'string') return null
   return { rating: feedbackRatings.find((rating) => rating === draft.rating) ?? '', message: draft.message.slice(0, feedbackMaxLength) }
+}
+
+function readBlobAsDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') resolve(reader.result)
+      else reject(new Error('Failed to read image'))
+    }
+    reader.onerror = () => reject(reader.error ?? new Error('Failed to read image'))
+    reader.readAsDataURL(blob)
+  })
+}
+
+function dataUrlToBytes(dataUrl: string): Uint8Array<ArrayBuffer> {
+  const comma = dataUrl.indexOf(',')
+  const binary = atob(comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl)
+  const bytes = new Uint8Array(binary.length)
+  for (let index = 0; index < binary.length; index++) {
+    bytes[index] = binary.charCodeAt(index)
+  }
+  return bytes
+}
+
+function loadImageElement(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new window.Image()
+    image.onload = () => resolve(image)
+    image.onerror = () => reject(new Error('Failed to decode image'))
+    image.src = src
+  })
+}
+
+function encodeCanvasJpeg(image: HTMLImageElement, maxEdge: number, quality: number) {
+  const sourceWidth = image.naturalWidth || image.width
+  const sourceHeight = image.naturalHeight || image.height
+  if (!sourceWidth || !sourceHeight) return null
+  const scale = Math.min(1, maxEdge / Math.max(sourceWidth, sourceHeight))
+  const width = Math.max(1, Math.round(sourceWidth * scale))
+  const height = Math.max(1, Math.round(sourceHeight * scale))
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const context = canvas.getContext('2d')
+  if (!context) return null
+  context.fillStyle = '#ffffff'
+  context.fillRect(0, 0, width, height)
+  context.drawImage(image, 0, 0, width, height)
+  const previewUrl = canvas.toDataURL('image/jpeg', quality)
+  const bytes = dataUrlToBytes(previewUrl)
+  if (detectFeedbackImageType(bytes)?.ext !== 'jpg') return null
+  return { previewUrl, bytes }
+}
+
+async function prepareFeedbackImage(file: File): Promise<FeedbackAttachment> {
+  const maxSingleMb = Math.round(feedbackMaxImageBytes / (1024 * 1024))
+  if (file.size === 0) throw new Error(messages.feedback.imageReadError)
+  if (file.size > maxRawFileBytes) throw new Error(messages.feedback.imageTooLargeError(maxSingleMb))
+
+  const rawDataUrl = await readBlobAsDataUrl(file)
+
+  try {
+    const image = await loadImageElement(rawDataUrl)
+    const longestEdge = Math.max(image.naturalWidth || image.width, image.naturalHeight || image.height)
+
+    if ((file.type === 'image/gif' && file.size <= feedbackMaxImageBytes)
+      || (file.size <= losslessThresholdBytes && longestEdge <= 1600)) {
+      const rawBytes = dataUrlToBytes(rawDataUrl)
+      const detected = detectFeedbackImageType(rawBytes)
+      if (detected) {
+        return {
+          id: createUuid(),
+          previewUrl: rawDataUrl,
+          blob: new Blob([rawBytes], { type: detected.mime }),
+          filename: `feedback.${detected.ext}`,
+          size: rawBytes.byteLength,
+        }
+      }
+    }
+
+    let encoded = encodeCanvasJpeg(image, 1600, 0.82)
+    if (encoded && encoded.bytes.byteLength > feedbackMaxImageBytes) {
+      encoded = encodeCanvasJpeg(image, 1280, 0.68)
+    }
+    if (encoded && encoded.bytes.byteLength <= feedbackMaxImageBytes) {
+      return {
+        id: createUuid(),
+        previewUrl: encoded.previewUrl,
+        blob: new Blob([encoded.bytes], { type: 'image/jpeg' }),
+        filename: 'feedback.jpg',
+        size: encoded.bytes.byteLength,
+      }
+    }
+  } catch {
+    // Fall back to validating original image bytes when Canvas/Image decoding is unavailable.
+  }
+
+  if (file.size > feedbackMaxImageBytes) {
+    throw new Error(messages.feedback.imageTooLargeError(maxSingleMb))
+  }
+  const rawBytes = dataUrlToBytes(rawDataUrl)
+  const detected = detectFeedbackImageType(rawBytes)
+  if (!detected) throw new Error(messages.feedback.imageReadError)
+  return {
+    id: createUuid(),
+    previewUrl: rawDataUrl,
+    blob: new Blob([rawBytes], { type: detected.mime }),
+    filename: `feedback.${detected.ext}`,
+    size: rawBytes.byteLength,
+  }
 }
 
 export function FeedbackPage({ pathname, userId, active, unread, onBack, warmAuthorChat, onOpenAuthorChat }: {
@@ -32,11 +162,14 @@ export function FeedbackPage({ pathname, userId, active, unread, onBack, warmAut
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
   const messageInput = useRef<HTMLTextAreaElement>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
   const resizeStart = useRef<{ y: number; height: number } | null>(null)
   const [messageHeight, setMessageHeight] = useState<number>()
   const { value, snapshot, save, clear } = useTabDraft(siteConfig.storageKeys.feedbackDraft(userId), readFeedbackDraft)
   const draft = value ?? emptyDraft
   const { rating, message } = draft
+  const [images, setImages] = useState<FeedbackAttachment[]>([])
+  const [preparingImages, setPreparingImages] = useState(false)
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle')
   const [error, setError] = useState('')
 
@@ -50,9 +183,68 @@ export function FeedbackPage({ pathname, userId, active, unread, onBack, warmAut
     setMessageHeight(Math.round(Math.max(112, Math.min(maximum, height))))
   }
 
+  async function addFiles(fileList: File[]) {
+    if (!fileList.length || status === 'sending') return
+    const remainingSlots = feedbackMaxImages - images.length
+    if (remainingSlots <= 0) {
+      setError(messages.feedback.imageLimitNotice(feedbackMaxImages))
+      return
+    }
+
+    const overflow = fileList.length > remainingSlots
+    const picked = fileList.slice(0, remainingSlots)
+    setPreparingImages(true)
+    setError('')
+
+    const added: FeedbackAttachment[] = []
+    let runningBytes = images.reduce((sum, item) => sum + item.size, 0)
+    let issue = overflow ? messages.feedback.imageLimitNotice(feedbackMaxImages) : ''
+    const maxTotalMb = Math.round(feedbackMaxTotalImageBytes / (1024 * 1024))
+
+    for (const file of picked) {
+      try {
+        const prepared = await prepareFeedbackImage(file)
+        if (runningBytes + prepared.size > feedbackMaxTotalImageBytes) {
+          issue = messages.feedback.imageTotalTooLargeError(maxTotalMb)
+          break
+        }
+        runningBytes += prepared.size
+        added.push(prepared)
+      } catch (failure) {
+        issue = failure instanceof Error && failure.message ? failure.message : messages.feedback.imageReadError
+      }
+    }
+
+    if (added.length) {
+      setImages((previous) => [...previous, ...added].slice(0, feedbackMaxImages))
+    }
+    if (issue) setError(issue)
+    setPreparingImages(false)
+  }
+
+  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const files = event.currentTarget.files ? Array.from(event.currentTarget.files) : []
+    event.currentTarget.value = ''
+    if (files.length) void addFiles(files)
+  }
+
+  function handlePaste(event: ClipboardEvent<HTMLTextAreaElement>) {
+    if (status === 'sending' || preparingImages) return
+    const files = Array.from(event.clipboardData?.files ?? []).filter((file) => file.type.startsWith('image/'))
+    if (!files.length) return
+    event.preventDefault()
+    void addFiles(files)
+  }
+
+  function removeImage(id: string) {
+    if (status === 'sending') return
+    setImages((previous) => previous.filter((item) => item.id !== id))
+    setError('')
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (status !== 'idle') return
+    if (status !== 'idle' || preparingImages) return
     const content = message.trim()
     if (!rating) {
       setError(messages.feedback.pickRatingError)
@@ -61,20 +253,45 @@ export function FeedbackPage({ pathname, userId, active, unread, onBack, warmAut
 
     setError('')
     setStatus('sending')
+    const timeoutMs = images.length > 0
+      ? siteConfig.timings.feedbackWithImagesTimeoutMs
+      : siteConfig.timings.feedbackTimeoutMs
+    const { signal, cleanup } = withTimeoutSignal(timeoutMs)
+
     try {
-      await requestJson(siteConfig.api.feedback, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', [siteConfig.api.accountHeader]: userId },
-        body: JSON.stringify({ rating, message: content }),
-        signal: AbortSignal.timeout(siteConfig.timings.feedbackTimeoutMs),
-      })
+      if (images.length > 0) {
+        const formData = new FormData()
+        formData.append('rating', rating)
+        formData.append('message', content)
+        for (const item of images) {
+          formData.append('images', item.blob, item.filename)
+        }
+        await requestJson(siteConfig.api.feedback, {
+          method: 'POST',
+          headers: { [siteConfig.api.accountHeader]: userId },
+          body: formData,
+          signal,
+        })
+      } else {
+        await requestJson(siteConfig.api.feedback, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', [siteConfig.api.accountHeader]: userId },
+          body: JSON.stringify({ rating, message: content }),
+          signal,
+        })
+      }
       clear(snapshot)
+      setImages([])
       setStatus('sent')
     } catch (failure) {
       setError(failure instanceof StudyRequestError ? failure.message : messages.feedback.submitFallbackError)
       setStatus('idle')
+    } finally {
+      cleanup()
     }
   }
+
+  const busy = status === 'sending' || preparingImages
 
   return (
     <section className="max-w-feedback w-full mx-auto py-2 flex flex-1 min-h-0 flex-col overflow-y-auto overscroll-contain px-1" aria-labelledby="feedback-title">
@@ -143,6 +360,7 @@ export function FeedbackPage({ pathname, userId, active, unread, onBack, warmAut
               style={messageHeight === undefined ? undefined : { height: messageHeight }}
               maxLength={feedbackMaxLength}
               placeholder={messages.feedback.messagePlaceholder} value={message} readOnly={status === 'sending'}
+              onPaste={handlePaste}
               onChange={(event) => save({ ...draft, message: event.target.value })} />
             <div
               role="separator"
@@ -170,11 +388,72 @@ export function FeedbackPage({ pathname, userId, active, unread, onBack, warmAut
             </div>
           </div>
 
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <label htmlFor="feedback-images" className="text-body font-medium text-ink-primary">
+                {messages.feedback.imagesLabel}
+                <span className="ml-2 text-xs font-normal text-ink-secondary">
+                  {messages.feedback.imagesOptionalHint(feedbackMaxImages)}
+                </span>
+              </label>
+              <span className="text-xs tabular-nums text-ink-secondary">
+                {preparingImages ? messages.feedback.processingImages : `${images.length} / ${feedbackMaxImages}`}
+              </span>
+            </div>
+
+            <input
+              ref={fileInput}
+              id="feedback-images"
+              type="file"
+              accept={feedbackImageAccept}
+              multiple
+              className="sr-only"
+              disabled={busy || images.length >= feedbackMaxImages}
+              onChange={handleFileChange}
+            />
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              {images.map((item, index) => (
+                <div key={item.id} className="relative w-22 h-22 rounded-control overflow-hidden bg-surface shrink-0">
+                  <Image
+                    src={item.previewUrl}
+                    alt={messages.feedback.imagePreviewAlt(index + 1)}
+                    width={88}
+                    height={88}
+                    unoptimized
+                    className="w-full h-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    disabled={status === 'sending'}
+                    aria-label={messages.feedback.removeImageAria(index + 1)}
+                    onClick={() => removeImage(item.id)}
+                    className="tactile absolute top-1 right-1 w-6 h-6 rounded-full bg-cta text-cta-ink flex items-center justify-center opacity-90 hover:opacity-100"
+                  >
+                    <CrossIcon />
+                  </button>
+                </div>
+              ))}
+
+              {images.length < feedbackMaxImages && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => fileInput.current?.click()}
+                  className="btn-surface w-22 h-22 rounded-control flex flex-col items-center justify-center gap-1 text-xs font-medium text-ink-secondary shrink-0"
+                >
+                  <ImagePlusIcon />
+                  <span>{messages.feedback.addImagesButton}</span>
+                </button>
+              )}
+            </div>
+          </div>
+
           {error && <p className="m-0 text-meta text-wrong-ink" role="alert">{error}</p>}
 
           <div className="mt-auto flex items-center justify-between gap-3">
             <span className="text-meta tabular-nums text-ink-secondary">{message.length} / {feedbackMaxLength}</span>
-            <Button type="submit" variant="cta" size="lg" className="px-7" disabled={status === 'sending'} aria-busy={status === 'sending'}>
+            <Button type="submit" variant="cta" size="lg" className="px-7" disabled={busy} aria-busy={status === 'sending'}>
               {status === 'sending' ? messages.feedback.submitting : messages.feedback.submitButton}
             </Button>
           </div>

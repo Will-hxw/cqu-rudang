@@ -1,6 +1,7 @@
 'use client'
 
 import { type MouseEventHandler, useEffect, useRef, useState } from 'react'
+import { withTimeoutSignal } from '@/browser-compat'
 import { Button, TextInput, UnreadDot } from '@/components/ui'
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
@@ -26,12 +27,19 @@ function InboxList({ userId, onlyUnread, search, onOpenThread }: {
     const stop = new AbortController()
     let timer: ReturnType<typeof setTimeout>
     let loading = false
-    const readPage = (cursor?: string) => requestJson<AuthorInbox>(
-      cursor ? `${path}&before=${encodeURIComponent(cursor)}` : path, {
-        headers: { [siteConfig.api.accountHeader]: userId },
-        signal: AbortSignal.any([stop.signal, AbortSignal.timeout(siteConfig.timings.authorInboxTimeoutMs)]),
-      },
-    )
+    const readPage = async (cursor?: string) => {
+      const { signal, cleanup } = withTimeoutSignal(siteConfig.timings.authorInboxTimeoutMs, stop.signal)
+      try {
+        return await requestJson<AuthorInbox>(
+          cursor ? `${path}&before=${encodeURIComponent(cursor)}` : path, {
+            headers: { [siteConfig.api.accountHeader]: userId },
+            signal,
+          },
+        )
+      } finally {
+        cleanup()
+      }
+    }
     async function refresh() {
       clearTimeout(timer)
       if (loading || stop.signal.aborted || document.hidden) return

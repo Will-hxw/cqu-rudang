@@ -9,6 +9,7 @@ import { isAuthPost, parseAuthPost } from '../../src/features/auth/request.ts'
 import {
   clearMemorySessionCacheForTests,
   evictMemorySession,
+  fetchUpstreamSession,
   resolveCachedSession,
   signVerifiedSessionCookie,
 } from '../../src/features/auth/session-cache.ts'
@@ -285,4 +286,37 @@ test('签名会话 Cookie 缓存跳过远程校验，并在错配、并发回源
   assert.equal(unverified, null)
   assert.equal(unverifiedCalls, 1)
   clearMemorySessionCacheForTests()
+})
+
+test('上游会话查询在冷启动 502 后自动重试、保留续期 Set-Cookie 且不重试 401', async (t) => {
+  const validPayload = {
+    session: { id: 's1', token: 'tok', expiresAt: new Date(Date.now() + 3_600_000).toISOString() },
+    user: { id: 'u1', email: 'u1@example.test', emailVerified: true },
+  }
+  let calls = 0
+  t.mock.method(globalThis, 'fetch', async () => {
+    calls += 1
+    if (calls === 1) return new Response('Bad Gateway', { status: 502 })
+    return new Response(JSON.stringify(validPayload), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json',
+        'Set-Cookie': '__Secure-neon-auth.session_token=tok; Path=/; HttpOnly; Secure; SameSite=Strict',
+      },
+    })
+  })
+
+  const recovered = await fetchUpstreamSession('https://auth.example.test', '__Secure-neon-auth.session_token=tok', 0)
+  assert.equal(calls, 2)
+  assert.deepEqual(recovered.record, validPayload)
+  assert.equal(recovered.setCookies.length, 1)
+
+  calls = 0
+  t.mock.method(globalThis, 'fetch', async () => {
+    calls += 1
+    return new Response('{}', { status: 401 })
+  })
+  const unauthorized = await fetchUpstreamSession('https://auth.example.test', '__Secure-neon-auth.session_token=bad', 0)
+  assert.equal(calls, 1)
+  assert.equal(unauthorized.record, null)
 })

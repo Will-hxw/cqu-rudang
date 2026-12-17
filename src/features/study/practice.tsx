@@ -1,6 +1,7 @@
 'use client'
 
 import { Fragment, type FormEvent, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { createUuid, findLastItem } from '@/browser-compat'
 import { BottomDrawer, Button, StatTile, TextInput } from '@/components/ui'
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
@@ -195,7 +196,7 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
   bootstrap?: BankBootstrap
   rightRailHeader: React.ReactNode
 }) {
-  const { userId, attempts, personalReads, prefetchQuestionStates, revision } = useStudySessionContext()
+  const { userId, topics: shellTopics, attempts, personalReads, prefetchQuestionStates, revision } = useStudySessionContext()
   const storageKey = siteConfig.storageKeys.practiceHistory(userId, positionKey(mode, topic))
   const onlyUndone = remaining !== undefined
   const undoneSeed = onlyUndone && mode === 'random' ? seed : undefined
@@ -244,7 +245,7 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
   const cardKey = question ? `${round}:${active.seed ?? ''}:${index}:${question.id}:${question.contentRevision ?? ''}` : ''
   const answer = answers[cardKey]
   const rejected = answer?.eventId && attempts.rejections[answer.eventId] ? answer.eventId : undefined
-  const lastRejection = Object.entries(attempts.rejections).findLast(([, id]) => id === questionId)?.[0] ?? ''
+  const lastRejection = findLastItem(Object.entries(attempts.rejections), ([, id]) => id === questionId)?.[0] ?? ''
   const states = useQuestionStates(personal ? [] : visiblePage?.questions.map(({ id }) => id) ?? [])
   const activeState = questionId ? states.data?.states[questionId] : null
   const history = useMemo(() => questionId ? identifyPracticeBookmark(trail, questionId) : trail, [trail, questionId])
@@ -329,7 +330,7 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
     if (target) {
       move(addPracticeBookmark(history, target, direction))
     } else if (!available && direction === 'next' && mode === 'random') {
-      move(addPracticeBookmark(history, { position: 0, seed: crypto.randomUUID() }, 'next'))
+      move(addPracticeBookmark(history, { position: 0, seed: createUuid() }, 'next'))
       setRound((previous) => previous + 1)
       setAnswers({})
     }
@@ -352,7 +353,11 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
             <LoadMessage
               loading={page.loading || position.loading}
               error={page.error ?? position.error}
-              retry={position.error ? position.retry : page.retry}
+              retry={() => {
+                if (shellTopics.error) shellTopics.retry()
+                if (position.error) position.retry()
+                else page.retry()
+              }}
               empty={trail.empty
                 ? messages.practice.emptyUndone
                 : mode === 'wrong'
@@ -431,7 +436,7 @@ function PracticeContent({ bootstrap, initialSeed: serverSeed }: { bootstrap?: B
     ? Promise.resolve(bootstrap).then((data) => data ? { topics: data.topics } : null) : undefined, [bootstrap])
   const bootTopics = useStudyData<{ topics: Topic[] }>(initialTopics ? siteConfig.api.topics : null, 0, { initial: initialTopics })
   const topics = bootTopics.data ? bootTopics : shellTopics
-  const [initialSeed] = useState(() => serverSeed ?? crypto.randomUUID())
+  const [initialSeed] = useState(() => serverSeed ?? createUuid())
   const settings = readSettings(preferences.values.practice, initialSeed)
   const { mode, topic: chosenTopic, seed } = settings
   const entries = topics.data?.topics ?? []

@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { withTimeoutSignal } from '@/browser-compat'
 import { requestJson } from '@/features/study/api'
 import { authorChatPath } from './types'
 
@@ -44,10 +45,11 @@ export function useChatUnread(userId: string, inFeedback: boolean, paused = fals
       const revision = version.current
       const sharedRevision = sharedVersion.current
       let stopPolling = false
+      const { signal, cleanup } = withTimeoutSignal(12_000, stop.signal)
       try {
         const result = await requestJson<{ unread: boolean; sharedUnread: boolean }>(`${authorChatPath}?withShared=1`, {
           headers: { 'X-Study-Account': userId },
-          signal: AbortSignal.any([stop.signal, AbortSignal.timeout(9000)]),
+          signal,
         })
         if (stop.signal.aborted) return
         if (version.current === revision) setUnread(result.unread)
@@ -61,6 +63,7 @@ export function useChatUnread(userId: string, inFeedback: boolean, paused = fals
       } catch {
         quietPolls += 1
       } finally {
+        cleanup()
         polling = false
         if (!stopPolling && !stop.signal.aborted && !document.hidden && navigator.onLine) {
           timer = setTimeout(refresh, nextDelay())

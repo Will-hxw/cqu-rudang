@@ -1,12 +1,12 @@
 import 'server-only'
 import { createHash, createHmac } from 'node:crypto'
 import { authorEmail, isSiteAuthor, type VerifiedUser } from '@/features/auth/server'
-import { authorNickname, chatPageSize, messageLimit, nicknameLimit, publicAuthorNickname, type ChatAuthor, type ChatMessage, type ChatPage, type ChatProfile, type ChatRoom, type ChatUpdates } from '@/features/chat/types'
-import { publicAuthorAvatar } from '@/ui-images'
+import { authorNickname, chatPageSize, messageLimit, nicknameLimit, publicAuthorNickname, publicHumanAuthorNickname, type ChatAuthor, type ChatMessage, type ChatPage, type ChatProfile, type ChatRoom, type ChatUpdates } from '@/features/chat/types'
+import { publicAuthorAvatar, publicHumanAuthorAvatar } from '@/ui-images'
 import { isLoopbackDatabase, query } from './db'
 import { HttpError, uuid } from './http'
 
-const characters = ['奶龙', '奶娃', '噜噜']
+const characters = ['奶龙', '奶娃', '噜噜', '修勾', '露比', '吉伊', '布布']
 const adjectives = [
   '困困的', '慢悠悠的', '有点皮的', '爱摸鱼的', '咕噜咕噜的', '不想起床的',
   '乐呵呵的', '圆滚滚的', '一脸疑惑的', '神采奕奕的', '爱吃橘子的', '假装淡定的',
@@ -14,13 +14,31 @@ const adjectives = [
   '小声碎碎念的', '今天很乖的', '偷偷刷题的', '跑得飞快的', '爱晒太阳的', '攒了好运的',
   '嘴角上扬的', '脾气超好的', '还没睡醒的', '头顶冒泡的', '灵机一动的', '叼着饼干的',
   '心满意足的', '刚下课的', '元气满满的', '爱听八卦的', '正在思考的', '看热闹的',
+  '早八清醒的', '图书馆常驻的', '爱喝冰美式的', '偷偷卷题的', '满血复活的', '稳如泰山的',
+  '正在摸鱼的', '背完党章的', '准时打卡的', '自带光环的', '淡定吃瓜的', '能量满满的',
+  '酷酷的', '软萌的', '笑眯眯的', '爱逛校园的', '夜猫子属性的', '刚考完试的',
+  '疯狂记笔记的', '信心十足的', '佛系刷题的', '手速超快的', '超有耐心的', '热爱生活的',
+  '风轻云淡的', '有点迷糊的', '精神抖擞的', '爱吃火锅的', '微辣起步的', '虎溪散步的',
+  '重大干饭的', '拿捏考点的', '稳稳上岸的', '手握热茶的', '满眼星星的', '开心到起飞的',
+  '认真听课的', '小步快跑的', '超级靠谱的', '随时待命的', '慢热但真诚的', '爱听音乐的',
+  '一边炫饭的', '脑洞大开的', '自带笑点的', '阳光灿烂的', '一秒入戏的', '效率拉满的',
+  '拒绝内耗的', '温柔有力的', '爱喝柠檬茶的', '悄悄努力的', '干劲十足的', '心态超稳的',
+  '不慌不忙的', '自带锦鲤的', '记性超好的', '刷完一轮的', '越战越勇的', '轻轻松松的',
+  '刚喝完豆浆的', '抱着书本的', '戴着耳机的', '迎着晚风的', '踩点进教室的', '专心致志的',
+  '自带滤镜的', '暖洋洋的', '蹦蹦跳跳的', '思路清晰的', '沉着冷静的', '志在必得的',
 ]
 export const chatProfileDefaults = { characters, adjectives, seedPrefix: 'eqb/chat-profile:', avatarsPerCharacter: 12 }
 
-function chatAuthorKey(user: string) {
+export function chatAuthorKey(user: string) {
   const secret = process.env.NEON_AUTH_COOKIE_SECRET
   if (!secret) throw new Error('Missing chat identity secret')
   return createHmac('sha256', secret).update('eqb/chat-author:').update(user).digest('base64url')
+}
+
+function chatAiAuthorKey(user: string) {
+  const secret = process.env.NEON_AUTH_COOKIE_SECRET
+  if (!secret) throw new Error('Missing chat identity secret')
+  return createHmac('sha256', secret).update('eqb/chat-ai-author:').update(user).digest('base64url')
 }
 
 type StoredAuthor = Omit<ChatAuthor, 'authorKey' | 'author'> & { authorUserId: string; author: boolean | null }
@@ -34,7 +52,7 @@ export const authorIdSql = 'SELECT id::text FROM neon_auth."user" WHERE "emailVe
 
 function presentAuthor<T extends StoredAuthor>({ authorUserId, author, ...details }: T) {
   return { ...details, authorKey: chatAuthorKey(authorUserId),
-    ...(author ? { author: true, nickname: publicAuthorNickname } : {}) }
+    ...(author ? { author: true, nickname: publicHumanAuthorNickname } : {}) }
 }
 
 function avatarImage(avatarImageId: string | null) {
@@ -42,8 +60,30 @@ function avatarImage(avatarImageId: string | null) {
 }
 
 function presentMessage({ avatarImageId, aiReplyTo, clientId, ...message }: StoredMessage): ChatMessage {
-  const picture = message.author ? { avatarUrl: publicAuthorAvatar } : avatarImage(avatarImageId)
-  return { ...presentAuthor(message), ...picture, ...(aiReplyTo ? { aiReplyTo } : {}), ...(clientId ? { clientId } : {}) }
+  if (message.author) {
+    const { authorUserId, author: _author, ...details } = message
+    void _author
+    if (aiReplyTo) {
+      return {
+        ...details,
+        authorKey: chatAiAuthorKey(authorUserId),
+        author: true,
+        nickname: publicAuthorNickname,
+        avatarUrl: publicAuthorAvatar,
+        aiReplyTo,
+        ...(clientId ? { clientId } : {}),
+      }
+    }
+    return {
+      ...details,
+      authorKey: chatAuthorKey(authorUserId),
+      author: true,
+      nickname: publicHumanAuthorNickname,
+      avatarUrl: publicHumanAuthorAvatar,
+      ...(clientId ? { clientId } : {}),
+    }
+  }
+  return { ...presentAuthor(message), ...avatarImage(avatarImageId), ...(aiReplyTo ? { aiReplyTo } : {}), ...(clientId ? { clientId } : {}) }
 }
 
 function defaultProfile(user: string): ChatProfile {
@@ -152,9 +192,63 @@ async function loadPublicChatSnapshot(): Promise<PublicChatSnapshot | null> {
   return request
 }
 
+export async function readUserChatProfile(user: VerifiedUser): Promise<ChatProfile> {
+  const author = isSiteAuthor(user)
+  const [row] = await query<{
+    nickname: string | null
+    nicknameRevision: string | null
+    avatarImageId: string | null
+  }>(`
+    SELECT p.nickname, p.nickname_revision::text AS "nicknameRevision", a.id::text AS "avatarImageId"
+    FROM (SELECT $1::text AS id) viewer
+    LEFT JOIN chat_profiles p ON p.user_id = viewer.id
+    LEFT JOIN chat_avatars a ON a.user_id = viewer.id
+  `, [user.id])
+  const profile = presentChatProfile(user.id, {
+    nickname: row?.nickname,
+    nicknameRevision: row?.nicknameRevision,
+    avatarImageId: author ? null : row?.avatarImageId ?? null,
+  }, author)
+  return author
+    ? { ...profile, nickname: publicHumanAuthorNickname, avatarUrl: publicHumanAuthorAvatar }
+    : profile
+}
+
+export async function saveUserUploadedAvatar(user: VerifiedUser, image: Buffer): Promise<ChatProfile> {
+  await query('INSERT INTO profiles (user_id) VALUES ($1) ON CONFLICT DO NOTHING', [user.id])
+  const [row] = await query<{
+    avatarImageId: string
+    nickname: string | null
+    nicknameRevision: string | null
+  }>(`
+    WITH saved AS (
+      INSERT INTO chat_avatars (user_id, id, image)
+      VALUES ($1, gen_random_uuid(), $2)
+      ON CONFLICT (user_id) DO UPDATE SET id = gen_random_uuid(), image = EXCLUDED.image
+      RETURNING id::text AS avatar_image_id
+    )
+    SELECT saved.avatar_image_id AS "avatarImageId",
+      p.nickname, p.nickname_revision::text AS "nicknameRevision"
+    FROM saved
+    LEFT JOIN chat_profiles p ON p.user_id = $1
+  `, [user.id, image])
+  invalidatePublicChatCache()
+  return presentChatProfile(user.id, {
+    nickname: row?.nickname,
+    nicknameRevision: row?.nicknameRevision,
+    avatarImageId: row?.avatarImageId ?? null,
+  })
+}
+
+export async function resetUserUploadedAvatar(user: VerifiedUser): Promise<ChatProfile> {
+  await query('DELETE FROM chat_avatars WHERE user_id = $1', [user.id])
+  invalidatePublicChatCache()
+  return readUserChatProfile(user)
+}
+
 export async function saveChatNickname(user: string, value: unknown): Promise<ChatProfile> {
   const nickname = readChatText(value, nicknameLimit, '昵称', false)
-  if (/^(?:hua\s+xiaowei|(?:肥鱼\s*)?ai)(?:\s*\(|\s*$)/i.test(nickname.normalize('NFKC'))) {
+  if (/^(?:(?:hua\s+xiaowei|xiaowei\s+hua)|(?:肥鱼\s*)?ai)(?:\s*\(|\s*$)/i.test(nickname.normalize('NFKC'))) {
     throw new HttpError(400, '这是作者的专用昵称，请换一个。')
   }
   await query('INSERT INTO profiles (user_id) VALUES ($1) ON CONFLICT DO NOTHING', [user])
@@ -236,7 +330,7 @@ export async function chatRoom(user: VerifiedUser): Promise<ChatRoom> {
   const profile = presentChatProfile(user.id, { ...room, avatarImageId: author ? null : room.avatarImageId }, author)
   return {
     messages, hasMore: room.messages.length > chatPageSize,
-    profile: author ? { ...profile, nickname: publicAuthorNickname, avatarUrl: publicAuthorAvatar } : profile,
+    profile: author ? { ...profile, nickname: publicHumanAuthorNickname, avatarUrl: publicHumanAuthorAvatar } : profile,
     nicknameCursor: room.nicknameCursor,
   }
 }
@@ -366,13 +460,14 @@ export async function postChatMessage(user: VerifiedUser, body: Record<string, u
   const clientId = uuid(body.clientId)
   const content = readChatText(body.message, messageLimit, '消息', true)
   const profile = defaultProfile(user.id)
+  const author = isSiteAuthor(user)
   const [message] = await query<StoredMessage>(`
     SELECT ${messageFields}, $6::boolean AS author
     FROM send_chat_message($1, $2, $3, $4, $5::smallint) m
     LEFT JOIN chat_profiles p ON p.user_id = m.user_id
     LEFT JOIN chat_avatars a ON a.user_id = m.user_id
     WHERE m.id IS NOT NULL
-  `, [user.id, clientId, content, profile.nickname, profile.avatar, isSiteAuthor(user)])
+  `, [user.id, clientId, content, author ? publicHumanAuthorNickname : profile.nickname, profile.avatar, author])
   if (!message) throw new HttpError(429, '发得太快了，请稍后再试。')
   if (message.body !== content) throw new HttpError(409, '这条消息已发送，请重新输入。')
   invalidatePublicChatCache()

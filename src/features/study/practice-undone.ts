@@ -1,3 +1,5 @@
+import { findLastItem } from '../../browser-compat.ts'
+
 export const practiceUndonePreference = 'practice-only-undone'
 
 export type PracticePosition = { id: string; position: number }
@@ -26,11 +28,11 @@ export function stepUndonePosition(
     if (direction === 'next') {
       return (ordered.find(after) ?? ordered.find(({ id }) => id !== current.id))?.position ?? null
     }
-    return ordered.findLast((candidate) => candidate.id !== current.id && !after(candidate))?.position ?? null
+    return findLastItem(ordered, (candidate) => candidate.id !== current.id && !after(candidate))?.position ?? null
   }
   if (direction === 'next') {
     return (candidates.find(({ position }) => position > current.position)
       ?? candidates.find(({ position }) => position < current.position))?.position ?? null
   }
-  return candidates.findLast(({ position }) => position < current.position)?.position ?? null
+  return findLastItem(candidates, ({ position }) => position < current.position)?.position ?? null
 }

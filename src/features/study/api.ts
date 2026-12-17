@@ -1,3 +1,5 @@
+import { lastItem, withTimeoutSignal } from '../../browser-compat.ts'
+
 export type Topic = { id: string; name: string; count: number }
 export type QuestionType = 'single' | 'multiple'
 export type Option = { id: string; text: string; rationale?: string }
@@ -79,24 +81,29 @@ export function questionUrl({ topic, type, q, cursor, offset, limit, practice, s
 
 export async function requestJson<T>(path: string, options: RequestInit = {}): Promise<T> {
   const isPublic = path.startsWith('/api/public/') || path === manifestUrl || shardName.test(path) || searchAssetName.test(path)
+  const { signal, cleanup } = withTimeoutSignal(15_000, options.signal)
   const requestOptions: RequestInit = {
     cache: isPublic ? 'default' : 'no-store',
-    signal: AbortSignal.timeout(9000),
     ...options,
+    signal,
   }
-  const response = await (isPublic
-    ? fetchPublic(path, requestOptions)
-    : fetch(path, { ...requestOptions, credentials: 'same-origin' }))
-  if (!response.ok) {
-    if (previewGate(response)) {
-      throw new StudyRequestError(response.status, '预览访问已过期，请从部署控制台重新打开预览。')
+  try {
+    const response = await (isPublic
+      ? fetchPublic(path, requestOptions)
+      : fetch(path, { ...requestOptions, credentials: 'same-origin' }))
+    if (!response.ok) {
+      if (previewGate(response)) {
+        throw new StudyRequestError(response.status, '预览访问已过期，请从部署控制台重新打开预览。')
+      }
+      const body: unknown = await response.json().catch(() => null)
+      const message = body && typeof body === 'object' && 'error' in body && typeof body.error === 'string' ? body.error : undefined
+      throw new StudyRequestError(response.status, message)
     }
-    const body: unknown = await response.json().catch(() => null)
-    const message = body && typeof body === 'object' && 'error' in body && typeof body.error === 'string' ? body.error : undefined
-    throw new StudyRequestError(response.status, message)
+    if (response.status === 204) return undefined as T
+    return await response.json() as Promise<T>
+  } finally {
+    cleanup()
   }
-  if (response.status === 204) return undefined as T
-  return response.json() as Promise<T>
 }
 
 export function writeJson<T>(path: string, userId: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown, keepalive = false) {
@@ -239,8 +246,9 @@ async function getManifest(): Promise<BankManifest | null> {
   if (!navigator.onLine) return manifest
   if (Date.now() < manifestExpires) return manifestAvailable ? manifest : null
   if (manifestRequest) return manifestRequest
+  const { signal, cleanup } = withTimeoutSignal(6000)
   const options: RequestInit = {
-    cache: 'no-cache', redirect: 'error', signal: AbortSignal.timeout(2500),
+    cache: 'no-cache', redirect: 'error', signal,
   }
   manifestRequest = Promise.all([
     requestJson<unknown>(manifestUrl, options),
@@ -272,7 +280,10 @@ async function getManifest(): Promise<BankManifest | null> {
     manifestAvailable = false
     manifestExpires = Date.now() + 5_000
     return null
-  }).finally(() => { manifestRequest = null })
+  }).finally(() => {
+    cleanup()
+    manifestRequest = null
+  })
   return manifestRequest
 }
 
@@ -288,19 +299,25 @@ function validBankQuestion(question: unknown, group: string): question is Questi
 export function validPage(value: unknown, expectedCount: number, group: string, lastPage: boolean): value is QuestionPage {
   if (!isRecord(value) || !Array.isArray(value.questions) || value.questions.length !== expectedCount) return false
   const questions = value.questions as unknown[]
-  const last = questions.at(-1) as Record<string, unknown> | undefined
+  const last = lastItem(questions) as Record<string, unknown> | undefined
   return value.nextCursor === (lastPage ? null : last?.id)
     && questions.every((question) => validBankQuestion(question, group))
 }
 
 async function fetchVerifiedAsset(asset: string, digest: string, timeoutMs: number): Promise<unknown> {
-  const response = await fetchPublic(asset, { cache: 'force-cache', redirect: 'error', signal: AbortSignal.timeout(timeoutMs) })
-  if (!response.ok) throw new Error('Bank asset unavailable')
-  const bytes = await response.arrayBuffer()
-  const hash = await crypto.subtle.digest('SHA-256', bytes)
-  const checked = [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
-  if (checked !== digest) throw new Error('Bank asset digest mismatch')
-  return JSON.parse(new TextDecoder().decode(bytes))
+  if (!globalThis.crypto?.subtle) throw new Error('SubtleCrypto unavailable')
+  const { signal, cleanup } = withTimeoutSignal(timeoutMs)
+  try {
+    const response = await fetchPublic(asset, { cache: 'force-cache', redirect: 'error', signal })
+    if (!response.ok) throw new Error('Bank asset unavailable')
+    const bytes = await response.arrayBuffer()
+    const hash = await crypto.subtle.digest('SHA-256', bytes)
+    const checked = [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+    if (checked !== digest) throw new Error('Bank asset digest mismatch')
+    return JSON.parse(new TextDecoder().decode(bytes))
+  } finally {
+    cleanup()
+  }
 }
 
 async function loadBankShard(index: BankManifest, groupName: string, position: number): Promise<QuestionPage> {
@@ -314,7 +331,7 @@ async function loadBankShard(index: BankManifest, groupName: string, position: n
   const epoch = cacheEpoch
   const digest = shardName.exec(asset)?.[1]
   if (!digest) throw new Error('Invalid bank page path')
-  const request = fetchVerifiedAsset(asset, digest, 3500).then((page) => {
+  const request = fetchVerifiedAsset(asset, digest, 8000).then((page) => {
     if (manifest?.release !== index.release
       || !validPage(page, Math.min(pageSize, group.total - position * pageSize), groupName, position === group.pages.length - 1)) {
       throw new Error('Invalid bank page')
@@ -343,7 +360,7 @@ async function loadBankCatalog(index: BankManifest): Promise<IndexedQuestion[] |
   const digest = searchAssetName.exec(index.catalog)?.[1]
   if (!digest) return null
   const epoch = cacheEpoch
-  catalogRequest = fetchVerifiedAsset(index.catalog, digest, 5000).then((payload) => {
+  catalogRequest = fetchVerifiedAsset(index.catalog, digest, 12_000).then((payload) => {
     if (manifest?.release !== index.release || !isRecord(payload) || !Array.isArray(payload.questions)
       || payload.questions.length !== index.groups._all.total
       || !payload.questions.every((item) => validBankQuestion(item, '_all'))) {
@@ -398,7 +415,7 @@ async function readBank(path: string, selection: BankRead) {
       const startOffset = selection.offset - startPage * pageSize
       const sliced = combined.slice(startOffset, startOffset + selection.limit).map(stripLibraryQuestion)
       const hasMore = selection.offset + sliced.length < group.total
-      return { questions: sliced, nextCursor: hasMore ? sliced.at(-1)?.id ?? null : null, total: group.total }
+      return { questions: sliced, nextCursor: hasMore ? lastItem(sliced)?.id ?? null : null, total: group.total }
     } catch {
       return requestJson<unknown>(path)
     }
@@ -414,7 +431,7 @@ async function readBank(path: string, selection: BankRead) {
   }
   const sliced = matched.slice(selection.offset, selection.offset + selection.limit).map(stripLibraryQuestion)
   const hasMore = selection.offset + sliced.length < matched.length
-  return { questions: sliced, nextCursor: hasMore ? sliced.at(-1)?.id ?? null : null, total: matched.length }
+  return { questions: sliced, nextCursor: hasMore ? lastItem(sliced)?.id ?? null : null, total: matched.length }
 }
 
 function watchBankConnection() {

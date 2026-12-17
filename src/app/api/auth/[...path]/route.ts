@@ -1,4 +1,9 @@
 import {
+  NEON_AUTH_SESSION_COOKIE_NAME,
+  NEON_AUTH_SESSION_DATA_COOKIE_NAME,
+  parseSetCookies,
+} from "@neon/auth/server"
+import {
   isAuthPost,
   isSameOrigin,
   parseAuthPost,
@@ -7,6 +12,7 @@ import { authRetryAfter } from "@/features/auth/rate-limit"
 import {
   evictSessionCache,
   getAuth,
+  mintSessionDataSetCookieHeader,
   privateCacheControl,
   privateJson,
 } from "@/features/auth/server"
@@ -96,6 +102,33 @@ export async function POST(request: Request, context: Context) {
       const error = await response.clone().json().catch(() => null)
       if (error?.code === "INVALID_EMAIL_OR_PASSWORD" && await emailIsRegistered(email)) {
         return privateJson({ code: "INVALID_PASSWORD" }, 401)
+      }
+    }
+    if (response.ok && (path === "sign-in/email" || path === "email-otp/verify-email")) {
+      const setCookies = typeof response.headers.getSetCookie === "function" ? response.headers.getSetCookie() : []
+      const hasSessionData = setCookies.some((header) =>
+        parseSetCookies(header).some((cookie) => cookie.name === NEON_AUTH_SESSION_DATA_COOKIE_NAME && cookie.value),
+      )
+      if (!hasSessionData) {
+        const tokenHeader = setCookies.find((header) =>
+          parseSetCookies(header).some((cookie) =>
+            cookie.name === NEON_AUTH_SESSION_COOKIE_NAME && cookie.value && cookie.maxAge !== 0,
+          ),
+        )
+        if (tokenHeader) {
+          const tokenPair = tokenHeader.split(";")[0]?.trim()
+          const minted = tokenPair ? await mintSessionDataSetCookieHeader(tokenPair) : null
+          if (minted) {
+            const nextHeaders = new Headers(response.headers)
+            nextHeaders.append("Set-Cookie", minted)
+            nextHeaders.set("Cache-Control", privateCacheControl)
+            return new Response(response.body, {
+              headers: nextHeaders,
+              status: response.status,
+              statusText: response.statusText,
+            })
+          }
+        }
       }
     }
     return withPrivateCache(response)

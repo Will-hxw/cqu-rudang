@@ -1,4 +1,4 @@
-import { authWordmarkImage, publicAuthorAvatar, sponsorQrImage } from '@/ui-images'
+import { authWordmarkImage, publicAuthorAvatar, publicHumanAuthorAvatar, sponsorQrImage } from '@/ui-images'
 
 /**
  * 全站唯一类型化配置中心（消除一切硬编码）
@@ -31,6 +31,7 @@ export const siteConfig = {
     accountHeader: 'X-Study-Account',
     topics: '/api/public/topics',
     stats: '/api/me/stats',
+    leaderboard: '/api/me/leaderboard',
     session: '/api/me/session',
     exams: '/api/exams',
     examById: (id: string) => `/api/exams/${id}`,
@@ -38,6 +39,7 @@ export const siteConfig = {
     feedback: '/api/feedback',
     explanation: (id: string) => `/api/public/questions/${id}/explanation`,
     authorChat: '/api/author-chat',
+    chatAvatarUpload: '/api/chat/avatar',
     chatAvatar: (id: string) => `/api/chat/avatar?id=${id}`,
     chatAvatarFallback: (avatar: string | number) => `/chat-avatars/${avatar}.webp`,
   },
@@ -50,9 +52,11 @@ export const siteConfig = {
     libraryPrefetchMs: 400,
     mentionHoldMs: 440,
     chatReadRetryMs: 5000,
-    authorInboxTimeoutMs: 9000,
+    authorInboxTimeoutMs: 12_000,
     authorInboxRefreshMs: 12_000,
     feedbackTimeoutMs: 20_000,
+    feedbackWithImagesTimeoutMs: 35_000,
+    leaderboardRefreshMs: 10 * 60 * 1000,
     resendCooldownMs: 60_000,
   },
   chatEmojis: ['😀', '😂', '🥹', '🤣', '😎', '🤔', '🙃', '👀', '👍', '👏', '🙌', '🤝', '❤️', '✨', '🎉', '💪'] as const,
@@ -61,6 +65,7 @@ export const siteConfig = {
   },
   hashes: {
     chat: '#chat',
+    leaderboard: '#leaderboard',
     feedback: '#feedback',
     sponsor: '#sponsor',
     authorChat: '#author-chat',
@@ -79,6 +84,7 @@ export const siteConfig = {
     sponsorQr: sponsorQrImage,
     sponsorQrAlt: '微信收款码',
     aiAvatar: publicAuthorAvatar,
+    authorAvatar: publicHumanAuthorAvatar,
   },
   imageDimensions: {
     headerCrest: 30,

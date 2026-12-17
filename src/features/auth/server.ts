@@ -1,14 +1,20 @@
 import "server-only"
 
 import { createNeonAuth } from "@neon/auth/next/server"
-import { NEON_AUTH_SESSION_COOKIE_NAME, NEON_AUTH_SESSION_DATA_COOKIE_NAME } from "@neon/auth/server"
-import { cookies } from "next/headers"
+import {
+  NEON_AUTH_SESSION_COOKIE_NAME,
+  NEON_AUTH_SESSION_DATA_COOKIE_NAME,
+  parseSetCookies,
+  serializeSetCookie,
+} from "@neon/auth/server"
+import { cookies, headers } from "next/headers"
 import { HttpError, sameOrigin } from "@/server/http"
 import {
   evictMemorySession,
+  fetchUpstreamSession,
   resolveCachedSession,
   SESSION_COOKIE_TTL_SECONDS,
-  type SessionRecord,
+  signVerifiedSessionCookie,
   type VerifiedSessionUser,
 } from "./session-cache"
 
@@ -44,38 +50,83 @@ export function privateJson(body: unknown, status = 200) {
   })
 }
 
+function rawSessionTokenPair(cookieHeader: string | null, fallbackValue: string) {
+  if (cookieHeader) {
+    const prefix = `${NEON_AUTH_SESSION_COOKIE_NAME}=`
+    for (const part of cookieHeader.split(";")) {
+      const trimmed = part.trim()
+      if (trimmed.startsWith(prefix)) return trimmed
+    }
+  }
+  return `${NEON_AUTH_SESSION_COOKIE_NAME}=${encodeURIComponent(fallbackValue)}`
+}
+
+export async function mintSessionDataSetCookieHeader(tokenCookiePair: string): Promise<string | null> {
+  const baseUrl = process.env.NEON_AUTH_BASE_URL
+  const secret = process.env.NEON_AUTH_COOKIE_SECRET
+  if (!baseUrl || !secret || secret.length < 32) return null
+  try {
+    const { record } = await fetchUpstreamSession(baseUrl, tokenCookiePair)
+    if (!record) return null
+    const signed = await signVerifiedSessionCookie(record, secret)
+    if (!signed) return null
+    return serializeSetCookie({
+      name: NEON_AUTH_SESSION_DATA_COOKIE_NAME,
+      value: signed.value,
+      path: "/",
+      httpOnly: true,
+      secure: true,
+      sameSite: "strict",
+      maxAge: signed.maxAge,
+    })
+  } catch {
+    return null
+  }
+}
+
 export async function getVerifiedUser(
-  auth?: ReturnType<typeof getAuth>,
+  _auth?: ReturnType<typeof getAuth>,
   options?: { mintCookie?: boolean },
 ): Promise<VerifiedUser | null> {
   const cookieStore = await cookies()
   const sessionToken = cookieStore.get(NEON_AUTH_SESSION_COOKIE_NAME)?.value
   if (!sessionToken) return null
 
+  const baseUrl = process.env.NEON_AUTH_BASE_URL
   const secret = process.env.NEON_AUTH_COOKIE_SECRET
-  if (!process.env.NEON_AUTH_BASE_URL || !secret || secret.length < 32) return null
+  if (!baseUrl || !secret || secret.length < 32) return null
 
   const sessionDataCookie = cookieStore.get(NEON_AUTH_SESSION_DATA_COOKIE_NAME)?.value
+  const headerStore = await headers()
+  const tokenCookiePair = rawSessionTokenPair(headerStore.get("cookie"), sessionToken)
 
   return resolveCachedSession({
     sessionToken,
     sessionDataCookie,
     secret,
     loadUpstream: async () => {
-      const client = auth ?? getAuth()
-      if (!client) return null
-      const { data, error } = await client.getSession({
-        query: { disableCookieCache: "true" },
-      })
-      if (error) {
-        if (error.status === 401 || error.status === 403) return null
-        throw new Error("Session lookup failed")
+      // Query Neon Auth directly instead of `client.getSession()` because @neon/auth calls
+      // `cookieStore.set` without try/catch whenever Better Auth slides a session after updateAge,
+      // which throws inside Server Components and breaks page loads with "暂时无法验证登录状态".
+      const { record, setCookies } = await fetchUpstreamSession(baseUrl, tokenCookiePair)
+      if (record && options?.mintCookie && setCookies.length > 0) {
+        for (const header of setCookies) {
+          for (const parsed of parseSetCookies(header)) {
+            if (parsed.name !== NEON_AUTH_SESSION_COOKIE_NAME) continue
+            try {
+              cookieStore.set(parsed.name, parsed.value, {
+                path: parsed.path ?? "/",
+                httpOnly: true,
+                secure: true,
+                sameSite: "strict",
+                ...(parsed.maxAge !== undefined ? { maxAge: parsed.maxAge } : {}),
+                ...(parsed.expires ? { expires: parsed.expires } : {}),
+              })
+            } catch { /* Server Components cannot mutate cookies; Route Handlers refresh safely. */ }
+          }
+        }
       }
-      if (!data?.session || !data?.user) return null
-      return {
-        session: data.session as unknown as SessionRecord["session"],
-        user: data.user as unknown as SessionRecord["user"],
-      }
+      return record
     },
     onMintCookie: options?.mintCookie ? ({ value, maxAge }) => {
       try {

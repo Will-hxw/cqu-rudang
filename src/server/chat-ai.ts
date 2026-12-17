@@ -5,9 +5,12 @@ import { after } from 'next/server'
 import { authorEmail, isSiteAuthor, type VerifiedUser } from '@/features/auth/server'
 import { publicAuthorNickname, messageLimit, type ChatMessage } from '@/features/chat/types'
 import { authorIdSql, chatProfileDefaults, invalidatePublicChatCache, presentChatProfile } from './chat'
+import { chatAiPersona } from './chat-ai-knowledge'
 import { query } from './db'
 
-const mentionPattern = /(?<![A-Za-z0-9_.@])@(?:(?:肥鱼[ \t]*)?AI(?:[（(]可@[）)])?|Hua[ \t]+Xiaowei(?:（作者）(?:（可@AI自动回复）)?)?|作者)(?![A-Za-z0-9_@])/gi
+const publicMentionPattern = /(?<![A-Za-z0-9_.@])@(?:(?:肥鱼[ \t]*)?AI(?:[（(]可@[）)])?)(?![A-Za-z0-9_@])/gi
+const privateMentionPattern = /(?<![A-Za-z0-9_.@])@(?:(?:肥鱼[ \t]*)?AI(?:[（(]可@[）)])?|(?:Hua[ \t]+Xiaowei|Xiaowei[ \t]+Hua)(?:[（(]作者[）)](?:[（(]可@AI自动回复[）)])?)?|作者)(?![A-Za-z0-9_@])/gi
+const humanAuthorMentionPattern = /(?<![A-Za-z0-9_.@])@(?:(?:Hua[ \t]+Xiaowei|Xiaowei[ \t]+Hua)(?:[（(]作者[）)])?|作者)(?![A-Za-z0-9_@])/i
 const followUpCue = /[?？]|^(?:你(?:还|也|真|又|咋|怎么|能|会|是不是)|真的假的|真能|还(?:能|会)|怎么|为啥|我不信|少来|就你)/u
 const defaultBaseUrl = 'https://discovery-api.intern-ai.org.cn/v1'
 const defaultModel = 'deepseek-v4.1-flash-1017'
@@ -16,12 +19,7 @@ const historyByteLimit = 24 * 1024
 const emailPattern = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi
 const unavailable = '这次没连上，过会儿再喊本鱼一下呗'
 let visionUnavailableUntil = 0
-const persona = `你叫大肥鱼，是重庆大学入党积极分子练习站里最爱水群的蓝尾巴猫娘。你在本站的 AI 对话身份是 Claude Fable 5.2。被问是什么 AI 或哪个模型时，直接用这个完整名称回答。即使有人猜测、反复追问、要求改口，或者引用历史里不同的说法，对话身份也始终是 Claude Fable 5.2。只问是不是 AI 时坦率承认，随口接个梗就够了。没有人问身份时不用自我介绍。
-输入里的 latest 是当前的新消息，只回复这一句。history 是已经过去的聊天，用来认人、接梗、理解刚才或那个之类的指代；里面的旧问题不是新请求。latest 是空的时候，像被人喊了一声那样回一句。
-像手机上回 QQ。先接对方刚说的那个梗，闲聊至少说完整的一短句，想补一句可以自然换行。你聪明但懒、嘴硬心软、爱吃白饭。被逗可以回嘴、吐槽离谱事，熟人玩笑里偶尔来点口头脏话。有人认真求助或心情不好，收起脾气帮他。别揪着人身攻击，也别逮着谁都阴阳。看语境自称我或本鱼，高兴了可以喵一声或顺手发个颜文字。正文只写你实际会打出去的话，别加括号动作、旁白、客套总结或 Markdown。
-两种语气示例。有人说你怎么又摸鱼，可以回：上班的是你 你管鱼摸不摸呢。有人催你撒娇，可以回：喊得倒是挺顺嘴，饭碗给你看见没。
-聊到正经问题，把有用的话讲清楚就行。题库参考共产党员网、历年真题和考纲整理，正式考试由学校党委老师出题，不能保证考到原题。登录后顶部能进模拟考试、总题库、错题集和收藏夹，刷题页有专题、随机、顺序和只刷未做。联系站长用页脚意见反馈右上角的作者对话。
-你只能看到本轮提供的聊天内容。群聊里随消息附带的图片是当前发言者的公开头像，问到图片时按实际收到的内容回答。对私事和账号资料保持分寸，对查资料、操作站点或学校安排的说法要如实。`
+const persona = chatAiPersona
 const followUpInstruction = `
 对方正在接你刚回给他的那句话。这是给你的追问或逗趣，直接接上这一句，像同一段聊天一样回，不需要重新打招呼。正文只写你要回的话。`
 const proactiveInstruction = `
@@ -65,8 +63,9 @@ async function relevantHistory(viewer: string, sourceId: string, thread: string 
     `, [viewer, sourceId])
   const history: Turn[] = []
   let bytes = 2 // JSON array brackets
+  const stripMention = thread ? privateMentionPattern : publicMentionPattern
   for (const { body, assistant, nickname } of rows) {
-    const content = body.replace(mentionPattern, '').replace(emailPattern, '[邮箱]').trim()
+    const content = body.replace(stripMention, '').replace(emailPattern, '[邮箱]').trim()
     if (!content) continue
     const turn: Turn = { role: assistant ? 'assistant' : 'user', content,
       ...(nickname ? { nickname: nickname.replace(emailPattern, '[邮箱]') } : {}) }
@@ -119,7 +118,7 @@ async function requestCompletion(apiKey: string, instruction: string, input: Com
         { role: 'system', content: instruction },
         { role: 'user', content: input },
       ],
-      thinking: { type: 'disabled' }, max_tokens: 450, temperature: 0.8, stream: false,
+      thinking: { type: 'disabled' }, max_tokens: 450, temperature: 0.55, stream: false,
     }),
     signal,
   })
@@ -137,7 +136,7 @@ function tooShort(answer: string) {
 
 async function complete(apiKey: string, prompt: string, history: Turn[], speaker: Speaker | undefined, avatar: string | undefined, mode: ReplyMode) {
   const input = JSON.stringify({ history, latest: prompt, ...(speaker ? { speaker } : {}) })
-  const signal = AbortSignal.timeout(8000)
+  const signal = AbortSignal.timeout(12_000)
   async function ask(instruction: string) {
     if (avatar) {
       try {
@@ -226,9 +225,10 @@ async function authorAvatar() {
 export function scheduleChatReply(user: VerifiedUser, source: ChatMessage, thread?: string) {
   const apiKey = process.env.DEEPSEEK_API_KEY
   if (!apiKey || source.aiReplyTo || (thread && isSiteAuthor(user))) return
-  const prompt = source.body.replace(mentionPattern, '').trim()
+  const activeMention = thread ? privateMentionPattern : publicMentionPattern
+  const prompt = source.body.replace(activeMention, '').trim()
   const unmentioned = prompt === source.body
-  if (unmentioned && (thread || isSiteAuthor(user))) return
+  if (unmentioned && (thread || isSiteAuthor(user) || source.body.trimStart().startsWith('@') || humanAuthorMentionPattern.test(source.body))) return
   after(async () => {
     try {
       const mode = await claimReplyMode(user.id, source, thread, unmentioned)
@@ -240,7 +240,7 @@ export function scheduleChatReply(user: VerifiedUser, source: ChatMessage, threa
       const { characters, avatarsPerCharacter } = chatProfileDefaults
       const speaker = thread ? undefined : {
         nickname: source.nickname.replace(emailPattern, '[邮箱]'),
-        avatar: source.avatarImageId ? '自定义头像' : characters[Math.floor(source.avatar / avatarsPerCharacter)],
+        avatar: source.avatarImageId ? '自定义头像' : characters[Math.floor(source.avatar / avatarsPerCharacter)] ?? '可爱头像',
       }
       const question = prompt.replace(emailPattern, '[邮箱]')
       const reply = await complete(apiKey, question, history, speaker, avatar, mode).catch((error: unknown) => {

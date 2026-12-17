@@ -29,8 +29,40 @@ export async function authRetryAfter(request: Request, path: AuthPost, email: st
   )
 }
 
-export function feedbackRetryAfter(userId: string) {
-  return consumeLimits([`feedback:account:${userId}`, "feedback:all"], [4, 60])
+const fallbackBuckets = new Map<string, { hits: number; expiresAt: number }>()
+
+function consumeMemoryLimits(buckets: string[], quotas: number[]) {
+  const now = Date.now()
+  if (fallbackBuckets.size > 1000) {
+    for (const [key, entry] of fallbackBuckets) {
+      if (entry.expiresAt <= now) fallbackBuckets.delete(key)
+    }
+  }
+  let retryAfter = 0
+  for (let index = 0; index < buckets.length; index++) {
+    const key = buckets[index]
+    const maxHits = quotas[index]
+    const current = fallbackBuckets.get(key)
+    const next = !current || current.expiresAt <= now
+      ? { hits: 1, expiresAt: now + windowSeconds * 1000 }
+      : { hits: Math.min(current.hits, 10_000) + 1, expiresAt: current.expiresAt }
+    fallbackBuckets.set(key, next)
+    if (next.hits > maxHits) {
+      retryAfter = Math.max(retryAfter, Math.ceil((next.expiresAt - now) / 1000))
+    }
+  }
+  return retryAfter
+}
+
+export async function feedbackRetryAfter(userId: string) {
+  const buckets = [`feedback:account:${userId}`, "feedback:all"]
+  const quotas = [4, 60]
+  try {
+    return await consumeLimits(buckets, quotas)
+  } catch (error) {
+    console.warn({ operation: "feedback-rate-limit-fallback", error: error instanceof Error ? error.name : "Error" })
+    return consumeMemoryLimits(buckets, quotas)
+  }
 }
 
 async function consumeLimits(buckets: string[], quotas: number[]) {

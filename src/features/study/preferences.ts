@@ -152,10 +152,10 @@ export function useAccountStudyScroll(pathname: string, preferences: ReturnType<
     let restoring = true
     let debounce: ReturnType<typeof setTimeout> | undefined
     let last = target
-    const observer = new ResizeObserver(() => restore())
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => restore()) : null
     const finish = () => {
       restoring = false
-      observer.disconnect()
+      observer?.disconnect()
     }
     function restore() {
       if (!restoring || document.documentElement.scrollHeight - innerHeight < target) return
@@ -174,7 +174,7 @@ export function useAccountStudyScroll(pathname: string, preferences: ReturnType<
       }, 180)
     }
     const timeout = setTimeout(finish, 2000)
-    observer.observe(document.body)
+    observer?.observe(document.body)
     restore()
     window.addEventListener('scroll', persistPosition, { passive: true })
     window.addEventListener('wheel', finish, { passive: true })
@@ -185,7 +185,7 @@ export function useAccountStudyScroll(pathname: string, preferences: ReturnType<
         clearTimeout(debounce)
         save({ [name]: last })
       }
-      observer.disconnect()
+      observer?.disconnect()
       window.removeEventListener('scroll', persistPosition)
       window.removeEventListener('wheel', finish)
       window.removeEventListener('touchmove', finish)

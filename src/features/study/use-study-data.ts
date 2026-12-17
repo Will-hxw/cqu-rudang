@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { bankReleaseEvent, cachedPublic, readPublic, requestJson, StudyRequestError } from './api'
 
 type DataState<T> = { key: string; path: string | null; data: T | null; error: string | null }
@@ -76,13 +76,14 @@ export function useStudyData<T>(path: string | null, revision = 0, {
     return () => { active = false }
   }, [bootstrap, key, path, load, freshLoad])
 
+  const triggerRetry = useCallback(() => setRetry((current) => ({ ...current, count: current.count + 1 })), [])
   const current = state.key === key
   const snapshot = !current && path && !freshLoad ? peek?.(path) ?? (path.startsWith('/api/public/') ? cachedPublic<T>(path) : undefined) : undefined
   return {
     data: current ? state.data : snapshot ?? (keepPreviousData && path === state.path ? state.data : null),
     error: current ? state.error : null,
     loading: Boolean(path && !current && snapshot === undefined),
-    retry: () => setRetry((current) => ({ ...current, count: current.count + 1 })),
+    retry: triggerRetry,
     reload: (load: (path: string) => Promise<T>) => {
       if (path) setRetry((current) => ({ count: current.count + 1, override: { path, load } }))
     },

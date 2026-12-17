@@ -7,7 +7,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { createContext, Fragment, type MouseEvent, type ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { siteConfig } from '@/config/site'
 import { messages } from '@/config/messages'
-import { ChatBubbleIcon, ChevronDownIcon, MailboxIcon, MoonIcon, OverviewIcon, SponsorIcon, SunIcon, UserIcon } from '@/components/icons'
+import { ChatBubbleIcon, ChevronDownIcon, MailboxIcon, MoonIcon, OverviewIcon, SponsorIcon, SunIcon, TrophyIcon, UserIcon } from '@/components/icons'
 import { ActionLink, BottomDrawer, Button, StatTile, UnreadDot } from '@/components/ui'
 import { warmSharedChat } from '../chat/shared-chat-cache'
 import { authorChatHash, unreadDescriptionId } from '../chat/types'
@@ -27,6 +27,10 @@ const loadAuthorChat = () => import('../chat/author-chat-page')
 const AuthorChatPage = dynamic(loadAuthorChat, {
   loading: () => <p className="py-12 text-center text-sm text-ink-secondary" role="status">{messages.shell.openingAuthorChat}</p>,
 })
+const loadLeaderboard = () => import('./leaderboard-page')
+const LeaderboardPage = dynamic(loadLeaderboard, {
+  loading: () => <p className="py-12 text-center text-sm text-ink-secondary" role="status">{messages.shell.openingLeaderboard}</p>,
+})
 
 function warmImage(src: string) {
   if (!navigator.onLine) return
@@ -37,6 +41,7 @@ function warmImage(src: string) {
 function warmChat(userId: string) {
   if (!navigator.onLine) return
   warmImage(siteConfig.assets.aiAvatar)
+  warmImage(siteConfig.assets.authorAvatar)
   void loadChatPage().catch(() => {})
   void warmSharedChat(userId).catch(() => {})
 }
@@ -119,9 +124,17 @@ function useTheme(theme: unknown, save: (edits: Record<string, unknown>) => void
       setResolvedTheme(next)
     }
     applyPreference()
-    preference.addEventListener('change', applyPreference)
+    if (typeof preference.addEventListener === 'function') {
+      preference.addEventListener('change', applyPreference)
+    } else if (typeof preference.addListener === 'function') {
+      preference.addListener(applyPreference)
+    }
     return () => {
-      preference.removeEventListener('change', applyPreference)
+      if (typeof preference.removeEventListener === 'function') {
+        preference.removeEventListener('change', applyPreference)
+      } else if (typeof preference.removeListener === 'function') {
+        preference.removeListener(applyPreference)
+      }
       delete document.documentElement.dataset.theme
     }
   }, [theme])
@@ -163,6 +176,19 @@ function useStudySession(userId: string, initialPreferences: Promise<StudyPrefer
   }, [initialPreferences])
   const preferences = useAccountStudyPreferences(userId, stats.data?.preferences ?? bootstrapPreferences, stats.loading)
   const topics = useStudyData<{ topics: Topic[] }>(siteConfig.api.topics)
+  const retryTopics = topics.retry
+  useEffect(() => {
+    if (!topics.error) return
+    const recover = () => {
+      if (navigator.onLine) retryTopics()
+    }
+    window.addEventListener('online', recover)
+    window.addEventListener('focus', recover)
+    return () => {
+      window.removeEventListener('online', recover)
+      window.removeEventListener('focus', recover)
+    }
+  }, [retryTopics, topics.error])
   const attempts = useAttemptQueue(userId, refreshMe)
 
   const readQuestionStates = useCallback((path: string) => {
@@ -293,6 +319,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
     if (typeof window === 'undefined') return null
     const current = window.location.hash
     const matched = current === siteConfig.hashes.chat
+      || current === siteConfig.hashes.leaderboard
       || current === siteConfig.hashes.feedback
       || current === siteConfig.hashes.sponsor
       || current === siteConfig.hashes.authorChat
@@ -300,14 +327,15 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
     return matched ? window.location.pathname : null
   })
   const sponsorOpen = hash === siteConfig.hashes.sponsor
+  const leaderboardOpen = hash === siteConfig.hashes.leaderboard
   const feedbackOpen = hash === siteConfig.hashes.feedback
   const chatOpen = hash === siteConfig.hashes.chat
   const authorChatOpen = hash === authorChatHash || hash.startsWith(authorChatHash + '/')
   const [authorChatRequested, setAuthorChatRequested] = useState(false)
   const threadId = hash.startsWith(authorChatHash + '/') ? hash.slice(authorChatHash.length + 1) : undefined
-  const footerPageOpen = sponsorOpen || feedbackOpen || chatOpen || authorChatOpen
+  const footerPageOpen = sponsorOpen || leaderboardOpen || feedbackOpen || chatOpen || authorChatOpen
   const chatPageOpen = chatOpen || authorChatOpen
-  const viewportPageOpen = chatPageOpen || feedbackOpen
+  const viewportPageOpen = chatPageOpen || feedbackOpen || leaderboardOpen
   const viewportShell = useRef<HTMLDivElement>(null)
   const { unread, sharedUnread, updateUnread, updateSharedUnread } = useChatUnread(userId, feedbackOpen || authorChatOpen, chatOpen)
   const session = useStudySession(userId, initialPreferences, initialStats)
@@ -478,6 +506,17 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
 
             <div className="pointer-events-auto flex items-center justify-end gap-1 shrink-0 lg:gap-2">
               <a
+                className="icon-btn relative no-underline hidden sm:flex"
+                href={siteConfig.hashes.leaderboard}
+                aria-label={messages.shell.openLeaderboardAria}
+                title={messages.shell.leaderboardLink}
+                onClick={(event) => openFooterPage(event)}
+                onPointerEnter={() => { void loadLeaderboard().catch(() => {}) }}
+                onFocus={() => { void loadLeaderboard().catch(() => {}) }}
+              >
+                <TrophyIcon />
+              </a>
+              <a
                 className="icon-btn relative no-underline"
                 href={siteConfig.hashes.chat}
                 aria-label={messages.shell.openChatAria}
@@ -524,22 +563,35 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
         {/* Main canvas */}
         <main className={`max-w-shell w-full mx-auto px-5 lg:px-7 flex-1 ${viewportPageOpen ? 'study-panel-main' : 'pt-4 lg:pt-7 pb-6 lg:pb-12'}`}>
           {pathname === siteConfig.routes.practice && !footerPageOpen && (
-            <button
-              type="button"
-              className="btn-surface min-w-0 max-w-full mb-4 px-3 py-2 rounded-control inline-flex items-center gap-2 text-left lg:hidden"
-              aria-label={messages.shell.openSettingsAria}
-              aria-haspopup="dialog"
-              onClick={(event) => {
-                event.currentTarget.focus({ preventScroll: true })
-                setMobileSettingsOpen(true)
-              }}
-            >
-              <span className="min-w-0 flex flex-col">
-                <span className="text-xs font-medium text-ink-secondary">{mobileSubtitle}</span>
-                <span className="mt-0.5 text-sm font-semibold truncate text-ink-primary">{mobileTitle}</span>
-              </span>
-              <ChevronDownIcon />
-            </button>
+            <div className="mb-4 flex items-center justify-between gap-2 lg:hidden">
+              <button
+                type="button"
+                className="btn-surface min-w-0 max-w-full px-3 py-2 rounded-control inline-flex items-center gap-2 text-left"
+                aria-label={messages.shell.openSettingsAria}
+                aria-haspopup="dialog"
+                onClick={(event) => {
+                  event.currentTarget.focus({ preventScroll: true })
+                  if (session.topics.error) session.topics.retry()
+                  setMobileSettingsOpen(true)
+                }}
+              >
+                <span className="min-w-0 flex flex-col">
+                  <span className="text-xs font-medium text-ink-secondary">{mobileSubtitle}</span>
+                  <span className="mt-0.5 text-sm font-semibold truncate text-ink-primary">{mobileTitle}</span>
+                </span>
+                <ChevronDownIcon />
+              </button>
+              <a
+                href={siteConfig.hashes.leaderboard}
+                aria-label={messages.shell.openLeaderboardAria}
+                onClick={(event) => openFooterPage(event)}
+                onPointerDown={() => { void loadLeaderboard().catch(() => {}) }}
+                className="btn-surface h-11 px-3.5 rounded-control inline-flex items-center gap-1.5 text-meta font-medium text-ink-primary no-underline shrink-0"
+              >
+                <TrophyIcon />
+                <span>{messages.shell.leaderboardLink}</span>
+              </a>
+            </div>
           )}
           {preferences.syncFailed && !footerPageOpen && (
             <div className="mb-4 px-4 py-3 rounded-control bg-wrong-fill text-wrong-ink text-control flex items-center justify-between gap-3" role="status">
@@ -551,6 +603,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
           )}
           <div key={pathname} hidden={footerPageOpen} inert={footerPageOpen}>{children}</div>
           {chatOpen && <PublicChat backHref={pathname} userId={userId} onBack={closeFooterPage} onRead={updateSharedUnread} />}
+          {leaderboardOpen && <LeaderboardPage userId={userId} pathname={pathname} active={leaderboardOpen} onBack={closeFooterPage} />}
           {(feedbackOpen || authorChatOpen) && (
             <div hidden={!feedbackOpen} className={feedbackOpen ? 'flex flex-1 min-h-0 flex-col overflow-hidden' : undefined}>
               <FeedbackPage
@@ -702,6 +755,9 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
             <StatTile label={messages.common.favoriteStat} value={statValues?.favorites ?? '—'} />
           </div>
           <div className="flex flex-wrap gap-2">
+            <ActionLink variant="surface" size="md" className="h-10 text-control" href={siteConfig.hashes.leaderboard} onClick={(event) => openFooterPage(event)}>
+              <TrophyIcon />{messages.shell.leaderboardLink}
+            </ActionLink>
             <ActionLink variant="surface" size="md" className="h-10 text-control" href={siteConfig.hashes.chat} onClick={(event) => openFooterPage(event)}>
               <ChatBubbleIcon />{messages.shell.chatLink}{sharedUnread && <UnreadDot />}
             </ActionLink>

@@ -2,6 +2,7 @@ import { isSiteAuthor, requireStudyAccount } from '@/features/auth/server'
 import { chatMessages, chatPollUpdates, chatRoom, postChatMessage, saveChatNickname } from '@/server/chat'
 import { scheduleChatReply } from '@/server/chat-ai'
 import { HttpError, parseBody, route } from '@/server/http'
+import { updateLeaderboardCachedIdentity } from '@/server/leaderboard'
 
 export const GET = route(async (request: Request) => {
   const user = await requireStudyAccount(request)
@@ -22,5 +23,7 @@ export const PUT = route(async (request: Request) => {
   const user = await requireStudyAccount(request, true)
   if (isSiteAuthor(user)) throw new HttpError(403, '作者昵称由站点统一设置。')
   const body = await parseBody(request, 1024)
-  return { profile: await saveChatNickname(user.id, body.nickname) }
+  const profile = await saveChatNickname(user.id, body.nickname)
+  updateLeaderboardCachedIdentity(user.id, { nickname: profile.nickname, nicknameRevision: profile.nicknameRevision })
+  return { profile }
 })
