@@ -7,10 +7,12 @@ import { verifyOtpEvent } from '../../src/features/auth/neon-webhook.ts'
 import { otpTemplate } from '../../src/features/auth/otp-template.ts'
 import { isAuthPost, parseAuthPost } from '../../src/features/auth/request.ts'
 import {
+  cacheVerifiedSession,
   clearMemorySessionCacheForTests,
   evictMemorySession,
   fetchUpstreamSession,
   resolveCachedSession,
+  sessionRecordFromAuthPayload,
   signVerifiedSessionCookie,
 } from '../../src/features/auth/session-cache.ts'
 
@@ -319,4 +321,41 @@ test('上游会话查询在冷启动 502 后自动重试、保留续期 Set-Cook
   const unauthorized = await fetchUpstreamSession('https://auth.example.test', '__Secure-neon-auth.session_token=bad', 0)
   assert.equal(calls, 1)
   assert.equal(unauthorized.record, null)
+})
+
+test('登录响应本地直接构造已验证会话并写入内存缓存，跳过二次跨网查会话', async () => {
+  clearMemorySessionCacheForTests()
+  const secret = 'test-auth-cookie-secret-at-least-32-characters-long'
+  const record = sessionRecordFromAuthPayload(
+    {
+      token: 'tok-fast',
+      user: { id: 'user-fast', email: 'fast@example.test', name: 'Fast', emailVerified: true },
+    },
+    { value: 'tok-fast.hmac-sig', maxAge: 3600 },
+  )
+  assert.ok(record)
+  cacheVerifiedSession(secret, 'tok-fast.hmac-sig', record)
+  let upstreamCalls = 0
+  const resolved = await resolveCachedSession({
+    sessionToken: 'tok-fast.hmac-sig',
+    secret,
+    loadUpstream: async () => { upstreamCalls += 1; return null },
+  })
+  assert.deepEqual(resolved, { id: 'user-fast', email: 'fast@example.test', name: 'Fast' })
+  assert.equal(upstreamCalls, 0)
+
+  // Unverified user, mismatched token, or missing expiry must not mint locally.
+  assert.equal(sessionRecordFromAuthPayload(
+    { token: 'tok-fast', user: { id: 'u', email: 'u@example.test', emailVerified: false } },
+    { value: 'tok-fast.hmac-sig', maxAge: 3600 },
+  ), null)
+  assert.equal(sessionRecordFromAuthPayload(
+    { token: 'tok-other', user: { id: 'u', email: 'u@example.test', emailVerified: true } },
+    { value: 'tok-fast.hmac-sig', maxAge: 3600 },
+  ), null)
+  assert.equal(sessionRecordFromAuthPayload(
+    { token: 'tok-fast', user: { id: 'u', email: 'u@example.test', emailVerified: true } },
+    { value: 'tok-fast.hmac-sig' },
+  ), null)
+  clearMemorySessionCacheForTests()
 })

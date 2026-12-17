@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic'
 import Link, { useLinkStatus } from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createContext, Fragment, type MouseEvent, type ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { createUuid } from '@/browser-compat'
 import { siteConfig } from '@/config/site'
 import { messages } from '@/config/messages'
 import { ChatBubbleIcon, ChevronDownIcon, MailboxIcon, MoonIcon, OverviewIcon, SponsorIcon, SunIcon, TrophyIcon, UserIcon } from '@/components/icons'
@@ -19,6 +20,18 @@ import { libraryPath, readLibraryView, type StudyPreferences, useAccountStudyPre
 import { useAttemptQueue } from './use-attempt-queue'
 import { createPersonalStudyReads, useStudyData } from './use-study-data'
 
+const loadPracticeModule = () => import('./practice')
+const loadExamModule = () => import('./exam')
+const loadLibraryModule = () => import('./library')
+const PracticeModule = dynamic(() => loadPracticeModule().then(({ Practice }) => Practice), {
+  loading: () => <p className="py-12 text-center text-sm text-ink-muted" role="status">{messages.common.loading}</p>,
+})
+const ExamModule = dynamic(() => loadExamModule().then(({ Exam }) => Exam), {
+  loading: () => <p className="py-12 text-center text-sm text-ink-muted" role="status">{messages.common.loading}</p>,
+})
+const LibraryModule = dynamic(() => loadLibraryModule().then(({ Library }) => Library), {
+  loading: () => <p className="py-12 text-center text-sm text-ink-muted" role="status">{messages.common.loading}</p>,
+})
 const loadChatPage = () => import('../chat/chat-page')
 const PublicChat = dynamic(() => loadChatPage().then(({ PublicChat }) => PublicChat), {
   loading: () => <p className="py-12 text-center text-sm text-ink-secondary" role="status">{messages.shell.openingChat}</p>,
@@ -63,9 +76,24 @@ function StudyNavigationStatus() {
   )
 }
 
+const pathChangeEvent = 'cqu-study-path-change'
+
+function subscribePath(change: () => void) {
+  window.addEventListener(pathChangeEvent, change)
+  window.addEventListener('popstate', change)
+  return () => {
+    window.removeEventListener(pathChangeEvent, change)
+    window.removeEventListener('popstate', change)
+  }
+}
+
 function subscribeHash(change: () => void) {
   window.addEventListener('hashchange', change)
-  return () => window.removeEventListener('hashchange', change)
+  window.addEventListener('popstate', change)
+  return () => {
+    window.removeEventListener('hashchange', change)
+    window.removeEventListener('popstate', change)
+  }
 }
 
 function currentHash() {
@@ -312,20 +340,17 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
   initialStats: Promise<StudyStats | null>
   brandSlot: ReactNode; sponsorSlot: ReactNode; children: ReactNode
 }) {
-  const pathname = usePathname()
+  const routerPathname = usePathname()
   const router = useRouter()
+  const [initialServerPath] = useState(routerPathname)
+  const pathname = useSyncExternalStore(
+    subscribePath,
+    () => window.location.pathname,
+    () => routerPathname,
+  )
+  const [clientNavigated, setClientNavigated] = useState(false)
+  const [fallbackSeed] = useState(() => createUuid())
   const hash = useSyncExternalStore(subscribeHash, currentHash, emptyHash)
-  const [initialFooterPath] = useState(() => {
-    if (typeof window === 'undefined') return null
-    const current = window.location.hash
-    const matched = current === siteConfig.hashes.chat
-      || current === siteConfig.hashes.leaderboard
-      || current === siteConfig.hashes.feedback
-      || current === siteConfig.hashes.sponsor
-      || current === siteConfig.hashes.authorChat
-      || current.startsWith(`${siteConfig.hashes.authorChat}/`)
-    return matched ? window.location.pathname : null
-  })
   const sponsorOpen = hash === siteConfig.hashes.sponsor
   const leaderboardOpen = hash === siteConfig.hashes.leaderboard
   const feedbackOpen = hash === siteConfig.hashes.feedback
@@ -349,6 +374,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
   const favoriteLibrary = libraryPath('favorite', readLibraryView(preferences.values['library:favorite']))
   const firstTopic = session.topics.data?.topics.find(({ count }) => count > 0)?.id
   const warmedLibrary = useRef<string | undefined>(undefined)
+  const warmedShell = useRef(false)
   const navRef = useRef<HTMLElement>(null)
   const navLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
   const [navIndicator, setNavIndicator] = useState({ left: 0, width: 0, visible: false })
@@ -411,13 +437,37 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
     return () => clearTimeout(timer)
   }, [firstTopic, footerPageOpen, pathname, preferences.ready, publicLibrary])
 
+  useEffect(() => {
+    if (warmedShell.current || !navigator.onLine) return
+    const timer = setTimeout(() => {
+      if (warmedShell.current || !navigator.onLine || document.hidden) return
+      warmedShell.current = true
+      void loadPracticeModule().catch(() => {})
+      void loadExamModule().catch(() => {})
+      void loadLibraryModule().catch(() => {})
+      if (pathname !== siteConfig.routes.exam) {
+        void personalReads.load(siteConfig.api.exams).catch(() => {})
+      }
+      router.prefetch(siteConfig.routes.account)
+    }, 450)
+    return () => clearTimeout(timer)
+  }, [pathname, personalReads, router])
+
   function warmRoute(href: string) {
     if (pathname === href || !navigator.onLine) return
-    if (href === siteConfig.routes.questions) void (publicLibrary.startsWith(siteConfig.api.mePrefix) ? personalReads.load(publicLibrary) : readPublic(publicLibrary)).catch(() => {})
+    if (href === siteConfig.routes.practice) void loadPracticeModule().catch(() => {})
+    if (href === siteConfig.routes.exam) {
+      void loadExamModule().catch(() => {})
+      void personalReads.load(siteConfig.api.exams).catch(() => {})
+    }
+    if (href === siteConfig.routes.questions) {
+      void loadLibraryModule().catch(() => {})
+      void (publicLibrary.startsWith(siteConfig.api.mePrefix) ? personalReads.load(publicLibrary) : readPublic(publicLibrary)).catch(() => {})
+    }
     if (href === siteConfig.routes.wrong || href === siteConfig.routes.favorites) {
+      void loadLibraryModule().catch(() => {})
       void personalReads.load(href === siteConfig.routes.wrong ? wrongLibrary : favoriteLibrary).catch(() => {})
     }
-    router.prefetch(href)
   }
 
   function navigateFromExam(event: { preventDefault: () => void }) {
@@ -426,13 +476,22 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
     return false
   }
 
-  function navigateToModule(href: string, event: { preventDefault: () => void }) {
+  function navigateToModule(href: string, event: MouseEvent<HTMLAnchorElement>) {
+    if (!isFooterLinkClick(event)) return
     if (footerPageOpen && href === pathname) {
       closeFooterPage(event)
-    } else if ((href === siteConfig.routes.exam || navigateFromExam(event)) && href === initialFooterPath) {
-      event.preventDefault()
-      if (href !== pathname) window.location.assign(href)
+      return
     }
+    if (href !== siteConfig.routes.exam && !navigateFromExam(event)) return
+    event.preventDefault()
+    setOverviewOpen(false)
+    setMobileSettingsOpen(false)
+    if (href === pathname && !footerPageOpen) return
+    const hadHash = Boolean(window.location.hash)
+    if (href !== pathname) setClientNavigated(true)
+    history.pushState({ studyClientNav: true }, '', href)
+    window.dispatchEvent(new Event(pathChangeEvent))
+    if (hadHash) window.dispatchEvent(new HashChangeEvent('hashchange'))
   }
 
   function openFooterPage(event: MouseEvent<HTMLAnchorElement>, nested = false) {
@@ -484,40 +543,38 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
               {siteConfig.nav.map(({ href, label }) => {
                 const active = !footerPageOpen && pathname === href
                 return (
-                  <Link
+                  <a
                     key={href}
                     ref={(el) => { navLinkRefs.current[href] = el }}
                     href={href}
-                    scroll={false}
                     aria-current={active ? 'page' : undefined}
                     className={`tactile relative z-10 min-w-0 flex-1 whitespace-nowrap h-9 px-1 rounded-micro lg:flex-none lg:px-4 flex items-center justify-center text-control no-underline ${active ? 'text-ink-primary font-semibold' : 'text-ink-secondary font-medium hover:text-ink-primary'}`}
-                    prefetch={false}
                     onPointerEnter={(event) => { if (event.pointerType === 'mouse') warmRoute(href) }}
                     onPointerDown={(event) => { if (event.pointerType !== 'mouse') warmRoute(href) }}
                     onFocus={() => warmRoute(href)}
-                    onNavigate={(event) => navigateToModule(href, event)}
+                    onClick={(event) => navigateToModule(href, event)}
                   >
                     {label}
-                    <StudyNavigationStatus />
-                  </Link>
+                  </a>
                 )
               })}
             </nav>
 
             <div className="pointer-events-auto flex items-center justify-end gap-1 shrink-0 lg:gap-2">
               <a
-                className="icon-btn relative no-underline hidden sm:flex"
+                className="icon-btn w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 relative no-underline"
                 href={siteConfig.hashes.leaderboard}
                 aria-label={messages.shell.openLeaderboardAria}
                 title={messages.shell.leaderboardLink}
                 onClick={(event) => openFooterPage(event)}
                 onPointerEnter={() => { void loadLeaderboard().catch(() => {}) }}
+                onPointerDown={() => { void loadLeaderboard().catch(() => {}) }}
                 onFocus={() => { void loadLeaderboard().catch(() => {}) }}
               >
                 <TrophyIcon />
               </a>
               <a
-                className="icon-btn relative no-underline"
+                className="icon-btn w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 relative no-underline"
                 href={siteConfig.hashes.chat}
                 aria-label={messages.shell.openChatAria}
                 aria-describedby={sharedUnread ? unreadDescriptionId : undefined}
@@ -527,14 +584,14 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
                 onFocus={() => warmChat(userId)}
               >
                 <ChatBubbleIcon />
-                {sharedUnread && <UnreadDot className="absolute top-2 right-2" />}
+                {sharedUnread && <UnreadDot className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2" />}
               </a>
-              <Button variant="icon" onClick={toggleTheme} aria-label={messages.shell.toggleThemeAria}>
+              <Button variant="icon" className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5" onClick={toggleTheme} aria-label={messages.shell.toggleThemeAria}>
                 <span key={resolvedTheme} className="inline-flex animate-icon-swap">{themeIcon}</span>
               </Button>
               <Button
                 variant="icon"
-                className="relative lg:hidden"
+                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 relative lg:hidden"
                 aria-label={messages.shell.openOverviewAria}
                 aria-haspopup="dialog"
                 onClick={(event) => {
@@ -543,15 +600,16 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
                 }}
               >
                 <OverviewIcon />
-                {(unread || sharedUnread) && <UnreadDot className="absolute top-2 right-2" />}
+                {(unread || sharedUnread) && <UnreadDot className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2" />}
               </Button>
               <Link
-                className="icon-btn relative no-underline"
+                className="icon-btn w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 relative no-underline"
                 href={siteConfig.routes.account}
                 aria-label={messages.common.accountLabel}
                 onNavigate={navigateFromExam}
-                onPointerEnter={() => warmImage(siteConfig.assets.wordmark)}
-                onFocus={() => warmImage(siteConfig.assets.wordmark)}
+                onPointerEnter={() => { warmImage(siteConfig.assets.wordmark); router.prefetch(siteConfig.routes.account) }}
+                onPointerDown={() => { warmImage(siteConfig.assets.wordmark); router.prefetch(siteConfig.routes.account) }}
+                onFocus={() => { warmImage(siteConfig.assets.wordmark); router.prefetch(siteConfig.routes.account) }}
               >
                 <UserIcon />
                 <StudyNavigationStatus />
@@ -563,7 +621,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
         {/* Main canvas */}
         <main className={`max-w-shell w-full mx-auto px-5 lg:px-7 flex-1 ${viewportPageOpen ? 'study-panel-main' : 'pt-4 lg:pt-7 pb-6 lg:pb-12'}`}>
           {pathname === siteConfig.routes.practice && !footerPageOpen && (
-            <div className="mb-4 flex items-center justify-between gap-2 lg:hidden">
+            <div className="mb-4 flex items-center lg:hidden">
               <button
                 type="button"
                 className="btn-surface min-w-0 max-w-full px-3 py-2 rounded-control inline-flex items-center gap-2 text-left"
@@ -581,16 +639,6 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
                 </span>
                 <ChevronDownIcon />
               </button>
-              <a
-                href={siteConfig.hashes.leaderboard}
-                aria-label={messages.shell.openLeaderboardAria}
-                onClick={(event) => openFooterPage(event)}
-                onPointerDown={() => { void loadLeaderboard().catch(() => {}) }}
-                className="btn-surface h-11 px-3.5 rounded-control inline-flex items-center gap-1.5 text-meta font-medium text-ink-primary no-underline shrink-0"
-              >
-                <TrophyIcon />
-                <span>{messages.shell.leaderboardLink}</span>
-              </a>
             </div>
           )}
           {preferences.syncFailed && !footerPageOpen && (
@@ -601,7 +649,15 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
               </Button>
             </div>
           )}
-          <div key={pathname} hidden={footerPageOpen} inert={footerPageOpen}>{children}</div>
+          <div key={pathname} hidden={footerPageOpen} inert={footerPageOpen}>
+            {!clientNavigated && pathname === initialServerPath ? children
+              : pathname === siteConfig.routes.practice ? <PracticeModule initialSeed={fallbackSeed} />
+              : pathname === siteConfig.routes.exam ? <ExamModule />
+              : pathname === siteConfig.routes.questions ? <LibraryModule list="all" />
+              : pathname === siteConfig.routes.wrong ? <LibraryModule list="wrong" />
+              : pathname === siteConfig.routes.favorites ? <LibraryModule list="favorite" />
+              : children}
+          </div>
           {chatOpen && <PublicChat backHref={pathname} userId={userId} onBack={closeFooterPage} onRead={updateSharedUnread} />}
           {leaderboardOpen && <LeaderboardPage userId={userId} pathname={pathname} active={leaderboardOpen} onBack={closeFooterPage} />}
           {(feedbackOpen || authorChatOpen) && (

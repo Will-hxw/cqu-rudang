@@ -1,9 +1,10 @@
 /* global caches, self */
 
-const cacheName = 'eqb-public-1'
+const cacheName = 'eqb-public-2'
 const manifest = '/bank/manifest.json'
 const shard = /^\/bank\/pages\/[a-f0-9]{64}\.json$/
 const searchAsset = /^\/bank\/search\/[a-f0-9]{64}\.json$/
+const immutableAsset = /^\/(?:ui-images\/[^/]+\.[a-f0-9]{8,}\.webp|fonts\/[^/]+\.[a-f0-9]{8,}\.woff)$/
 const offline = '/offline.html'
 
 self.addEventListener('install', event => {
@@ -27,9 +28,22 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(request).catch(() => caches.match(offline)))
     return
   }
+  if (!url.search && immutableAsset.test(url.pathname)) {
+    event.respondWith(immutableContent(request))
+    return
+  }
   if (url.search || request.credentials !== 'omit' || (url.pathname !== manifest && !shard.test(url.pathname) && !searchAsset.test(url.pathname))) return
   event.respondWith(publicContent(request, url.pathname))
 })
+
+async function immutableContent(request) {
+  const cache = await caches.open(cacheName)
+  const saved = await cache.match(request)
+  if (saved) return saved
+  const response = await fetch(request)
+  if (response.ok) await cache.put(request, response.clone()).catch(() => {})
+  return response
+}
 
 async function publicContent(request, path) {
   const cache = await caches.open(cacheName)

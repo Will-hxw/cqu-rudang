@@ -10,10 +10,12 @@ import {
 import { cookies, headers } from "next/headers"
 import { HttpError, sameOrigin } from "@/server/http"
 import {
+  cacheVerifiedSession,
   evictMemorySession,
   fetchUpstreamSession,
   resolveCachedSession,
   SESSION_COOKIE_TTL_SECONDS,
+  sessionRecordFromAuthPayload,
   signVerifiedSessionCookie,
   type VerifiedSessionUser,
 } from "./session-cache"
@@ -24,6 +26,9 @@ export type VerifiedUser = VerifiedSessionUser
 
 export const privateCacheControl = "private, no-store"
 
+let cachedAuthKey: string | null = null
+let cachedAuthInstance: ReturnType<typeof createNeonAuth> | null = null
+
 export function getAuth() {
   const baseUrl = process.env.NEON_AUTH_BASE_URL
   const secret = process.env.NEON_AUTH_COOKIE_SECRET
@@ -32,11 +37,15 @@ export function getAuth() {
     return null
   }
 
-  return createNeonAuth({
+  const key = `${baseUrl}\0${secret}`
+  if (cachedAuthInstance && cachedAuthKey === key) return cachedAuthInstance
+  cachedAuthKey = key
+  cachedAuthInstance = createNeonAuth({
     baseUrl,
     cookies: { secret, sameSite: "strict", sessionDataTtl: SESSION_COOKIE_TTL_SECONDS },
     logLevel: "silent",
   })
+  return cachedAuthInstance
 }
 
 export function evictSessionCache(cookieHeader: string | null) {
@@ -59,6 +68,28 @@ function rawSessionTokenPair(cookieHeader: string | null, fallbackValue: string)
     }
   }
   return `${NEON_AUTH_SESSION_COOKIE_NAME}=${encodeURIComponent(fallbackValue)}`
+}
+
+export async function mintSessionDataSetCookieFromPayload(
+  payload: unknown,
+  cookie: { value: string; maxAge?: number; expires?: Date },
+): Promise<string | null> {
+  const secret = process.env.NEON_AUTH_COOKIE_SECRET
+  if (!secret || secret.length < 32) return null
+  const record = sessionRecordFromAuthPayload(payload, cookie)
+  if (!record) return null
+  cacheVerifiedSession(secret, cookie.value, record)
+  const signed = await signVerifiedSessionCookie(record, secret).catch(() => null)
+  if (!signed) return null
+  return serializeSetCookie({
+    name: NEON_AUTH_SESSION_DATA_COOKIE_NAME,
+    value: signed.value,
+    path: "/",
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict",
+    maxAge: signed.maxAge,
+  })
 }
 
 export async function mintSessionDataSetCookieHeader(tokenCookiePair: string): Promise<string | null> {

@@ -24,7 +24,7 @@ export function ExamResultItem({ exam, question, index, marked }: { exam: ExamDa
         {marked && <Badge tone="missed" size="status">{messages.exam.marked}</Badge>}
       </div>
 
-      <p className="font-serif m-0 text-item-stem font-semibold text-ink-primary">{question.stem}</p>
+      <p className="m-0 text-item-stem font-semibold text-ink-primary">{question.stem}</p>
 
       <div className="flex flex-col gap-1.5">
         {question.options.map((option, i) => {

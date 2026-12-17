@@ -76,6 +76,13 @@ export function AuthPanel({ destination }: { destination: StudyDestination }) {
     .filter(Boolean).join(" ") || undefined
 
   useEffect(() => {
+    void loadAuthClient().catch(() => {})
+    if (destination === siteConfig.routes.practice && typeof navigator !== "undefined" && navigator.onLine) {
+      warmPractice()
+    }
+  }, [destination])
+
+  useEffect(() => {
     if (remaining <= 0) return
     const timer = setTimeout(() => setNow(Date.now()), Math.min(1_000, resendAt - now))
     return () => clearTimeout(timer)

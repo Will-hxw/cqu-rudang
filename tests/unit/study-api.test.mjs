@@ -6,7 +6,7 @@ import { createUuid, findLastItem, hasOwnKey, lastItem, withTimeoutSignal } from
 import { requestJson } from '../../src/features/study/api.ts'
 import { feedbackMail } from '../../src/features/auth/feedback-template.ts'
 import { detectFeedbackImageType } from '../../src/features/study/feedback.ts'
-import { chatAiIdentityName, chatAiKnowledgeBase, chatAiPersona } from '../../src/server/chat-ai-knowledge.ts'
+import { chatAiIdentityName, chatAiKnowledgeBase, chatAiPersona, formatChatAiReply } from '../../src/server/chat-ai-knowledge.ts'
 import { initialUndonePosition, stepUndonePosition, supportsUndoneMode } from '../../src/features/study/practice-undone.ts'
 import { readLibraryView, validLibraryEdits } from '../../src/features/study/library-view.ts'
 import { addPracticeBookmark, findPracticeBookmark, practiceHistoryLimit, restorePracticeHistory } from '../../src/features/study/practice-history.ts'
@@ -241,17 +241,22 @@ test('feedback image magic bytes and multipart mail template validate images and
   assert.equal(mail.attachments[0].filename, 'feedback-1.jpg')
 })
 
-test('chat AI persona uses GPT 6.3 Astra max, grounds CQU exam types strictly, and includes playful sponsor token prompts', () => {
+test('chat AI persona uses GPT 6.3 Astra max, grounds CQU exam types strictly, enforces concise blank-line paragraphs, and includes playful sponsor token prompts', () => {
   assert.equal(chatAiIdentityName, 'GPT 6.3 Astra max')
   assert.match(chatAiPersona, /AI 对话身份是 GPT 6\.3 Astra max/)
   assert.doesNotMatch(chatAiPersona, /Claude Fable/)
   assert.doesNotMatch(chatAiPersona, /你是 DeepSeek AI/)
   assert.match(chatAiPersona, /友情赞助/)
   assert.match(chatAiPersona, /token/)
+  assert.match(chatAiPersona, /段与段之间严格空一行/)
+  assert.match(chatAiPersona, /15–40 字/)
   assert.match(chatAiKnowledgeBase, /正式考试题型只有单选题和多选题/)
   assert.match(chatAiKnowledgeBase, /1,027 道题/)
   assert.match(chatAiKnowledgeBase, /单选题 867 道、多选题 160 道/)
   assert.match(chatAiKnowledgeBase, /友情赞助/)
+  assert.equal(formatChatAiReply('第一段内容\n第二段内容\r\n\r\n\r\n第三段', 500), '第一段内容\n\n第二段内容\n\n第三段')
+  assert.equal(formatChatAiReply('  单段精炼回复  ', 500), '单段精炼回复')
+  assert.equal(formatChatAiReply('123456', 5), '1234…')
 })
 
 test('avatar magic-byte validation accepts WebP/JPEG/PNG and rejects non-images', () => {

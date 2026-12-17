@@ -183,10 +183,10 @@ export const onDemandAnimations: Record<string, AnimationSpec> = {
 export const typographyTheme = {
   fontSize: {
     'hero-title': ['24px', { 'line-height': '1.3' }],
-    'stem-lg': ['23px', { 'line-height': '1.55', 'letter-spacing': '-0.01em' }],
+    'stem-lg': ['23px', { 'line-height': '1.58' }],
     'page-title': ['22px', { 'line-height': '1.35' }],
     'stat-num': ['22px', { 'line-height': '1' }],
-    stem: ['21px', { 'line-height': '1.55', 'letter-spacing': '-0.01em' }],
+    stem: ['21px', { 'line-height': '1.58' }],
     'sub-title': ['20px', { 'line-height': '1.35' }],
     'stat-num-sm': ['20px', { 'line-height': '1' }],
     'drawer-title': ['18px', { 'line-height': '1.35' }],
@@ -229,7 +229,7 @@ export const typographyTheme = {
   fontFamily: {
     credit: '"Times New Roman", Times, Georgia, serif',
     serif: '"Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif',
-    sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
+    sans: '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif',
   },
 }
 

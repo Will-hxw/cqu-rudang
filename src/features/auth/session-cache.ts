@@ -51,6 +51,47 @@ function verifiedUserFromRecord(record: SessionRecord): VerifiedSessionUser | nu
   }
 }
 
+export function sessionRecordFromAuthPayload(
+  payload: unknown,
+  cookie: { value: string; maxAge?: number; expires?: Date },
+): SessionRecord | null {
+  if (!payload || typeof payload !== 'object') return null
+  const body = payload as {
+    token?: unknown
+    session?: Record<string, unknown> & { token?: unknown; expiresAt?: unknown }
+    user?: Record<string, unknown> & { id?: unknown; email?: unknown; name?: unknown; emailVerified?: unknown }
+  }
+  const user = body.user
+  if (!user || typeof user !== 'object') return null
+  const rawToken = typeof body.session?.token === 'string' && body.session.token
+    ? body.session.token
+    : typeof body.token === 'string' && body.token
+      ? body.token
+      : null
+  if (!rawToken || !sessionTokenMatches(cookie.value, rawToken)) return null
+  const rawExpiry = body.session?.expiresAt
+    ?? (cookie.expires instanceof Date && Number.isFinite(cookie.expires.getTime()) ? cookie.expires.toISOString() : undefined)
+    ?? (typeof cookie.maxAge === 'number' && cookie.maxAge > 0 ? new Date(Date.now() + cookie.maxAge * 1000).toISOString() : undefined)
+  if (!rawExpiry) return null
+  const record: SessionRecord = {
+    session: { ...(body.session ?? {}), token: rawToken, expiresAt: rawExpiry },
+    user,
+  }
+  return verifiedUserFromRecord(record) ? record : null
+}
+
+export function cacheVerifiedSession(secret: string, sessionToken: string, record: SessionRecord): void {
+  const user = verifiedUserFromRecord(record)
+  if (!user) return
+  const sessionExpiresAt = parseTimestamp(record.session.expiresAt)
+  if (!Number.isFinite(sessionExpiresAt) || sessionExpiresAt <= Date.now()) return
+  writeMemorySession(sessionCacheKey(secret, sessionToken), {
+    record,
+    user,
+    expiresAt: Math.min(sessionExpiresAt, Date.now() + MEMORY_CACHE_TTL_MS),
+  })
+}
+
 export function sessionCacheKey(secret: string, sessionToken: string): string {
   return createHash('sha256').update(secret).update('\0').update(sessionToken).digest('base64url')
 }

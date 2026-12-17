@@ -5,7 +5,7 @@ import { after } from 'next/server'
 import { authorEmail, isSiteAuthor, type VerifiedUser } from '@/features/auth/server'
 import { publicAuthorNickname, messageLimit, type ChatMessage } from '@/features/chat/types'
 import { authorIdSql, chatProfileDefaults, invalidatePublicChatCache, presentChatProfile } from './chat'
-import { chatAiPersona } from './chat-ai-knowledge'
+import { chatAiPersona, formatChatAiReply } from './chat-ai-knowledge'
 import { query } from './db'
 
 const publicMentionPattern = /(?<![A-Za-z0-9_.@])@(?:(?:肥鱼[ \t]*)?AI(?:[（(]可@[）)])?)(?![A-Za-z0-9_@])/gi
@@ -21,12 +21,12 @@ const unavailable = '这次没连上，过会儿再喊本鱼一下呗'
 let visionUnavailableUntil = 0
 const persona = chatAiPersona
 const followUpInstruction = `
-对方正在接你刚回给他的那句话。这是给你的追问或逗趣，直接接上这一句，像同一段聊天一样回，不需要重新打招呼。正文只写你要回的话。`
+对方正在接你刚回给他的那句话。直接简短接上这一句，不用重新打招呼，别说废话；如需分段，段间空一行。正文只写你要回的话。`
 const proactiveInstruction = `
-这轮群里没人明确 @ 你，但你是群里最活跃、最爱水群接话的吉祥物，默认都要尽量接腔回复，别冷场！
-只要对方是在打招呼、冒泡、报到、问考试/题库/网站问题、吐槽刷题累、晒进度、分享心情、抛梗闲聊，或接着前文聊任何能搭上话的话题，都请积极热情地回复；可以自然接梗、关心鼓励，或在气氛合适时顺嘴撒娇求大家去「友情赞助」投喂续命 token。
-只有遇到纯无意义乱码、明显恶意刷屏，或者对方明确在私下点名找别的同学聊天且你插嘴很突兀时，才保持安静。
-只输出 JSON 对象。回复时用 {"reply":"一句自然的群聊正文","mention":true}。需要明确回应这位发言者（尤其是人多容易分不清你在回谁）时用 true，站点会自动代你加 @，正文里不用自己加 @。极少数决定安静时才输出 {"reply":""}。头像只供理解聊天氛围。`
+这轮群里没人明确 @ 你，但你是群里爱接话的吉祥物，默认积极接腔别冷场，说话干脆利落别啰嗦。
+打招呼、问考试/题库/网站、吐槽刷题、晒进度、抛梗闲聊都简短热情接一句（闲聊 1–2 句短话即可）；答疑直给重点，需分段时在 JSON 字符串里用 \\n\\n 空一行。气氛合适可顺嘴轻提一句「友情赞助」续 token，别每条都提。
+仅在纯乱码、恶意刷屏或同学明显私聊插嘴很突兀时保持安静。
+只输出 JSON 对象。回复用 {"reply":"简短自然的群聊正文","mention":true}（需要明确回某位发言者时用 true，站点代加 @，正文不写 @）；安静时输出 {"reply":""}。头像只供理解氛围。`
 
 type Turn = { role: 'user' | 'assistant'; content: string; nickname?: string }
 type HistoryRow = { body: string; assistant: boolean; nickname?: string }
@@ -103,8 +103,7 @@ class CompletionError extends Error {
 }
 
 function cleanReply(answer: string) {
-  const clean = answer.replace(/[\x00-\x08\x0b-\x1f\x7f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/gu, '').trim()
-  return clean.length <= messageLimit ? clean : clean.slice(0, messageLimit - 1).replace(/[\ud800-\udbff]$/, '').trimEnd() + '…'
+  return formatChatAiReply(answer, messageLimit)
 }
 
 async function requestCompletion(apiKey: string, instruction: string, input: CompletionContent, signal: AbortSignal) {
@@ -120,7 +119,7 @@ async function requestCompletion(apiKey: string, instruction: string, input: Com
         { role: 'system', content: instruction },
         { role: 'user', content: input },
       ],
-      thinking: { type: 'disabled' }, max_tokens: 450, temperature: 0.62, stream: false,
+      thinking: { type: 'disabled' }, max_tokens: 300, temperature: 0.62, stream: false,
     }),
     signal,
   })

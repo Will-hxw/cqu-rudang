@@ -12,6 +12,7 @@ import { authRetryAfter } from "@/features/auth/rate-limit"
 import {
   evictSessionCache,
   getAuth,
+  mintSessionDataSetCookieFromPayload,
   mintSessionDataSetCookieHeader,
   privateCacheControl,
   privateJson,
@@ -110,14 +111,21 @@ export async function POST(request: Request, context: Context) {
         parseSetCookies(header).some((cookie) => cookie.name === NEON_AUTH_SESSION_DATA_COOKIE_NAME && cookie.value),
       )
       if (!hasSessionData) {
-        const tokenHeader = setCookies.find((header) =>
-          parseSetCookies(header).some((cookie) =>
-            cookie.name === NEON_AUTH_SESSION_COOKIE_NAME && cookie.value && cookie.maxAge !== 0,
-          ),
-        )
-        if (tokenHeader) {
-          const tokenPair = tokenHeader.split(";")[0]?.trim()
-          const minted = tokenPair ? await mintSessionDataSetCookieHeader(tokenPair) : null
+        const tokenCookie = setCookies
+          .flatMap((header) => parseSetCookies(header))
+          .find((cookie) => cookie.name === NEON_AUTH_SESSION_COOKIE_NAME && cookie.value && cookie.maxAge !== 0)
+        if (tokenCookie) {
+          const payload = await response.clone().json().catch(() => null)
+          let minted = await mintSessionDataSetCookieFromPayload(payload, tokenCookie)
+          if (!minted) {
+            const tokenHeader = setCookies.find((header) =>
+              parseSetCookies(header).some((cookie) =>
+                cookie.name === NEON_AUTH_SESSION_COOKIE_NAME && cookie.value && cookie.maxAge !== 0,
+              ),
+            )
+            const tokenPair = tokenHeader?.split(";")[0]?.trim()
+            minted = tokenPair ? await mintSessionDataSetCookieHeader(tokenPair) : null
+          }
           if (minted) {
             const nextHeaders = new Headers(response.headers)
             nextHeaders.append("Set-Cookie", minted)

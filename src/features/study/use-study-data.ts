@@ -20,7 +20,7 @@ export function createPersonalStudyReads(userId: string) {
         expires: Infinity,
         request: requestJson<T>(path, { headers: { 'X-Study-Account': userId } }).then((value) => {
           entry.value = value
-          entry.expires = Date.now() + 15_000
+          entry.expires = Date.now() + 45_000
           return value
         }, (error: unknown) => {
           if (entries.get(path) === entry) entries.delete(path)

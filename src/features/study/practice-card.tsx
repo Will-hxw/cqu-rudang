@@ -204,7 +204,7 @@ export function PracticeCard({
         </div>
 
         {/* Stem */}
-        <h1 className="font-serif mt-4 mb-6 text-stem lg:text-stem-lg font-semibold text-ink-primary">
+        <h1 className="mt-4 mb-6 text-stem lg:text-stem-lg font-semibold text-ink-primary">
           {question.stem}
         </h1>
 

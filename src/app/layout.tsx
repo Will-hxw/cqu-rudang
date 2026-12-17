@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: siteConfig.title,
   description: siteConfig.description,
   authors: [{ name: siteConfig.authorName }],
-  icons: { icon: [{ url: siteConfig.assets.crest, type: 'image/png', sizes: '256x256' }] },
+  icons: { icon: [{ url: siteConfig.assets.crestIcon, type: 'image/png', sizes: '256x256' }] },
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
