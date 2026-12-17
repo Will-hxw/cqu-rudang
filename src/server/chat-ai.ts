@@ -119,7 +119,7 @@ async function requestCompletion(apiKey: string, instruction: string, input: Com
         { role: 'system', content: instruction },
         { role: 'user', content: input },
       ],
-      thinking: { type: 'disabled' }, max_tokens: 300, temperature: 0.62, stream: false,
+      thinking: { type: 'disabled' }, max_tokens: 450, temperature: 0.62, stream: false,
     }),
     signal,
   })

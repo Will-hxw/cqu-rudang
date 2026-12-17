@@ -70,17 +70,7 @@ function rawSessionTokenPair(cookieHeader: string | null, fallbackValue: string)
   return `${NEON_AUTH_SESSION_COOKIE_NAME}=${encodeURIComponent(fallbackValue)}`
 }
 
-export async function mintSessionDataSetCookieFromPayload(
-  payload: unknown,
-  cookie: { value: string; maxAge?: number; expires?: Date },
-): Promise<string | null> {
-  const secret = process.env.NEON_AUTH_COOKIE_SECRET
-  if (!secret || secret.length < 32) return null
-  const record = sessionRecordFromAuthPayload(payload, cookie)
-  if (!record) return null
-  cacheVerifiedSession(secret, cookie.value, record)
-  const signed = await signVerifiedSessionCookie(record, secret).catch(() => null)
-  if (!signed) return null
+function serializeSessionDataCookie(signed: { value: string; maxAge: number }) {
   return serializeSetCookie({
     name: NEON_AUTH_SESSION_DATA_COOKIE_NAME,
     value: signed.value,
@@ -92,6 +82,20 @@ export async function mintSessionDataSetCookieFromPayload(
   })
 }
 
+export async function mintSessionDataSetCookieFromPayload(
+  payload: unknown,
+  cookie: { value: string; maxAge?: number; expires?: Date },
+): Promise<string | null> {
+  const secret = process.env.NEON_AUTH_COOKIE_SECRET
+  if (!secret || secret.length < 32) return null
+  const record = sessionRecordFromAuthPayload(payload, cookie)
+  if (!record) return null
+  cacheVerifiedSession(secret, cookie.value, record)
+  const signed = await signVerifiedSessionCookie(record, secret).catch(() => null)
+  if (!signed) return null
+  return serializeSessionDataCookie(signed)
+}
+
 export async function mintSessionDataSetCookieHeader(tokenCookiePair: string): Promise<string | null> {
   const baseUrl = process.env.NEON_AUTH_BASE_URL
   const secret = process.env.NEON_AUTH_COOKIE_SECRET
@@ -101,15 +105,7 @@ export async function mintSessionDataSetCookieHeader(tokenCookiePair: string): P
     if (!record) return null
     const signed = await signVerifiedSessionCookie(record, secret)
     if (!signed) return null
-    return serializeSetCookie({
-      name: NEON_AUTH_SESSION_DATA_COOKIE_NAME,
-      value: signed.value,
-      path: "/",
-      httpOnly: true,
-      secure: true,
-      sameSite: "strict",
-      maxAge: signed.maxAge,
-    })
+    return serializeSessionDataCookie(signed)
   } catch {
     return null
   }

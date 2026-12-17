@@ -116,8 +116,14 @@ export async function POST(request: Request, context: Context) {
           .find((cookie) => cookie.name === NEON_AUTH_SESSION_COOKIE_NAME && cookie.value && cookie.maxAge !== 0)
         if (tokenCookie) {
           const payload = await response.clone().json().catch(() => null)
+          const payloadUser = payload && typeof payload === "object" && "user" in payload
+            ? (payload as { user?: unknown }).user
+            : null
+          const unverifiedInPayload = Boolean(
+            payloadUser && typeof payloadUser === "object" && (payloadUser as { emailVerified?: unknown }).emailVerified === false,
+          )
           let minted = await mintSessionDataSetCookieFromPayload(payload, tokenCookie)
-          if (!minted) {
+          if (!minted && !unverifiedInPayload) {
             const tokenHeader = setCookies.find((header) =>
               parseSetCookies(header).some((cookie) =>
                 cookie.name === NEON_AUTH_SESSION_COOKIE_NAME && cookie.value && cookie.maxAge !== 0,

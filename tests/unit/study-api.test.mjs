@@ -250,6 +250,8 @@ test('chat AI persona uses GPT 6.3 Astra max, grounds CQU exam types strictly, e
   assert.match(chatAiPersona, /token/)
   assert.match(chatAiPersona, /段与段之间严格空一行/)
   assert.match(chatAiPersona, /15–40 字/)
+  assert.match(chatAiPersona, /收起玩笑认真帮他/)
+  assert.match(chatAiPersona, /绝不人身攻击/)
   assert.match(chatAiKnowledgeBase, /正式考试题型只有单选题和多选题/)
   assert.match(chatAiKnowledgeBase, /1,027 道题/)
   assert.match(chatAiKnowledgeBase, /单选题 867 道、多选题 160 道/)

@@ -76,8 +76,9 @@ export function AuthPanel({ destination }: { destination: StudyDestination }) {
     .filter(Boolean).join(" ") || undefined
 
   useEffect(() => {
+    if (document.hidden) return
     void loadAuthClient().catch(() => {})
-    if (destination === siteConfig.routes.practice && typeof navigator !== "undefined" && navigator.onLine) {
+    if (destination === siteConfig.routes.practice && navigator.onLine) {
       warmPractice()
     }
   }, [destination])

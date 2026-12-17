@@ -1,6 +1,8 @@
 /* global caches, self */
 
-const cacheName = 'eqb-public-2'
+const cacheName = 'eqb-public-1'
+const assetCacheName = 'eqb-assets-1'
+const maxImmutableAssets = 16
 const manifest = '/bank/manifest.json'
 const shard = /^\/bank\/pages\/[a-f0-9]{64}\.json$/
 const searchAsset = /^\/bank\/search\/[a-f0-9]{64}\.json$/
@@ -14,7 +16,11 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
-      if ((key.startsWith('eqb-public-') && key !== cacheName) || key.startsWith('cquccp-')) await caches.delete(key)
+      if (
+        (key.startsWith('eqb-public-') && key !== cacheName) ||
+        (key.startsWith('eqb-assets-') && key !== assetCacheName) ||
+        key.startsWith('cquccp-')
+      ) await caches.delete(key)
     }
     await self.clients.claim()
   })())
@@ -37,11 +43,22 @@ self.addEventListener('fetch', event => {
 })
 
 async function immutableContent(request) {
-  const cache = await caches.open(cacheName)
-  const saved = await cache.match(request)
-  if (saved) return saved
+  let cache = null
+  try {
+    cache = await caches.open(assetCacheName)
+    const saved = await cache.match(request)
+    if (saved) return saved
+  } catch {
+    cache = null
+  }
   const response = await fetch(request)
-  if (response.ok) await cache.put(request, response.clone()).catch(() => {})
+  if (cache && response.ok) {
+    try {
+      await cache.put(request, response.clone())
+      const keys = await cache.keys()
+      for (const key of keys.slice(0, -maxImmutableAssets)) await cache.delete(key)
+    } catch { /* Ignore quota or CacheStorage errors; the network response is already ready. */ }
+  }
   return response
 }
 

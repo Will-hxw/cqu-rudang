@@ -229,7 +229,7 @@ export const typographyTheme = {
   fontFamily: {
     credit: '"Times New Roman", Times, Georgia, serif',
     serif: '"Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif',
-    sans: '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif',
+    sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif',
   },
 }
 
