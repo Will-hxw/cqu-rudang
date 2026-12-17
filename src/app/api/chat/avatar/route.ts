@@ -3,13 +3,15 @@ import { avatarMaxBytes, detectAvatarImageType } from '@/features/chat/avatar-va
 import { authorIdSql, resetUserUploadedAvatar, saveUserUploadedAvatar } from '@/server/chat'
 import { query } from '@/server/db'
 import { HttpError, route, uuid } from '@/server/http'
-import { leaderboardMinAttempts, updateLeaderboardCachedIdentity } from '@/server/leaderboard'
+import { leaderboardTopLimit, updateLeaderboardCachedIdentity } from '@/server/leaderboard'
 
 export const runtime = 'nodejs'
 
 export const GET = route(async (request: Request) => {
   const user = await requireStudyAccount(request)
-  const id = uuid(new URL(request.url).searchParams.get('id'))
+  const params = new URL(request.url).searchParams
+  const id = uuid(params.get('id'))
+  const leaderboardScope = params.get('scope') === 'leaderboard'
   const [avatar] = await query<{ image: string }>(`
     WITH owner_account AS (${authorIdSql} $4)
     SELECT encode(a.image, 'base64') AS image
@@ -18,12 +20,20 @@ export const GET = route(async (request: Request) => {
       a.user_id = $2
       OR (a.user_id IS DISTINCT FROM (SELECT id FROM owner_account) AND (
         EXISTS (SELECT 1 FROM chat_messages m WHERE m.user_id = a.user_id)
-        OR COALESCE((SELECT SUM(qp.attempt_count) FROM question_progress qp WHERE qp.user_id = a.user_id AND qp.attempt_count > 0), 0) >= $5
+        OR ($5::boolean AND a.user_id IN (
+          SELECT qp.user_id
+          FROM question_progress qp
+          WHERE qp.attempt_count > 0
+          GROUP BY qp.user_id
+          HAVING SUM(qp.attempt_count) > 0
+          ORDER BY SUM(qp.attempt_count) DESC, MAX(qp.updated_at) ASC, qp.user_id ASC
+          LIMIT $6
+        ))
       ))
       OR ($3::boolean AND EXISTS (SELECT 1 FROM author_conversations c WHERE c.user_id = a.user_id))
       OR (a.user_id = (SELECT id FROM owner_account) AND EXISTS (SELECT 1 FROM author_conversations c WHERE c.user_id = $2))
     )
-  `, [id, user.id, isSiteAuthor(user), authorEmail, leaderboardMinAttempts])
+  `, [id, user.id, isSiteAuthor(user), authorEmail, leaderboardScope, leaderboardTopLimit])
   if (!avatar) throw new HttpError(404, '头像不存在。')
   const bytes = Uint8Array.from(Buffer.from(avatar.image, 'base64'))
   const detected = detectAvatarImageType(bytes)

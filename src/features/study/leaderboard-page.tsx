@@ -127,9 +127,7 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
   }, [active, retryCount, userId])
 
   const me = data?.me
-  const minAttempts = data?.minAttempts ?? 50
-  const remaining = me ? Math.max(0, minAttempts - me.attempts) : 0
-  const progressPct = me ? Math.min(100, Math.round((me.attempts / minAttempts) * 100)) : 0
+  const topCount = data?.topCount ?? 30
   const updatedLabel = data ? formatUpdatedTime(data.updatedAt) : ''
 
   return (
@@ -156,7 +154,7 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
       </div>
 
       <p className="m-0 mb-5 text-xs text-ink-secondary leading-relaxed">
-        {messages.leaderboard.subtitle(minAttempts)}
+        {messages.leaderboard.subtitle(topCount)}
       </p>
 
       {error && (
@@ -184,14 +182,13 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
                 </span>
               </div>
               {me.rank !== null ? (
-                <span className="text-xs font-medium opacity-90">{messages.leaderboard.rankLabel(me.rank)}</span>
+                <span className="text-xs font-medium opacity-90">
+                  {me.rank <= topCount
+                    ? messages.leaderboard.rankLabel(me.rank)
+                    : messages.leaderboard.outsideTopLabel(me.rank, topCount)}
+                </span>
               ) : (
-                <div className="flex items-center gap-2">
-                  <span className="text-xs opacity-90">{messages.leaderboard.notRankedYet(remaining)}</span>
-                  <span className="w-16 h-1.25 rounded-full overflow-hidden bg-canvas/50 shrink-0" aria-hidden="true">
-                    <span className="block h-full rounded-full bg-selected-badge" style={{ width: `${progressPct}%` }} />
-                  </span>
-                </div>
+                <span className="text-xs opacity-90">{messages.leaderboard.noAttemptsYet}</span>
               )}
             </div>
           </div>

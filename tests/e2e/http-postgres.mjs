@@ -957,22 +957,27 @@ async function runApiChecks(origin, db, items, secret) {
       AND id NOT IN (SELECT question_id FROM question_progress WHERE user_id = $1)
     LIMIT 1
   `, [chatAlice.owner])).rows[0].id
-  await db.query("INSERT INTO profiles (user_id) VALUES ($1), ('e2e-lb-49') ON CONFLICT DO NOTHING", [chatAlice.owner])
+  await db.query("INSERT INTO profiles (user_id) SELECT 'e2e-lb-' || i FROM generate_series(1, 32) i ON CONFLICT DO NOTHING")
   await db.query(`
     INSERT INTO question_progress (user_id, question_id, attempt_count, correct_streak, is_wrong)
-    VALUES ($1, $2, 55, 0, false), ('e2e-lb-49', $2, 49, 0, false)
+    SELECT 'e2e-lb-' || i, $1, 100 - i, 0, false FROM generate_series(1, 32) i
+    ON CONFLICT (user_id, question_id) DO UPDATE SET attempt_count = EXCLUDED.attempt_count
+  `, [sampleQuestionId])
+  await db.query(`
+    INSERT INTO question_progress (user_id, question_id, attempt_count, correct_streak, is_wrong)
+    VALUES ($1, $2, 120, 0, false)
     ON CONFLICT (user_id, question_id) DO UPDATE SET attempt_count = EXCLUDED.attempt_count
   `, [chatAlice.owner, sampleQuestionId])
   const aliceBoard = (await call('/api/me/leaderboard', chatAlice)).data
-  assert.equal(aliceBoard.minAttempts, 50)
-  assert.ok(aliceBoard.entries.some((row) => row.mine && row.attempts >= 55))
-  assert.ok(aliceBoard.entries.every((row) => row.attempts >= 50))
+  assert.equal(aliceBoard.topCount, 30)
+  assert.equal(aliceBoard.entries.length, 30)
+  assert.equal(aliceBoard.entries[0].mine, true)
   assert.equal(aliceBoard.me.rank, 1)
   const bobBoard = (await call('/api/me/leaderboard', chatBob)).data
-  assert.equal(bobBoard.me.rank, null)
-  assert.ok(bobBoard.me.attempts < 50)
-  await db.query("DELETE FROM question_progress WHERE user_id IN ($1, 'e2e-lb-49') AND question_id = $2", [chatAlice.owner, sampleQuestionId])
-  await db.query("DELETE FROM profiles WHERE user_id = 'e2e-lb-49'")
+  assert.equal(bobBoard.entries.length, 30)
+  assert.ok(bobBoard.entries.every((row) => !row.mine))
+  await db.query("DELETE FROM question_progress WHERE (user_id = $1 OR user_id LIKE 'e2e-lb-%') AND question_id = $2", [chatAlice.owner, sampleQuestionId])
+  await db.query("DELETE FROM profiles WHERE user_id LIKE 'e2e-lb-%'")
 
   await db.query('DELETE FROM chat_messages; DELETE FROM author_conversations')
 

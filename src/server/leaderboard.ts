@@ -1,13 +1,13 @@
 import 'server-only'
+import { siteConfig } from '@/config/site'
 import { authorEmail, isSiteAuthor, type VerifiedUser } from '@/features/auth/server'
 import { publicHumanAuthorNickname, type ChatProfile } from '@/features/chat/types'
 import { publicHumanAuthorAvatar } from '@/ui-images'
 import { chatAuthorKey, presentChatProfile } from './chat'
 import { isLoopbackDatabase, query } from './db'
 
-export const leaderboardMinAttempts = 50
+export const leaderboardTopLimit = 30
 export const leaderboardRefreshIntervalMs = 10 * 60 * 1000
-const leaderboardLimit = 100
 
 export type LeaderboardEntry = ChatProfile & {
   rank: number
@@ -18,13 +18,12 @@ export type LeaderboardEntry = ChatProfile & {
 export type LeaderboardMe = ChatProfile & {
   rank: number | null
   attempts: number
-  minAttempts: number
 }
 
 export type LeaderboardResponse = {
   entries: LeaderboardEntry[]
   me: LeaderboardMe
-  minAttempts: number
+  topCount: number
   updatedAt: string
   nextRefreshAt: string
   refreshIntervalMs: number
@@ -78,7 +77,7 @@ async function fetchLeaderboardRows(): Promise<StoredLeaderboardRow[]> {
       FROM question_progress
       WHERE attempt_count > 0
       GROUP BY user_id
-      HAVING SUM(attempt_count) >= $2
+      HAVING SUM(attempt_count) > 0
     )
     SELECT t.user_id AS "userId", t.attempts,
       p.nickname, p.nickname_revision::text AS "nicknameRevision",
@@ -88,8 +87,8 @@ async function fetchLeaderboardRows(): Promise<StoredLeaderboardRow[]> {
     LEFT JOIN chat_profiles p ON p.user_id = t.user_id
     LEFT JOIN chat_avatars a ON a.user_id = t.user_id
     ORDER BY t.attempts DESC, t.last_active ASC, t.user_id ASC
-    LIMIT $3
-  `, [authorEmail, leaderboardMinAttempts, leaderboardLimit])
+    LIMIT $2
+  `, [authorEmail, leaderboardTopLimit])
 }
 
 async function loadLeaderboardSnapshot(): Promise<CachedSnapshot> {
@@ -138,6 +137,12 @@ function presentLeaderboardProfile(row: {
       avatarUrl: publicHumanAuthorAvatar,
     }
   }
+  if (row.avatarImageId) {
+    return {
+      ...base,
+      avatarUrl: `${siteConfig.api.chatAvatar(row.avatarImageId)}&scope=leaderboard`,
+    }
+  }
   return base
 }
 
@@ -158,13 +163,13 @@ async function readOwnLeaderboardStatus(user: VerifiedUser): Promise<Leaderboard
     SELECT o.attempts,
       p.nickname, p.nickname_revision::text AS "nicknameRevision",
       a.id::text AS "avatarImageId",
-      CASE WHEN o.attempts >= $2 THEN (
+      CASE WHEN o.attempts > 0 THEN (
         SELECT count(*)::integer FROM (
           SELECT user_id, SUM(attempt_count)::integer AS attempts, MAX(updated_at) AS last_active
           FROM question_progress
           WHERE attempt_count > 0
           GROUP BY user_id
-          HAVING SUM(attempt_count) >= $2
+          HAVING SUM(attempt_count) > 0
         ) ranked
         WHERE ranked.attempts > o.attempts
           OR (ranked.attempts = o.attempts AND (ranked.last_active < o.last_active
@@ -173,7 +178,7 @@ async function readOwnLeaderboardStatus(user: VerifiedUser): Promise<Leaderboard
     FROM own_total o
     LEFT JOIN chat_profiles p ON p.user_id = $1
     LEFT JOIN chat_avatars a ON a.user_id = $1
-  `, [user.id, leaderboardMinAttempts])
+  `, [user.id])
 
   const attempts = row?.attempts ?? 0
   const profile = presentLeaderboardProfile({
@@ -186,8 +191,7 @@ async function readOwnLeaderboardStatus(user: VerifiedUser): Promise<Leaderboard
   return {
     ...profile,
     attempts,
-    rank: attempts >= leaderboardMinAttempts && row && row.higherCount >= 0 ? row.higherCount + 1 : null,
-    minAttempts: leaderboardMinAttempts,
+    rank: attempts > 0 && row && row.higherCount >= 0 ? row.higherCount + 1 : null,
   }
 }
 
@@ -212,14 +216,13 @@ export async function studyLeaderboard(user: VerifiedUser): Promise<LeaderboardR
       ...(ownEntry.author ? { author: true } : {}),
       rank: ownEntry.rank,
       attempts: ownEntry.attempts,
-      minAttempts: leaderboardMinAttempts,
     }
     : await readOwnLeaderboardStatus(user)
 
   return {
     entries,
     me,
-    minAttempts: leaderboardMinAttempts,
+    topCount: leaderboardTopLimit,
     updatedAt: new Date(snapshot.updatedAt).toISOString(),
     nextRefreshAt: new Date(snapshot.expiresAt).toISOString(),
     refreshIntervalMs: leaderboardRefreshIntervalMs,

@@ -403,15 +403,16 @@ export const messages = {
 
   leaderboard: {
     title: '排行榜',
-    subtitle: (min: number) => `按总做题次数排名（满 ${min} 题上榜）· 每 10 分钟自动更新`,
+    subtitle: (top: number) => `按累计做题数排名（展示前 ${top} 名）· 每 10 分钟自动更新`,
     updatedAt: (time: string) => `更新于 ${time}`,
     myRankCardAria: '我的排名',
     meBadge: '我',
     rankLabel: (rank: number) => `第 ${rank} 名`,
-    notRankedYet: (remaining: number) => `再刷 ${remaining} 题即可上榜`,
-    attemptsUnit: '次',
+    outsideTopLabel: (rank: number, top: number) => `当前第 ${rank} 名 · 暂未进入前 ${top}`,
+    noAttemptsYet: '暂无做题记录，开始刷题即可参与排名',
+    attemptsUnit: '题',
     loadError: '排行榜暂未加载，请检查网络后重试。',
-    empty: '暂无满 50 题的上榜同学，快去刷题抢占榜首吧。',
-    listAria: '做题次数排行榜',
+    empty: '暂无上榜同学，快去刷题抢占榜首吧。',
+    listAria: '做题排行榜',
   },
 } as const
