@@ -135,11 +135,11 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
       className="max-w-feedback w-full mx-auto py-2 flex flex-1 min-h-0 flex-col overflow-y-auto overscroll-contain px-1 animate-view-enter"
       aria-labelledby="leaderboard-title"
     >
-      <ActionLink variant="surface" size="sm" className="mb-5 self-start" href={pathname} onClick={onBack}>
+      <ActionLink variant="surface" size="sm" className="mb-5 self-start shrink-0" href={pathname} onClick={onBack}>
         {messages.common.backToPractice}
       </ActionLink>
 
-      <div className="flex items-center justify-between gap-3 flex-wrap mb-2">
+      <div className="shrink-0 flex items-center justify-between gap-3 flex-wrap mb-2">
         <div className="flex items-center gap-2.5">
           <span className="w-9 h-9 rounded-compact bg-surface inline-flex items-center justify-center text-ink-primary shrink-0">
             <TrophyIcon />
@@ -153,12 +153,12 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
         )}
       </div>
 
-      <p className="m-0 mb-5 text-xs text-ink-secondary leading-relaxed">
+      <p className="shrink-0 m-0 mb-5 text-xs text-ink-secondary leading-relaxed">
         {messages.leaderboard.subtitle(topCount)}
       </p>
 
       {error && (
-        <div className="mb-4 px-4 py-3 rounded-option bg-wrong-fill text-wrong-ink text-xs flex items-center justify-between gap-3" role="alert">
+        <div className="shrink-0 mb-4 px-4 py-3 rounded-option bg-wrong-fill text-wrong-ink text-xs flex items-center justify-between gap-3" role="alert">
           <span>{error}</span>
           <Button variant="surface" size="xs" className="bg-canvas text-ink-primary" onClick={() => setRetryCount((value) => value + 1)}>
             {messages.common.retry}
@@ -170,7 +170,7 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
         <div
           role="region"
           aria-label={messages.leaderboard.myRankCardAria}
-          className="mb-5 p-4 rounded-option bg-selected-fill text-selected-ink flex items-center justify-between gap-3"
+          className="shrink-0 mb-5 p-4 rounded-option bg-selected-fill text-selected-ink flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-3 min-w-0">
             <Avatar profile={me} size={42} />
@@ -202,7 +202,7 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
       {loading && !data ? (
         <p className="py-12 text-center text-sm text-ink-muted" role="status">{messages.common.loading}</p>
       ) : data && data.entries.length > 0 ? (
-        <ol className="m-0 p-0 list-none flex flex-col gap-2 pb-4" aria-label={messages.leaderboard.listAria}>
+        <ol className="shrink-0 m-0 p-0 list-none flex flex-col gap-2 pb-4" aria-label={messages.leaderboard.listAria}>
           {data.entries.map((entry) => (
             <li
               key={entry.authorKey}

@@ -295,11 +295,11 @@ export function FeedbackPage({ pathname, userId, active, unread, onBack, warmAut
 
   return (
     <section className="max-w-feedback w-full mx-auto py-2 flex flex-1 min-h-0 flex-col overflow-y-auto overscroll-contain px-1" aria-labelledby="feedback-title">
-      <ActionLink variant="surface" size="sm" className="mb-5 self-start" href={pathname} onClick={onBack}>
+      <ActionLink variant="surface" size="sm" className="mb-5 self-start shrink-0" href={pathname} onClick={onBack}>
         {messages.common.backToPractice}
       </ActionLink>
 
-      <div className="flex items-start justify-between gap-3 flex-wrap mb-6">
+      <div className="shrink-0 flex items-start justify-between gap-3 flex-wrap mb-6">
         <div className="flex items-center gap-2.5">
           <MailboxIcon size={siteConfig.limits.mailboxHeaderSize} />
           <h1 id="feedback-title" ref={heading} tabIndex={-1} className="font-serif m-0 text-page-title font-bold outline-none">
@@ -322,7 +322,7 @@ export function FeedbackPage({ pathname, userId, active, unread, onBack, warmAut
         </ActionLink>
       </div>
 
-      <p className="m-0 mb-7 text-control text-ink-secondary">
+      <p className="shrink-0 m-0 mb-7 text-control text-ink-secondary">
         紧急情况请联系 QQ 邮箱：<a className="text-ink-secondary underline underline-offset-2 hover:text-ink-primary" href={`mailto:${siteConfig.feedbackEmail}`}>{siteConfig.feedbackEmail}</a>
       </p>
 
