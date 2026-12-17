@@ -1,4 +1,4 @@
-import { authWordmarkImage, publicAuthorAvatar, publicHumanAuthorAvatar, sponsorQrImage } from '@/ui-images'
+import { authWordmarkImage, crestImage, publicAuthorAvatar, publicHumanAuthorAvatar, sponsorQrImage } from '@/ui-images'
 
 /**
  * 全站唯一类型化配置中心（消除一切硬编码）
@@ -78,7 +78,8 @@ export const siteConfig = {
     chatDraft: (userId: string, scope: string) => `cqu-chat-draft:${userId}:${scope}`,
   },
   assets: {
-    crest: '/cqu-crest.png',
+    crest: crestImage,
+    crestIcon: '/cqu-crest.png',
     crestAlt: '重庆大学',
     wordmark: authWordmarkImage,
     sponsorQr: sponsorQrImage,

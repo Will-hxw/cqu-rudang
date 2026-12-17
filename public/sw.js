@@ -1,9 +1,12 @@
 /* global caches, self */
 
 const cacheName = 'eqb-public-1'
+const assetCacheName = 'eqb-assets-1'
+const maxImmutableAssets = 16
 const manifest = '/bank/manifest.json'
 const shard = /^\/bank\/pages\/[a-f0-9]{64}\.json$/
 const searchAsset = /^\/bank\/search\/[a-f0-9]{64}\.json$/
+const immutableAsset = /^\/(?:ui-images\/[^/]+\.[a-f0-9]{8,}\.webp|fonts\/[^/]+\.[a-f0-9]{8,}\.woff)$/
 const offline = '/offline.html'
 
 self.addEventListener('install', event => {
@@ -13,7 +16,11 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
-      if ((key.startsWith('eqb-public-') && key !== cacheName) || key.startsWith('cquccp-')) await caches.delete(key)
+      if (
+        (key.startsWith('eqb-public-') && key !== cacheName) ||
+        (key.startsWith('eqb-assets-') && key !== assetCacheName) ||
+        key.startsWith('cquccp-')
+      ) await caches.delete(key)
     }
     await self.clients.claim()
   })())
@@ -27,9 +34,33 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(request).catch(() => caches.match(offline)))
     return
   }
+  if (!url.search && immutableAsset.test(url.pathname)) {
+    event.respondWith(immutableContent(request))
+    return
+  }
   if (url.search || request.credentials !== 'omit' || (url.pathname !== manifest && !shard.test(url.pathname) && !searchAsset.test(url.pathname))) return
   event.respondWith(publicContent(request, url.pathname))
 })
+
+async function immutableContent(request) {
+  let cache = null
+  try {
+    cache = await caches.open(assetCacheName)
+    const saved = await cache.match(request)
+    if (saved) return saved
+  } catch {
+    cache = null
+  }
+  const response = await fetch(request)
+  if (cache && response.ok) {
+    try {
+      await cache.put(request, response.clone())
+      const keys = await cache.keys()
+      for (const key of keys.slice(0, -maxImmutableAssets)) await cache.delete(key)
+    } catch { /* Ignore quota or CacheStorage errors; the network response is already ready. */ }
+  }
+  return response
+}
 
 async function publicContent(request, path) {
   const cache = await caches.open(cacheName)
