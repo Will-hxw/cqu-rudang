@@ -25,7 +25,7 @@ main[data-theme="light"] .auth-wordmark {
 .chat-composer-form:has(.chat-composer-input:focus-visible) {
   background-color: var(--surface-hover);
   outline: 2px solid var(--ink-primary);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 html:has(#site-header) {

@@ -482,9 +482,11 @@ test('follow-up starts at 20 actual answers and skips completed deliveries', asy
       INSERT INTO neon_auth."user" (id, email, "emailVerified", "createdAt", "updatedAt")
       VALUES ('threshold-late', 'late@example.test', true, now(), now());
       INSERT INTO profiles (user_id) VALUES ('threshold-late');
+    `)
+    await client.query(`
       INSERT INTO attempts (user_id, event_id, question_id, selection, correct, mode)
         SELECT 'threshold-late', gen_random_uuid(), $1, ARRAY[$2::uuid], true, 'practice'
-        FROM generate_series(1, 20);
+        FROM generate_series(1, 20)
     `, [question.id, question.correct])
     assert.deepEqual((await client.query('SELECT * FROM claim_signup_followup(false)')).rows, [])
     await client.query('SELECT enqueue_signup_followups()')

@@ -222,7 +222,7 @@ export function PracticeCard({
             } else if (chosen && isCorrect) {
               state = 'correct'
               indicator = (
-                <span className="text-correct-badge flex shrink-0" aria-label={messages.common.correctShort}>
+                <span className="text-correct-ink flex shrink-0" aria-label={messages.common.correctShort}>
                   <CheckIcon animated />
                 </span>
               )

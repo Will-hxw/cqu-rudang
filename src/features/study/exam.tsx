@@ -418,7 +418,7 @@ function ExamResult({ exam, onBack, onRetry, filter, setFilter, busy }: {
   ]
   if (marked.size) filters.push({ id: 'marked', label: messages.exam.filterMarked(marked.size) })
   const { viewBox, center, strokeWidth, radius, circumference, excellentRate, passRate } = siteConfig.examRing
-  const ringStroke = rate >= excellentRate ? cssVarRef('correct-badge') : rate >= passRate ? cssVarRef('selected-badge') : cssVarRef('wrong-badge')
+  const ringStroke = rate >= excellentRate ? cssVarRef('correct-ink') : rate >= passRate ? cssVarRef('selected-badge') : cssVarRef('wrong-badge')
 
   const backButton = <Button size="sm" onClick={onBack} disabled={busy}>{messages.common.back}</Button>
   const replayButton = (

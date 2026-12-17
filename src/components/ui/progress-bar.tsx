@@ -28,7 +28,7 @@ export function ProgressBar({
       aria-label={ariaLabel}
       aria-valuenow={ariaLabel ? (valueNow ?? Math.round(clamped)) : undefined}
       aria-valuemin={ariaLabel ? 0 : undefined}
-      aria-valuemax={ariaLabel ? (valueNow !== undefined ? valueMax : 100) : undefined}
+      aria-valuemax={ariaLabel ? (valueMax ?? 100) : undefined}
     >
       <div className={fillCls} style={{ width: `${clamped}%` }} />
     </div>
