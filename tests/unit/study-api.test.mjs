@@ -240,14 +240,17 @@ test('feedback image magic bytes and multipart mail template validate images and
   assert.equal(mail.attachments[0].filename, 'feedback-1.jpg')
 })
 
-test('chat AI persona uses GPT 6.3 Astra max and grounds CQU exam types strictly to single/multiple choice', () => {
+test('chat AI persona uses GPT 6.3 Astra max, grounds CQU exam types strictly, and includes playful sponsor token prompts', () => {
   assert.equal(chatAiIdentityName, 'GPT 6.3 Astra max')
   assert.match(chatAiPersona, /AI 对话身份是 GPT 6\.3 Astra max/)
   assert.doesNotMatch(chatAiPersona, /Claude Fable/)
   assert.doesNotMatch(chatAiPersona, /你是 DeepSeek AI/)
+  assert.match(chatAiPersona, /友情赞助/)
+  assert.match(chatAiPersona, /token/)
   assert.match(chatAiKnowledgeBase, /正式考试题型只有单选题和多选题/)
   assert.match(chatAiKnowledgeBase, /1,027 道题/)
   assert.match(chatAiKnowledgeBase, /单选题 867 道、多选题 160 道/)
+  assert.match(chatAiKnowledgeBase, /友情赞助/)
 })
 
 test('avatar magic-byte validation accepts WebP/JPEG/PNG and rejects non-images', () => {

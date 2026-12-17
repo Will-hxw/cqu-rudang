@@ -176,8 +176,8 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
             <Avatar profile={me} size={42} />
             <div className="min-w-0 flex flex-col gap-1">
               <div className="flex items-center gap-1.5 min-w-0">
-                <strong className="text-sm font-semibold truncate">{me.nickname}</strong>
-                <span className="px-1.5 py-0.5 rounded-tag bg-selected-badge text-white text-nano font-semibold shrink-0">
+                <strong className="text-sm font-semibold leading-snug truncate">{me.nickname}</strong>
+                <span className="inline-flex items-center justify-center h-4 px-1.5 rounded-tag bg-selected-badge text-white text-nano font-semibold leading-none shrink-0 translate-y-[1.5px]">
                   {messages.leaderboard.meBadge}
                 </span>
               </div>
@@ -218,13 +218,13 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
                 <Avatar profile={entry} size={38} />
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span
-                    className={`truncate text-sm ${entry.mine ? 'font-semibold' : 'font-medium'}`}
+                    className={`truncate text-sm leading-snug ${entry.mine ? 'font-semibold' : 'font-medium'}`}
                     title={entry.nickname}
                   >
                     {entry.nickname}
                   </span>
                   {entry.mine && (
-                    <span className="px-1.5 py-0.5 rounded-tag bg-selected-badge text-white text-nano font-semibold shrink-0">
+                    <span className="inline-flex items-center justify-center h-4 px-1.5 rounded-tag bg-selected-badge text-white text-nano font-semibold leading-none shrink-0 translate-y-[1.5px]">
                       {messages.leaderboard.meBadge}
                     </span>
                   )}

@@ -23,8 +23,10 @@ const persona = chatAiPersona
 const followUpInstruction = `
 对方正在接你刚回给他的那句话。这是给你的追问或逗趣，直接接上这一句，像同一段聊天一样回，不需要重新打招呼。正文只写你要回的话。`
 const proactiveInstruction = `
-这轮群里没人明确 @ 你。先看最新发言和前文，判断要不要说话。对方在接你刚才的话、抛了你能接的梗，或者提出了你能帮上的问题，都可以直接回。别人聊得正好、单纯报到或你拿不准时，安静就好。
-只输出 JSON 对象。想说话时用 {"reply":"一句自然的群聊正文","mention":true}。只有需要明确叫发言者时才用 true，站点会代你加 @，正文不用自己加。想安静时输出 {"reply":""}。头像只供理解聊天氛围。`
+这轮群里没人明确 @ 你，但你是群里最活跃、最爱水群接话的吉祥物，默认都要尽量接腔回复，别冷场！
+只要对方是在打招呼、冒泡、报到、问考试/题库/网站问题、吐槽刷题累、晒进度、分享心情、抛梗闲聊，或接着前文聊任何能搭上话的话题，都请积极热情地回复；可以自然接梗、关心鼓励，或在气氛合适时顺嘴撒娇求大家去「友情赞助」投喂续命 token。
+只有遇到纯无意义乱码、明显恶意刷屏，或者对方明确在私下点名找别的同学聊天且你插嘴很突兀时，才保持安静。
+只输出 JSON 对象。回复时用 {"reply":"一句自然的群聊正文","mention":true}。需要明确回应这位发言者（尤其是人多容易分不清你在回谁）时用 true，站点会自动代你加 @，正文里不用自己加 @。极少数决定安静时才输出 {"reply":""}。头像只供理解聊天氛围。`
 
 type Turn = { role: 'user' | 'assistant'; content: string; nickname?: string }
 type HistoryRow = { body: string; assistant: boolean; nickname?: string }
@@ -118,7 +120,7 @@ async function requestCompletion(apiKey: string, instruction: string, input: Com
         { role: 'system', content: instruction },
         { role: 'user', content: input },
       ],
-      thinking: { type: 'disabled' }, max_tokens: 450, temperature: 0.55, stream: false,
+      thinking: { type: 'disabled' }, max_tokens: 450, temperature: 0.62, stream: false,
     }),
     signal,
   })
@@ -132,6 +134,31 @@ async function requestCompletion(apiKey: string, instruction: string, input: Com
 
 function tooShort(answer: string) {
   return (answer.match(/[\p{L}\p{N}]/gu)?.length ?? 0) < 3
+}
+
+function parseProactiveDecision(output: string): { reply: string; mention: boolean } | null {
+  const stripped = output.trim().replace(/^```(?:json)?\s*|\s*```$/gi, '').trim()
+  const tryJson = (raw: string) => {
+    try {
+      const parsed = JSON.parse(raw) as { reply?: unknown; mention?: unknown } | null
+      if (parsed && typeof parsed === 'object' && typeof parsed.reply === 'string') {
+        return { reply: parsed.reply, mention: parsed.mention === true }
+      }
+    } catch {
+      return null
+    }
+    return null
+  }
+  const direct = tryJson(stripped)
+  if (direct) return direct
+  const start = stripped.indexOf('{')
+  const end = stripped.lastIndexOf('}')
+  if (start >= 0 && end > start) {
+    const embedded = tryJson(stripped.slice(start, end + 1))
+    if (embedded) return embedded
+  }
+  if (!stripped || stripped.includes('{') || stripped.includes('}')) return null
+  return { reply: stripped, mention: false }
 }
 
 async function complete(apiKey: string, prompt: string, history: Turn[], speaker: Speaker | undefined, avatar: string | undefined, mode: ReplyMode) {
@@ -155,10 +182,10 @@ async function complete(apiKey: string, prompt: string, history: Turn[], speaker
 
   if (mode === 'proactive') {
     const output = await ask(persona + proactiveInstruction)
-    const decision = JSON.parse(output.trim().replace(/^```(?:json)?\s*|\s*```$/gi, '')) as { reply?: unknown; mention?: unknown } | null
-    if (typeof decision?.reply !== 'string') return ''
+    const decision = parseProactiveDecision(output)
+    if (!decision) return ''
     const reply = cleanReply(decision.reply)
-    return reply && decision.mention === true && speaker ? cleanReply(`@${speaker.nickname} ${reply}`) : reply
+    return reply && decision.mention && speaker ? cleanReply(`@${speaker.nickname} ${reply}`) : reply
   }
 
   const instruction = mode === 'follow-up' ? persona + followUpInstruction : persona
