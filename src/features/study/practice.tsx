@@ -11,7 +11,7 @@ import { LoadMessage, TopicPicker } from './controls'
 import { readStudyPreference, type StudyPreferences, useStudyPreferencesReady, writeStudyPreference } from './preferences'
 import { addPracticeBookmark, findPracticeBookmark, identifyPracticeBookmark, practiceHistoryLimit, restorePracticeHistory,
   sameBookmark, type PracticeBookmark, type PracticeDirection, type PracticeHistory } from './practice-history'
-import { initialUndonePosition, practiceUndonePreference, stepUndonePosition, type PracticePosition } from './practice-undone'
+import { initialUndonePosition, practiceUndonePreference, stepUndonePosition, supportsUndoneMode, type PracticePosition } from './practice-undone'
 import { useQuestionStates, useStudySessionContext } from './study-shell'
 import { useStudyData } from './use-study-data'
 import { PracticeCard, type PracticeAnswer } from './practice-card'
@@ -41,10 +41,6 @@ function positionPreference(mode: Mode, topic: string, randomOnBank: boolean) {
 function practicePosition(values: StudyPreferences, mode: Mode, topic: string, randomOnBank = false) {
   const value = values[positionPreference(mode, topic, randomOnBank)]
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value < 100000 ? value : null
-}
-
-function supportsUndone(mode: Mode) {
-  return mode === 'topic' || mode === 'random' || mode === 'sequence'
 }
 
 function undonePath(topic: string) {
@@ -445,7 +441,7 @@ function PracticeContent({ bootstrap, initialSeed: serverSeed }: { bootstrap?: B
   const total = entries.reduce((sum, entry) => sum + entry.count, 0)
   const topicCount = mode === 'topic' ? topic?.count ?? 0 : total
   const onlyUndone = preferences.values[practiceUndonePreference] === true
-  const filtering = onlyUndone && supportsUndone(mode)
+  const filtering = onlyUndone && supportsUndoneMode(mode)
   const randomOnBank = mode === 'random' && (settings.randomOnBank
     ?? (filtering && practicePosition(preferences.values, mode, topicId, true) !== null))
   const position = practicePosition(preferences.values, mode, topicId, randomOnBank)
@@ -463,7 +459,7 @@ function PracticeContent({ bootstrap, initialSeed: serverSeed }: { bootstrap?: B
   }
 
   function warmPath(next: Mode) {
-    if (onlyUndone && supportsUndone(next)) return undonePath(next === 'topic' ? topicId : '')
+    if (onlyUndone && supportsUndoneMode(next)) return undonePath(next === 'topic' ? topicId : '')
     const onBank = next === 'random' && settings.randomOnBank === true
     return practicePagePath(next, topicId, {
       position: practicePosition(preferences.values, next, topicId, onBank) ?? 0,

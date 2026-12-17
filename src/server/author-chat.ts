@@ -7,6 +7,7 @@ import { HttpError, uuid } from './http'
 
 const authorGreeting = '你好，感谢使用，欢迎分享，请问有什么问题吗？'
 const inboxPageSize = 30
+const inboxMaxLimit = 150
 const threadMissing = '会话不存在。'
 const contactIdPattern = /^[\da-zA-Z_-]{1,128}$/
 type StoredProfile = { nickname: string | null; nicknameRevision: string | null; avatarImageId: string | null }
@@ -64,9 +65,19 @@ function unsignedWord(start: number) {
   return `(${[24, 16, 8, 0].map((shift, offset) => `(get_byte(seed, ${start + offset})::bigint << ${shift})`).join(' | ')})`
 }
 
+function inboxLimit(value: string | null) {
+  if (value === null) return inboxPageSize
+  const parsed = Number(value)
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(parsed) || parsed < 1 || parsed > inboxMaxLimit) {
+    throw new HttpError(400, '分页参数无效。')
+  }
+  return parsed
+}
+
 export async function authorInbox(user: VerifiedUser, params: URLSearchParams): Promise<AuthorInbox> {
   if (!isSiteAuthor(user)) throw new HttpError(403, '仅作者可以查看会话列表。')
   const { last, contact } = inboxCursor(params.get('before'))
+  const pageLimit = inboxLimit(params.get('limit'))
   const search = params.get('q')?.trim() ?? ''
   if (search.length > 100 || search.includes('\x00')) throw new HttpError(400, '搜索词无效。')
   const unreadOnly = params.get('unread') === '1'
@@ -91,11 +102,11 @@ export async function authorInbox(user: VerifiedUser, params: URLSearchParams): 
         OR strpos(lower(coalesce(p.nickname, c.default_nickname, ${defaultNickname})), lower($1)) > 0)
       ${directory ? '' : 'AND u."emailVerified" AND m.id IS NOT NULL'}
       ${unreadOnly ? 'AND c.last_user_id > c.author_read_id' : ''}
-    ORDER BY ${lastId} DESC, u.id::text ASC LIMIT ${inboxPageSize + 1}
+    ORDER BY ${lastId} DESC, u.id::text ASC LIMIT ${pageLimit + 1}
   `, [search, last, contact, user.id, characters, adjectives, seedPrefix])
-  const tail = rows.length > inboxPageSize ? rows[inboxPageSize - 1] : null
+  const tail = rows.length > pageLimit ? rows[pageLimit - 1] : null
   return {
-    conversations: rows.slice(0, inboxPageSize).map((row) => ({
+    conversations: rows.slice(0, pageLimit).map((row) => ({
       id: row.id, userId: row.userId, peer: { ...presentChatProfile(row.userId, row), email: row.email },
       preview: row.preview, sentAt: row.sentAt, unread: row.unread, mine: row.mine,
     })),

@@ -134,7 +134,7 @@ export function useAccountStudyPreferences(userId: string, remote: StudyPreferen
 
   return {
     values: hydrated ? mergePreferences(mergePreferences(remote ?? stored?.values ?? {}, confirmed), pending) : (remote ?? {}),
-    ready: remote !== undefined || (hydrated && (stored?.values !== undefined || !loading)),
+    ready: hydrated && (stored?.values !== undefined || remote !== undefined || !loading),
     save, syncFailed, retry: flush,
   }
 }

@@ -7,7 +7,8 @@ import { requestJson } from '../../src/features/study/api.ts'
 import { feedbackMail } from '../../src/features/auth/feedback-template.ts'
 import { detectFeedbackImageType } from '../../src/features/study/feedback.ts'
 import { chatAiIdentityName, chatAiKnowledgeBase, chatAiPersona } from '../../src/server/chat-ai-knowledge.ts'
-import { initialUndonePosition, stepUndonePosition } from '../../src/features/study/practice-undone.ts'
+import { initialUndonePosition, stepUndonePosition, supportsUndoneMode } from '../../src/features/study/practice-undone.ts'
+import { readLibraryView, validLibraryEdits } from '../../src/features/study/library-view.ts'
 import { addPracticeBookmark, findPracticeBookmark, practiceHistoryLimit, restorePracticeHistory } from '../../src/features/study/practice-history.ts'
 
 test('rolling practice history keeps 50 bookmarks and preserves skipped entries for unfiltered backtracking', () => {
@@ -258,4 +259,18 @@ test('avatar magic-byte validation accepts WebP/JPEG/PNG and rejects non-images'
   assert.deepEqual(detectAvatarImageType(new Uint8Array([0xff, 0xd8, 0xff, 0xe1])), { mime: 'image/jpeg', ext: 'jpg' })
   assert.deepEqual(detectAvatarImageType(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), { mime: 'image/png', ext: 'png' })
   assert.equal(detectAvatarImageType(new TextEncoder().encode('<html>bad</html>')), null)
+})
+
+test('library view topic validation matches the API regex and undone mode gate excludes wrong/favorite', () => {
+  assert.equal(readLibraryView({ topic: 't01-party-history' }).topic, 't01-party-history')
+  assert.equal(readLibraryView({ topic: '-bad' }).topic, '')
+  assert.equal(readLibraryView({ topic: 'T01' }).topic, '')
+  assert.equal(validLibraryEdits({ topic: 't01' }), true)
+  assert.equal(validLibraryEdits({ topic: '-bad' }), false)
+  assert.equal(validLibraryEdits({ topic: 'T01' }), false)
+  assert.equal(supportsUndoneMode('topic'), true)
+  assert.equal(supportsUndoneMode('random'), true)
+  assert.equal(supportsUndoneMode('sequence'), true)
+  assert.equal(supportsUndoneMode('wrong'), false)
+  assert.equal(supportsUndoneMode('favorite'), false)
 })

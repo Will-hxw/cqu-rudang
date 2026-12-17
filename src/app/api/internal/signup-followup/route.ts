@@ -40,7 +40,9 @@ export const POST = route(async (request: Request) => {
   }
   const smtpAuthorizationCode = process.env.QQ_SMTP_AUTH_CODE
   if (!smtpAuthorizationCode) throw new HttpError(503, "邮件服务暂时不可用。")
-  const delivery = await deliverSignupFollowup(smtpAuthorizationCode)
+  const batchHeader = request.headers.get("x-eqb-followup-batch")
+  const enqueue = !(neon && batchHeader !== null && /^[1-9]\d*$/.test(batchHeader))
+  const delivery = await deliverSignupFollowup(smtpAuthorizationCode, { enqueue })
   if (delivery.result !== "sent" && delivery.result !== "idle") throw new HttpError(503, "邮件发送暂未完成。")
   if (neon) {
     await query(

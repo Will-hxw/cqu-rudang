@@ -10,6 +10,9 @@ import ChatPage, { Avatar, ChatHeader, messageTime } from './chat-page'
 import { authorChatHash, authorChatPath, unreadDescriptionId, type AuthorInbox } from './types'
 import { chatError, useChatRoom } from './use-chat-room'
 
+const inboxPageSize = 30
+const inboxMaxFetch = 150
+
 function InboxList({ userId, onlyUnread, search, onOpenThread }: {
   userId: string; onlyUnread: boolean; search: string; onOpenThread: MouseEventHandler<HTMLAnchorElement>
 }) {
@@ -27,15 +30,18 @@ function InboxList({ userId, onlyUnread, search, onOpenThread }: {
     const stop = new AbortController()
     let timer: ReturnType<typeof setTimeout>
     let loading = false
-    const readPage = async (cursor?: string) => {
+    const readPage = async (limit: number, cursor?: string) => {
       const { signal, cleanup } = withTimeoutSignal(siteConfig.timings.authorInboxTimeoutMs, stop.signal)
       try {
-        return await requestJson<AuthorInbox>(
-          cursor ? `${path}&before=${encodeURIComponent(cursor)}` : path, {
-            headers: { [siteConfig.api.accountHeader]: userId },
-            signal,
-          },
-        )
+        const query = [
+          path,
+          limit !== inboxPageSize ? `limit=${limit}` : '',
+          cursor ? `before=${encodeURIComponent(cursor)}` : '',
+        ].filter(Boolean).join('&')
+        return await requestJson<AuthorInbox>(query, {
+          headers: { [siteConfig.api.accountHeader]: userId },
+          signal,
+        })
       } finally {
         cleanup()
       }
@@ -45,13 +51,18 @@ function InboxList({ userId, onlyUnread, search, onOpenThread }: {
       if (loading || stop.signal.aborted || document.hidden) return
       loading = true
       try {
-        const first = await readPage()
+        let remaining = depth * inboxPageSize
+        const firstLimit = Math.min(remaining, inboxMaxFetch)
+        const first = await readPage(firstLimit)
         const rows = new Map(first.conversations.map((row) => [row.userId, row]))
         let nextCursor = first.nextCursor
-        for (let index = 1; index < depth && nextCursor; index++) {
-          const page = await readPage(nextCursor)
+        remaining -= firstLimit
+        while (remaining > 0 && nextCursor) {
+          const chunkLimit = Math.min(remaining, inboxMaxFetch)
+          const page = await readPage(chunkLimit, nextCursor)
           for (const row of page.conversations) if (!rows.has(row.userId)) rows.set(row.userId, row)
           nextCursor = page.nextCursor
+          remaining -= chunkLimit
         }
         if (!stop.signal.aborted) {
           setInbox({ conversations: [...rows.values()], nextCursor })

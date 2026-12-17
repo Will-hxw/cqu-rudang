@@ -21,7 +21,7 @@ export function ExplanationPanel({
   const text = (content?.explanation ?? explanation)?.trim()
   const sources = content?.sources ?? []
   return (
-    <div className={className} aria-label={title}>
+    <section className={className} aria-label={title}>
       {!hideHeading && <div className="text-xs font-medium text-ink-muted mb-1.5">{title}</div>}
       <p className="m-0 text-body text-ink-secondary leading-relaxed whitespace-pre-wrap">{text || empty}</p>
       {content?.options && content.answerIds && (
@@ -48,7 +48,7 @@ export function ExplanationPanel({
           ))}
         </ul>
       )}
-    </div>
+    </section>
   )
 }
 

@@ -326,15 +326,21 @@ export function FeedbackPage({ pathname, userId, active, unread, onBack, warmAut
         紧急情况请联系 QQ 邮箱：<a className="text-ink-secondary underline underline-offset-2 hover:text-ink-primary" href={`mailto:${siteConfig.feedbackEmail}`}>{siteConfig.feedbackEmail}</a>
       </p>
 
-      {status === 'sent' ? (
-        <div className="p-6 rounded-option bg-correct-fill text-correct-ink" role="status">
-          <p className="m-0 text-action font-semibold">{messages.feedback.sentTitle}</p>
-          <p className="m-0 mt-1.5 text-control">{messages.feedback.sentSubtitle}</p>
-          <Button variant="surface" size="sm" className="mt-4" onClick={() => setStatus('idle')}>
-            {messages.feedback.writeAnother}
-          </Button>
-        </div>
-      ) : (
+      <div
+        className={status === 'sent' ? 'p-6 rounded-option bg-correct-fill text-correct-ink' : 'sr-only'}
+        role="status"
+      >
+        {status === 'sent' && (
+          <>
+            <p className="m-0 text-action font-semibold">{messages.feedback.sentTitle}</p>
+            <p className="m-0 mt-1.5 text-control">{messages.feedback.sentSubtitle}</p>
+            <Button variant="surface" size="sm" className="mt-4" onClick={() => setStatus('idle')}>
+              {messages.feedback.writeAnother}
+            </Button>
+          </>
+        )}
+      </div>
+      {status !== 'sent' && (
         <form className="flex flex-1 flex-col gap-5" onSubmit={(event) => void submit(event)}>
           <fieldset className="m-0 min-w-0 p-0 border-0" disabled={status === 'sending'}>
             <legend className="text-body font-medium text-ink-primary">{messages.feedback.ratingLabel}</legend>

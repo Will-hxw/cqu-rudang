@@ -165,12 +165,12 @@ export function PracticeCard({
   const enterAnim = direction === 'forward' ? 'animate-slide-next' : direction === 'backward' ? 'animate-slide-prev' : 'animate-question-enter'
 
   const confirm = !answer && (
-    <Button variant="cta" size="lg" className="flex-1 !px-2 !text-sm lg:!px-5 lg:!text-action" onClick={() => submit()}>
+    <Button variant="cta" size="lg" className="flex-1 px-2 text-sm lg:px-5 lg:text-action" onClick={() => submit()}>
       {messages.common.submitConfirm}
     </Button>
   )
   const nextButton = (
-    <Button variant={answer ? 'cta' : 'surface'} size="lg" className="flex-1 !px-2 !text-sm lg:!px-5 lg:!text-action" disabled={!next} onClick={next ?? undefined}>
+    <Button variant={answer ? 'cta' : 'surface'} size="lg" className="flex-1 px-2 text-sm lg:px-5 lg:text-action" disabled={!next} onClick={next ?? undefined}>
       {messages.common.nextQuestion}
     </Button>
   )
@@ -193,7 +193,7 @@ export function PracticeCard({
 
           <button
             type="button"
-            className={`tactile w-9 h-9 rounded-micro flex items-center justify-center shrink-0 ${favoriteControl.favorite ? 'bg-missed-fill text-missed-badge animate-bookmark-pop' : 'bg-surface text-ink-secondary hover:bg-surface-hover'}`}
+            className={`tactile w-9 h-9 rounded-micro flex items-center justify-center shrink-0 ${favoriteControl.favorite ? 'bg-missed-fill text-missed-ink animate-bookmark-pop' : 'bg-surface text-ink-secondary hover:bg-surface-hover'}`}
             aria-pressed={favoriteControl.favorite}
             aria-busy={favoriteControl.pending || undefined}
             aria-label={favoriteControl.favorite ? messages.common.unfavoriteQuestion : messages.common.favoriteQuestion}
@@ -347,11 +347,11 @@ export function PracticeCard({
       {/* Mobile question actions */}
       <footer className="glass-footer lg:hidden !gap-1.5">
         {confirm}
-        <Button variant="surface" size="lg" className="!px-2 !text-sm shrink-0" disabled={!previous} onClick={previous ?? undefined}>
+        <Button variant="surface" size="lg" className="px-2 text-sm shrink-0" disabled={!previous} onClick={previous ?? undefined}>
           {messages.common.previousQuestion}
         </Button>
         {nextButton}
-        <Button variant="surface" size="lg" className="!px-2 !text-sm shrink-0" aria-haspopup="dialog" onClick={(event) => {
+        <Button variant="surface" size="lg" className="px-2 text-sm shrink-0" aria-haspopup="dialog" onClick={(event) => {
           event.currentTarget.focus({ preventScroll: true })
           onOpenSheet()
         }}>

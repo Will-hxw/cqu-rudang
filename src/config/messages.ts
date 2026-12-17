@@ -9,6 +9,7 @@ export const messages = {
     save: '保存',
     back: '← 返回',
     backToPractice: '← 返回练习',
+    backToPracticeLabel: '返回练习',
     loading: '正在加载…',
     loadingGeneric: '正在载入…',
     singleChoice: '单选题',
@@ -44,7 +45,7 @@ export const messages = {
     unreadBadgeText: '有未读消息',
     accountLabel: '账号',
     accountManage: '账号管理',
-    accountTitle: (brandTitle: string) => `${messages.common.accountLabel} ${brandTitle}`,
+    accountTitle: (brandTitle: string) => `${messages.common.accountLabel} · ${brandTitle}`,
     questionCount: (count: number) => `${count} 题`,
   },
 

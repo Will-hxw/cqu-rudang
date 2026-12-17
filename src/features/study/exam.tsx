@@ -60,7 +60,7 @@ function ExamFavorite({ question }: { question: Question }) {
   return (
     <>
       <button
-        className={`tactile w-9 h-9 rounded-micro flex items-center justify-center shrink-0 ${favoriteControl.favorite ? 'bg-missed-fill text-missed-badge' : 'bg-surface text-ink-secondary hover:bg-surface-hover'}`}
+        className={`tactile w-9 h-9 rounded-micro flex items-center justify-center shrink-0 ${favoriteControl.favorite ? 'bg-missed-fill text-missed-ink' : 'bg-surface text-ink-secondary hover:bg-surface-hover'}`}
         type="button"
         aria-pressed={favoriteControl.favorite}
         aria-busy={favoriteControl.pending || undefined}

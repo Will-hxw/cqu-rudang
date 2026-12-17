@@ -6,21 +6,21 @@ export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'icon'
 const variantClassMap: Record<ButtonVariant, string> = {
   cta: 'btn-cta',
   surface: 'btn-surface',
-  ghost: 'tactile bg-transparent text-ink-secondary hover:bg-surface-hover',
+  ghost: 'btn-ghost',
   icon: 'icon-btn',
-  selected: 'tactile bg-selected-fill text-selected-ink',
+  selected: 'btn-selected',
 }
 
 const sizeClassMap: Record<ButtonSize, string> = {
-  xs: 'px-2.5 py-1 rounded-tag text-xs font-medium',
-  sm: 'h-9 px-3.5 rounded-micro text-meta font-medium',
-  md: 'h-9.5 px-4 rounded-compact text-meta font-medium',
-  lg: 'h-12 px-5 rounded-control text-action font-medium',
+  xs: 'btn-xs',
+  sm: 'btn-sm',
+  md: 'btn-md',
+  lg: 'btn-lg',
   icon: '',
 }
 
 function resolveButtonClass(variant: ButtonVariant, size: ButtonSize, className?: string) {
-  const base = variant === 'icon' ? variantClassMap.icon : `${variantClassMap[variant]} ${sizeClassMap[size]} inline-flex items-center justify-center gap-1.5`
+  const base = variant === 'icon' ? variantClassMap.icon : `${variantClassMap[variant]} ${sizeClassMap[size]} btn-base`
   return className ? `${base} ${className}` : base
 }
 
