@@ -476,6 +476,23 @@ test('follow-up starts at 20 actual answers and skips completed deliveries', asy
       { user_id: 'threshold-over', state: 'sending', attempts: 1 },
       { user_id: 'threshold-sent', state: 'sent', attempts: 1 },
     ])
+
+    // Explicit p_enqueue=false skips enrolling newly verified users until enqueue_signup_followups() runs.
+    await client.query(`
+      INSERT INTO neon_auth."user" (id, email, "emailVerified", "createdAt", "updatedAt")
+      VALUES ('threshold-late', 'late@example.test', true, now(), now());
+      INSERT INTO profiles (user_id) VALUES ('threshold-late');
+    `)
+    await client.query(`
+      INSERT INTO attempts (user_id, event_id, question_id, selection, correct, mode)
+        SELECT 'threshold-late', gen_random_uuid(), $1, ARRAY[$2::uuid], true, 'practice'
+        FROM generate_series(1, 20)
+    `, [question.id, question.correct])
+    assert.deepEqual((await client.query('SELECT * FROM claim_signup_followup(false)')).rows, [])
+    await client.query('SELECT enqueue_signup_followups()')
+    assert.deepEqual((await client.query('SELECT * FROM claim_signup_followup(false)')).rows, [
+      { user_id: 'threshold-late', email: 'late@example.test', attempts: 1 },
+    ])
   } finally {
     await client.query('ROLLBACK')
     client.release()

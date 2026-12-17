@@ -209,7 +209,7 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
               data-mine={entry.mine || undefined}
               className={`px-3.5 py-3 rounded-option flex items-center justify-between gap-3 transition-colors duration-tactile ${
                 entry.mine
-                  ? 'bg-selected-fill text-selected-ink shadow-nav-pill ring-1 ring-selected-badge/40'
+                  ? 'bg-selected-fill text-selected-ink shadow-nav-pill ring-1 ring-selected-ring'
                   : 'bg-surface text-ink-primary'
               }`}
             >

@@ -9,7 +9,7 @@ import { signupFollowupTemplate } from "./signup-followup-template"
 type Claim = { user_id: string; email: string; attempts: number }
 
 async function deliverOne(send: Awaited<ReturnType<typeof signupFollowupMailer>>["send"]) {
-  const [claim] = await query<Claim>("SELECT * FROM claim_signup_followup()")
+  const [claim] = await query<Claim>("SELECT * FROM claim_signup_followup(false)")
   if (!claim) return "idle"
 
   const recipientKey = createHash("sha256").update(claim.user_id).digest("hex")
@@ -46,10 +46,16 @@ async function deliverOne(send: Awaited<ReturnType<typeof signupFollowupMailer>>
   return "sent"
 }
 
-export async function deliverSignupFollowup(smtpAuthorizationCode: string) {
+export async function deliverSignupFollowup(
+  smtpAuthorizationCode: string,
+  options?: { enqueue?: boolean },
+) {
   const mailer = await signupFollowupMailer(smtpAuthorizationCode)
   let sent = 0
   try {
+    if (options?.enqueue !== false) {
+      await query("SELECT enqueue_signup_followups()")
+    }
     while (sent < 3) {
       const result = await deliverOne(mailer.send)
       if (result !== "sent") return { result, sent, more: false }

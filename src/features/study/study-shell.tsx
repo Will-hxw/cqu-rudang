@@ -14,7 +14,7 @@ import { authorChatHash, unreadDescriptionId } from '../chat/types'
 import { useChatUnread } from '../chat/use-chat-unread'
 import { questionUrl, readPublic, requestJson, StudyRequestError, type QuestionState, type StudyStats, type Topic, writeJson } from './api'
 import { FeedbackPage } from './feedback-page'
-import { practiceUndonePreference } from './practice-undone'
+import { practiceUndonePreference, supportsUndoneMode } from './practice-undone'
 import { libraryPath, readLibraryView, type StudyPreferences, useAccountStudyPreferences, useAccountStudyScroll } from './preferences'
 import { useAttemptQueue } from './use-attempt-queue'
 import { createPersonalStudyReads, useStudyData } from './use-study-data'
@@ -458,7 +458,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
   const practiceModeLabel = siteConfig.practiceModes.find((m) => m.id === practiceMode)?.label ?? messages.shell.practiceModes.topic
   const activeTopic = topicEntries.find((entry) => entry.id === practicePref.topic) ?? topicEntries.find((entry) => entry.count > 0) ?? topicEntries[0]
   const practiceOnlyUndone = preferences.values[practiceUndonePreference] === true
-  const mobileSubtitle = `${practiceModeLabel}${messages.shell.practiceSubtitleSuffix}${practiceOnlyUndone ? messages.shell.practiceOnlyUndoneTag : ''}`
+  const mobileSubtitle = `${practiceModeLabel}${messages.shell.practiceSubtitleSuffix}${practiceOnlyUndone && supportsUndoneMode(practiceMode) ? messages.shell.practiceOnlyUndoneTag : ''}`
   const mobileTitle = practiceMode === 'topic' ? (activeTopic?.name ?? messages.shell.topicPracticeTitle) : messages.shell.drawerSettingsTitle
   const statValues = session.stats.data
 
@@ -672,7 +672,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
           closeLabel={messages.common.done}
           bodyClassName="flex flex-col gap-6"
         >
-          {pathname === '/' && (
+          {pathname === siteConfig.routes.practice && (
             <>
               <div>
                 <div className="text-xs font-medium text-ink-muted mb-2.5">{messages.shell.sectionModes}</div>

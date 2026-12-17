@@ -287,11 +287,12 @@ function QuestionList({ view, q, status, list, onPageChange, onLimitChange }: {
             <span>{messages.library.perPageLabel}</span>
             <ChoicePicker entries={pageSizes} value={limit} fallback={messages.library.pageSizeLabel(limit)} label={messages.library.perPageLabel} alignEnd onChange={onLimitChange} />
           </div>
-          {page.loading && currentIndex !== pageIndex && (
-            <p className="m-0 text-xs text-ink-muted w-full" role="status">
-              {messages.library.loadingPage(pageIndex + 1)}
-            </p>
-          )}
+          <p
+            className={page.loading && currentIndex !== pageIndex ? 'm-0 text-xs text-ink-muted w-full' : 'sr-only'}
+            role="status"
+          >
+            {page.loading && currentIndex !== pageIndex ? messages.library.loadingPage(pageIndex + 1) : ''}
+          </p>
         </nav>
       )}
     </div>

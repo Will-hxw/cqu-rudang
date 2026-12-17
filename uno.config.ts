@@ -13,6 +13,7 @@ export default defineConfig({
   content: {
     filesystem: ['src/app/**/*.tsx', 'src/features/**/*.tsx', 'src/components/**/*.tsx'],
   },
+  safelist: Array.from({ length: 7 }, (_, i) => `stagger-${i}`),
   presets: [
     presetWind3({
       preflight: 'on-demand',
@@ -40,6 +41,27 @@ export default defineConfig({
       'tactile bg-surface text-ink-primary hover:bg-surface-hover disabled:opacity-35 disabled:cursor-default',
     'btn-cta':
       'tactile bg-cta text-cta-ink disabled:bg-cta-disabled disabled:text-cta-disabled-ink disabled:cursor-default',
+    'btn-ghost':
+      'tactile bg-transparent text-ink-secondary hover:bg-surface-hover',
+    'btn-selected':
+      'tactile bg-selected-fill text-selected-ink',
+    'btn-base': 'inline-flex items-center justify-center gap-1.5',
+    'btn-xs': 'px-2.5 py-1 rounded-tag text-xs font-medium',
+    'btn-sm': 'h-9 px-3.5 rounded-micro text-meta font-medium',
+    'btn-md': 'h-9.5 px-4 rounded-compact text-meta font-medium',
+    'btn-lg': 'h-12 px-5 rounded-control text-action font-medium',
+    'badge-base': 'inline-flex items-center shrink-0',
+    'badge-neutral': 'bg-surface text-ink-secondary',
+    'badge-canvas': 'bg-canvas text-ink-secondary',
+    'badge-selected': 'bg-selected-fill text-selected-ink',
+    'badge-correct': 'bg-correct-fill text-correct-ink',
+    'badge-wrong': 'bg-wrong-fill text-wrong-ink',
+    'badge-missed': 'bg-missed-fill text-missed-ink',
+    'badge-xs': 'px-1.5 py-0.5 rounded-tag text-nano font-semibold',
+    'badge-sm': 'px-2.5 py-1 rounded-tag text-xs font-medium',
+    'badge-status': 'px-2 py-0.5 rounded-tag text-micro font-medium',
+    'unread-dot-sm': 'w-1.5 h-1.5 bg-wrong-badge shrink-0',
+    'unread-dot-md': 'w-2 h-2 bg-wrong-badge shrink-0',
     'floating-header': 'bg-transparent sticky top-0 z-20 pointer-events-none',
     'glass-footer':
       'mt-5 flex items-center gap-2.5',

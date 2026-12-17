@@ -2,6 +2,10 @@ import { findLastItem } from '../../browser-compat.ts'
 
 export const practiceUndonePreference = 'practice-only-undone'
 
+export function supportsUndoneMode(mode: string) {
+  return mode === 'topic' || mode === 'random' || mode === 'sequence'
+}
+
 export type PracticePosition = { id: string; position: number }
 
 function seededOrder(candidates: PracticePosition[], seed: string) {

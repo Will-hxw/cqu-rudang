@@ -194,7 +194,7 @@ export function PublicChat({ userId, backHref, onBack, onRead }: {
   return <ChatPage userId={userId} room={room} draftKey={siteConfig.storageKeys.chatDraft(userId, 'public')} backHref={backHref} onBack={onBack} onRead={onRead} />
 }
 
-export default function ChatPage({ userId, backHref, backLabel = messages.common.backToPractice, direct = false, room, draftKey, onBack, onRead }: {
+export default function ChatPage({ userId, backHref, backLabel = messages.common.backToPracticeLabel, direct = false, room, draftKey, onBack, onRead }: {
   userId?: string
   backHref: string
   backLabel?: string

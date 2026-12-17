@@ -42,7 +42,36 @@ test('Neon signup follow-up validates the trigger and calls the existing mail en
   assert.equal(calls[0].method, 'POST')
   assert.equal(calls[0].headers.authorization, 'Bearer ' + token)
   assert.equal(calls[0].headers['x-eqb-scheduled-at'], '2026-11-26T14:00:00.000Z')
+  assert.equal(calls[0].headers['x-eqb-followup-batch'], '0')
 
   assert.equal((await scheduler.fetch(makeRequest('signup-followup-probe', '/probe', valid))).status, 200)
   assert.equal(calls[1].method, 'HEAD')
+})
+
+test('Neon signup follow-up logs structured context without leaking the token on batch failure', async (t) => {
+  const token = 'eqb-followup-secret-token-should-never-log'
+  const previous = process.env.EQB_FOLLOWUP_SCHEDULER_TOKEN
+  process.env.EQB_FOLLOWUP_SCHEDULER_TOKEN = token
+  t.after(() => {
+    if (previous === undefined) delete process.env.EQB_FOLLOWUP_SCHEDULER_TOKEN
+    else process.env.EQB_FOLLOWUP_SCHEDULER_TOKEN = previous
+  })
+  const errors = []
+  t.mock.method(console, 'error', (line) => { errors.push(String(line)) })
+  t.mock.method(globalThis, 'fetch', async () => new Response('upstream error', { status: 502 }))
+
+  const valid = { 'x-neon-trigger-invocation-id': 'test-invocation' }
+  const response = await scheduler.fetch(makeRequest('signup-followup-even-hours', '/', valid))
+  assert.equal(response.status, 503)
+  assert.equal(errors.length, 1)
+  assert.equal(errors[0].includes(token), false)
+  const logged = JSON.parse(errors[0])
+  assert.equal(logged.operation, 'signup_followup_schedule')
+  assert.equal(logged.probe, false)
+  assert.equal(logged.scheduledAt, '2026-11-26T14:00:00.000Z')
+  assert.equal(logged.batch, 0)
+  assert.equal(logged.sent, 0)
+  assert.equal(logged.status, 502)
+  assert.equal(logged.complete, false)
+  assert.equal(typeof logged.error, 'string')
 })

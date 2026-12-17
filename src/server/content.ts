@@ -1,6 +1,7 @@
 import 'server-only'
 import { randomUUID } from 'node:crypto'
 import { unstable_cache } from 'next/cache'
+import { topicIdPattern } from '@/features/study/api'
 import type { PracticePosition } from '@/features/study/practice-undone'
 import { query } from './db'
 import { HttpError, uuid } from './http'
@@ -58,7 +59,7 @@ export function questionFilters(url: URL, personal = false): Filters {
   const status = p.get('status')
   if (
     [...p.keys()].some(key => !allowed.has(key) || p.getAll(key).length > 1)
-    || (topic !== null && !/^[a-z0-9][a-z0-9-]{0,49}$/.test(topic))
+    || (topic !== null && !topicIdPattern.test(topic))
     || (type !== null && !['single', 'multiple'].includes(type))
     || (q && q.length > 100)
     || (cursor !== null && p.has('offset'))
@@ -114,7 +115,7 @@ const orderedPracticeBank = `
 function practiceTopic(params: URLSearchParams) {
   const topic = params.get('topic')
   if ([...params.keys()].some((key) => key !== 'topic') || params.getAll('topic').length > 1
-    || (topic !== null && !/^[a-z0-9][a-z0-9-]{0,49}$/.test(topic))) {
+    || (topic !== null && !topicIdPattern.test(topic))) {
     throw new HttpError(400, '专题参数无效。')
   }
   return topic

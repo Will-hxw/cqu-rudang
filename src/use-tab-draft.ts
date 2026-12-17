@@ -30,7 +30,13 @@ export function useTabDraft<T>(key: string, decode: (value: unknown) => T | null
       else sessionStorage.setItem(key, next)
       fallback.delete(key)
     } catch {
-      fallback.set(key, next)
+      try {
+        sessionStorage.removeItem(key)
+        if (next !== null) sessionStorage.setItem(key, next)
+        fallback.delete(key)
+      } catch {
+        fallback.set(key, next)
+      }
     }
     window.dispatchEvent(new Event(changes))
     return next
