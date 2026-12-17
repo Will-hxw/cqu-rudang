@@ -1,15 +1,12 @@
 import { isSiteAuthor, requireStudyAccount } from '@/features/auth/server'
-import { chatMessages, chatNicknameUpdates, chatRoom, postChatMessage, saveChatNickname } from '@/server/chat'
+import { chatMessages, chatPollUpdates, chatRoom, postChatMessage, saveChatNickname } from '@/server/chat'
 import { scheduleChatReply } from '@/server/chat-ai'
 import { HttpError, parseBody, route } from '@/server/http'
 
 export const GET = route(async (request: Request) => {
   const user = await requireStudyAccount(request)
   const params = new URL(request.url).searchParams
-  if (params.has('nicknamesAfter')) {
-    const [page, updates] = await Promise.all([chatMessages(user.id, params), chatNicknameUpdates(user.id, params.getAll('nicknamesAfter'))])
-    return { ...page, ...updates }
-  }
+  if (params.has('nicknamesAfter')) return chatPollUpdates(user.id, params)
   if (params.has('before') || params.has('after')) return chatMessages(user.id, params)
   return chatRoom(user)
 })

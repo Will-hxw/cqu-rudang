@@ -5,6 +5,7 @@ import {
 } from "@/features/auth/request"
 import { authRetryAfter } from "@/features/auth/rate-limit"
 import {
+  evictSessionCache,
   getAuth,
   privateCacheControl,
   privateJson,
@@ -90,6 +91,7 @@ export async function POST(request: Request, context: Context) {
     })
 
     const response = await auth.handler().POST(forwarded, context)
+    if (path === "sign-out") evictSessionCache(request.headers.get("cookie"))
     if (path === "sign-in/email" && email && response.status === 401) {
       const error = await response.clone().json().catch(() => null)
       if (error?.code === "INVALID_EMAIL_OR_PASSWORD" && await emailIsRegistered(email)) {

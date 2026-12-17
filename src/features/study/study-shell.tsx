@@ -309,7 +309,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
   const chatPageOpen = chatOpen || authorChatOpen
   const viewportPageOpen = chatPageOpen || feedbackOpen
   const viewportShell = useRef<HTMLDivElement>(null)
-  const { unread, sharedUnread, updateUnread, updateSharedUnread } = useChatUnread(userId, feedbackOpen || authorChatOpen)
+  const { unread, sharedUnread, updateUnread, updateSharedUnread } = useChatUnread(userId, feedbackOpen || authorChatOpen, chatOpen)
   const session = useStudySession(userId, initialPreferences, initialStats)
   const { personalReads, preferences } = session
   const { resolvedTheme, toggleTheme } = useTheme(preferences.values.theme, preferences.save)

@@ -69,12 +69,22 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
     let timer: ReturnType<typeof setTimeout>
     let fetching = false
     let halted = false
+    let emptyPolls = 0
+    let lastCheckedAt = 0
+
+    function idleDelay() {
+      if (Date.now() < activeUntil.current) return 2500
+      if (emptyPolls <= 2) return 5000
+      if (emptyPolls <= 5) return 8000
+      return 12_000
+    }
 
     async function refresh() {
       clearTimeout(timer)
       if (fetching || halted || stop.signal.aborted || document.hidden || !navigator.onLine) return
       fetching = true
-      let delay = Date.now() < activeUntil.current ? 2000 : 5000
+      lastCheckedAt = Date.now()
+      let delay = idleDelay()
       try {
         const after = cursor.current
         const options = {
@@ -103,6 +113,8 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
           merge(initial.messages)
           cursor.current = initial.messages.at(-1)?.id ?? '0'
           nicknameCursor.current = initial.nicknameCursor ?? '0'
+          emptyPolls = 0
+          delay = idleDelay()
         } else {
           const page = privateRoom
             ? await requestJson<AuthorChatRoom>(`${authorChatPath}?thread=${threadRef.current}&after=${after}`, options)
@@ -110,9 +122,14 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
           if (stop.signal.aborted) return
           const nicknames = 'nicknames' in page ? page.nicknames : [page.profile, page.peer]
           merge(page.messages)
-          if (page.messages.length) {
-            activeUntil.current = Date.now() + 12_000
-            delay = 2000
+          const hasUpdates = page.messages.length > 0 || ('nicknames' in page && page.nicknames.length > 0)
+          if (hasUpdates) {
+            emptyPolls = 0
+            activeUntil.current = Date.now() + 15_000
+            delay = 2500
+          } else {
+            emptyPolls += 1
+            delay = idleDelay()
           }
           mergeAuthors(nicknames)
           cursor.current = page.messages.at(-1)?.id ?? after
@@ -136,23 +153,35 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
       }
     }
 
+    function wake() {
+      if (document.hidden || !navigator.onLine) return
+      emptyPolls = 0
+      if (Date.now() - lastCheckedAt < 1500) return
+      void refresh()
+    }
+
     function offline() {
       clearTimeout(timer)
       setReadError('网络已断开，联网后会自动同步。')
     }
 
-    refreshNow.current = refresh
+    refreshNow.current = () => {
+      emptyPolls = 0
+      void refresh()
+    }
     if (navigator.onLine) void refresh()
     else offline()
-    document.addEventListener('visibilitychange', refresh)
-    window.addEventListener('online', refresh)
+    document.addEventListener('visibilitychange', wake)
+    window.addEventListener('focus', wake)
+    window.addEventListener('online', wake)
     window.addEventListener('offline', offline)
     return () => {
       stop.abort()
       refreshNow.current = () => {}
       clearTimeout(timer)
-      document.removeEventListener('visibilitychange', refresh)
-      window.removeEventListener('online', refresh)
+      document.removeEventListener('visibilitychange', wake)
+      window.removeEventListener('focus', wake)
+      window.removeEventListener('online', wake)
       window.removeEventListener('offline', offline)
     }
   }, [userId, revision, merge, mergeAuthors, privateRoom, shouldOpen, openPath])

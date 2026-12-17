@@ -4,11 +4,16 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { requestJson } from '@/features/study/api'
 import { authorChatPath } from './types'
 
-export function useChatUnread(userId: string, inFeedback: boolean) {
+const studyPollBackoffMs = [15_000, 30_000, 60_000, 90_000] as const
+const feedbackPollMs = 20_000
+const focusCooldownMs = 2500
+
+export function useChatUnread(userId: string, inFeedback: boolean, paused = false) {
   const [unread, setUnread] = useState(false)
   const [sharedUnread, setSharedUnread] = useState(false)
   const version = useRef(0)
   const sharedVersion = useRef(0)
+  const allUnreadShown = unread && sharedUnread
   const updateUnread = useCallback((next: boolean) => {
     version.current += 1
     setUnread(next)
@@ -19,15 +24,26 @@ export function useChatUnread(userId: string, inFeedback: boolean) {
   }, [])
 
   useEffect(() => {
+    if (paused || (!inFeedback && allUnreadShown)) return
     const stop = new AbortController()
     let polling = false
+    let quietPolls = 0
+    let lastCheckedAt = 0
+    let lastUnread: boolean | undefined
+    let lastSharedUnread: boolean | undefined
     let timer: ReturnType<typeof setTimeout>
+    function nextDelay() {
+      if (inFeedback) return feedbackPollMs
+      return studyPollBackoffMs[Math.min(quietPolls, studyPollBackoffMs.length - 1)]
+    }
     async function refresh() {
       clearTimeout(timer)
       if (polling || stop.signal.aborted || document.hidden || !navigator.onLine) return
       polling = true
+      lastCheckedAt = Date.now()
       const revision = version.current
       const sharedRevision = sharedVersion.current
+      let stopPolling = false
       try {
         const result = await requestJson<{ unread: boolean; sharedUnread: boolean }>(`${authorChatPath}?withShared=1`, {
           headers: { 'X-Study-Account': userId },
@@ -36,23 +52,40 @@ export function useChatUnread(userId: string, inFeedback: boolean) {
         if (stop.signal.aborted) return
         if (version.current === revision) setUnread(result.unread)
         if (sharedVersion.current === sharedRevision) setSharedUnread(result.sharedUnread)
-      } catch { /* Keep the last confirmed indication until the next successful check. */ }
-      finally {
+        const isFirst = lastUnread === undefined
+        const changed = !isFirst && (result.unread !== lastUnread || result.sharedUnread !== lastSharedUnread)
+        lastUnread = result.unread
+        lastSharedUnread = result.sharedUnread
+        if (!inFeedback && result.unread && result.sharedUnread) stopPolling = true
+        else quietPolls = isFirst || changed ? 0 : quietPolls + 1
+      } catch {
+        quietPolls += 1
+      } finally {
         polling = false
-        if (!stop.signal.aborted && !document.hidden && navigator.onLine) timer = setTimeout(refresh, 15_000)
+        if (!stopPolling && !stop.signal.aborted && !document.hidden && navigator.onLine) {
+          timer = setTimeout(refresh, nextDelay())
+        }
       }
+    }
+    function wake() {
+      if (document.hidden || !navigator.onLine) return
+      quietPolls = 0
+      if (Date.now() - lastCheckedAt < focusCooldownMs) return
+      void refresh()
     }
     if (inFeedback) void refresh()
     else timer = setTimeout(refresh, 2800)
-    document.addEventListener('visibilitychange', refresh)
-    window.addEventListener('online', refresh)
+    document.addEventListener('visibilitychange', wake)
+    window.addEventListener('focus', wake)
+    window.addEventListener('online', wake)
     return () => {
       stop.abort()
       clearTimeout(timer)
-      document.removeEventListener('visibilitychange', refresh)
-      window.removeEventListener('online', refresh)
+      document.removeEventListener('visibilitychange', wake)
+      window.removeEventListener('focus', wake)
+      window.removeEventListener('online', wake)
     }
-  }, [inFeedback, userId])
+  }, [allUnreadShown, inFeedback, paused, userId])
 
   return { unread, sharedUnread, updateUnread, updateSharedUnread }
 }

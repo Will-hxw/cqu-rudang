@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { after } from 'next/server'
 import { authorEmail, isSiteAuthor, type VerifiedUser } from '@/features/auth/server'
 import { publicAuthorNickname, messageLimit, type ChatMessage } from '@/features/chat/types'
-import { authorIdSql, chatProfileDefaults, presentChatProfile } from './chat'
+import { authorIdSql, chatProfileDefaults, invalidatePublicChatCache, presentChatProfile } from './chat'
 import { query } from './db'
 
 const mentionPattern = /(?<![A-Za-z0-9_.@])@(?:(?:肥鱼[ \t]*)?AI(?:[（(]可@[）)])?|Hua[ \t]+Xiaowei(?:（作者）(?:（可@AI自动回复）)?)?|作者)(?![A-Za-z0-9_@])/gi
@@ -215,6 +215,7 @@ async function saveReply(user: VerifiedUser, messageId: string, reply: string, t
       AND EXISTS (SELECT 1 FROM chat_messages WHERE chat_messages.id = $5)
     ON CONFLICT (ai_reply_to) DO NOTHING
   `, [authorEmail, publicAuthorNickname, await authorAvatar(), reply, messageId])
+  invalidatePublicChatCache()
 }
 
 async function authorAvatar() {

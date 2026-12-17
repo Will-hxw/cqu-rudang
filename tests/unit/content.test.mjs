@@ -23,10 +23,16 @@ test('withdrawal leaves surviving UUIDs in order and a new low UUID appends', as
 test('the public manifest contains only fact and style approved content in hashed 15-question pages', async () => {
   const catalog = await readCatalog()
   const indexes = validateCatalog(catalog)
-  const { manifest, files } = makeRelease(catalog, indexes)
+  const { manifest, files, searchFiles } = makeRelease(catalog, indexes)
   const approved = new Map(catalog.questions.filter(item => practiceApproved(item, indexes.practiceIndex)).map(item => [item.id, item]))
   const all = manifest.groups._all
   assert.equal(all.total, approved.size)
+  assert.equal(manifest.release, sha256(JSON.stringify({ topics: manifest.topics, groups: manifest.groups })))
+  assert.match(manifest.catalog, /^\/bank\/search\/[a-f0-9]{64}\.json$/)
+  const catalogName = manifest.catalog.split('/').at(-1)
+  const catalogBody = searchFiles.get(catalogName)
+  assert.equal(catalogName, sha256(catalogBody) + '.json')
+  assert.equal(JSON.parse(catalogBody).questions.length, approved.size)
   const found = new Set()
   for (const path of all.pages) {
     const name = path.split('/').at(-1)

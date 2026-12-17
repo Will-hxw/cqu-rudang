@@ -21,6 +21,8 @@ export type StudyStats = { attempted: number; wrong: number; favorites: number; 
 export type Attempt = { eventId: string; questionId: string; optionIds: string[]; mode: 'practice'; contentRevision?: string }
 
 const shardName = /^\/bank\/pages\/([0-9a-f]{64})\.json$/
+const searchAssetName = /^\/bank\/search\/([0-9a-f]{64})\.json$/
+const explanationPathPattern = /^\/api\/public\/questions\/([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})\/explanation$/i
 const manifestUrl = '/bank/manifest.json'
 const bankReleaseUrl = '/api/public/bank-release'
 let needsPreviewCookie = false
@@ -76,7 +78,7 @@ export function questionUrl({ topic, type, q, cursor, offset, limit, practice, s
 }
 
 export async function requestJson<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const isPublic = path.startsWith('/api/public/') || path === manifestUrl || shardName.test(path)
+  const isPublic = path.startsWith('/api/public/') || path === manifestUrl || shardName.test(path) || searchAssetName.test(path)
   const requestOptions: RequestInit = {
     cache: isPublic ? 'default' : 'no-store',
     signal: AbortSignal.timeout(9000),
@@ -112,10 +114,21 @@ const cursorPattern = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$
 export const practiceBankPageSize = 15
 const pageSize = practiceBankPageSize
 type Group = { total: number; pages: string[] }
-type BankManifest = { release: string; topics: Topic[]; pageSize: 15; groups: Record<string, Group> }
-type BankRead = { kind: 'topics' } | { kind: 'practice'; group: string; offset: number; cursor?: string }
+type BankManifest = { release: string; topics: Topic[]; pageSize: 15; groups: Record<string, Group>; catalog?: string }
+type BankRead =
+  | { kind: 'topics' }
+  | { kind: 'practice'; group: string; offset: number; cursor?: string }
+  | { kind: 'library'; group: string; offset: number; limit: number }
+  | { kind: 'search'; topic: string | null; type: QuestionType | null; q: string | null; offset: number; limit: number }
+  | { kind: 'explanation'; id: string }
+type IndexedQuestion = { question: Question; searchText: string }
 
 const knownCursors = new Map<string, number>()
+const shardCache = new Map<string, QuestionPage>()
+const shardRequests = new Map<string, Promise<QuestionPage>>()
+const bankExplanations = new Map<string, { revision: string; explanation: Explanation }>()
+let catalogCache: { release: string; items: IndexedQuestion[] } | null = null
+let catalogRequest: Promise<IndexedQuestion[] | null> | null = null
 let manifest: BankManifest | null = null
 let manifestExpires = 0
 let manifestAvailable = false
@@ -131,6 +144,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function validManifest(value: unknown): value is BankManifest {
   if (!isRecord(value) || typeof value.release !== 'string' || !sha256.test(value.release)
     || value.pageSize !== pageSize || !Array.isArray(value.topics) || !isRecord(value.groups)) return false
+  if (value.catalog !== undefined && (typeof value.catalog !== 'string' || !searchAssetName.test(value.catalog))) return false
   const ids = new Set<string>()
   for (const topic of value.topics) {
     if (!isRecord(topic) || typeof topic.id !== 'string' || !topicIdPattern.test(topic.id) || ids.has(topic.id)
@@ -154,22 +168,71 @@ function resetPublicPages() {
   publicPages.clear()
   publicRequests.clear()
   knownCursors.clear()
+  shardCache.clear()
+  shardRequests.clear()
+  bankExplanations.clear()
+  catalogCache = null
+  catalogRequest = null
+}
+
+function rememberExplanations(questions: readonly Question[]) {
+  for (const item of questions) {
+    if (item.contentRevision && item.answerIds?.length && item.explanation) {
+      bankExplanations.set(item.id, {
+        revision: item.contentRevision,
+        explanation: { answerIds: item.answerIds, explanation: item.explanation, options: item.options, sources: item.sources ?? [] },
+      })
+    }
+  }
+}
+
+function stripLibraryQuestion(question: Question): Question {
+  return {
+    id: question.id,
+    type: question.type,
+    stem: question.stem,
+    topicId: question.topicId,
+    ...(question.contentRevision ? { contentRevision: question.contentRevision } : {}),
+    options: question.options.map(({ id, text }) => ({ id, text })),
+  }
 }
 
 function bankSelection(path: string): BankRead | null {
   if (path === '/api/public/topics') return { kind: 'topics' }
+  const explanationMatch = explanationPathPattern.exec(path)
+  if (explanationMatch) return { kind: 'explanation', id: explanationMatch[1].toLowerCase() }
   if (!path.startsWith('/api/public/questions?')) return null
   const params = new URLSearchParams(path.split('?')[1])
-  const allowedKeys = new Set(['topic', 'offset', 'cursor', 'limit', 'mode'])
-  if ([...params.keys()].some((key) => !allowedKeys.has(key) || params.getAll(key).length !== 1)
-    || params.get('mode') !== 'practice' || params.get('limit') !== String(pageSize)) return null
-  const group = params.get('topic') ?? '_all'
-  const cursor = params.get('cursor') ?? undefined
+  if ([...params.keys()].some((key) => params.getAll(key).length !== 1)) return null
+  if (params.has('mode')) {
+    const allowedKeys = new Set(['topic', 'offset', 'cursor', 'limit', 'mode'])
+    if ([...params.keys()].some((key) => !allowedKeys.has(key))
+      || params.get('mode') !== 'practice' || params.get('limit') !== String(pageSize)) return null
+    const group = params.get('topic') ?? '_all'
+    const cursor = params.get('cursor') ?? undefined
+    const offsetText = params.get('offset') ?? '0'
+    const offset = Number(offsetText)
+    if ((group !== '_all' && !topicIdPattern.test(group)) || (cursor && (!cursorPattern.test(cursor) || params.has('offset')))
+      || !/^\d+$/.test(offsetText) || !Number.isSafeInteger(offset) || offset % pageSize !== 0) return null
+    return { kind: 'practice', group, offset, cursor }
+  }
+  const libraryKeys = new Set(['topic', 'type', 'q', 'offset', 'limit'])
+  if ([...params.keys()].some((key) => !libraryKeys.has(key))) return null
+  const topic = params.get('topic')
+  const type = params.get('type')
+  const rawQuery = params.get('q')
+  const q = rawQuery?.normalize('NFKC').toLowerCase().trim() || null
   const offsetText = params.get('offset') ?? '0'
+  const limitText = params.get('limit') ?? String(pageSize)
   const offset = Number(offsetText)
-  if ((group !== '_all' && !topicIdPattern.test(group)) || (cursor && (!cursorPattern.test(cursor) || params.has('offset')))
-    || !/^\d+$/.test(offsetText) || !Number.isSafeInteger(offset) || offset % pageSize !== 0) return null
-  return { kind: 'practice', group, offset, cursor }
+  const limit = Number(limitText)
+  if ((topic !== null && !topicIdPattern.test(topic))
+    || (type !== null && type !== 'single' && type !== 'multiple')
+    || (rawQuery !== null && rawQuery.length > 100)
+    || !/^\d+$/.test(offsetText) || !Number.isSafeInteger(offset) || offset < 0 || offset > 100000
+    || !/^\d+$/.test(limitText) || !Number.isSafeInteger(limit) || limit < 1 || limit > 50) return null
+  if (!type && !q) return { kind: 'library', group: topic ?? '_all', offset, limit }
+  return { kind: 'search', topic, type: type as QuestionType | null, q, offset, limit }
 }
 
 async function getManifest(): Promise<BankManifest | null> {
@@ -198,7 +261,7 @@ async function getManifest(): Promise<BankManifest | null> {
     const changed = Boolean(manifest && manifest.release !== response.release)
     manifest = response
     manifestAvailable = true
-    manifestExpires = Date.now() + 20_000
+    manifestExpires = Date.now() + 120_000
     if (changed) {
       resetPublicPages()
       window.dispatchEvent(new Event(bankReleaseEvent))
@@ -213,47 +276,145 @@ async function getManifest(): Promise<BankManifest | null> {
   return manifestRequest
 }
 
+function validBankQuestion(question: unknown, group: string): question is Question {
+  return isRecord(question) && typeof question.id === 'string' && cursorPattern.test(question.id)
+    && typeof question.stem === 'string' && (question.type === 'single' || question.type === 'multiple')
+    && typeof question.topicId === 'string' && topicIdPattern.test(question.topicId) && (group === '_all' || question.topicId === group)
+    && typeof question.contentRevision === 'string' && sha256.test(question.contentRevision)
+    && typeof question.explanation === 'string' && Array.isArray(question.options) && question.options.length >= 2
+    && Array.isArray(question.answerIds) && Array.isArray(question.sources)
+}
+
 export function validPage(value: unknown, expectedCount: number, group: string, lastPage: boolean): value is QuestionPage {
   if (!isRecord(value) || !Array.isArray(value.questions) || value.questions.length !== expectedCount) return false
-  const questions = value.questions as Array<Record<string, unknown>>
-  return value.nextCursor === (lastPage ? null : questions.at(-1)?.id)
-    && questions.every((question) => isRecord(question) && typeof question.id === 'string' && cursorPattern.test(question.id)
-      && typeof question.stem === 'string' && (question.type === 'single' || question.type === 'multiple')
-      && typeof question.topicId === 'string' && topicIdPattern.test(question.topicId) && (group === '_all' || question.topicId === group)
-      && typeof question.contentRevision === 'string' && sha256.test(question.contentRevision)
-      && typeof question.explanation === 'string' && Array.isArray(question.options) && question.options.length >= 2
-      && Array.isArray(question.answerIds) && Array.isArray(question.sources))
+  const questions = value.questions as unknown[]
+  const last = questions.at(-1) as Record<string, unknown> | undefined
+  return value.nextCursor === (lastPage ? null : last?.id)
+    && questions.every((question) => validBankQuestion(question, group))
+}
+
+async function fetchVerifiedAsset(asset: string, digest: string, timeoutMs: number): Promise<unknown> {
+  const response = await fetchPublic(asset, { cache: 'force-cache', redirect: 'error', signal: AbortSignal.timeout(timeoutMs) })
+  if (!response.ok) throw new Error('Bank asset unavailable')
+  const bytes = await response.arrayBuffer()
+  const hash = await crypto.subtle.digest('SHA-256', bytes)
+  const checked = [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+  if (checked !== digest) throw new Error('Bank asset digest mismatch')
+  return JSON.parse(new TextDecoder().decode(bytes))
+}
+
+async function loadBankShard(index: BankManifest, groupName: string, position: number): Promise<QuestionPage> {
+  const group = index.groups[groupName]
+  const asset = group?.pages[position]
+  if (!group || !asset) throw new Error('Bank shard missing')
+  const cached = shardCache.get(asset)
+  if (cached) return cached
+  const existing = shardRequests.get(asset)
+  if (existing) return existing
+  const epoch = cacheEpoch
+  const digest = shardName.exec(asset)?.[1]
+  if (!digest) throw new Error('Invalid bank page path')
+  const request = fetchVerifiedAsset(asset, digest, 3500).then((page) => {
+    if (manifest?.release !== index.release
+      || !validPage(page, Math.min(pageSize, group.total - position * pageSize), groupName, position === group.pages.length - 1)) {
+      throw new Error('Invalid bank page')
+    }
+    if (epoch === cacheEpoch) {
+      shardCache.set(asset, page)
+      if (shardCache.size > 48) {
+        const oldest = shardCache.keys().next().value
+        if (oldest) shardCache.delete(oldest)
+      }
+      rememberExplanations(page.questions)
+    }
+    if (page.nextCursor) knownCursors.set(`${groupName}:${page.nextCursor}`, position + 1)
+    return page
+  }).finally(() => {
+    if (shardRequests.get(asset) === request) shardRequests.delete(asset)
+  })
+  shardRequests.set(asset, request)
+  return request
+}
+
+async function loadBankCatalog(index: BankManifest): Promise<IndexedQuestion[] | null> {
+  if (!index.catalog) return null
+  if (catalogCache?.release === index.release) return catalogCache.items
+  if (catalogRequest) return catalogRequest
+  const digest = searchAssetName.exec(index.catalog)?.[1]
+  if (!digest) return null
+  const epoch = cacheEpoch
+  catalogRequest = fetchVerifiedAsset(index.catalog, digest, 5000).then((payload) => {
+    if (manifest?.release !== index.release || !isRecord(payload) || !Array.isArray(payload.questions)
+      || payload.questions.length !== index.groups._all.total
+      || !payload.questions.every((item) => validBankQuestion(item, '_all'))) {
+      throw new Error('Invalid bank search catalog')
+    }
+    const questions = payload.questions as Question[]
+    const items = questions.map((question) => ({
+      question,
+      searchText: [question.stem, ...question.options.map((option) => option.text)].join('\n').normalize('NFKC').toLowerCase(),
+    }))
+    if (epoch === cacheEpoch) {
+      catalogCache = { release: index.release, items }
+      rememberExplanations(questions)
+    }
+    return items
+  }).catch(() => null).finally(() => { catalogRequest = null })
+  return catalogRequest
 }
 
 async function readBank(path: string, selection: BankRead) {
   const index = await getManifest()
   if (!index) return requestJson<unknown>(path)
   if (selection.kind === 'topics') return { topics: index.topics }
-  const group = index.groups[selection.group]
-  const position = selection.cursor ? knownCursors.get(`${selection.group}:${selection.cursor}`) : selection.offset / pageSize
-  if (!group || position === undefined) return requestJson<unknown>(path)
-  const asset = group.pages[position]
-  if (!asset) return { questions: [], nextCursor: null, total: group.total }
-
-  try {
-    const digest = shardName.exec(asset)?.[1]
-    if (!digest) throw new Error('Invalid bank page path')
-    const response = await fetchPublic(asset, { cache: 'force-cache', redirect: 'error', signal: AbortSignal.timeout(3500) })
-    if (!response.ok) throw new Error('Bank page unavailable')
-    const bytes = await response.arrayBuffer()
-    const hash = await crypto.subtle.digest('SHA-256', bytes)
-    const checked = [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
-    if (checked !== digest) throw new Error('Bank page digest mismatch')
-
-    const page: unknown = JSON.parse(new TextDecoder().decode(bytes))
-    if (manifest?.release !== index.release || !validPage(page, Math.min(pageSize, group.total - position * pageSize), selection.group, position === group.pages.length - 1)) {
-      throw new Error('Invalid bank page')
-    }
-    if (page.nextCursor) knownCursors.set(`${selection.group}:${page.nextCursor}`, position + 1)
-    return { ...page, total: group.total }
-  } catch {
+  if (selection.kind === 'explanation') {
+    const cached = bankExplanations.get(selection.id)
+    if (cached) return cached.explanation
     return requestJson<unknown>(path)
   }
+  if (selection.kind === 'practice') {
+    const group = index.groups[selection.group]
+    const position = selection.cursor ? knownCursors.get(`${selection.group}:${selection.cursor}`) : selection.offset / pageSize
+    if (!group || position === undefined) return requestJson<unknown>(path)
+    if (!group.pages[position]) return { questions: [], nextCursor: null, total: group.total }
+    try {
+      const page = await loadBankShard(index, selection.group, position)
+      return { ...page, total: group.total }
+    } catch {
+      return requestJson<unknown>(path)
+    }
+  }
+  if (selection.kind === 'library') {
+    const group = index.groups[selection.group]
+    if (!group) return requestJson<unknown>(path)
+    if (selection.offset >= group.total) return { questions: [], nextCursor: null, total: group.total }
+    const startPage = Math.floor(selection.offset / pageSize)
+    const endPage = Math.min(group.pages.length - 1, Math.floor((selection.offset + selection.limit - 1) / pageSize))
+    try {
+      const pages = await Promise.all(
+        Array.from({ length: endPage - startPage + 1 }, (_, delta) => loadBankShard(index, selection.group, startPage + delta)),
+      )
+      const combined = pages.flatMap((page) => page.questions)
+      const startOffset = selection.offset - startPage * pageSize
+      const sliced = combined.slice(startOffset, startOffset + selection.limit).map(stripLibraryQuestion)
+      const hasMore = selection.offset + sliced.length < group.total
+      return { questions: sliced, nextCursor: hasMore ? sliced.at(-1)?.id ?? null : null, total: group.total }
+    } catch {
+      return requestJson<unknown>(path)
+    }
+  }
+  const items = await loadBankCatalog(index)
+  if (!items) return requestJson<unknown>(path)
+  const matched: Question[] = []
+  for (const { question, searchText } of items) {
+    if (selection.topic && question.topicId !== selection.topic) continue
+    if (selection.type && question.type !== selection.type) continue
+    if (selection.q && !searchText.includes(selection.q)) continue
+    matched.push(question)
+  }
+  const sliced = matched.slice(selection.offset, selection.offset + selection.limit).map(stripLibraryQuestion)
+  const hasMore = selection.offset + sliced.length < matched.length
+  return { questions: sliced, nextCursor: hasMore ? sliced.at(-1)?.id ?? null : null, total: matched.length }
 }
 
 function watchBankConnection() {
@@ -280,6 +441,10 @@ export function cachedPublic<T>(path: string): T | undefined {
 export function rememberPublicPage(path: string, value: unknown) {
   publicPages.delete(path)
   publicPages.set(path, { value, expiresAt: Date.now() + 45_000 })
+  if (path.startsWith('/api/public/questions?') && new URLSearchParams(path.split('?')[1]).get('mode') === 'practice') {
+    const page = value as QuestionPage
+    if (Array.isArray(page?.questions)) rememberExplanations(page.questions)
+  }
   if (publicPages.size > 24) {
     const first = publicPages.keys().next().value
     if (first) publicPages.delete(first)
@@ -288,6 +453,8 @@ export function rememberPublicPage(path: string, value: unknown) {
 
 export function cachedQuestionExplanation(question: Pick<Question, 'id' | 'contentRevision'>): Explanation | undefined {
   if (!question.contentRevision) return
+  const direct = bankExplanations.get(question.id)
+  if (direct && direct.revision === question.contentRevision) return direct.explanation
   for (const [path, { value }] of publicPages) {
     if (!path.startsWith('/api/public/questions?') || new URLSearchParams(path.split('?')[1]).get('mode') !== 'practice') continue
     const page = value as QuestionPage

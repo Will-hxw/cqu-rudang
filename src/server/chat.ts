@@ -1,9 +1,9 @@
 import 'server-only'
 import { createHash, createHmac } from 'node:crypto'
 import { authorEmail, isSiteAuthor, type VerifiedUser } from '@/features/auth/server'
-import { authorNickname, chatPageSize, messageLimit, nicknameLimit, publicAuthorNickname, type ChatAuthor, type ChatMessage, type ChatPage, type ChatProfile, type ChatRoom } from '@/features/chat/types'
+import { authorNickname, chatPageSize, messageLimit, nicknameLimit, publicAuthorNickname, type ChatAuthor, type ChatMessage, type ChatPage, type ChatProfile, type ChatRoom, type ChatUpdates } from '@/features/chat/types'
 import { publicAuthorAvatar } from '@/ui-images'
-import { query } from './db'
+import { isLoopbackDatabase, query } from './db'
 import { HttpError, uuid } from './http'
 
 const characters = ['奶龙', '奶娃', '噜噜']
@@ -77,6 +77,81 @@ export function readChatText(value: unknown, limit: number, label: string, multi
   return text
 }
 
+type RawPublicMessage = Omit<StoredMessage, 'mine'>
+
+type PublicChatSnapshot = {
+  tail: RawPublicMessage[]
+  hasMoreBeforeTail: boolean
+  latestMessageId: bigint
+  oldestCachedMessageId: bigint | null
+  latestNicknameRevision: bigint
+  expiresAt: number
+}
+
+const PUBLIC_CHAT_CACHE_TTL_MS = 2500
+let publicChatSnapshot: PublicChatSnapshot | null = null
+let publicChatRefresh: Promise<PublicChatSnapshot> | null = null
+let publicChatEpoch = 0
+
+export function invalidatePublicChatCache() {
+  publicChatEpoch += 1
+  publicChatSnapshot = null
+  publicChatRefresh = null
+}
+
+function projectPublicMessage(raw: RawPublicMessage, viewerId: string): ChatMessage {
+  const mine = raw.authorUserId === viewerId
+  return presentMessage({
+    ...raw,
+    sentAt: new Date(raw.sentAt).toISOString(),
+    mine,
+    clientId: mine && !raw.aiReplyTo ? raw.clientId : null,
+  })
+}
+
+async function loadPublicChatSnapshot(): Promise<PublicChatSnapshot | null> {
+  if (isLoopbackDatabase()) return null
+  if (publicChatSnapshot && publicChatSnapshot.expiresAt > Date.now()) return publicChatSnapshot
+  if (publicChatRefresh) return publicChatRefresh
+  const epoch = publicChatEpoch
+  const request = (async () => {
+    const [row] = await query<{
+      messages: RawPublicMessage[]
+      nicknameCursor: string
+    }>(`
+      WITH author_account AS (${authorIdSql} $1), recent AS (
+        SELECT m.id::text AS id, m.user_id AS "authorUserId", COALESCE(p.nickname, m.nickname) AS nickname,
+          COALESCE(p.nickname_revision, 0)::text AS "nicknameRevision", m.avatar, a.id AS "avatarImageId", m.body,
+          m.sent_at AS "sentAt", m.ai_reply_to::text AS "aiReplyTo", m.client_id::text AS "clientId",
+          (m.user_id = (SELECT id FROM author_account)) AS author
+        FROM chat_messages m
+        LEFT JOIN chat_profiles p ON p.user_id = m.user_id
+        LEFT JOIN chat_avatars a ON a.user_id = m.user_id
+        ORDER BY m.id DESC LIMIT ${chatPageSize + 1}
+      )
+      SELECT (SELECT coalesce(jsonb_agg(recent ORDER BY recent.id::bigint ASC), '[]') FROM recent) AS messages,
+        (SELECT COALESCE(max(nickname_revision), 0)::text FROM chat_profiles WHERE nickname_revision > 0) AS "nicknameCursor"
+    `, [authorEmail])
+    const all = row?.messages ?? []
+    const hasMoreBeforeTail = all.length > chatPageSize
+    const tail = hasMoreBeforeTail ? all.slice(all.length - chatPageSize) : all
+    const snapshot: PublicChatSnapshot = {
+      tail,
+      hasMoreBeforeTail,
+      latestMessageId: tail.length ? BigInt(tail.at(-1)!.id) : 0n,
+      oldestCachedMessageId: tail.length ? BigInt(tail[0].id) : null,
+      latestNicknameRevision: BigInt(row?.nicknameCursor ?? '0'),
+      expiresAt: Date.now() + PUBLIC_CHAT_CACHE_TTL_MS,
+    }
+    if (epoch === publicChatEpoch) publicChatSnapshot = snapshot
+    return snapshot
+  })().finally(() => {
+    if (publicChatRefresh === request) publicChatRefresh = null
+  })
+  publicChatRefresh = request
+  return request
+}
+
 export async function saveChatNickname(user: string, value: unknown): Promise<ChatProfile> {
   const nickname = readChatText(value, nicknameLimit, '昵称', false)
   if (/^(?:hua\s+xiaowei|(?:肥鱼\s*)?ai)(?:\s*\(|\s*$)/i.test(nickname.normalize('NFKC'))) {
@@ -93,6 +168,7 @@ export async function saveChatNickname(user: string, value: unknown): Promise<Ch
     RETURNING nickname_revision::text AS "nicknameRevision",
       (SELECT id FROM chat_avatars WHERE user_id = $1) AS "avatarImageId"
   `, [user, nickname])
+  invalidatePublicChatCache()
   return presentChatProfile(user, { nickname, nicknameRevision, avatarImageId })
 }
 
@@ -191,6 +267,20 @@ export function chatCursor(params: URLSearchParams) {
 
 export async function chatMessages(user: string, params: URLSearchParams): Promise<ChatPage> {
   const { cursor, forward } = chatCursor(params)
+  if (forward && cursor !== undefined) {
+    const snapshot = await loadPublicChatSnapshot()
+    if (snapshot) {
+      const afterId = BigInt(cursor)
+      if (afterId >= snapshot.latestMessageId) return { messages: [], hasMore: false }
+      if (!snapshot.hasMoreBeforeTail || (snapshot.oldestCachedMessageId !== null && afterId >= snapshot.oldestCachedMessageId)) {
+        const filtered = snapshot.tail.filter((item) => BigInt(item.id) > afterId)
+        return {
+          messages: filtered.slice(0, chatPageSize).map((item) => projectPublicMessage(item, user)),
+          hasMore: filtered.length > chatPageSize,
+        }
+      }
+    }
+  }
   const rows = await query<StoredMessage>(`
     SELECT ${messageFields}, (m.user_id = (${authorIdSql} $2)) AS author FROM chat_messages m
     LEFT JOIN chat_profiles p ON p.user_id = m.user_id
@@ -202,6 +292,74 @@ export async function chatMessages(user: string, params: URLSearchParams): Promi
   const messages = rows.slice(0, chatPageSize).map(presentMessage)
   if (!forward) messages.reverse()
   return { messages, hasMore: rows.length > chatPageSize }
+}
+
+export async function chatPollUpdates(user: string, params: URLSearchParams): Promise<ChatUpdates> {
+  const { cursor, forward } = chatCursor(params)
+  const nicknameCursors = params.getAll('nicknamesAfter')
+  if (nicknameCursors.length !== 1 || !validChatCursor(nicknameCursors[0])) {
+    throw new HttpError(400, '昵称同步位置无效。')
+  }
+  const nicknameCursor = nicknameCursors[0]
+  if (forward && cursor !== undefined) {
+    const snapshot = await loadPublicChatSnapshot()
+    if (snapshot) {
+      const afterId = BigInt(cursor)
+      const afterNick = BigInt(nicknameCursor)
+      const messagesCovered = afterId >= snapshot.latestMessageId
+        || !snapshot.hasMoreBeforeTail
+        || (snapshot.oldestCachedMessageId !== null && afterId >= snapshot.oldestCachedMessageId)
+      if (messagesCovered && afterNick >= snapshot.latestNicknameRevision) {
+        const filtered = afterId >= snapshot.latestMessageId
+          ? []
+          : snapshot.tail.filter((item) => BigInt(item.id) > afterId)
+        return {
+          messages: filtered.slice(0, chatPageSize).map((item) => projectPublicMessage(item, user)),
+          hasMore: filtered.length > chatPageSize,
+          nicknames: [],
+          hasMoreNicknames: false,
+        }
+      }
+    }
+  }
+
+  const [combined] = await query<{ messages: StoredMessage[]; nicknames: StoredAuthor[] }>(`
+    WITH author_account AS (${authorIdSql} $2),
+    msg_rows AS (
+      SELECT ${messageFields}, (m.user_id = (SELECT id FROM author_account)) AS author
+      FROM chat_messages m
+      LEFT JOIN chat_profiles p ON p.user_id = m.user_id
+      LEFT JOIN chat_avatars a ON a.user_id = m.user_id
+      ${cursor ? `WHERE m.id ${forward ? '>' : '<'} $4` : ''}
+      ORDER BY m.id ${forward ? 'ASC' : 'DESC'}
+      LIMIT ${chatPageSize + 1}
+    ),
+    nick_rows AS (
+      SELECT user_id AS "authorUserId", nickname, nickname_revision::text AS "nicknameRevision",
+        (user_id = (SELECT id FROM author_account)) AS author
+      FROM chat_profiles
+      WHERE nickname_revision > 0 AND nickname_revision > $3
+        AND (user_id = $1 OR EXISTS (SELECT 1 FROM chat_messages m WHERE m.user_id = chat_profiles.user_id))
+      ORDER BY nickname_revision
+      LIMIT ${chatPageSize + 1}
+    )
+    SELECT
+      (SELECT coalesce(jsonb_agg(msg_rows ORDER BY msg_rows.id::bigint ${forward ? 'ASC' : 'DESC'}), '[]') FROM msg_rows) AS messages,
+      (SELECT coalesce(jsonb_agg(nick_rows ORDER BY nick_rows."nicknameRevision"::bigint ASC), '[]') FROM nick_rows) AS nicknames
+  `, cursor ? [user, authorEmail, nicknameCursor, cursor] : [user, authorEmail, nicknameCursor])
+
+  const rawMessages = combined?.messages ?? []
+  const messages = rawMessages.slice(0, chatPageSize).map((message) => (
+    presentMessage({ ...message, sentAt: new Date(message.sentAt).toISOString() })
+  ))
+  if (!forward) messages.reverse()
+  const rawNicknames = combined?.nicknames ?? []
+  return {
+    messages,
+    hasMore: rawMessages.length > chatPageSize,
+    nicknames: rawNicknames.slice(0, chatPageSize).map(presentAuthor),
+    hasMoreNicknames: rawNicknames.length > chatPageSize,
+  }
 }
 
 export async function postChatMessage(user: VerifiedUser, body: Record<string, unknown>) {
@@ -217,5 +375,6 @@ export async function postChatMessage(user: VerifiedUser, body: Record<string, u
   `, [user.id, clientId, content, profile.nickname, profile.avatar, isSiteAuthor(user)])
   if (!message) throw new HttpError(429, '发得太快了，请稍后再试。')
   if (message.body !== content) throw new HttpError(409, '这条消息已发送，请重新输入。')
+  invalidatePublicChatCache()
   return { message: presentMessage(message) }
 }

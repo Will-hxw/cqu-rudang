@@ -3,6 +3,7 @@
 const cacheName = 'eqb-public-1'
 const manifest = '/bank/manifest.json'
 const shard = /^\/bank\/pages\/[a-f0-9]{64}\.json$/
+const searchAsset = /^\/bank\/search\/[a-f0-9]{64}\.json$/
 const offline = '/offline.html'
 
 self.addEventListener('install', event => {
@@ -26,7 +27,7 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(request).catch(() => caches.match(offline)))
     return
   }
-  if (url.search || request.credentials !== 'omit' || (url.pathname !== manifest && !shard.test(url.pathname))) return
+  if (url.search || request.credentials !== 'omit' || (url.pathname !== manifest && !shard.test(url.pathname) && !searchAsset.test(url.pathname))) return
   event.respondWith(publicContent(request, url.pathname))
 })
 
@@ -40,11 +41,12 @@ async function publicContent(request, path) {
     const response = await fetch(request)
     if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return response
     if (path === manifest) {
-      const { groups } = await response.clone().json()
+      const { groups, catalog } = await response.clone().json()
       const active = new Set(Object.values(groups).flatMap(group => group.pages))
+      if (typeof catalog === 'string') active.add(catalog)
       for (const key of await cache.keys()) {
         const page = new URL(key.url).pathname
-        if (shard.test(page) && !active.has(page)) await cache.delete(key)
+        if ((shard.test(page) || searchAsset.test(page)) && !active.has(page)) await cache.delete(key)
       }
     }
     await cache.put(request, response.clone()).catch(() => {})

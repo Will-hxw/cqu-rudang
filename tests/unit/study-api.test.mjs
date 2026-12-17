@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { test } from 'node:test'
 import { requestJson } from '../../src/features/study/api.ts'
 import { feedbackMail } from '../../src/features/auth/feedback-template.ts'
@@ -112,4 +113,85 @@ test('the static bank is used only for the active database release', async (t) =
   const matching = await import('../../src/features/study/api.ts?bank-release-match')
   assert.deepEqual(await matching.readPublic('/api/public/topics'), { topics: staticTopics })
   assert.deepEqual(paths, ['/bank/manifest.json', '/api/public/bank-release'])
+})
+
+test('public library browsing, search, and explanations resolve locally from the CDN bank', async (t) => {
+  const windowDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  const navigatorDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: new EventTarget() })
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { onLine: true } })
+  t.after(() => {
+    if (windowDescriptor) Object.defineProperty(globalThis, 'window', windowDescriptor)
+    else delete globalThis.window
+    Object.defineProperty(globalThis, 'navigator', navigatorDescriptor)
+  })
+
+  const digestOf = (text) => createHash('sha256').update(text).digest('hex')
+  const revision = '1'.repeat(64)
+  const q1 = {
+    id: '11111111-1111-4111-8111-111111111111',
+    type: 'single',
+    stem: '关于党章总纲的表述',
+    topicId: 't01',
+    contentRevision: revision,
+    options: [
+      { id: '11111111-1111-4111-8111-000000000001', text: '选项甲', rationale: '解析甲' },
+      { id: '11111111-1111-4111-8111-000000000002', text: '选项乙 2', rationale: '解析乙' },
+    ],
+    answerIds: ['11111111-1111-4111-8111-000000000001'],
+    explanation: '第一题总解析',
+    sources: [{ title: '党章', url: 'https://example.invalid/dz', location: '总纲' }],
+  }
+  const q2 = {
+    id: '22222222-2222-4222-8222-222222222222',
+    type: 'multiple',
+    stem: '关于二十大报告的多选题',
+    topicId: 't01',
+    contentRevision: revision,
+    options: [
+      { id: '22222222-2222-4222-8222-000000000001', text: '关键词丙', rationale: '解析丙' },
+      { id: '22222222-2222-4222-8222-000000000002', text: '关键词丁', rationale: '解析丁' },
+    ],
+    answerIds: ['22222222-2222-4222-8222-000000000001', '22222222-2222-4222-8222-000000000002'],
+    explanation: '第二题总解析',
+    sources: [{ title: '报告', url: 'https://example.invalid/20', location: '第一部分' }],
+  }
+  const shardBody = JSON.stringify({ questions: [q1, q2], total: 2, nextCursor: null }) + '\n'
+  const shardPath = `/bank/pages/${digestOf(shardBody)}.json`
+  const catalogBody = JSON.stringify({ questions: [q1, q2] }) + '\n'
+  const catalogPath = `/bank/search/${digestOf(catalogBody)}.json`
+  const topics = [{ id: 't01', name: '专题一', count: 2 }]
+  const groups = { _all: { total: 2, pages: [shardPath] }, t01: { total: 2, pages: [shardPath] } }
+  const release = digestOf(JSON.stringify({ topics, groups }))
+  const paths = []
+
+  t.mock.method(globalThis, 'fetch', async (path) => {
+    paths.push(path)
+    if (path === '/bank/manifest.json') return Response.json({ release, topics, pageSize: 15, groups, catalog: catalogPath })
+    if (path === '/api/public/bank-release') return Response.json({ release })
+    if (path === shardPath) return new Response(shardBody, { headers: { 'Content-Type': 'application/json' } })
+    if (path === catalogPath) return new Response(catalogBody, { headers: { 'Content-Type': 'application/json' } })
+    throw new Error('Unexpected database fallback request: ' + path)
+  })
+
+  const api = await import('../../src/features/study/api.ts?cdn-library-search')
+  const listPage = await api.readPublic('/api/public/questions?offset=0&limit=20')
+  assert.equal(listPage.total, 2)
+  assert.equal(listPage.questions.length, 2)
+  assert.equal(Object.hasOwn(listPage.questions[0], 'answerIds'), false)
+  assert.equal(Object.hasOwn(listPage.questions[0].options[0], 'rationale'), false)
+  assert.equal(api.cachedQuestionExplanation(listPage.questions[0])?.explanation, '第一题总解析')
+
+  // NFKC full-width digit search matches option text locally via CDN catalog without hitting /api/public/questions.
+  const optionSearch = await api.readPublic(`/api/public/questions?limit=20&q=${encodeURIComponent('选项乙 ２')}`)
+  assert.equal(optionSearch.total, 1)
+  assert.equal(optionSearch.questions[0].id, q1.id)
+
+  const typeSearch = await api.readPublic('/api/public/questions?type=multiple&limit=20')
+  assert.equal(typeSearch.total, 1)
+  assert.equal(typeSearch.questions[0].id, q2.id)
+
+  const explanation = await api.readPublic(`/api/public/questions/${q2.id}/explanation`)
+  assert.equal(explanation.explanation, '第二题总解析')
+  assert.deepEqual(paths, ['/bank/manifest.json', '/api/public/bank-release', shardPath, catalogPath])
 })

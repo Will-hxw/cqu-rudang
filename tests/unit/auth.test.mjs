@@ -6,6 +6,12 @@ import { authConstraintError, authErrorMessage, authFieldError, authIssue } from
 import { verifyOtpEvent } from '../../src/features/auth/neon-webhook.ts'
 import { otpTemplate } from '../../src/features/auth/otp-template.ts'
 import { isAuthPost, parseAuthPost } from '../../src/features/auth/request.ts'
+import {
+  clearMemorySessionCacheForTests,
+  evictMemorySession,
+  resolveCachedSession,
+  signVerifiedSessionCookie,
+} from '../../src/features/auth/session-cache.ts'
 
 test('Neon 包装的认证异常保留业务码和 HTTP 状态', () => {
   const origin = Object.assign(new AuthApiError('upstream details', 403, 'feature_not_supported'), {
@@ -204,4 +210,79 @@ test('自定义邮件包含固定中文文案、可复制 OTP 与纯文本替代
     assert.match(html, /<img src="cid:cqu-crest@cqu\.xiaoweihua\.cn"/)
     assert.doesNotMatch(html, /https?:\/\//)
   }
+})
+
+test('签名会话 Cookie 缓存跳过远程校验，并在错配、并发回源与登出时保持一致', async () => {
+  clearMemorySessionCacheForTests()
+  const secret = 'a'.repeat(48)
+  const createdAt = new Date(Date.now() - 60_000).toISOString()
+  const expiresAt = new Date(Date.now() + 3_600_000).toISOString()
+  const aliceRecord = {
+    session: { id: 'sess-alice', userId: 'user-alice', token: 'tok-alice', createdAt, updatedAt: createdAt, expiresAt },
+    user: { id: 'user-alice', email: 'alice@example.test', name: 'Alice', emailVerified: true, createdAt, updatedAt: createdAt },
+  }
+  const bobRecord = {
+    session: { id: 'sess-bob', userId: 'user-bob', token: 'tok-bob', createdAt, updatedAt: createdAt, expiresAt },
+    user: { id: 'user-bob', email: 'bob@example.test', name: 'Bob', emailVerified: true, createdAt, updatedAt: createdAt },
+  }
+
+  const aliceCookie = await signVerifiedSessionCookie(aliceRecord, secret)
+  assert.ok(aliceCookie && aliceCookie.maxAge > 0)
+
+  // 1. Valid signed cookie hits local fast path with 0 upstream calls (supports both raw and signed session_token cookie).
+  let upstreamCalls = 0
+  const fromCookie = await resolveCachedSession({
+    sessionToken: 'tok-alice.hmac-signature',
+    sessionDataCookie: aliceCookie.value,
+    secret,
+    loadUpstream: async () => { upstreamCalls += 1; return aliceRecord },
+  })
+  assert.deepEqual(fromCookie, { id: 'user-alice', email: 'alice@example.test', name: 'Alice' })
+  assert.equal(upstreamCalls, 0)
+
+  // 2. Stale cookie from another account falls back to upstream and re-mints.
+  let minted = null
+  const switched = await resolveCachedSession({
+    sessionToken: 'tok-bob.hmac-signature',
+    sessionDataCookie: aliceCookie.value,
+    secret,
+    loadUpstream: async () => { upstreamCalls += 1; return bobRecord },
+    onMintCookie: (cookie) => { minted = cookie },
+  })
+  assert.deepEqual(switched, { id: 'user-bob', email: 'bob@example.test', name: 'Bob' })
+  assert.equal(upstreamCalls, 1)
+  assert.ok(minted?.value)
+
+  // 3. Eviction drops memory cache; concurrent misses coalesce into a single upstream lookup.
+  evictMemorySession(secret, '__Secure-neon-auth.session_token=tok-bob.hmac-signature')
+  let concurrentUpstream = 0
+  const [first, second, third] = await Promise.all([1, 2, 3].map(() => resolveCachedSession({
+    sessionToken: 'tok-bob.hmac-signature',
+    secret,
+    loadUpstream: async () => {
+      concurrentUpstream += 1
+      await new Promise((resolve) => setTimeout(resolve, 15))
+      return bobRecord
+    },
+  })))
+  assert.equal(concurrentUpstream, 1)
+  assert.deepEqual(first, second)
+  assert.deepEqual(second, third)
+
+  // 4. Unverified accounts are rejected and not cached.
+  let unverifiedCalls = 0
+  const unverified = await resolveCachedSession({
+    sessionToken: 'tok-unverified',
+    secret,
+    loadUpstream: async () => {
+      unverifiedCalls += 1
+      return {
+        session: { id: 'sess-u', userId: 'u', token: 'tok-unverified', createdAt, updatedAt: createdAt, expiresAt },
+        user: { id: 'u', email: 'u@example.test', emailVerified: false, createdAt, updatedAt: createdAt },
+      }
+    },
+  })
+  assert.equal(unverified, null)
+  assert.equal(unverifiedCalls, 1)
+  clearMemorySessionCacheForTests()
 })

@@ -135,21 +135,37 @@ export function makeRelease(catalog, indexes) {
   const groups = Object.fromEntries([['_all', split(questions)],
     ...topics.map(topic => [topic.id, split(questions.filter(item => item.topicId === topic.id))])])
   const release = sha256(JSON.stringify({ topics, groups }))
-  return { manifest: { release, topics, pageSize: PAGE_SIZE, groups }, files }
+  const catalogJson = JSON.stringify({ questions }) + '\n'
+  const catalogFile = sha256(catalogJson) + '.json'
+  const searchFiles = new Map([[catalogFile, catalogJson]])
+  return {
+    manifest: { release, topics, pageSize: PAGE_SIZE, groups, catalog: `/bank/search/${catalogFile}` },
+    files,
+    searchFiles,
+  }
 }
 
-export async function writeRelease(output, { manifest, files }) {
+export async function writeRelease(output, { manifest, files, searchFiles = new Map() }) {
   const directory = new URL('pages/', output)
-  await mkdir(directory, { recursive: true })
-  const existing = new Set(await readdir(directory))
+  const searchDirectory = new URL('search/', output)
+  await Promise.all([mkdir(directory, { recursive: true }), mkdir(searchDirectory, { recursive: true })])
+  const [existing, existingSearch] = await Promise.all([readdir(directory), readdir(searchDirectory)])
+  const existingSet = new Set(existing)
+  const existingSearchSet = new Set(existingSearch)
   for (const [name, data] of files) {
-    if (!existing.has(name)) await writeFile(new URL(name, directory), data, { flag: 'wx' })
+    if (!existingSet.has(name)) await writeFile(new URL(name, directory), data, { flag: 'wx' })
+  }
+  for (const [name, data] of searchFiles) {
+    if (!existingSearchSet.has(name)) await writeFile(new URL(name, searchDirectory), data, { flag: 'wx' })
   }
   const temporary = new URL('manifest.pending', output)
   await writeFile(temporary, JSON.stringify(manifest) + '\n')
   await rename(temporary, new URL('manifest.json', output))
-  for (const name of existing) {
+  for (const name of existingSet) {
     if (/^[a-f0-9]{64}\.json$/.test(name) && !files.has(name)) await unlink(new URL(name, directory))
+  }
+  for (const name of existingSearchSet) {
+    if (/^[a-f0-9]{64}\.json$/.test(name) && !searchFiles.has(name)) await unlink(new URL(name, searchDirectory))
   }
 }
 

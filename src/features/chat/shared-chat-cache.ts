@@ -2,7 +2,7 @@ import { requestJson } from '@/features/study/api'
 import { chatPageSize, type ChatAuthor, type ChatRoom, type ChatUpdates } from './types'
 
 export const sharedChatPath = '/api/chat'
-const maxAge = 30_000
+const maxAge = 60_000
 let sharedRoom: { userId: string; expiresAt: number; pending: Promise<ChatRoom>; data?: ChatRoom } | undefined
 
 export function currentSharedRoom(userId: string) {
