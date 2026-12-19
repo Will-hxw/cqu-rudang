@@ -1,50 +1,10 @@
 import 'server-only'
-import { randomInt } from 'node:crypto'
 import type { ExamHistory } from '@/features/study/exam'
 import { DEFAULT_EXAM_QUESTIONS, isExamQuestionCount, MAX_EXAM_QUESTIONS, MIN_EXAM_QUESTIONS } from '@/features/study/exam-size'
 import { query } from './db'
+import { type ExamCandidate, selectExamCandidates } from './exam-selection'
 import { HttpError, uuid } from './http'
 import { optionIds } from './learning'
-
-type Candidate = { id: string; topic: string; facts: string[]; emotionOnly: boolean }
-
-function shuffle<T>(list: T[]): void {
-  for (let index = list.length - 1; index > 0; index--) {
-    const other = randomInt(index + 1)
-    ;[list[index], list[other]] = [list[other], list[index]]
-  }
-}
-
-function selectCandidates(candidates: Candidate[], questionCount: number) {
-  const queueByTopic = new Map<string, Candidate[]>()
-  for (const candidate of candidates) {
-    const queue = queueByTopic.get(candidate.topic)
-    if (queue) queue.push(candidate)
-    else queueByTopic.set(candidate.topic, [candidate])
-  }
-  const queues = [...queueByTopic.values()]
-  queues.forEach(shuffle)
-  shuffle(queues)
-  const selected: string[] = []
-  const selectedFacts = new Set<string>()
-  const cueLimit = Math.floor(questionCount / 10)
-  let cueCount = 0
-  while (selected.length < questionCount && queues.some(queue => queue.length)) {
-    for (const queue of queues) {
-      while (queue.length) {
-        const candidate = queue.pop()!
-        if (candidate.facts.some(fact => selectedFacts.has(fact)) || (candidate.emotionOnly && cueCount >= cueLimit)) continue
-        selected.push(candidate.id)
-        for (const fact of candidate.facts) selectedFacts.add(fact)
-        if (candidate.emotionOnly) cueCount++
-        break
-      }
-      if (selected.length === questionCount) break
-    }
-  }
-  shuffle(selected)
-  return selected
-}
 
 const summaryFields = `
   s.id, s.status, s.started_at AS "startedAt", s.submitted_at AS "submittedAt",
@@ -77,7 +37,7 @@ export async function createExam(user: string, questionCount: unknown = DEFAULT_
   if (!isExamQuestionCount(questionCount)) {
     throw new HttpError(400, `考试题数须为 ${MIN_EXAM_QUESTIONS} 至 ${MAX_EXAM_QUESTIONS} 的整数。`)
   }
-  const [{ exam, candidates }] = await query<{ exam: unknown; candidates: Candidate[] | null }>(`
+  const [{ exam, candidates }] = await query<{ exam: unknown; candidates: ExamCandidate[] | null }>(`
     WITH draft AS (
       SELECT id FROM exam_sessions WHERE user_id = $1 AND status = 'draft'
     )
@@ -98,7 +58,7 @@ export async function createExam(user: string, questionCount: unknown = DEFAULT_
       ) END AS candidates
   `, [user])
   if (exam) return { exam, reusedDraft: true }
-  const selected = selectCandidates(candidates ?? [], questionCount)
+  const selected = selectExamCandidates(candidates ?? [], questionCount)
   if (selected.length !== questionCount) throw new HttpError(409, `满足组卷要求的已审核题目尚不足 ${questionCount} 道，请减少题数后重试。`)
   const [{ exam: started }] = await query<{ exam: unknown }>('SELECT start_exam_snapshot($1, $2) AS exam', [user, selected])
   if (!started) throw new HttpError(409, '题库刚刚更新，请重新开始考试。')
@@ -123,7 +83,12 @@ export async function saveExam(user: string, id: string, body: Record<string, un
     || !Array.isArray(marked) || marked.length > MAX_EXAM_QUESTIONS || Object.keys(answers).length > MAX_EXAM_QUESTIONS) {
     throw new HttpError(400, '试卷草稿格式有误。')
   }
-  const normalized = Object.fromEntries(Object.entries(answers).map(([key, value]) => [uuid(key), optionIds(value)]))
+  const normalized: Record<string, string[]> = {}
+  for (const [key, value] of Object.entries(answers)) {
+    const questionId = uuid(key)
+    if (Object.hasOwn(normalized, questionId)) throw new HttpError(400, '试卷草稿格式有误。')
+    normalized[questionId] = optionIds(value)
+  }
   const marks = [...new Set(marked.map(uuid))]
   const [row] = await query<{ status: string }>(
     'SELECT update_exam($1, $2, $3, $4, $5, $6, $7) AS status',

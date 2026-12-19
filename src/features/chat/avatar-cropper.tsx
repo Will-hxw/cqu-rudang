@@ -1,6 +1,6 @@
 'use client'
 
-import { type ChangeEvent, type PointerEvent, type RefObject, type WheelEvent, useCallback, useRef, useState } from 'react'
+import { type ChangeEvent, type PointerEvent, type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import { withTimeoutSignal } from '@/browser-compat'
 import { BottomDrawer, Button } from '@/components/ui'
 import { messages } from '@/config/messages'
@@ -224,6 +224,7 @@ function AvatarCropStage({
 }) {
   const [zoom, setZoom] = useState(1)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
+  const stageRef = useRef<HTMLDivElement>(null)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const dragOrigin = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null)
   const pinchOrigin = useRef<{ distance: number; zoom: number } | null>(null)
@@ -287,11 +288,17 @@ function AvatarCropStage({
     }
   }
 
-  function handleWheel(event: WheelEvent<HTMLDivElement>) {
-    if (uploading) return
-    event.preventDefault()
-    updateZoom(zoom - event.deltaY * 0.0018)
-  }
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+    const onWheel = (event: WheelEvent) => {
+      if (uploading) return
+      event.preventDefault()
+      updateZoom(zoom - event.deltaY * 0.0018)
+    }
+    stage.addEventListener('wheel', onWheel, { passive: false })
+    return () => stage.removeEventListener('wheel', onWheel)
+  }, [uploading, updateZoom, zoom])
 
   const displayScale = source.baseScale * zoom
   const dispW = source.width * displayScale
@@ -300,13 +307,13 @@ function AvatarCropStage({
   return (
     <>
       <div
+        ref={stageRef}
         className="relative overflow-hidden rounded-option bg-surface touch-none select-none cursor-grab active:cursor-grabbing"
         style={{ width: stageSize, height: stageSize }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        onWheel={handleWheel}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

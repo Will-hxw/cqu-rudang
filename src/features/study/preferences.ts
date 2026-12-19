@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react'
 import { siteConfig } from '@/config/site'
-import { questionUrl, requestJson } from './api'
+import { questionUrl, requestJson, StudyRequestError } from './api'
 import type { LibraryList, LibraryView } from './library-view'
 export { libraryPageSizes, readLibraryView, type LibraryList, type LibraryView } from './library-view'
 
@@ -74,10 +74,43 @@ export function useAccountStudyPreferences(userId: string, remote: StudyPreferen
     try {
       while (Object.keys(queue.current).length) {
         const batch = Object.fromEntries(Object.entries(queue.current).slice(0, 32))
-        const saved = await requestJson<{ preferences?: StudyPreferences }>('/api/me/preferences', {
-          method: 'PUT', keepalive, headers: { 'Content-Type': 'application/json', 'X-Study-Account': userId },
-          body: JSON.stringify(batch),
-        })
+        let saved: { preferences?: StudyPreferences }
+        try {
+          saved = await requestJson<{ preferences?: StudyPreferences }>('/api/me/preferences', {
+            method: 'PUT', keepalive, headers: { 'Content-Type': 'application/json', 'X-Study-Account': userId },
+            body: JSON.stringify(batch),
+          })
+        } catch (error) {
+          if (!(error instanceof StudyRequestError) || error.status !== 400) throw error
+          // Drop unrecoverable 400 preference entries so subsequent healthy edits keep syncing.
+          for (const [name, value] of Object.entries(batch)) {
+            if (Object.keys(batch).length === 1) {
+              if (queue.current[name] === value) delete queue.current[name]
+              continue
+            }
+            try {
+              const single = await requestJson<{ preferences?: StudyPreferences }>('/api/me/preferences', {
+                method: 'PUT', keepalive, headers: { 'Content-Type': 'application/json', 'X-Study-Account': userId },
+                body: JSON.stringify({ [name]: value }),
+              })
+              const acknowledged = single.preferences ?? { [name]: value }
+              cache.current = mergePreferences(mergePreferences(cache.current, acknowledged), queue.current)
+              setConfirmed((previous) => mergePreferences(previous, acknowledged))
+            } catch (singleError) {
+              if (!(singleError instanceof StudyRequestError) || singleError.status !== 400) throw singleError
+            }
+            if (queue.current[name] === value) delete queue.current[name]
+            else if (name.startsWith('library:')) {
+              const sent = libraryFields(value)
+              const rest = Object.fromEntries(Object.entries(libraryFields(queue.current[name])).filter(([field, next]) => next !== sent[field]))
+              if (Object.keys(rest).length) queue.current[name] = rest
+              else delete queue.current[name]
+            }
+          }
+          setPending({ ...queue.current })
+          persist()
+          continue
+        }
         for (const [name, value] of Object.entries(batch)) {
           if (queue.current[name] === value) delete queue.current[name]
           else if (name.startsWith('library:')) {

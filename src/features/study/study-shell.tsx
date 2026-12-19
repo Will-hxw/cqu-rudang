@@ -265,7 +265,7 @@ function useStudySession(userId: string, initialPreferences: Promise<StudyPrefer
         delete next[id]
         return next
       })
-      refreshMe()
+      if (saved !== undefined) refreshMe()
     }
   }
 
@@ -357,7 +357,12 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
   const chatOpen = hash === siteConfig.hashes.chat
   const authorChatOpen = hash === authorChatHash || hash.startsWith(authorChatHash + '/')
   const [authorChatRequested, setAuthorChatRequested] = useState(false)
-  const threadId = hash.startsWith(authorChatHash + '/') ? hash.slice(authorChatHash.length + 1) : undefined
+  const threadId = hash.startsWith(authorChatHash + '/')
+    ? (() => {
+      const raw = hash.slice(authorChatHash.length + 1)
+      try { return decodeURIComponent(raw) } catch { return raw }
+    })()
+    : undefined
   const footerPageOpen = sponsorOpen || leaderboardOpen || feedbackOpen || chatOpen || authorChatOpen
   const chatPageOpen = chatOpen || authorChatOpen
   const viewportPageOpen = chatPageOpen || feedbackOpen || leaderboardOpen

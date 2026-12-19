@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto'
 import { readdir, readFile } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
 import pg from 'pg'
 
 export async function migrate(client, directory = new URL('../../db/migrations/', import.meta.url)) {
@@ -37,7 +36,7 @@ export async function migrate(client, directory = new URL('../../db/migrations/'
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1]?.replaceAll('\\', '/').endsWith('/scripts/database/migrate.mjs')) {
   const connectionString = process.env.CONTENT_DATABASE_URL || process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL
   if (!connectionString) throw new Error('Set DATABASE_URL_UNPOOLED in the migration environment.')
   const client = new pg.Client({ connectionString })

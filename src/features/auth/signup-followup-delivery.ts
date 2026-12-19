@@ -8,10 +8,10 @@ import { signupFollowupTemplate } from "./signup-followup-template"
 
 type Claim = { user_id: string; email: string; attempts: number }
 
-async function deliverOne(send: Awaited<ReturnType<typeof signupFollowupMailer>>["send"]) {
-  const [claim] = await query<Claim>("SELECT * FROM claim_signup_followup(false)")
-  if (!claim) return "idle"
-
+async function deliverOne(
+  claim: Claim,
+  send: Awaited<ReturnType<typeof signupFollowupMailer>>["send"],
+) {
   const recipientKey = createHash("sha256").update(claim.user_id).digest("hex")
   try {
     await send({
@@ -50,20 +50,23 @@ export async function deliverSignupFollowup(
   smtpAuthorizationCode: string,
   options?: { enqueue?: boolean },
 ) {
-  const mailer = await signupFollowupMailer(smtpAuthorizationCode)
+  let mailer: Awaited<ReturnType<typeof signupFollowupMailer>> | null = null
   let sent = 0
   try {
     if (options?.enqueue !== false) {
       await query("SELECT enqueue_signup_followups()")
     }
     while (sent < 3) {
-      const result = await deliverOne(mailer.send)
+      const [claim] = await query<Claim>("SELECT * FROM claim_signup_followup(false)")
+      if (!claim) return { result: sent > 0 ? "sent" as const : "idle" as const, sent, more: false }
+      mailer ??= await signupFollowupMailer(smtpAuthorizationCode)
+      const result = await deliverOne(claim, mailer.send)
       if (result !== "sent") return { result, sent, more: false }
       sent++
       if (sent < 3) await wait(1_000)
     }
     return { result: "sent" as const, sent, more: true }
   } finally {
-    mailer.close()
+    mailer?.close()
   }
 }

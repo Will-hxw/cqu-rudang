@@ -53,6 +53,7 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
   onBack: MouseEventHandler<HTMLAnchorElement>
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
+  const hasDataRef = useRef(false)
   const [data, setData] = useState<LeaderboardResponse | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -84,6 +85,7 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
           signal,
         })
         if (stop.signal.aborted) return
+        hasDataRef.current = true
         setData(result)
         setError('')
         const parsedNext = Date.parse(result.nextRefreshAt)
@@ -107,7 +109,7 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
     function onWake() {
       if (document.hidden || !navigator.onLine) return
       if (Date.now() >= nextRefreshAt) {
-        void load(Boolean(data))
+        void load(hasDataRef.current)
       } else {
         clearTimeout(timer)
         timer = setTimeout(() => { void load(true) }, Math.max(15_000, nextRefreshAt - Date.now() + 1_000))
@@ -123,7 +125,6 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
       document.removeEventListener('visibilitychange', onWake)
       window.removeEventListener('online', onWake)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, retryCount, userId])
 
   const me = data?.me

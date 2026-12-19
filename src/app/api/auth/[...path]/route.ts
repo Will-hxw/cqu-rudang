@@ -53,7 +53,8 @@ export async function GET(request: Request, context: Context) {
   try {
     const auth = getAuth()
     if (auth) return withPrivateCache(await auth.handler().GET(request, context))
-  } catch {
+  } catch (error) {
+    console.error({ operation: "auth-proxy", path: "get-session", error: error instanceof Error ? error.name : "UnknownError" })
     return privateJson({ code: "AUTH_UNAVAILABLE" }, 503)
   }
   return privateJson({ code: "AUTH_UNAVAILABLE" }, 503)
@@ -146,7 +147,8 @@ export async function POST(request: Request, context: Context) {
       }
     }
     return withPrivateCache(response)
-  } catch {
+  } catch (error) {
+    console.error({ operation: "auth-proxy", path, error: error instanceof Error ? error.name : "UnknownError" })
     return privateJson({ code: "AUTH_UNAVAILABLE" }, 503)
   }
 }

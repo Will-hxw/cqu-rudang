@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto'
 import { NEON_AUTH_SESSION_COOKIE_NAME, validateSessionData } from '@neon/auth/server'
 import { SignJWT } from 'jose'
 
-export const SESSION_COOKIE_TTL_SECONDS = 60 * 60 * 24 * 7
-const MEMORY_CACHE_TTL_MS = 30 * 60 * 1000
+export const SESSION_COOKIE_TTL_SECONDS = 60 * 60 * 24 * 30
+const MEMORY_CACHE_TTL_MS = 2 * 60 * 60 * 1000
 const MEMORY_CACHE_MAX_ENTRIES = 2000
 
 export type VerifiedSessionUser = {

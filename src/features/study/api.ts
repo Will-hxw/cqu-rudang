@@ -235,7 +235,7 @@ function bankSelection(path: string): BankRead | null {
   const limit = Number(limitText)
   if ((topic !== null && !topicIdPattern.test(topic))
     || (type !== null && type !== 'single' && type !== 'multiple')
-    || (rawQuery !== null && rawQuery.length > 100)
+    || (q !== null && q.length > 100)
     || !/^\d+$/.test(offsetText) || !Number.isSafeInteger(offset) || offset < 0 || offset > 100000
     || !/^\d+$/.test(limitText) || !Number.isSafeInteger(limit) || limit < 1 || limit > 50) return null
   if (!type && !q) return { kind: 'library', group: topic ?? '_all', offset, limit }
@@ -276,7 +276,6 @@ async function getManifest(): Promise<BankManifest | null> {
     }
     return response
   }).catch(() => {
-    if (manifestAvailable) resetPublicPages()
     manifestAvailable = false
     manifestExpires = Date.now() + 5_000
     return null

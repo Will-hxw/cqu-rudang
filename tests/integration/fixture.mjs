@@ -16,16 +16,18 @@ export async function seedQuestions(client, amount = 52, multipleIndex = -1) {
       VALUES ($1, $2, $2, 'core', 'test-only', '原文测试段落', '独立测试数据库')
       RETURNING id AS fact
     `, [topic, `synthetic-fact-${index}`])
+    const optionTexts = Array.from({ length: 4 }, (_, position) => `选项文本 ${position + 1}`)
+    const searchText = [`分层练习样例 ${index}`, ...optionTexts].join('\n').normalize('NFKC').toLowerCase()
     await client.query(`
       INSERT INTO questions (id, topic_id, knowledge_point_id, type, stem, search_text, scope_note, difficulty, task_type,
                              difficulty_reason, emotion_only, emotion_reason)
-      VALUES ($1, $2, $3, $5, $4, $4, '独立测试数据库', 'basic', 'recall', '测试理由', false, '测试理由')
-    `, [id, topic, fact, `分层练习样例 ${index}`, type])
+      VALUES ($1, $2, $3, $5, $4, $6, '独立测试数据库', 'basic', 'recall', '测试理由', false, '测试理由')
+    `, [id, topic, fact, `分层练习样例 ${index}`, type, searchText])
     for (const [position, option] of options.entries()) {
       await client.query(`
         INSERT INTO question_options (question_id, id, position, text, rationale)
         VALUES ($1, $2, $3, $4, '选项理由用于测试返回与答案保密')
-      `, [id, option, position + 1, `选项文本 ${position + 1}`])
+      `, [id, option, position + 1, optionTexts[position]])
       await client.query(`
         INSERT INTO question_evidence (question_id, option_id, source_id, location, claim)
         VALUES ($1, $2, 'test-only', '测试第2段', '选项证据测试')

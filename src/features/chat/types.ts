@@ -30,7 +30,7 @@ export type ChatMessage = ChatProfile & {
   aiReplyTo?: string
 }
 export type ChatPage = { messages: ChatMessage[]; hasMore: boolean }
-export type ChatRoom = ChatPage & { profile: ChatProfile; nicknameCursor: string; authorAvatar?: string }
+export type ChatRoom = ChatPage & { profile: ChatProfile; nicknameCursor: string; authorAvatar?: string; authorAvatarMime?: string }
 export type ChatUpdates = ChatPage & { nicknames: ChatAuthor[]; hasMoreNicknames: boolean }
 
 export type AuthorChatPeer = ChatProfile & { email?: string }

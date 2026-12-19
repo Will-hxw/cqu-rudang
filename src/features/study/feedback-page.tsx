@@ -41,26 +41,8 @@ function readFeedbackDraft(value: unknown): FeedbackDraft | null {
   return { rating: feedbackRatings.find((rating) => rating === draft.rating) ?? '', message: draft.message.slice(0, feedbackMaxLength) }
 }
 
-function readBlobAsDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      if (typeof reader.result === 'string') resolve(reader.result)
-      else reject(new Error('Failed to read image'))
-    }
-    reader.onerror = () => reject(reader.error ?? new Error('Failed to read image'))
-    reader.readAsDataURL(blob)
-  })
-}
-
-function dataUrlToBytes(dataUrl: string): Uint8Array<ArrayBuffer> {
-  const comma = dataUrl.indexOf(',')
-  const binary = atob(comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl)
-  const bytes = new Uint8Array(binary.length)
-  for (let index = 0; index < binary.length; index++) {
-    bytes[index] = binary.charCodeAt(index)
-  }
-  return bytes
+function revokeObjectUrl(url: string) {
+  if (url.startsWith('blob:')) URL.revokeObjectURL(url)
 }
 
 function loadImageElement(src: string): Promise<HTMLImageElement> {
@@ -72,10 +54,10 @@ function loadImageElement(src: string): Promise<HTMLImageElement> {
   })
 }
 
-function encodeCanvasJpeg(image: HTMLImageElement, maxEdge: number, quality: number) {
+function canvasToJpegBlob(image: HTMLImageElement, maxEdge: number, quality: number): Promise<Blob | null> {
   const sourceWidth = image.naturalWidth || image.width
   const sourceHeight = image.naturalHeight || image.height
-  if (!sourceWidth || !sourceHeight) return null
+  if (!sourceWidth || !sourceHeight) return Promise.resolve(null)
   const scale = Math.min(1, maxEdge / Math.max(sourceWidth, sourceHeight))
   const width = Math.max(1, Math.round(sourceWidth * scale))
   const height = Math.max(1, Math.round(sourceHeight * scale))
@@ -83,14 +65,13 @@ function encodeCanvasJpeg(image: HTMLImageElement, maxEdge: number, quality: num
   canvas.width = width
   canvas.height = height
   const context = canvas.getContext('2d')
-  if (!context) return null
+  if (!context) return Promise.resolve(null)
   context.fillStyle = '#ffffff'
   context.fillRect(0, 0, width, height)
   context.drawImage(image, 0, 0, width, height)
-  const previewUrl = canvas.toDataURL('image/jpeg', quality)
-  const bytes = dataUrlToBytes(previewUrl)
-  if (detectFeedbackImageType(bytes)?.ext !== 'jpg') return null
-  return { previewUrl, bytes }
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), 'image/jpeg', quality)
+  })
 }
 
 async function prepareFeedbackImage(file: File): Promise<FeedbackAttachment> {
@@ -98,56 +79,63 @@ async function prepareFeedbackImage(file: File): Promise<FeedbackAttachment> {
   if (file.size === 0) throw new Error(messages.feedback.imageReadError)
   if (file.size > maxRawFileBytes) throw new Error(messages.feedback.imageTooLargeError(maxSingleMb))
 
-  const rawDataUrl = await readBlobAsDataUrl(file)
+  const rawBytes = new Uint8Array(await file.arrayBuffer())
+  const detectedRaw = detectFeedbackImageType(rawBytes)
+  const rawBlob = detectedRaw ? new Blob([rawBytes], { type: detectedRaw.mime }) : file
+  const objectUrl = URL.createObjectURL(rawBlob)
+  let handoffUrl = false
 
   try {
-    const image = await loadImageElement(rawDataUrl)
-    const longestEdge = Math.max(image.naturalWidth || image.width, image.naturalHeight || image.height)
+    try {
+      const image = await loadImageElement(objectUrl)
+      const longestEdge = Math.max(image.naturalWidth || image.width, image.naturalHeight || image.height)
 
-    if ((file.type === 'image/gif' && file.size <= feedbackMaxImageBytes)
-      || (file.size <= losslessThresholdBytes && longestEdge <= 1600)) {
-      const rawBytes = dataUrlToBytes(rawDataUrl)
-      const detected = detectFeedbackImageType(rawBytes)
-      if (detected) {
+      if (detectedRaw && ((detectedRaw.ext === 'gif' && file.size <= feedbackMaxImageBytes)
+        || (file.size <= losslessThresholdBytes && longestEdge <= 1600))) {
+        handoffUrl = true
         return {
           id: createUuid(),
-          previewUrl: rawDataUrl,
-          blob: new Blob([rawBytes], { type: detected.mime }),
-          filename: `feedback.${detected.ext}`,
+          previewUrl: objectUrl,
+          blob: rawBlob,
+          filename: `feedback.${detectedRaw.ext}`,
           size: rawBytes.byteLength,
         }
       }
-    }
 
-    let encoded = encodeCanvasJpeg(image, 1600, 0.82)
-    if (encoded && encoded.bytes.byteLength > feedbackMaxImageBytes) {
-      encoded = encodeCanvasJpeg(image, 1280, 0.68)
-    }
-    if (encoded && encoded.bytes.byteLength <= feedbackMaxImageBytes) {
-      return {
-        id: createUuid(),
-        previewUrl: encoded.previewUrl,
-        blob: new Blob([encoded.bytes], { type: 'image/jpeg' }),
-        filename: 'feedback.jpg',
-        size: encoded.bytes.byteLength,
+      let encoded = await canvasToJpegBlob(image, 1600, 0.82)
+      if (encoded && encoded.size > feedbackMaxImageBytes) {
+        encoded = await canvasToJpegBlob(image, 1280, 0.68)
       }
+      if (encoded && encoded.size <= feedbackMaxImageBytes) {
+        const encodedBytes = new Uint8Array(await encoded.arrayBuffer())
+        if (detectFeedbackImageType(encodedBytes)?.ext === 'jpg') {
+          return {
+            id: createUuid(),
+            previewUrl: URL.createObjectURL(encoded),
+            blob: encoded,
+            filename: 'feedback.jpg',
+            size: encoded.size,
+          }
+        }
+      }
+    } catch {
+      // Fall back to validating original image bytes when Canvas/Image decoding is unavailable.
     }
-  } catch {
-    // Fall back to validating original image bytes when Canvas/Image decoding is unavailable.
-  }
 
-  if (file.size > feedbackMaxImageBytes) {
-    throw new Error(messages.feedback.imageTooLargeError(maxSingleMb))
-  }
-  const rawBytes = dataUrlToBytes(rawDataUrl)
-  const detected = detectFeedbackImageType(rawBytes)
-  if (!detected) throw new Error(messages.feedback.imageReadError)
-  return {
-    id: createUuid(),
-    previewUrl: rawDataUrl,
-    blob: new Blob([rawBytes], { type: detected.mime }),
-    filename: `feedback.${detected.ext}`,
-    size: rawBytes.byteLength,
+    if (file.size > feedbackMaxImageBytes) {
+      throw new Error(messages.feedback.imageTooLargeError(maxSingleMb))
+    }
+    if (!detectedRaw) throw new Error(messages.feedback.imageReadError)
+    handoffUrl = true
+    return {
+      id: createUuid(),
+      previewUrl: objectUrl,
+      blob: rawBlob,
+      filename: `feedback.${detectedRaw.ext}`,
+      size: rawBytes.byteLength,
+    }
+  } finally {
+    if (!handoffUrl) revokeObjectUrl(objectUrl)
   }
 }
 
@@ -169,9 +157,18 @@ export function FeedbackPage({ pathname, userId, active, unread, onBack, warmAut
   const draft = value ?? emptyDraft
   const { rating, message } = draft
   const [images, setImages] = useState<FeedbackAttachment[]>([])
+  const imagesRef = useRef<FeedbackAttachment[]>([])
   const [preparingImages, setPreparingImages] = useState(false)
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle')
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    imagesRef.current = images
+  }, [images])
+
+  useEffect(() => () => {
+    for (const item of imagesRef.current) revokeObjectUrl(item.previewUrl)
+  }, [])
 
   useEffect(() => {
     if (!active) return
@@ -205,6 +202,7 @@ export function FeedbackPage({ pathname, userId, active, unread, onBack, warmAut
       try {
         const prepared = await prepareFeedbackImage(file)
         if (runningBytes + prepared.size > feedbackMaxTotalImageBytes) {
+          revokeObjectUrl(prepared.previewUrl)
           issue = messages.feedback.imageTotalTooLargeError(maxTotalMb)
           break
         }
@@ -238,7 +236,11 @@ export function FeedbackPage({ pathname, userId, active, unread, onBack, warmAut
 
   function removeImage(id: string) {
     if (status === 'sending') return
-    setImages((previous) => previous.filter((item) => item.id !== id))
+    setImages((previous) => {
+      const removed = previous.find((item) => item.id === id)
+      if (removed) revokeObjectUrl(removed.previewUrl)
+      return previous.filter((item) => item.id !== id)
+    })
     setError('')
   }
 
@@ -281,6 +283,7 @@ export function FeedbackPage({ pathname, userId, active, unread, onBack, warmAut
         })
       }
       clear(snapshot)
+      for (const item of images) revokeObjectUrl(item.previewUrl)
       setImages([])
       setStatus('sent')
     } catch (failure) {

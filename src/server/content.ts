@@ -154,9 +154,7 @@ export async function questionPage(filters: Filters, userId: string | null = nul
       LEFT JOIN favorites f ON f.user_id = $9 AND f.question_id = q.id
       WHERE ($1::text IS NULL OR q.topic_id = $1)
         AND ($2::text IS NULL OR q.type = $2)
-        AND ($3::text IS NULL OR q.search_text ILIKE $3 ESCAPE '!' OR EXISTS (
-          SELECT 1 FROM question_options o WHERE o.question_id = q.id AND normalize(o.text, NFKC) ILIKE $3 ESCAPE '!'
-        ))
+        AND ($3::text IS NULL OR q.search_text ILIKE $3 ESCAPE '!')
         AND ($10::text IS NULL OR CASE $10
           WHEN 'done' THEN COALESCE(p.attempt_count, 0) > 0
           WHEN 'undone' THEN COALESCE(p.attempt_count, 0) = 0

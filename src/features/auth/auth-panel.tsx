@@ -193,7 +193,7 @@ export function AuthPanel({ destination }: { destination: StudyDestination }) {
         case "forgot": {
           const { error } = await authClient.forgetPassword.emailOtp({ email: address })
           if (error) throw error
-          changeStep("reset", messages.auth.resetOtpSentNotice, address, 60_000)
+          changeStep("reset", messages.auth.resetOtpSentNotice, address, siteConfig.timings.resendCooldownMs)
           break
         }
         case "reset": {

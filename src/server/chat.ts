@@ -109,8 +109,9 @@ export function presentChatProfile(user: string, stored: {
 
 export function readChatText(value: unknown, limit: number, label: string, multiline: boolean) {
   const text = typeof value === 'string' ? value.replaceAll('\r\n', '\n').trim() : ''
-  const controls = multiline ? /[\x00-\x08\x0b-\x1f\x7f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/u
-    : /[\x00-\x1f\x7f\u2028-\u202e\u2066-\u2069\ud800-\udfff]/u
+  const controls = multiline
+    ? /[\x00-\x08\x0b-\x1f\x7f\u00ad\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff\ud800-\udfff]/u
+    : /[\x00-\x1f\x7f\u00ad\u200b-\u200f\u2028-\u202e\u2060\u2066-\u2069\ufeff\ud800-\udfff]/u
   if (!text || text.length > limit || controls.test(text)) {
     throw new HttpError(400, `${label}需为 1 至 ${limit} 字的有效文本。`)
   }
@@ -248,7 +249,8 @@ export async function resetUserUploadedAvatar(user: VerifiedUser): Promise<ChatP
 
 export async function saveChatNickname(user: string, value: unknown): Promise<ChatProfile> {
   const nickname = readChatText(value, nicknameLimit, '昵称', false)
-  if (/^(?:(?:hua\s+xiaowei|xiaowei\s+hua)|(?:肥鱼\s*)?ai)(?:\s*\(|\s*$)/i.test(nickname.normalize('NFKC'))) {
+  const normalizedNickname = nickname.normalize('NFKC').replace(/[\s\u00ad\u200b-\u200f\u2060\ufeff]+/g, '').toLowerCase()
+  if (/^(?:huaxiaowei|xiaoweihua|(?:肥鱼)?ai|作者|站长)(?:\(|$)/u.test(normalizedNickname)) {
     throw new HttpError(400, '这是作者的专用昵称，请换一个。')
   }
   await query('INSERT INTO profiles (user_id) VALUES ($1) ON CONFLICT DO NOTHING', [user])
@@ -383,7 +385,9 @@ export async function chatMessages(user: string, params: URLSearchParams): Promi
     ORDER BY m.id ${forward ? 'ASC' : 'DESC'}
     LIMIT ${chatPageSize + 1}
   `, cursor ? [user, authorEmail, cursor] : [user, authorEmail])
-  const messages = rows.slice(0, chatPageSize).map(presentMessage)
+  const messages = rows.slice(0, chatPageSize).map((message) => (
+    presentMessage({ ...message, sentAt: new Date(message.sentAt).toISOString() })
+  ))
   if (!forward) messages.reverse()
   return { messages, hasMore: rows.length > chatPageSize }
 }
@@ -471,5 +475,5 @@ export async function postChatMessage(user: VerifiedUser, body: Record<string, u
   if (!message) throw new HttpError(429, '发得太快了，请稍后再试。')
   if (message.body !== content) throw new HttpError(409, '这条消息已发送，请重新输入。')
   invalidatePublicChatCache()
-  return { message: presentMessage(message) }
+  return { message: presentMessage({ ...message, sentAt: new Date(message.sentAt).toISOString() }) }
 }

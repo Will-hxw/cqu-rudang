@@ -28,6 +28,12 @@ export function otpTemplate(
   }
 }
 
+function escapeHtml(text: string) {
+  return text.replace(/[&<>"']/g, (char) => (
+    char === "&" ? "&amp;" : char === "<" ? "&lt;" : char === ">" ? "&gt;" : char === '"' ? "&quot;" : "&#39;"
+  ))
+}
+
 export function practiceMailHtml(subject: string, body: string, footer: string) {
   return `<!doctype html>
 <html lang="zh-CN">
@@ -35,7 +41,7 @@ export function practiceMailHtml(subject: string, body: string, footer: string) 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>${subject}</title>
+<title>${escapeHtml(subject)}</title>
 </head>
 <body style="margin:0;padding:0;background:#f9fafb;color:#202632;font-family:'Noto Sans SC','Microsoft YaHei UI','Microsoft YaHei','PingFang SC',Arial,sans-serif">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f9fafb" style="background:#f9fafb">

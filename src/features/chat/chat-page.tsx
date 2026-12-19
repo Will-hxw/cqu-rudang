@@ -21,9 +21,11 @@ export function messageTime(value: string) {
   return `${sent.toDateString() === new Date().toDateString() ? messages.chat.today : date.format(sent)} ${time.format(sent)}`
 }
 
-export function Avatar({ profile, size, authorAvatar }: { profile: ChatProfile; size: number; authorAvatar?: string }) {
+export function Avatar({ profile, size, authorAvatar, authorAvatarMime = 'image/webp' }: {
+  profile: ChatProfile; size: number; authorAvatar?: string; authorAvatarMime?: string
+}) {
   const fallback = siteConfig.api.chatAvatarFallback(profile.avatar)
-  const src = profile.avatarUrl ?? (profile.author && authorAvatar ? `data:image/webp;base64,${authorAvatar.replace(/\s/g, '')}`
+  const src = profile.avatarUrl ?? (profile.author && authorAvatar ? `data:${authorAvatarMime};base64,${authorAvatar.replace(/\s/g, '')}`
     : profile.avatarImageId ? siteConfig.api.chatAvatar(profile.avatarImageId) : fallback)
   return (
     <Image
@@ -40,10 +42,11 @@ export function Avatar({ profile, size, authorAvatar }: { profile: ChatProfile; 
   )
 }
 
-function MentionAvatar({ message, nickname, authorAvatar, onMention }: {
+function MentionAvatar({ message, nickname, authorAvatar, authorAvatarMime, onMention }: {
   message: ChatMessage
   nickname: string
   authorAvatar?: string
+  authorAvatarMime?: string
   onMention: () => void
 }) {
   const press = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null)
@@ -84,18 +87,19 @@ function MentionAvatar({ message, nickname, authorAvatar, onMention }: {
         held.current = false
       }}
     >
-      <Avatar profile={message} size={36} authorAvatar={authorAvatar} />
+      <Avatar profile={message} size={36} authorAvatar={authorAvatar} authorAvatarMime={authorAvatarMime} />
     </button>
   )
 }
 
 type OutgoingMessage = { id: string; body: string; sentAt: string; error?: string }
 
-function Message({ message, nickname, previous, authorAvatar, onMention, delivery }: {
+function Message({ message, nickname, previous, authorAvatar, authorAvatarMime, onMention, delivery }: {
   message: ChatMessage
   nickname: string
   previous?: ChatMessage
   authorAvatar?: string
+  authorAvatarMime?: string
   onMention: () => void
   delivery?: ReactNode
 }) {
@@ -115,9 +119,9 @@ function Message({ message, nickname, previous, authorAvatar, onMention, deliver
       )}
       <div className={`flex items-start gap-2.5 ${message.mine ? 'flex-row-reverse' : ''}`}>
         {message.mine ? (
-          <Avatar profile={message} size={36} authorAvatar={authorAvatar} />
+          <Avatar profile={message} size={36} authorAvatar={authorAvatar} authorAvatarMime={authorAvatarMime} />
         ) : (
-          <MentionAvatar message={message} nickname={nickname} authorAvatar={authorAvatar} onMention={onMention} />
+          <MentionAvatar message={message} nickname={nickname} authorAvatar={authorAvatar} authorAvatarMime={authorAvatarMime} onMention={onMention} />
         )}
         <div className={`flex min-w-0 flex-col gap-1 max-w-bubble ${message.mine ? 'items-end' : 'items-start'}`}>
           <span data-nickname="" className="max-w-full [overflow-wrap:anywhere] text-xs font-medium text-ink-secondary px-1">{nickname}</span>
@@ -407,7 +411,7 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
       <ChatHeader title={direct ? messages.chat.authorTitle : messages.chat.publicTitle} backHref={backHref} backLabel={backLabel} onBack={onBack} heading={heading}>
         {direct && room.peer && (
           <div role="group" aria-label="对话对象" className="flex max-w-full min-w-0 items-center gap-2.5 bg-surface px-3 py-1.5 rounded-control">
-            <Avatar profile={room.peer} size={28} authorAvatar={room.authorAvatar} />
+            <Avatar profile={room.peer} size={28} authorAvatar={room.authorAvatar} authorAvatarMime={room.authorAvatarMime} />
             <div className="min-w-0 flex flex-col leading-tight">
               <span className="truncate text-meta font-medium" title={room.peer.nickname}>{room.peer.nickname}</span>
               {room.peer.email && <small className="truncate text-micro text-ink-muted" title={room.peer.email}>{room.peer.email}</small>}
@@ -416,7 +420,7 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
         )}
         {!direct && room.profile?.author && (
           <div className="flex items-center gap-2 bg-surface px-3 py-1.5 rounded-control text-meta font-medium" title={room.profile.nickname}>
-            <Avatar profile={room.profile} size={28} authorAvatar={room.authorAvatar} />
+            <Avatar profile={room.profile} size={28} authorAvatar={room.authorAvatar} authorAvatarMime={room.authorAvatarMime} />
             <span>{room.profile.nickname}</span>
           </div>
         )}
@@ -439,7 +443,7 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
                 setEditingName(true)
               }}
             >
-              <Avatar profile={room.profile} size={26} authorAvatar={room.authorAvatar} />
+              <Avatar profile={room.profile} size={26} authorAvatar={room.authorAvatar} authorAvatarMime={room.authorAvatarMime} />
               <span className="max-w-nickname truncate">{room.profile.nickname}</span>
               <EditPencilIcon />
             </button>
@@ -504,7 +508,7 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
           {userId && room.profile && !room.profile.author && (
             <div className="flex items-center justify-between gap-2 pt-2 border-t border-0 border-solid border-surface-hover">
               <div className="flex items-center gap-2 text-xs text-ink-secondary">
-                <Avatar profile={room.profile} size={28} authorAvatar={room.authorAvatar} />
+                <Avatar profile={room.profile} size={28} authorAvatar={room.authorAvatar} authorAvatarMime={room.authorAvatarMime} />
                 <span>{messages.chat.changeAvatar}</span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -580,6 +584,7 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
                   nickname={room.displayNickname(message)}
                   previous={room.messages[index - 1]}
                   authorAvatar={room.authorAvatar}
+                  authorAvatarMime={room.authorAvatarMime}
                   onMention={() => mention(message)}
                 />
               ))}
@@ -590,6 +595,7 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
                   nickname={profile.nickname}
                   previous={lastItem(room.messages)}
                   authorAvatar={room.authorAvatar}
+                  authorAvatarMime={room.authorAvatarMime}
                   onMention={() => {}}
                   delivery={sendingId !== item.id ? (
                     <div className="flex items-center gap-2 text-xs text-wrong-ink mt-1" role="alert">

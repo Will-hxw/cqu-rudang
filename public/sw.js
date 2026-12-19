@@ -31,7 +31,10 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== self.location.origin) return
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(() => caches.match(offline)))
+    event.respondWith(
+      fetch(request).catch(async () => (await caches.match(offline).catch(() => undefined))
+        ?? new Response('离线中，请稍后重试。', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })),
+    )
     return
   }
   if (!url.search && immutableAsset.test(url.pathname)) {
@@ -63,21 +66,28 @@ async function immutableContent(request) {
 }
 
 async function publicContent(request, path) {
-  const cache = await caches.open(cacheName)
-  if (path !== manifest) {
-    const saved = await cache.match(request)
-    if (saved) return saved
+  let cache = null
+  try {
+    cache = await caches.open(cacheName)
+    if (path !== manifest) {
+      const saved = await cache.match(request)
+      if (saved) return saved
+    }
+  } catch {
+    cache = null
   }
   try {
     const response = await fetch(request)
-    if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return response
+    if (!cache || !response.ok || !response.headers.get('content-type')?.includes('application/json')) return response
     if (path === manifest) {
-      const { groups, catalog } = await response.clone().json()
-      const active = new Set(Object.values(groups).flatMap(group => group.pages))
-      if (typeof catalog === 'string') active.add(catalog)
-      for (const key of await cache.keys()) {
-        const page = new URL(key.url).pathname
-        if ((shard.test(page) || searchAsset.test(page)) && !active.has(page)) await cache.delete(key)
+      const payload = await response.clone().json().catch(() => null)
+      if (payload && typeof payload === 'object' && payload.groups && typeof payload.groups === 'object') {
+        const active = new Set(Object.values(payload.groups).flatMap(group => Array.isArray(group?.pages) ? group.pages : []))
+        if (typeof payload.catalog === 'string') active.add(payload.catalog)
+        for (const key of await cache.keys()) {
+          const page = new URL(key.url).pathname
+          if ((shard.test(page) || searchAsset.test(page)) && !active.has(page)) await cache.delete(key)
+        }
       }
     }
     await cache.put(request, response.clone()).catch(() => {})
@@ -85,7 +95,7 @@ async function publicContent(request, path) {
     for (const key of pages.slice(0, -24)) await cache.delete(key)
     return response
   } catch {
-    const saved = await cache.match(request)
+    const saved = cache ? await cache.match(request).catch(() => undefined) : undefined
     if (saved) return saved
     return new Response('{}', { status: 503, headers: { 'Content-Type': 'application/json' } })
   }

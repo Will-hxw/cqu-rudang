@@ -2,8 +2,8 @@ import { authorEmail, isSiteAuthor, requireStudyAccount } from '@/features/auth/
 import { avatarMaxBytes, detectAvatarImageType } from '@/features/chat/avatar-validation'
 import { authorIdSql, resetUserUploadedAvatar, saveUserUploadedAvatar } from '@/server/chat'
 import { query } from '@/server/db'
-import { HttpError, route, uuid } from '@/server/http'
-import { leaderboardTopLimit, updateLeaderboardCachedIdentity } from '@/server/leaderboard'
+import { HttpError, readMultipartFormData, route, uuid } from '@/server/http'
+import { getCachedLeaderboardTopUserIds, leaderboardTopLimit, updateLeaderboardCachedIdentity } from '@/server/leaderboard'
 
 export const runtime = 'nodejs'
 
@@ -12,6 +12,7 @@ export const GET = route(async (request: Request) => {
   const params = new URL(request.url).searchParams
   const id = uuid(params.get('id'))
   const leaderboardScope = params.get('scope') === 'leaderboard'
+  const cachedTopIds = leaderboardScope ? getCachedLeaderboardTopUserIds() : null
   const [avatar] = await query<{ image: string }>(`
     WITH owner_account AS (${authorIdSql} $4)
     SELECT encode(a.image, 'base64') AS image
@@ -20,27 +21,30 @@ export const GET = route(async (request: Request) => {
       a.user_id = $2
       OR (a.user_id IS DISTINCT FROM (SELECT id FROM owner_account) AND (
         EXISTS (SELECT 1 FROM chat_messages m WHERE m.user_id = a.user_id)
-        OR ($5::boolean AND a.user_id IN (
-          SELECT qp.user_id
-          FROM question_progress qp
-          WHERE qp.attempt_count > 0
-          GROUP BY qp.user_id
-          HAVING SUM(qp.attempt_count) > 0
-          ORDER BY SUM(qp.attempt_count) DESC, MAX(qp.updated_at) ASC, qp.user_id ASC
-          LIMIT $6
-        ))
+        OR ($5::boolean AND CASE
+          WHEN $7::text[] IS NOT NULL THEN a.user_id = ANY($7::text[])
+          ELSE a.user_id IN (
+            SELECT qp.user_id
+            FROM question_progress qp
+            WHERE qp.attempt_count > 0
+            GROUP BY qp.user_id
+            HAVING SUM(qp.attempt_count) > 0
+            ORDER BY SUM(qp.attempt_count) DESC, MAX(qp.updated_at) ASC, qp.user_id ASC
+            LIMIT $6
+          )
+        END)
       ))
       OR ($3::boolean AND EXISTS (SELECT 1 FROM author_conversations c WHERE c.user_id = a.user_id))
       OR (a.user_id = (SELECT id FROM owner_account) AND EXISTS (SELECT 1 FROM author_conversations c WHERE c.user_id = $2))
     )
-  `, [id, user.id, isSiteAuthor(user), authorEmail, leaderboardScope, leaderboardTopLimit])
+  `, [id, user.id, isSiteAuthor(user), authorEmail, leaderboardScope, leaderboardTopLimit, cachedTopIds])
   if (!avatar) throw new HttpError(404, '头像不存在。')
   const bytes = Uint8Array.from(Buffer.from(avatar.image, 'base64'))
   const detected = detectAvatarImageType(bytes)
   return new Response(bytes, {
     headers: {
       'Content-Type': detected?.mime ?? 'image/webp',
-      'Cache-Control': 'private, no-store',
+      'Cache-Control': 'private, max-age=3600',
       'X-Content-Type-Options': 'nosniff',
     },
   })
@@ -51,19 +55,7 @@ export const PUT = route(async (request: Request) => {
   if (isSiteAuthor(user)) throw new HttpError(403, '作者头像由站点统一设置。')
   const type = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
   if (type !== 'multipart/form-data') throw new HttpError(415, '请上传图片文件。')
-  const contentLengthHeader = request.headers.get('content-length')
-  if (contentLengthHeader) {
-    const contentLength = Number(contentLengthHeader)
-    if (Number.isFinite(contentLength) && contentLength > avatarMaxBytes + 8192) {
-      throw new HttpError(413, '裁剪后的头像过大，请重试。')
-    }
-  }
-  let form: FormData
-  try {
-    form = await request.formData()
-  } catch {
-    throw new HttpError(400, '请求格式有误。')
-  }
+  const form = await readMultipartFormData(request, avatarMaxBytes + 8192, '裁剪后的头像过大，请重试。')
   const entry = form.get('image')
   if (!(entry instanceof File) || entry.size === 0) {
     throw new HttpError(400, '请选择要上传的头像图片。')

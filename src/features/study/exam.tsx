@@ -157,7 +157,10 @@ function ExamTaking({ exam, onResult, onReload }: {
     if (finished) onResult(finished.exam, finished.elsewhere)
   }, [finished, onResult])
   useEffect(() => {
-    if (pendingMerge) confirmation.current?.close()
+    if (pendingMerge) {
+      if (autoAdvance.current) clearTimeout(autoAdvance.current)
+      confirmation.current?.close()
+    }
   }, [pendingMerge])
 
   function move(index: number) {
@@ -334,6 +337,7 @@ function ExamTaking({ exam, onResult, onReload }: {
               {position === count - 1 && item.type === 'single' ? messages.exam.submitAndViewResult : messages.common.nextQuestion}
             </Button>
             <Button className="lg:hidden flex-1 min-h-11 px-2" size="md" aria-haspopup="dialog" onClick={(event) => {
+              if (autoAdvance.current) clearTimeout(autoAdvance.current)
               event.currentTarget.focus({ preventScroll: true })
               setSheetOpen(true)
             }}>

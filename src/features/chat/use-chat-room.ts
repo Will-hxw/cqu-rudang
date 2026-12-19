@@ -19,6 +19,7 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
   const [profile, setProfile] = useState<ChatProfile | undefined>(cached?.profile)
   const [peer, setPeer] = useState<AuthorChatPeer>()
   const [authorAvatar, setAuthorAvatar] = useState(cached?.authorAvatar)
+  const [authorAvatarMime, setAuthorAvatarMime] = useState(cached?.authorAvatarMime)
   const [authors, setAuthors] = useState(() => new Map<string, ChatAuthor>())
   const [messages, setMessages] = useState<ChatMessage[]>(cached?.messages ?? [])
   const [hasOlder, setHasOlder] = useState(cached?.hasMore ?? false)
@@ -110,6 +111,7 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
             setPeer(room.peer)
           }
           setAuthorAvatar(initial.authorAvatar)
+          setAuthorAvatarMime(initial.authorAvatarMime)
           mergeAuthors([initial.profile])
           setHasOlder(initial.hasMore)
           merge(initial.messages)
@@ -238,7 +240,7 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
   ), [readPath, userId])
 
   return { profile: profile && { ...profile, nickname: displayNickname(profile) },
-    peer: peer && { ...peer, nickname: displayNickname(peer) }, authorAvatar, messages, displayNickname,
+    peer: peer && { ...peer, nickname: displayNickname(peer) }, authorAvatar, authorAvatarMime, messages, displayNickname,
     markRead: !privateRoom || thread ? markRead : undefined,
     hasOlder, loadingOlder, readError, historyError, loadOlder, send, rename, updateAvatar,
     retry: () => setRevision((key) => key + 1) }

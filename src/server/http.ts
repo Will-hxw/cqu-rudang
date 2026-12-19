@@ -1,8 +1,11 @@
 import { randomUUID } from 'node:crypto'
 
 export class HttpError extends Error {
-  constructor(public readonly status: number, message: string) {
+  readonly status: number
+
+  constructor(status: number, message: string) {
     super(message)
+    this.status = status
   }
 }
 
@@ -60,6 +63,50 @@ export async function parseBody(request: Request, cap = 24000): Promise<Record<s
     throw new HttpError(400, '请求格式有误。')
   }
   throw new HttpError(400, '请求格式有误。')
+}
+
+export async function readMultipartFormData(request: Request, maxBytes: number, tooLargeMessage: string): Promise<FormData> {
+  const contentLengthHeader = request.headers.get('content-length')
+  if (contentLengthHeader) {
+    const contentLength = Number(contentLengthHeader)
+    if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+      throw new HttpError(413, tooLargeMessage)
+    }
+  }
+  const reader = request.body?.getReader()
+  if (!reader) throw new HttpError(400, '请求为空。')
+  const chunks: Uint8Array[] = []
+  let total = 0
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      total += value.byteLength
+      if (total > maxBytes) {
+        await reader.cancel()
+        throw new HttpError(413, tooLargeMessage)
+      }
+      chunks.push(value)
+    }
+  } catch (error) {
+    if (error instanceof HttpError) throw error
+    throw new HttpError(400, '请求格式有误。')
+  } finally {
+    reader.releaseLock()
+  }
+  const body = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    body.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  try {
+    const headers = new Headers(request.headers)
+    headers.delete('content-length')
+    return await new Response(body, { headers }).formData()
+  } catch {
+    throw new HttpError(400, '请求格式有误。')
+  }
 }
 
 export function sameOrigin(request: Request) {

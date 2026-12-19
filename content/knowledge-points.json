@@ -10978,5 +10978,365 @@
     "sourceId": "S34",
     "location": "第四十三条末句",
     "scopeNote": "按题干所列文献的具体对象与条段判答。"
+  },
+  {
+    "id": "ef165258-c4ee-44fe-ac2e-e04907d28ad0",
+    "topicId": "t01",
+    "factKey": "t01-highest-political-principle",
+    "fact": "坚持党中央集中统一领导是最高政治原则。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "二十大报告第一部分，第20段",
+    "scopeNote": "党的二十大报告及本题指定现行文献"
+  },
+  {
+    "id": "ecf6136a-dae8-45da-93ef-ded749341a20",
+    "topicId": "t01",
+    "factKey": "t01-new-quality-productive-forces-core-mark",
+    "fact": "新质生产力以全要素生产率大幅提升为核心标志。",
+    "importance": "core",
+    "sourceId": "C750-03",
+    "location": "正文第12行（“什么是新质生产力、如何发展新质生产力？”段）",
+    "scopeNote": "2024年《发展新质生产力是推动高质量发展的内在要求和重要着力点》"
+  },
+  {
+    "id": "6d8db99f-4382-4acb-9121-d128c5ba360e",
+    "topicId": "t01",
+    "factKey": "t01-core-values-society-layer",
+    "fact": "社会主义核心价值观中，社会层面的价值取向是自由、平等、公正、法治。",
+    "importance": "core",
+    "sourceId": "SOCIAL-VALUES-OPINION",
+    "location": "《意见》第一部分第（一）项末段",
+    "scopeNote": "《关于培育和践行社会主义核心价值观的意见》"
+  },
+  {
+    "id": "806404f1-b51c-419c-a98f-b9f52cce57b5",
+    "topicId": "t01",
+    "factKey": "t01-core-values-citizen-layer",
+    "fact": "社会主义核心价值观中，公民个人层面的价值准则是爱国、敬业、诚信、友善。",
+    "importance": "core",
+    "sourceId": "SOCIAL-VALUES-OPINION",
+    "location": "《意见》第一部分第（一）项末段",
+    "scopeNote": "《关于培育和践行社会主义核心价值观的意见》"
+  },
+  {
+    "id": "b384ca34-bdc6-4918-8efa-b5f41c441b35",
+    "topicId": "t01",
+    "factKey": "t01-political-three-capabilities",
+    "fact": "全党不断提高政治判断力、政治领悟力、政治执行力。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "二十大报告第一部分，第20段",
+    "scopeNote": "党的二十大报告"
+  },
+  {
+    "id": "061bb441-7009-42c8-b6b4-3d7bc96d792f",
+    "topicId": "t01",
+    "factKey": "t01-three-major-laws",
+    "fact": "深化对共产党执政规律、社会主义建设规律、人类社会发展规律的认识。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "二十大报告第二部分，第40段",
+    "scopeNote": "党的二十大报告"
+  },
+  {
+    "id": "51ebbb48-b5c8-422d-8b7b-043d8abb2bfe",
+    "topicId": "t01",
+    "factKey": "t01-new-quality-innovation-and-quality",
+    "fact": "新质生产力特点是创新，关键在质优，本质是先进生产力。",
+    "importance": "core",
+    "sourceId": "C750-03",
+    "location": "正文第12行（“什么是新质生产力、如何发展新质生产力？”段）",
+    "scopeNote": "2024年《发展新质生产力是推动高质量发展的内在要求和重要着力点》"
+  },
+  {
+    "id": "1df4310b-8a09-43d0-a8d8-6f4a51223ca6",
+    "topicId": "t02",
+    "factKey": "t02-guard-peoples-hearts",
+    "fact": "中国共产党领导人民打江山、守江山，守的是人民的心。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "二十大报告第九部分，第110段",
+    "scopeNote": "党的二十大报告"
+  },
+  {
+    "id": "29725741-d3a1-485e-9b2a-52473527fb97",
+    "topicId": "t02",
+    "factKey": "t02-patriots-administering-macao",
+    "fact": "落实“爱国者治港”、“爱国者治澳”原则。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "二十大报告第十三部分，第139段",
+    "scopeNote": "党的二十大报告"
+  },
+  {
+    "id": "f03156f3-e6a5-4506-8b22-74626e81c293",
+    "topicId": "t02",
+    "factKey": "t02-self-revolution-always-on-the-way",
+    "fact": "全面从严治党永远在路上，党的自我革命永远在路上。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "二十大报告第十五部分，第157段",
+    "scopeNote": "党的二十大报告"
+  },
+  {
+    "id": "6bba94ec-ec85-4189-9f1f-92fdcf0eb82a",
+    "topicId": "t02",
+    "factKey": "t02-chinese-modernization-five-features",
+    "fact": "中国式现代化的中国特色包括人口规模巨大、全体人民共同富裕、物质文明和精神文明相协调、人与自然和谐共生、走和平发展道路。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "二十大报告第三部分，第55至59段",
+    "scopeNote": "党的二十大报告"
+  },
+  {
+    "id": "875a80c4-a0e7-43ed-9a2a-e0a06697ca78",
+    "topicId": "t02",
+    "factKey": "t02-youth-four-requirements",
+    "fact": "新时代好青年的标准是有理想、敢担当、能吃苦、肯奋斗。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "二十大报告结尾部分，第168段",
+    "scopeNote": "党的二十大报告"
+  },
+  {
+    "id": "d8d4732d-2190-41a7-a3a5-60e0fdf8af1e",
+    "topicId": "t02",
+    "factKey": "t02-necessary-paths-pair",
+    "fact": "坚持党的全面领导是坚持和发展中国特色社会主义的必由之路；全面从严治党是党永葆生机活力、走好新的赶考之路的必由之路。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "二十大报告第十五部分结尾，第166段",
+    "scopeNote": "党的二十大报告"
+  },
+  {
+    "id": "366b36cb-af15-47b6-bf56-49d398ec6da4",
+    "topicId": "t07",
+    "factKey": "t07-20th-charter-amendment-date",
+    "fact": "现行《中国共产党章程（修正案）》于2022年10月22日由党的二十大通过。",
+    "importance": "core",
+    "sourceId": "S55",
+    "location": "决议题头及正文第一段",
+    "scopeNote": "党的二十大关于《中国共产党章程（修正案）》的决议"
+  },
+  {
+    "id": "20b8c771-00b0-4923-9309-f461340cea6f",
+    "topicId": "t07",
+    "factKey": "t07-oath-final-sentence",
+    "fact": "入党誓词中“为共产主义奋斗终身”之后、“永不叛党”之前为“随时准备为党和人民牺牲一切”。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "第一章第六条（入党誓词）",
+    "scopeNote": "现行《中国共产党章程》"
+  },
+  {
+    "id": "2bd08348-aa9e-40c3-9c97-0a37494096e8",
+    "topicId": "t07",
+    "factKey": "t07-general-secretary-eligibility",
+    "fact": "中央委员会总书记必须从中央政治局常务委员会委员中产生。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "第三章第二十三条",
+    "scopeNote": "现行《中国共产党章程》"
+  },
+  {
+    "id": "0a730852-8dd6-420a-b605-c4285a4821b4",
+    "topicId": "t07",
+    "factKey": "t07-ban-personality-cult",
+    "fact": "党章第十条规定，党禁止任何形式的个人崇拜。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "第二章第十条第（六）项",
+    "scopeNote": "现行《中国共产党章程》"
+  },
+  {
+    "id": "1fce7fc3-236f-4e33-9f23-dd5bcbbdd462",
+    "topicId": "t06",
+    "factKey": "t06-first-congress-13-delegates",
+    "fact": "中共一大共有13名代表出席，代表全国50多名党员。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1921年7月23日条",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》"
+  },
+  {
+    "id": "61002d6c-49dc-4516-bdc4-f3021c7cfe5a",
+    "topicId": "t06",
+    "factKey": "t06-second-congress-max-min-program",
+    "fact": "中共二大区分了党的最高纲领和最低纲领。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1922年7月16日－23日条",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》"
+  },
+  {
+    "id": "7e910714-07c6-41a3-9a13-a0ab5cdfc4a3",
+    "topicId": "t06",
+    "factKey": "t06-july-15-coup-failure",
+    "fact": "1927年7月15日汪精卫以“分共”名义决裂，标志着国共合作全面破裂、大革命宣告失败。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1927年7月15日条",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》"
+  },
+  {
+    "id": "e2645d5e-b832-4cab-91c7-a8e78df61b56",
+    "topicId": "t06",
+    "factKey": "t06-chongqing-negotiation-double-ten",
+    "fact": "1945年10月10日国共签署《政府与中共代表会谈纪要》，即双十协定。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1945年8月28日条",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》"
+  },
+  {
+    "id": "3405a3c1-8e01-4fbf-a3cd-22b334b7946a",
+    "topicId": "t06",
+    "factKey": "t06-liberation-of-nanjing",
+    "fact": "1949年4月23日人民解放军解放南京，延续22年的国民党统治宣告覆灭。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1949年4月21日条",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》"
+  },
+  {
+    "id": "8eb095da-7cd9-4591-8494-d6e6e276e654",
+    "topicId": "t06",
+    "factKey": "t06-korean-war-peng-dehuai",
+    "fact": "1950年10月组成中国人民志愿军，任命彭德怀为司令员兼政治委员。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1950年10月上旬条",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》"
+  },
+  {
+    "id": "ae7bb96d-b291-40a9-a33a-eb0be3550200",
+    "topicId": "t06",
+    "factKey": "t06-first-hydrogen-bomb-1967",
+    "fact": "1967年6月17日中国第一颗氢弹空爆试验成功。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1967年6月17日条",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》"
+  },
+  {
+    "id": "4d82c552-e8f6-4621-bfc5-cbbf66f18cf9",
+    "topicId": "t06",
+    "factKey": "t06-first-satellite-1970",
+    "fact": "1970年4月24日中国第一颗人造地球卫星发射成功。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1970年4月24日条",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》"
+  },
+  {
+    "id": "4e663aff-9586-42fd-ae86-939e82a7968e",
+    "topicId": "t06",
+    "factKey": "t06-three-armies-reunion-1936",
+    "fact": "1936年10月，三大主力红军在甘肃会宁和甘肃隆德将台堡胜利会师。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1936年10月9日条",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》"
+  },
+  {
+    "id": "85a3da3f-71b2-4078-b8b1-8b1dce514c78",
+    "topicId": "t08",
+    "factKey": "t08-structure-158-articles",
+    "fact": "现行《中国共产党纪律处分条例》共三编十一章158条。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "全篇目录结构及第一百五十八条",
+    "scopeNote": "2023年修订、2024年1月1日起施行的《中国共产党纪律处分条例》"
+  },
+  {
+    "id": "697506ec-0ea9-45e4-9ff5-963cbd66bf29",
+    "topicId": "t08",
+    "factKey": "t08-intentional-crime-expulsion",
+    "fact": "因故意犯罪被依法判处刑法规定的主刑（含宣告缓刑）的，应当给予开除党籍处分。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "第四章第三十四条第一款第（一）项",
+    "scopeNote": "2023年修订、2024年1月1日起施行的《中国共产党纪律处分条例》"
+  },
+  {
+    "id": "35dc784f-d2fb-4437-bcf4-149360b13143",
+    "topicId": "t08",
+    "factKey": "t08-refuse-assignment-emergency",
+    "fact": "拒不执行党组织的分配、调动、交流等决定，在特殊时期或者紧急状况下，给予留党察看或者开除党籍处分。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "第七章第七十九条第二款",
+    "scopeNote": "2023年修订、2024年1月1日起施行的《中国共产党纪律处分条例》"
+  },
+  {
+    "id": "61c77822-30b0-4837-ac08-4e1b3d908add",
+    "topicId": "t08",
+    "factKey": "t08-article-51-improper-remarks",
+    "fact": "第五十一条明确列举公开发表违背四项基本原则的文章、妄议党中央大政方针破坏集中统一、丑化党和国家形象或歪曲党史等违反政治纪律行为。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "第六章第五十一条",
+    "scopeNote": "2023年修订、2024年1月1日起施行的《中国共产党纪律处分条例》"
+  },
+  {
+    "id": "ecdcad3f-d719-4e18-862b-9afe14487f13",
+    "topicId": "t08",
+    "factKey": "t08-article-59-rumors-false-accusation",
+    "fact": "第五十九条涵盖制造散布传播政治谣言破坏团结统一，以及政治品行恶劣、匿名诬告、有意陷害等行为。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "第六章第五十九条",
+    "scopeNote": "2023年修订、2024年1月1日起施行的《中国共产党纪律处分条例》"
+  },
+  {
+    "id": "ace952cb-7ce9-4380-a167-55b75cf41419",
+    "topicId": "t03",
+    "factKey": "t03-plenum-162-members",
+    "fact": "出席党的二十届五中全会的中央委员为162人。",
+    "importance": "core",
+    "sourceId": "S05",
+    "location": "公报第4段",
+    "scopeNote": "2026年10月党的二十届五中全会公报"
+  },
+  {
+    "id": "37cc4322-4a26-44bc-9ba4-0870a1c7bbd0",
+    "topicId": "t03",
+    "factKey": "t03-plenum-10-alternates-promoted",
+    "fact": "二十届五中全会决定递补10名候补中央委员为中央委员会委员。",
+    "importance": "core",
+    "sourceId": "S05",
+    "location": "公报递补名单段（第40段）",
+    "scopeNote": "2026年10月党的二十届五中全会公报"
+  },
+  {
+    "id": "51f88abd-8b2a-463f-a758-d6bde13dc2e3",
+    "topicId": "t03",
+    "factKey": "t03-secretary-meeting-no-replace-standing",
+    "fact": "书记专题会议不得代替党委常委会会议作出决策。",
+    "importance": "core",
+    "sourceId": "S06",
+    "location": "第三部分第（四）项，第39段",
+    "scopeNote": "党的二十届五中全会《决定》"
+  },
+  {
+    "id": "de789273-008f-44d6-a734-3cf0476472c7",
+    "topicId": "t03",
+    "factKey": "t03-subordinate-discipline-half-year-report",
+    "fact": "下级纪委至少每半年向上级纪委报告一次“一把手”履职用权和自身监督责任情况。",
+    "importance": "core",
+    "sourceId": "S06",
+    "location": "第八部分之后的压紧压实管党治党责任段，第78段",
+    "scopeNote": "党的二十届五中全会《决定》"
+  },
+  {
+    "id": "b8ae88a6-d057-4f32-ae0e-d96bfda8abed",
+    "topicId": "t04",
+    "factKey": "t04-2026-education-work-arrangements",
+    "fact": "2026年学习教育认真落实学习研讨、查摆问题、整改整治、建章立制、开门教育等工作安排。",
+    "importance": "core",
+    "sourceId": "S10",
+    "location": "正文第四段“认真落实……等工作安排”",
+    "scopeNote": "2026年《关于在全党开展树立和践行正确政绩观学习教育的通知》公开报道"
   }
 ]

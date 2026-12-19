@@ -9,6 +9,7 @@ const config: NextConfig = {
   outputFileTracingIncludes: {
     '/': ['./public/bank/manifest.json', './public/bank/pages/*.json'],
     '/api/webhooks/neon': ['./public/cqu-crest.png'],
+    '/api/internal/signup-followup': ['./public/cqu-crest.png'],
     '/api/chat': ['./public/chat-avatars/*.webp'],
   },
   async headers() {
@@ -19,7 +20,7 @@ const config: NextConfig = {
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'same-origin' },
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-        { key: 'Content-Security-Policy', value: `default-src 'self'; script-src 'self' 'unsafe-inline'${devScriptPolicy}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'` },
+        { key: 'Content-Security-Policy', value: `default-src 'self'; script-src 'self' 'unsafe-inline'${devScriptPolicy}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'` },
       ],
     }, {
       source: '/bank/pages/:asset',

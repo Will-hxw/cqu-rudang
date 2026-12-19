@@ -58,7 +58,7 @@ export async function readLimitedBody(request: Request, limit: number) {
 }
 
 async function readJson(request: Request): Promise<unknown> {
-  const type = request.headers.get("content-type")?.split(";")[0].toLowerCase()
+  const type = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase()
   if (type !== "application/json") return null
   const bytes = await readLimitedBody(request, maxAuthBodyBytes)
   if (!bytes) return null

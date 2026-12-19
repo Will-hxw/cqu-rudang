@@ -38,7 +38,9 @@ function validPreference(name: string, value: unknown) {
     return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 1000000
   }
   if (!['practice', 'library:all', 'library:wrong', 'library:favorite', 'exam'].includes(name)) return false
-  if (!value || typeof value !== 'object' || Array.isArray(value) || JSON.stringify(value).length > 1200) return false
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const serialized = JSON.stringify(value)
+  if (serialized.length > 1200 || serialized.includes('\\u0000')) return false
   return !name.startsWith('library:') || validLibraryEdits(value)
 }
 

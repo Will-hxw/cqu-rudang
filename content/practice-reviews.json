@@ -12486,5 +12486,293 @@
     "decision": "keep",
     "reason": "条例第四十三条末句明确结合年度考核和任期考核。平时与专项均可在其他考核制度出现。",
     "proposal": ""
+  },
+  {
+    "questionId": "142fd12c-7ce4-469d-9af7-26bcf6f074c5",
+    "digest": "e71022ad6ed5fd4c59b14ab76dfb7808f5b57d9ff1f34f1233f52f7f07537aba",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S03第20段（属第一部分，第13行起）原文“坚持党中央集中统一领导是最高政治原则”完全一致，无情绪偏向且ready题库无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "06df1576-3da8-446d-a59f-48bbb654b5b3",
+    "digest": "87a3afc515ad9380e54f56701b445339f17f0d78c7b16123e5b2e530434d2920",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "a02320e85f45.txt第12行逐字核实“以全要素生产率大幅提升为核心标志”，location准确，无情绪偏向且无ready重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "d24679f1-63c8-47e6-b877-62515ea656d0",
+    "digest": "715e82a30b8eab870caf4eaebd44f3807377466eaa313090a7d4f2f1617c70d2",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "sourceId与location已对齐content/sources.json及ready题c563d368（《意见》第一部分第（一）项末段）；社会层面价值取向为自由、公正，无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "0319e93f-b454-4b74-9f9b-6d53e765b4e7",
+    "digest": "836a33d7e0d830a346635d4b4fa3183dd4e1e4a7e3759df9ffe6390905f56727",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "sourceId与location已对齐content/sources.json及ready题c563d368（《意见》第一部分第（一）项末段）；公民个人层面价值准则为爱国、友善，无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "3a3c3615-796b-4db7-920a-22b616399f98",
+    "digest": "d5086159762cfeb3bd2903588dcf00f2b65f0e164b488d4833a7c969d83fa7d3",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S03第一部分第20段原文“不断提高政治判断力、政治领悟力、政治执行力”准确无误，B为强干扰正向词，无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "8a71c796-17ba-4e11-affb-dedf5ebd976e",
+    "digest": "b5bbe82d412722fc8b72c1ac188fbf89689144bcb33820998dcb01533ff69588",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S03第二部分第40段原文“以全新的视野深化对共产党执政规律、社会主义建设规律、人类社会发展规律的认识”匹配（题干缩为“全新视野”无碍答题），无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "afa3a95a-8171-4cc6-9625-3d66b4297aec",
+    "digest": "2a8b2bb0ac3b305bf5b3b66811819d023d27e3c48dd80398d7f7f31f9556221d",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "a02320e85f45.txt第12行逐字核实“特点是创新，关键在质优”；location准确，A/B互换设计具高辨析度，无情绪偏向及重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "50a42c42-3288-4569-ab0c-46ebdb58adc3",
+    "digest": "c94b3d7173dbd9645ece90a9de045bc2dc46e4bf659584a2850aac4d91d3b698",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S03第九部分（第109行起）第110段原文“打江山、守江山，守的是人民的心”完全一致，无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "d41834ed-b52f-43b2-bd96-e1fdaeb3a96f",
+    "digest": "956379722b51ccb7841cc211844dcbd8ef95a0c757b726ed06bbd1d83e365912",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S03第十三部分（第137行起）第139段原文“落实‘爱国者治港’、‘爱国者治澳’原则”准确，A/B/D均为真实相关方针词汇，干扰性强且无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "46d11e69-c1b7-42b6-8b1c-0db1c7650aeb",
+    "digest": "ff521fa4cdeb165034fed28150789b285b47c5a2098919935fe272c8623bac90",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S03第十五部分（第156行起）第157段原文“全面从严治党永远在路上，党的自我革命永远在路上”完全一致，无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "ea4117c0-bf1c-49d4-b49d-c6209db0ebb6",
+    "digest": "33eb698a98a7aa3c3910761f241ecbddf8d1364e1bda4982a469542f9ffbe16b",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S03第三部分第55至59段核实准确，新干扰项B“服务业为主体的现代化”不在S03且为中性词，已消除emotionOnly，不与56f7376b重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "48cd4fba-70a6-4f96-85e7-f53b758e75bc",
+    "digest": "adae097bbf29c50779c0e3e48a3d4189bea3791442d7ac33d3a9bff91db07892",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S03结尾第168段核实为“有理想、敢担当、能吃苦、肯奋斗”，新干扰项A“有本领”为正向强干扰且不在第168段，已消除emotionOnly，无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "0b854392-e0cc-426c-8adc-b4cad68ce514",
+    "digest": "9ee0d8449df806e060e8adf34499a18a27568f2f50aad4aaa762b70e2e3e8489",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S03第166段原话匹配（注：原文无引号“五个必由之路”字样，为通用统称），B与D互换了后半句，辨析度高且不与ready题1035c2be（考第2条）重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "503fafc6-d1af-4a64-a3ad-0cf044574f71",
+    "digest": "0261f392dfb4ffe4b2f98bcc407d44c11565e9b55fae2ceb8ccb206bbb585a0e",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S55第2行题头“2022年10月22日……通过”及第3行“自通过之日起生效”完全准确，无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "89a1baad-c250-4edc-810f-a805fa3dcebd",
+    "digest": "6b3a6f10eee5e4771744c03fad26c28866cc0db357194cebccfa7436f027ef64",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S18第六条入党誓词原文准确（提取件省略章标题，依党章体例属第一章），与ready题1145456f挖空位置不同，无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "da4f3410-6454-49e7-bde3-d21cfd0b574a",
+    "digest": "1b901396446cb2a5765b99bc21c242919ba5b8e297f518251266857b0b372f42",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S18第二十三条原文“中央委员会总书记必须从中央政治局常务委员会委员中产生”准确（提取件省略章标题，依党章体例属第三章），无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "fa54e86a-574e-4777-8c0e-d95c247e3702",
+    "digest": "cce1d4eb638437393417d97e75ae9565f226d9dc3d00c93419c6f37c11fa1abe",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S18第十条第（六）项原文“党禁止任何形式的个人崇拜”准确（提取件省略章标题，依党章体例属第二章），四个干扰项均为负面行为，无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "5d6869db-063e-4399-9c25-ab66c0679721",
+    "digest": "d716af75786666afddd97a402ec0aaa202ed7f1686010a8751ac80a0a6d6c474",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S17第7行1921年7月23日条列举12位各地代表加包惠僧共13人（原文未直接印出数字“13”，史实准确，代表50多名党员），无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "8ba33435-7b24-45b9-938e-c55fa2fd8578",
+    "digest": "b337d594a84912f7e84ab3ec787654cce7dad8a07d977b57f67c8542792cacc3",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S17第14行1922年7月16日－23日条明载中共二大“区分了最高纲领和最低纲领”，与ready题72065e73设问角度不同，无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "2242d681-1a01-4dbd-a2ee-aacdfcd64dc8",
+    "digest": "ad5123404f25784e06d4e567e49a4922e14cf40473ead558eeae3fde0b3c9f14",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S17第42行1927年7月15日条明载“国共合作全面破裂，国共两党合作发动的大革命宣告失败”，准确无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "889e1f3e-8b77-422a-955a-e3c8dcdb39fc",
+    "digest": "3e27f95ee603bf87ef4bed7dcde65ec7e4c6e4a1285dbf83dfadcaa592382c10",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S17第188行1945年8月28日条明载“10月10日，国共双方签署《政府与中共代表会谈纪要》（双十协定）”，准确无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "6f56e5bd-38be-4f47-a45f-dc7dc1eecdc6",
+    "digest": "8195711d35e784eabd1fcf0ba3df9c2c05aaebb3eb687702321c4980ae7539d1",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S17第239行1949年4月21日条明载“23日解放南京，延续22年的国民党统治宣告覆灭”，准确无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "7d4765d4-2967-4914-b1d4-15cb81252bf0",
+    "digest": "2d0ffb91d28412ad486c04eff6eb823f4f33e7f9417de5b83ef600be2124e56a",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S17第266行1950年10月上旬条明载“10月8日，毛泽东发布命令，组成中国人民志愿军，彭德怀为司令员兼政治委员”，准确无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "33c294d4-096d-4855-9f9e-9fa9a4104eb5",
+    "digest": "d293c347dcdf53e433e0d3880d786713ad84e6e21cad68c64a7314b1d7db77a4",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S17第402行1967年6月17日条明载“中国第一颗氢弹空爆试验成功”，准确无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "824c5a9b-eb78-42dd-936a-bce92cb7eee0",
+    "digest": "034c1ee9ed15429765a8a303be94a889ba71aaf315587b81d66014fe25a3e8d0",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S17第415行1970年4月24日条明载“中国第一颗人造地球卫星发射成功”，准确无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "e5104347-b1a5-498f-be8e-073212a4c084",
+    "digest": "8a7b1c4121a791d711d7a69a9c8d9e45d267cd72976c401f7bb5371b7c8eb20e",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S17第109行1936年10月9日条明载甘肃会宁与甘肃隆德将台堡会师，吴起镇（1935年10月）为优质干扰项，不与ready题04a7b2ea/1f7df827重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "fd4c83c3-d948-49ef-a4a8-b0db67656d34",
+    "digest": "c1cd9a6271ebb4de315a8ca0f47113c923232bc396a3fd6c953103b79010b5d4",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S19实测共3编11章158条（L367第一百五十八条自2024年1月1日起施行），与ready题54cc1f0b考点不同，无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "4e240cea-bc1b-4383-badf-ac0b40335816",
+    "digest": "8841bc1b5b7a276c8a975800163b5e1ec28ae43d0b73a246b8fb029ed515f42c",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S19第四章（L75）第三十四条第一款第（一）项（L85-86）原文“应当给予开除党籍处分”完全一致，与e3d627e8所引法条不同。",
+    "proposal": ""
+  },
+  {
+    "questionId": "f77a6a91-b370-43a5-80f3-d1a10407c5a8",
+    "digest": "16358d254c150669cafcefa66e768769f3bbad39b9fbf9d733a4b7e8735b0dcf",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S19第七章（L176）第七十九条第二款（L184）原文“给予留党察看或者开除党籍处分”准确，选项B为第一款普通情形强干扰，无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "4c396cbf-8322-4155-9739-6425c10b4787",
+    "digest": "d8a6e58f5bfad36c05e0cbb74b1a329168fdc742ef0c5a56830fe257293e19b6",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S19第六章第五十一条（L122-125）逐字核实A/B/D，题干措辞已准确；新干扰项C取自第七章第八十三条第（一）项（L196，组织纪律），已消除emotionOnly且无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "9befec3b-48f5-4794-b08d-d7781a21b910",
+    "digest": "1b2a1f458c5d1d4722ce3883a36951d4a2ecdbd5a4a9107d2b18c41a279b7d93",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S19第六章第五十九条（L141-142）逐字核实A/B（B已补全“造成损害或者不良影响”）；新干扰项C取自第七章第八十一条第（一）项（L187）、D取自第八章第一百一十三条（L263），已消除emotionOnly且无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "8d763e1d-a9fd-4d1f-884a-6cd1498739b8",
+    "digest": "fe61da3730832cf672a3330f9395f5aaa7791303a0ff245d09b54eef3ad582a4",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S05第4段原文“中央委员162人，候补中央委员117人”完全准确，以117作干扰项设计合理，无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "26c11f38-dc92-4e5c-8cd9-22b42fed2706",
+    "digest": "80b8ea22d7d1a209e9122be6bc9d69fd84493b85349d8bbc152f511ac85d724d",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S05第40段逐一计数递补候补委员共10名（卢东亮至刘强），完全准确且无重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "b5c6edf7-85a9-4f86-a139-f25d66a109d0",
+    "digest": "949cf8d7fcac8ea2b63e59c0b4b7677c57b1abc7eb0bed3bcae95fa2e94f47a8",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S06第三部分第（四）项第39段原文“书记专题会议不得代替党委常委会会议作出决策”及location均准确，无情绪偏向及重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "2289072e-c472-463e-8ba3-046a09811b7d",
+    "digest": "a58c388554529a5aa022227e909e77dc594603120087294931a1107b8e459571",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S06第八部分之后的第78段“至少每半年……报告一次党委（党组）领导班子成员特别是‘一把手’履行职责、行使权力情况和自身履行监督责任情况”与题干及location完全一致，不与a1e6c2c6重复。",
+    "proposal": ""
+  },
+  {
+    "questionId": "0cb7d5ae-5256-419a-8af4-21c053620792",
+    "digest": "73a7b41d2946d788e5e7449f91ca60f72f71e77d54adf046a52e8c01e460b9da",
+    "reviewer": "独立盲审复核",
+    "decision": "keep",
+    "reason": "S10（729360c6068d.txt）正文第4段（L6）核实五项工作安排不含“阶段验收”，题干已删去“不分批次、不划阶段”泄题提示，干扰合理且无重复。",
+    "proposal": ""
   }
 ]

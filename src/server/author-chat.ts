@@ -1,5 +1,6 @@
 import 'server-only'
 import { authorEmail, isSiteAuthor, type VerifiedUser } from '@/features/auth/server'
+import { detectAvatarImageType } from '@/features/chat/avatar-validation'
 import { chatPageSize, messageLimit, type AuthorChatRoom, type AuthorConversation, type AuthorInbox, type ChatMessage, type ChatPage } from '@/features/chat/types'
 import { authorIdSql, chatCursor, chatProfileDefaults, presentChatProfile, readChatText, sharedChatUnreadSql, validChatCursor } from './chat'
 import { query } from './db'
@@ -86,6 +87,16 @@ export async function authorInbox(user: VerifiedUser, params: URLSearchParams): 
   const lastId = 'coalesce(c.last_message_id, 0)'
   const defaultNickname = `($6::text[])[(${unsignedWord(4)} % ${adjectives.length})::int + 1]
     || ($5::text[])[((${unsignedWord(0)} % ${characters.length * avatarsPerCharacter}) / ${avatarsPerCharacter})::int + 1]`
+  const defaultNicknameJoin = search
+    ? `CROSS JOIN LATERAL (SELECT sha256(convert_to($7::text || u.id::text, 'UTF8')) AS seed) hashed`
+    : ''
+  const searchPredicate = search
+    ? `AND (strpos(lower(u.email), lower($1)) > 0
+        OR strpos(lower(coalesce(p.nickname, c.default_nickname, ${defaultNickname})), lower($1)) > 0)`
+    : ''
+  const queryParams = search
+    ? [search, last, contact, user.id, characters, adjectives, seedPrefix]
+    : [last, contact, user.id]
   const rows = await query<StoredProfile & Omit<AuthorConversation, 'peer'> & { email: string; cursor: string }>(`
     SELECT c.id, u.id::text AS "userId", u.email, p.nickname, p.nickname_revision::text AS "nicknameRevision",
       a.id AS "avatarImageId", m.body AS preview, m.sent_at AS "sentAt", coalesce(m.from_author, false) AS mine,
@@ -95,15 +106,14 @@ export async function authorInbox(user: VerifiedUser, params: URLSearchParams): 
     LEFT JOIN author_messages m ON m.id = c.last_message_id
     LEFT JOIN chat_profiles p ON p.user_id = u.id::text
     LEFT JOIN chat_avatars a ON a.user_id = u.id::text
-    CROSS JOIN LATERAL (SELECT sha256(convert_to($7::text || u.id::text, 'UTF8')) AS seed) hashed
-    WHERE u.id::text <> $4
-      AND ($2::bigint IS NULL OR ${lastId} < $2 OR (${lastId} = $2 AND u.id::text > $3::text))
-      AND ($1::text = '' OR strpos(lower(u.email), lower($1)) > 0
-        OR strpos(lower(coalesce(p.nickname, c.default_nickname, ${defaultNickname})), lower($1)) > 0)
+    ${defaultNicknameJoin}
+    WHERE u.id::text <> $${search ? 4 : 3}
+      AND ($${search ? 2 : 1}::bigint IS NULL OR ${lastId} < $${search ? 2 : 1} OR (${lastId} = $${search ? 2 : 1} AND u.id::text > $${search ? 3 : 2}::text))
+      ${searchPredicate}
       ${directory ? '' : 'AND u."emailVerified" AND m.id IS NOT NULL'}
       ${unreadOnly ? 'AND c.last_user_id > c.author_read_id' : ''}
     ORDER BY ${lastId} DESC, u.id::text ASC LIMIT ${pageLimit + 1}
-  `, [search, last, contact, user.id, characters, adjectives, seedPrefix])
+  `, queryParams)
   const tail = rows.length > pageLimit ? rows[pageLimit - 1] : null
   return {
     conversations: rows.slice(0, pageLimit).map((row) => ({
@@ -139,9 +149,12 @@ export async function readAuthorChat(user: VerifiedUser, thread: string, params 
   if (!row) throw new HttpError(404, threadMissing)
   const owner = presentChatProfile(row.authorId, row.authorProfile, true)
   const student = presentChatProfile(row.userId, row.userProfile)
+  const authorAvatarMime = row.authorAvatar
+    ? detectAvatarImageType(Buffer.from(row.authorAvatar.replace(/\s/g, ''), 'base64'))?.mime ?? 'image/webp'
+    : undefined
   return { ...threadPage(row, author, forward), conversationId: thread, nicknameCursor: '0',
     profile: author ? owner : student, peer: author ? { ...student, email: row.email } : owner,
-    ...(row.authorAvatar ? { authorAvatar: row.authorAvatar } : {}),
+    ...(row.authorAvatar ? { authorAvatar: row.authorAvatar, authorAvatarMime } : {}),
   }
 }
 

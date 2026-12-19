@@ -132,7 +132,7 @@ function QuestionRow({ question, state, list, index = 0 }: { question: Question;
           {messages.common.correctAnswer} <span className="font-semibold tabular-nums text-correct-ink ml-1">{answerLetters(explanationData.options, explanationData.answerIds)}</span>
         </p>
       )}
-      {expanded && explanationData && (
+      {explanationData && (
         <CollapsePanel open={expanded}>
           <div className="pt-2">
             <ExplanationPanel content={explanationData} />

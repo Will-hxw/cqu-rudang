@@ -11,7 +11,7 @@ import {
   feedbackMaxTotalImageBytes,
   feedbackRatings,
 } from '@/features/study/feedback'
-import { HttpError, parseBody, route } from '@/server/http'
+import { HttpError, parseBody, readMultipartFormData, route } from '@/server/http'
 
 export const runtime = 'nodejs'
 
@@ -35,20 +35,7 @@ function validateTextFields(rawRating: unknown, rawMessage: unknown) {
 }
 
 async function parseMultipartFeedback(request: Request): Promise<ParsedFeedback> {
-  const contentLengthHeader = request.headers.get('content-length')
-  if (contentLengthHeader) {
-    const contentLength = Number(contentLengthHeader)
-    if (Number.isFinite(contentLength) && contentLength > feedbackMaxFormBytes) {
-      throw new HttpError(413, '反馈内容或图片过大，请减少图片后重试。')
-    }
-  }
-
-  let form: FormData
-  try {
-    form = await request.formData()
-  } catch {
-    throw new HttpError(400, '请求格式有误。')
-  }
+  const form = await readMultipartFormData(request, feedbackMaxFormBytes, '反馈内容或图片过大，请减少图片后重试。')
 
   const rawRating = form.get('rating')
   const rawMessage = form.get('message')

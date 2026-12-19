@@ -60,7 +60,12 @@ def main():
         chosen = [
             options[position]["id"] for position, option in enumerate(proposal["options"]) if option["correct"]
         ]
-        independent_choices = [options[ord(letter) - 65]["id"] for letter in review["independent_answer"].replace("+", "")]
+        raw_letters = review["independent_answer"].replace("+", "").strip()
+        if not raw_letters or len(set(raw_letters)) != len(raw_letters) or any(
+            not ("A" <= letter < chr(65 + len(options))) for letter in raw_letters
+        ):
+            raise ValueError(f"Invalid independent_answer letters for {key}: {review['independent_answer']!r}.")
+        independent_choices = [options[ord(letter) - 65]["id"] for letter in raw_letters]
         if len(chosen) != len(independent_choices) or set(chosen) != set(independent_choices):
             raise ValueError(f"Unresolved independent answer conflict: {key}.")
         item = previous.copy()

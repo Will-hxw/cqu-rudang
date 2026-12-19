@@ -196,7 +196,8 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
   const storageKey = siteConfig.storageKeys.practiceHistory(userId, positionKey(mode, topic))
   const onlyUndone = remaining !== undefined
   const undoneSeed = onlyUndone && mode === 'random' ? seed : undefined
-  const attempted = attempts.recentlyAttemptedIds()
+  const { recentlyAttemptedIds } = attempts
+  const attempted = useMemo(() => recentlyAttemptedIds(), [recentlyAttemptedIds])
   const available = useMemo(() => remaining?.filter(({ id }) => !attempted.has(id)), [attempted, remaining])
   const hydrated = useStudyPreferencesReady()
   const [userTrail, setTrail] = useState<PracticeHistory | null>(null)

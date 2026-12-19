@@ -160638,5 +160638,3731 @@
         "notes": "条例第四十三条末句明确结合年度考核和任期考核。平时与专项均可在其他考核制度出现。"
       }
     }
+  },
+  {
+    "id": "142fd12c-7ce4-469d-9af7-26bcf6f074c5",
+    "state": "ready",
+    "topicId": "t01",
+    "knowledgePointId": "ef165258-c4ee-44fe-ac2e-e04907d28ad0",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "二十大报告指出，新时代坚持党中央集中统一领导是（ ）。",
+    "scopeNote": "党的二十大报告及本题指定现行文献",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四个选项均为结构相近的政治定位短语，须依据原文作答。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "fa52f85b-af9b-4b84-8b96-6f31dc7d305a",
+        "text": "根本政治保证",
+        "rationale": "原文此处使用的定性表述不是“根本政治保证”。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第一部分，第20段",
+            "claim": "原文此处使用的定性表述不是“根本政治保证”。"
+          }
+        ]
+      },
+      {
+        "id": "21ee0195-de1e-417b-b24f-313e53dada8f",
+        "text": "最高政治原则",
+        "rationale": "二十大报告明确把坚持党中央集中统一领导概括为最高政治原则。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第一部分，第20段",
+            "claim": "二十大报告明确把坚持党中央集中统一领导概括为最高政治原则。"
+          }
+        ]
+      },
+      {
+        "id": "62fcc1c2-dc00-4f1d-874b-91315541434c",
+        "text": "基本工作准则",
+        "rationale": "“基本工作准则”弱化且改变了报告的原文定性。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第一部分，第20段",
+            "claim": "“基本工作准则”弱化且改变了报告的原文定性。"
+          }
+        ]
+      },
+      {
+        "id": "895401b4-8001-41a0-9e2f-8f304413d7b2",
+        "text": "首要历史任务",
+        "rationale": "原文未将坚持党中央集中统一领导表述为首要历史任务。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第一部分，第20段",
+            "claim": "原文未将坚持党中央集中统一领导表述为首要历史任务。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "21ee0195-de1e-417b-b24f-313e53dada8f"
+    ],
+    "explanation": "二十大报告第一部分明确指出：“坚持党中央集中统一领导是最高政治原则”。",
+    "distinction": "注意区分“最本质的特征”（中国共产党领导）与“最高政治原则”（坚持党中央集中统一领导）。",
+    "evidence": [
+      {
+        "sourceId": "S03",
+        "location": "二十大报告第一部分，第20段",
+        "claim": "坚持党中央集中统一领导是最高政治原则。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "21ee0195-de1e-417b-b24f-313e53dada8f"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "e71022ad6ed5fd4c59b14ab76dfb7808f5b57d9ff1f34f1233f52f7f07537aba"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "21ee0195-de1e-417b-b24f-313e53dada8f"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S03第20段（属第一部分，第13行起）原文“坚持党中央集中统一领导是最高政治原则”完全一致，无情绪偏向且ready题库无重复。",
+        "digest": "e71022ad6ed5fd4c59b14ab76dfb7808f5b57d9ff1f34f1233f52f7f07537aba"
+      }
+    }
+  },
+  {
+    "id": "06df1576-3da8-446d-a59f-48bbb654b5b3",
+    "state": "ready",
+    "topicId": "t01",
+    "knowledgePointId": "ecf6136a-dae8-45da-93ef-ded749341a20",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "按2024年公开论述，新质生产力以（ ）大幅提升为核心标志。",
+    "scopeNote": "2024年《发展新质生产力是推动高质量发展的内在要求和重要着力点》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "选项均为经济发展指标类中性术语，无法凭语气判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "570879ed-b0b3-4cbc-b22d-5c81857fe0ce",
+        "text": "固定资产投资规模",
+        "rationale": "固定资产投资规模属于投入指标，并非新质生产力核心标志。",
+        "evidence": [
+          {
+            "sourceId": "C750-03",
+            "location": "正文第12行（“什么是新质生产力、如何发展新质生产力？”段）",
+            "claim": "固定资产投资规模属于投入指标，并非新质生产力核心标志。"
+          }
+        ]
+      },
+      {
+        "id": "d17e819a-b5d0-4188-a469-97d06f17846a",
+        "text": "工业增加值增速",
+        "rationale": "工业增加值增速反映产出变化，不是原文指定的核心标志。",
+        "evidence": [
+          {
+            "sourceId": "C750-03",
+            "location": "正文第12行（“什么是新质生产力、如何发展新质生产力？”段）",
+            "claim": "工业增加值增速反映产出变化，不是原文指定的核心标志。"
+          }
+        ]
+      },
+      {
+        "id": "da415cd8-6f2f-492d-b85a-8d8b28c7b30c",
+        "text": "要素投入总量",
+        "rationale": "新质生产力强调跃升与质优，而非单纯扩大要素投入总量。",
+        "evidence": [
+          {
+            "sourceId": "C750-03",
+            "location": "正文第12行（“什么是新质生产力、如何发展新质生产力？”段）",
+            "claim": "新质生产力强调跃升与质优，而非单纯扩大要素投入总量。"
+          }
+        ]
+      },
+      {
+        "id": "ac159123-d879-48ce-8859-949d6c8a5e11",
+        "text": "全要素生产率",
+        "rationale": "原文明确指出以全要素生产率大幅提升为核心标志。",
+        "evidence": [
+          {
+            "sourceId": "C750-03",
+            "location": "正文第12行（“什么是新质生产力、如何发展新质生产力？”段）",
+            "claim": "原文明确指出以全要素生产率大幅提升为核心标志。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "ac159123-d879-48ce-8859-949d6c8a5e11"
+    ],
+    "explanation": "官方论述明确指出，新质生产力“以全要素生产率大幅提升为核心标志”。",
+    "distinction": "注意区分新质生产力的“基本内涵”（三要素及其优化组合跃升）与“核心标志”（全要素生产率大幅提升）。",
+    "evidence": [
+      {
+        "sourceId": "C750-03",
+        "location": "正文第12行（“什么是新质生产力、如何发展新质生产力？”段）",
+        "claim": "新质生产力以全要素生产率大幅提升为核心标志。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "ac159123-d879-48ce-8859-949d6c8a5e11"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "87a3afc515ad9380e54f56701b445339f17f0d78c7b16123e5b2e530434d2920"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "ac159123-d879-48ce-8859-949d6c8a5e11"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "a02320e85f45.txt第12行逐字核实“以全要素生产率大幅提升为核心标志”，location准确，无情绪偏向且无ready重复。",
+        "digest": "87a3afc515ad9380e54f56701b445339f17f0d78c7b16123e5b2e530434d2920"
+      }
+    }
+  },
+  {
+    "id": "d24679f1-63c8-47e6-b877-62515ea656d0",
+    "state": "ready",
+    "topicId": "t01",
+    "knowledgePointId": "6d8db99f-4382-4acb-9121-d128c5ba360e",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "社会主义核心价值观中，属于社会层面价值取向的有（ ）。",
+    "scopeNote": "《关于培育和践行社会主义核心价值观的意见》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为社会主义核心价值观正式词条，仅考察所属层级区分。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "978b4eed-79c0-4301-be93-c3cb4f2812fa",
+        "text": "自由",
+        "rationale": "“自由”属于社会层面价值取向。",
+        "evidence": [
+          {
+            "sourceId": "SOCIAL-VALUES-OPINION",
+            "location": "《意见》第一部分第（一）项末段",
+            "claim": "“自由”属于社会层面价值取向。"
+          }
+        ]
+      },
+      {
+        "id": "93e20e9c-f3df-45f0-9efe-eb0c66a0ecb4",
+        "text": "富强",
+        "rationale": "“富强”属于国家层面价值目标。",
+        "evidence": [
+          {
+            "sourceId": "SOCIAL-VALUES-OPINION",
+            "location": "《意见》第一部分第（一）项末段",
+            "claim": "“富强”属于国家层面价值目标。"
+          }
+        ]
+      },
+      {
+        "id": "d651bd08-1d59-47f5-aab7-a975cf368dd5",
+        "text": "公正",
+        "rationale": "“公正”属于社会层面价值取向。",
+        "evidence": [
+          {
+            "sourceId": "SOCIAL-VALUES-OPINION",
+            "location": "《意见》第一部分第（一）项末段",
+            "claim": "“公正”属于社会层面价值取向。"
+          }
+        ]
+      },
+      {
+        "id": "c2b18ae3-a2e8-4bfd-831a-f3b5684b441e",
+        "text": "敬业",
+        "rationale": "“敬业”属于公民个人层面价值准则。",
+        "evidence": [
+          {
+            "sourceId": "SOCIAL-VALUES-OPINION",
+            "location": "《意见》第一部分第（一）项末段",
+            "claim": "“敬业”属于公民个人层面价值准则。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "978b4eed-79c0-4301-be93-c3cb4f2812fa",
+      "d651bd08-1d59-47f5-aab7-a975cf368dd5"
+    ],
+    "explanation": "社会层面的价值取向为自由、平等、公正、法治。富强属国家层面，敬业属公民个人层面。",
+    "distinction": "区分国家（富强民主文明和谐）、社会（自由平等公正法治）、公民个人（爱国敬业诚信友善）三个层面。",
+    "evidence": [
+      {
+        "sourceId": "SOCIAL-VALUES-OPINION",
+        "location": "《意见》第一部分第（一）项末段",
+        "claim": "社会主义核心价值观中，社会层面的价值取向是自由、平等、公正、法治。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "978b4eed-79c0-4301-be93-c3cb4f2812fa",
+          "d651bd08-1d59-47f5-aab7-a975cf368dd5"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "715e82a30b8eab870caf4eaebd44f3807377466eaa313090a7d4f2f1617c70d2"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "978b4eed-79c0-4301-be93-c3cb4f2812fa",
+          "d651bd08-1d59-47f5-aab7-a975cf368dd5"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "sourceId与location已对齐content/sources.json及ready题c563d368（《意见》第一部分第（一）项末段）；社会层面价值取向为自由、公正，无重复。",
+        "digest": "715e82a30b8eab870caf4eaebd44f3807377466eaa313090a7d4f2f1617c70d2"
+      }
+    }
+  },
+  {
+    "id": "0319e93f-b454-4b74-9f9b-6d53e765b4e7",
+    "state": "ready",
+    "topicId": "t01",
+    "knowledgePointId": "806404f1-b51c-419c-a98f-b9f52cce57b5",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "社会主义核心价值观中，属于公民个人层面价值准则的有（ ）。",
+    "scopeNote": "《关于培育和践行社会主义核心价值观的意见》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为社会主义核心价值观正式词条，仅考察所属层级区分。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "357d8487-330b-4366-accb-82a3436031c3",
+        "text": "民主",
+        "rationale": "“民主”属于国家层面价值目标。",
+        "evidence": [
+          {
+            "sourceId": "SOCIAL-VALUES-OPINION",
+            "location": "《意见》第一部分第（一）项末段",
+            "claim": "“民主”属于国家层面价值目标。"
+          }
+        ]
+      },
+      {
+        "id": "ca9ee9fe-1ace-4103-9e44-01926bf6eab0",
+        "text": "爱国",
+        "rationale": "“爱国”属于公民个人层面价值准则。",
+        "evidence": [
+          {
+            "sourceId": "SOCIAL-VALUES-OPINION",
+            "location": "《意见》第一部分第（一）项末段",
+            "claim": "“爱国”属于公民个人层面价值准则。"
+          }
+        ]
+      },
+      {
+        "id": "da5ad049-34ca-4c12-9f0c-579c31fa5fce",
+        "text": "法治",
+        "rationale": "“法治”属于社会层面价值取向。",
+        "evidence": [
+          {
+            "sourceId": "SOCIAL-VALUES-OPINION",
+            "location": "《意见》第一部分第（一）项末段",
+            "claim": "“法治”属于社会层面价值取向。"
+          }
+        ]
+      },
+      {
+        "id": "af5ddcf7-41a1-4bbb-bd15-72b3b331fd44",
+        "text": "友善",
+        "rationale": "“友善”属于公民个人层面价值准则。",
+        "evidence": [
+          {
+            "sourceId": "SOCIAL-VALUES-OPINION",
+            "location": "《意见》第一部分第（一）项末段",
+            "claim": "“友善”属于公民个人层面价值准则。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "ca9ee9fe-1ace-4103-9e44-01926bf6eab0",
+      "af5ddcf7-41a1-4bbb-bd15-72b3b331fd44"
+    ],
+    "explanation": "公民个人层面的价值准则为爱国、敬业、诚信、友善。民主属国家层面，法治属社会层面。",
+    "distinction": "注意勿将“民主”（国家层面）或“法治”（社会层面）混入公民个人层面。",
+    "evidence": [
+      {
+        "sourceId": "SOCIAL-VALUES-OPINION",
+        "location": "《意见》第一部分第（一）项末段",
+        "claim": "社会主义核心价值观中，公民个人层面的价值准则是爱国、敬业、诚信、友善。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "ca9ee9fe-1ace-4103-9e44-01926bf6eab0",
+          "af5ddcf7-41a1-4bbb-bd15-72b3b331fd44"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "836a33d7e0d830a346635d4b4fa3183dd4e1e4a7e3759df9ffe6390905f56727"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "ca9ee9fe-1ace-4103-9e44-01926bf6eab0",
+          "af5ddcf7-41a1-4bbb-bd15-72b3b331fd44"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "sourceId与location已对齐content/sources.json及ready题c563d368（《意见》第一部分第（一）项末段）；公民个人层面价值准则为爱国、友善，无重复。",
+        "digest": "836a33d7e0d830a346635d4b4fa3183dd4e1e4a7e3759df9ffe6390905f56727"
+      }
+    }
+  },
+  {
+    "id": "3a3c3615-796b-4db7-920a-22b616399f98",
+    "state": "ready",
+    "topicId": "t01",
+    "knowledgePointId": "b384ca34-bdc6-4918-8efa-b5f41c441b35",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "二十大报告指出，新时代全党必须不断提高哪些方面的能力？（ ）",
+    "scopeNote": "党的二十大报告",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为结构整齐的“政治__力”短语，须按原文精确识别。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "e6f4d13c-6a1b-43ec-885c-ac9a043166ef",
+        "text": "政治判断力",
+        "rationale": "原文明确列出不断提高政治判断力。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第一部分，第20段",
+            "claim": "原文明确列出不断提高政治判断力。"
+          }
+        ]
+      },
+      {
+        "id": "8269ae5b-5f8a-4772-b328-ef33295080e5",
+        "text": "政治动员力",
+        "rationale": "“政治动员力”不在报告此处“政治三力”表述之列。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第一部分，第20段",
+            "claim": "“政治动员力”不在报告此处“政治三力”表述之列。"
+          }
+        ]
+      },
+      {
+        "id": "0ce63604-f104-4225-aca8-f7af657b1a29",
+        "text": "政治领悟力",
+        "rationale": "原文明确列出不断提高政治领悟力。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第一部分，第20段",
+            "claim": "原文明确列出不断提高政治领悟力。"
+          }
+        ]
+      },
+      {
+        "id": "18e05a7a-b689-451c-a864-377365a61d53",
+        "text": "政治执行力",
+        "rationale": "原文明确列出不断提高政治执行力。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第一部分，第20段",
+            "claim": "原文明确列出不断提高政治执行力。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "e6f4d13c-6a1b-43ec-885c-ac9a043166ef",
+      "0ce63604-f104-4225-aca8-f7af657b1a29",
+      "18e05a7a-b689-451c-a864-377365a61d53"
+    ],
+    "explanation": "二十大报告第一部分明确要求全党“不断提高政治判断力、政治领悟力、政治执行力”。",
+    "distinction": "“政治三力”指判断力、领悟力、执行力，不含“政治动员力”。",
+    "evidence": [
+      {
+        "sourceId": "S03",
+        "location": "二十大报告第一部分，第20段",
+        "claim": "全党不断提高政治判断力、政治领悟力、政治执行力。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "e6f4d13c-6a1b-43ec-885c-ac9a043166ef",
+          "0ce63604-f104-4225-aca8-f7af657b1a29",
+          "18e05a7a-b689-451c-a864-377365a61d53"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "d5086159762cfeb3bd2903588dcf00f2b65f0e164b488d4833a7c969d83fa7d3"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "e6f4d13c-6a1b-43ec-885c-ac9a043166ef",
+          "0ce63604-f104-4225-aca8-f7af657b1a29",
+          "18e05a7a-b689-451c-a864-377365a61d53"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S03第一部分第20段原文“不断提高政治判断力、政治领悟力、政治执行力”准确无误，B为强干扰正向词，无重复。",
+        "digest": "d5086159762cfeb3bd2903588dcf00f2b65f0e164b488d4833a7c969d83fa7d3"
+      }
+    }
+  },
+  {
+    "id": "8a71c796-17ba-4e11-affb-dedf5ebd976e",
+    "state": "ready",
+    "topicId": "t01",
+    "knowledgePointId": "061bb441-7009-42c8-b6b4-3d7bc96d792f",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "二十大报告指出，党以全新视野深化了对哪些规律的认识？（ ）",
+    "scopeNote": "党的二十大报告",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为“……规律”形式的中性术语，须由原文核定。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "e5a6d945-db13-47f9-ad10-2011229e60d3",
+        "text": "共产党执政规律",
+        "rationale": "属于二十大报告明确列举的三大规律之一。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第二部分，第40段",
+            "claim": "属于二十大报告明确列举的三大规律之一。"
+          }
+        ]
+      },
+      {
+        "id": "8972aee4-9d40-4045-940f-00bab186685f",
+        "text": "社会主义建设规律",
+        "rationale": "属于二十大报告明确列举的三大规律之一。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第二部分，第40段",
+            "claim": "属于二十大报告明确列举的三大规律之一。"
+          }
+        ]
+      },
+      {
+        "id": "082cf7e7-491c-4998-8081-21fdf1f6c1a2",
+        "text": "文化产业发展规律",
+        "rationale": "“文化产业发展规律”属于具体行业规律，不在三大规律表述内。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第二部分，第40段",
+            "claim": "“文化产业发展规律”属于具体行业规律，不在三大规律表述内。"
+          }
+        ]
+      },
+      {
+        "id": "99b0c5d3-321f-459c-9e1a-3313ae3c9ea1",
+        "text": "人类社会发展规律",
+        "rationale": "属于二十大报告明确列举的三大规律之一。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第二部分，第40段",
+            "claim": "属于二十大报告明确列举的三大规律之一。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "e5a6d945-db13-47f9-ad10-2011229e60d3",
+      "8972aee4-9d40-4045-940f-00bab186685f",
+      "99b0c5d3-321f-459c-9e1a-3313ae3c9ea1"
+    ],
+    "explanation": "二十大报告第二部分指出，党“以全新的视野深化对共产党执政规律、社会主义建设规律、人类社会发展规律的认识”。",
+    "distinction": "三大规律特指执政规律、社会主义建设规律和人类社会发展规律。",
+    "evidence": [
+      {
+        "sourceId": "S03",
+        "location": "二十大报告第二部分，第40段",
+        "claim": "深化对共产党执政规律、社会主义建设规律、人类社会发展规律的认识。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "e5a6d945-db13-47f9-ad10-2011229e60d3",
+          "8972aee4-9d40-4045-940f-00bab186685f",
+          "99b0c5d3-321f-459c-9e1a-3313ae3c9ea1"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "b5bbe82d412722fc8b72c1ac188fbf89689144bcb33820998dcb01533ff69588"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "e5a6d945-db13-47f9-ad10-2011229e60d3",
+          "8972aee4-9d40-4045-940f-00bab186685f",
+          "99b0c5d3-321f-459c-9e1a-3313ae3c9ea1"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S03第二部分第40段原文“以全新的视野深化对共产党执政规律、社会主义建设规律、人类社会发展规律的认识”匹配（题干缩为“全新视野”无碍答题），无重复。",
+        "digest": "b5bbe82d412722fc8b72c1ac188fbf89689144bcb33820998dcb01533ff69588"
+      }
+    }
+  },
+  {
+    "id": "afa3a95a-8171-4cc6-9625-3d66b4297aec",
+    "state": "ready",
+    "topicId": "t01",
+    "knowledgePointId": "51ebbb48-b5c8-422d-8b7b-043d8abb2bfe",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "按2024年公开论述，下列关于新质生产力定位的对应中，正确的有（ ）。",
+    "scopeNote": "2024年《发展新质生产力是推动高质量发展的内在要求和重要着力点》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四个选项将原文“特点是创新、关键在质优”正反交叉组合，须精准对应记忆。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "e79140d2-4468-4174-9d7c-7a0ddc2b2a69",
+        "text": "特点是质优",
+        "rationale": "原文表述为“特点是创新，关键在质优”，此处将“关键”误植为“特点”。",
+        "evidence": [
+          {
+            "sourceId": "C750-03",
+            "location": "正文第12行（“什么是新质生产力、如何发展新质生产力？”段）",
+            "claim": "原文表述为“特点是创新，关键在质优”，此处将“关键”误植为“特点”。"
+          }
+        ]
+      },
+      {
+        "id": "ba5ba69b-ea3f-4cce-81ff-5190394723f5",
+        "text": "关键在创新",
+        "rationale": "原文表述为“特点是创新，关键在质优”，此处将“特点”误植为“关键”。",
+        "evidence": [
+          {
+            "sourceId": "C750-03",
+            "location": "正文第12行（“什么是新质生产力、如何发展新质生产力？”段）",
+            "claim": "原文表述为“特点是创新，关键在质优”，此处将“特点”误植为“关键”。"
+          }
+        ]
+      },
+      {
+        "id": "b6311119-d296-4694-886c-2be75b7e6276",
+        "text": "特点是创新",
+        "rationale": "原文明确表述为“特点是创新”。",
+        "evidence": [
+          {
+            "sourceId": "C750-03",
+            "location": "正文第12行（“什么是新质生产力、如何发展新质生产力？”段）",
+            "claim": "原文明确表述为“特点是创新”。"
+          }
+        ]
+      },
+      {
+        "id": "51429d1e-afde-441c-8439-bd8265ad7648",
+        "text": "关键在质优",
+        "rationale": "原文明确表述为“关键在质优”。",
+        "evidence": [
+          {
+            "sourceId": "C750-03",
+            "location": "正文第12行（“什么是新质生产力、如何发展新质生产力？”段）",
+            "claim": "原文明确表述为“关键在质优”。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "b6311119-d296-4694-886c-2be75b7e6276",
+      "51429d1e-afde-441c-8439-bd8265ad7648"
+    ],
+    "explanation": "原文明确概括新质生产力“特点是创新，关键在质优，本质是先进生产力”。",
+    "distinction": "区分特点（创新）、关键（质优）、本质（先进生产力）与核心标志（全要素生产率大幅提升）。",
+    "evidence": [
+      {
+        "sourceId": "C750-03",
+        "location": "正文第12行（“什么是新质生产力、如何发展新质生产力？”段）",
+        "claim": "新质生产力特点是创新，关键在质优，本质是先进生产力。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "b6311119-d296-4694-886c-2be75b7e6276",
+          "51429d1e-afde-441c-8439-bd8265ad7648"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "2a8b2bb0ac3b305bf5b3b66811819d023d27e3c48dd80398d7f7f31f9556221d"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "b6311119-d296-4694-886c-2be75b7e6276",
+          "51429d1e-afde-441c-8439-bd8265ad7648"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "a02320e85f45.txt第12行逐字核实“特点是创新，关键在质优”；location准确，A/B互换设计具高辨析度，无情绪偏向及重复。",
+        "digest": "2a8b2bb0ac3b305bf5b3b66811819d023d27e3c48dd80398d7f7f31f9556221d"
+      }
+    }
+  },
+  {
+    "id": "50a42c42-3288-4569-ab0c-46ebdb58adc3",
+    "state": "ready",
+    "topicId": "t02",
+    "knowledgePointId": "1df4310b-8a09-43d0-a8d8-6f4a51223ca6",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "二十大报告指出，中国共产党领导人民打江山、守江山，守的是（ ）。",
+    "scopeNote": "党的二十大报告",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "选项均为与政权、群众相关的中性短语。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "dddde4c3-e82f-477e-808a-93bdce3a6530",
+        "text": "人民的心",
+        "rationale": "原文明确指出“打江山、守江山，守的是人民的心”。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第九部分，第110段",
+            "claim": "原文明确指出“打江山、守江山，守的是人民的心”。"
+          }
+        ]
+      },
+      {
+        "id": "e4f9e7d8-ef0e-485c-a283-d045cef09066",
+        "text": "资源命脉",
+        "rationale": "原文未将“守江山”概括为守资源命脉。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第九部分，第110段",
+            "claim": "原文未将“守江山”概括为守资源命脉。"
+          }
+        ]
+      },
+      {
+        "id": "22fb9b6f-c9be-41ac-9ce7-e6c45a57d264",
+        "text": "经济大盘",
+        "rationale": "经济大盘属发展指标，并非该句原话。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第九部分，第110段",
+            "claim": "经济大盘属发展指标，并非该句原话。"
+          }
+        ]
+      },
+      {
+        "id": "ced32bf6-1dd7-45b9-b77e-928946c0b301",
+        "text": "产业高地",
+        "rationale": "产业高地与报告关于江山与人民的论述不符。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第九部分，第110段",
+            "claim": "产业高地与报告关于江山与人民的论述不符。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "dddde4c3-e82f-477e-808a-93bdce3a6530"
+    ],
+    "explanation": "二十大报告第九部分明确指出：“江山就是人民，人民就是江山。中国共产党领导人民打江山、守江山，守的是人民的心。”",
+    "distinction": "这是二十大报告的经典原话，精确落脚词为“人民的心”。",
+    "evidence": [
+      {
+        "sourceId": "S03",
+        "location": "二十大报告第九部分，第110段",
+        "claim": "中国共产党领导人民打江山、守江山，守的是人民的心。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "dddde4c3-e82f-477e-808a-93bdce3a6530"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "c94b3d7173dbd9645ece90a9de045bc2dc46e4bf659584a2850aac4d91d3b698"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "dddde4c3-e82f-477e-808a-93bdce3a6530"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S03第九部分（第109行起）第110段原文“打江山、守江山，守的是人民的心”完全一致，无重复。",
+        "digest": "c94b3d7173dbd9645ece90a9de045bc2dc46e4bf659584a2850aac4d91d3b698"
+      }
+    }
+  },
+  {
+    "id": "d41834ed-b52f-43b2-bd96-e1fdaeb3a96f",
+    "state": "ready",
+    "topicId": "t02",
+    "knowledgePointId": "29725741-d3a1-485e-9b2a-52473527fb97",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "二十大报告指出，落实中央全面管治权，必须落实“爱国者治港”和“（ ）”原则。",
+    "scopeNote": "党的二十大报告",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "选项均为港澳工作相关平行短语。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "55862bf8-5c04-4349-a455-b6828290a97b",
+        "text": "澳人治澳",
+        "rationale": "“澳人治澳”与“港人治港”并列于方针表述，不是此处与“爱国者治港”对应的原则。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第十三部分，第139段",
+            "claim": "“澳人治澳”与“港人治港”并列于方针表述，不是此处与“爱国者治港”对应的原则。"
+          }
+        ]
+      },
+      {
+        "id": "68fc4f76-c632-4e0f-a26c-017a818189f9",
+        "text": "高度自治",
+        "rationale": "高度自治属于方针组成部分，不与“爱国者治港”构成对称原则。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第十三部分，第139段",
+            "claim": "高度自治属于方针组成部分，不与“爱国者治港”构成对称原则。"
+          }
+        ]
+      },
+      {
+        "id": "e894ac84-850d-4a2a-a271-0cc27ddb3a84",
+        "text": "爱国者治澳",
+        "rationale": "原文明确并列落实“爱国者治港”“爱国者治澳”原则。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第十三部分，第139段",
+            "claim": "原文明确并列落实“爱国者治港”“爱国者治澳”原则。"
+          }
+        ]
+      },
+      {
+        "id": "a2922a46-97e7-4d98-9a47-9852c57b45ed",
+        "text": "依法治澳",
+        "rationale": "依法治澳属于法治表述，不是此句对称的原则名称。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第十三部分，第139段",
+            "claim": "依法治澳属于法治表述，不是此句对称的原则名称。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "e894ac84-850d-4a2a-a271-0cc27ddb3a84"
+    ],
+    "explanation": "二十大报告第十三部分明确指出：“落实中央全面管治权，落实‘爱国者治港’、‘爱国者治澳’原则”。",
+    "distinction": "注意将“澳人治澳”高度自治方针与“爱国者治澳”原则准确对应。",
+    "evidence": [
+      {
+        "sourceId": "S03",
+        "location": "二十大报告第十三部分，第139段",
+        "claim": "落实“爱国者治港”、“爱国者治澳”原则。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "e894ac84-850d-4a2a-a271-0cc27ddb3a84"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "956379722b51ccb7841cc211844dcbd8ef95a0c757b726ed06bbd1d83e365912"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "e894ac84-850d-4a2a-a271-0cc27ddb3a84"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S03第十三部分（第137行起）第139段原文“落实‘爱国者治港’、‘爱国者治澳’原则”准确，A/B/D均为真实相关方针词汇，干扰性强且无重复。",
+        "digest": "956379722b51ccb7841cc211844dcbd8ef95a0c757b726ed06bbd1d83e365912"
+      }
+    }
+  },
+  {
+    "id": "46d11e69-c1b7-42b6-8b1c-0db1c7650aeb",
+    "state": "ready",
+    "topicId": "t02",
+    "knowledgePointId": "f03156f3-e6a5-4506-8b22-74626e81c293",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "二十大报告指出，全党必须牢记，全面从严治党永远在路上，（ ）永远在路上。",
+    "scopeNote": "党的二十大报告",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为党建领域中性固定术语。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "d6e50763-64a7-46d1-adc6-ec804f6f4801",
+        "text": "党的制度创新",
+        "rationale": "报告此处未将制度创新并列为第二个“永远在路上”。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第十五部分，第157段",
+            "claim": "报告此处未将制度创新并列为第二个“永远在路上”。"
+          }
+        ]
+      },
+      {
+        "id": "cef7c925-0901-40b6-be2d-a5ffd0547e1f",
+        "text": "党的自我革命",
+        "rationale": "原文明确表述为“全面从严治党永远在路上，党的自我革命永远在路上”。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第十五部分，第157段",
+            "claim": "原文明确表述为“全面从严治党永远在路上，党的自我革命永远在路上”。"
+          }
+        ]
+      },
+      {
+        "id": "889cf18e-1f04-408f-b713-a4b8290b07de",
+        "text": "党风廉政教育",
+        "rationale": "党风廉政教育是具体工作，不是此处并列论断。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第十五部分，第157段",
+            "claim": "党风廉政教育是具体工作，不是此处并列论断。"
+          }
+        ]
+      },
+      {
+        "id": "3c7dd900-8e9f-488c-8b2d-6a367993a51b",
+        "text": "党员队伍建设",
+        "rationale": "报告此处明确对应的词是“党的自我革命”。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第十五部分，第157段",
+            "claim": "报告此处明确对应的词是“党的自我革命”。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "cef7c925-0901-40b6-be2d-a5ffd0547e1f"
+    ],
+    "explanation": "二十大报告第十五部分明确提出：“全面从严治党永远在路上，党的自我革命永远在路上”。",
+    "distinction": "“两个永远在路上”特指全面从严治党与党的自我革命。",
+    "evidence": [
+      {
+        "sourceId": "S03",
+        "location": "二十大报告第十五部分，第157段",
+        "claim": "全面从严治党永远在路上，党的自我革命永远在路上。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "cef7c925-0901-40b6-be2d-a5ffd0547e1f"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "ff521fa4cdeb165034fed28150789b285b47c5a2098919935fe272c8623bac90"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "cef7c925-0901-40b6-be2d-a5ffd0547e1f"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S03第十五部分（第156行起）第157段原文“全面从严治党永远在路上，党的自我革命永远在路上”完全一致，无重复。",
+        "digest": "ff521fa4cdeb165034fed28150789b285b47c5a2098919935fe272c8623bac90"
+      }
+    }
+  },
+  {
+    "id": "ea4117c0-bf1c-49d4-b49d-c6209db0ebb6",
+    "state": "ready",
+    "topicId": "t02",
+    "knowledgePointId": "6bba94ec-ec85-4189-9f1f-92fdcf0eb82a",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "二十大报告概括的中国式现代化中国特色中，包括下列哪些？（ ）",
+    "scopeNote": "党的二十大报告",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为“……的现代化”中性结构表述，须依据报告原文五个中国特色区分。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "b73149ec-7273-4447-b5b3-758defdcbbf2",
+        "text": "人口规模巨大的现代化",
+        "rationale": "报告第55段明确列为中国特色之一。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第三部分，第55至59段",
+            "claim": "报告第55段明确列为中国特色之一。"
+          }
+        ]
+      },
+      {
+        "id": "b1922a86-e7b7-42e8-98b4-9caf28eed043",
+        "text": "服务业为主体的现代化",
+        "rationale": "报告概括的五个中国特色不含“服务业为主体的现代化”。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第三部分，第55至59段",
+            "claim": "报告概括的五个中国特色不含“服务业为主体的现代化”。"
+          }
+        ]
+      },
+      {
+        "id": "76766c68-a51e-4de4-8782-47381116bc3c",
+        "text": "全体人民共同富裕的现代化",
+        "rationale": "报告第56段明确列为中国特色之一。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第三部分，第55至59段",
+            "claim": "报告第56段明确列为中国特色之一。"
+          }
+        ]
+      },
+      {
+        "id": "65555239-c503-41d9-9f5b-8189bfc16521",
+        "text": "人与自然和谐共生的现代化",
+        "rationale": "报告第58段明确列为中国特色之一。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第三部分，第55至59段",
+            "claim": "报告第58段明确列为中国特色之一。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "b73149ec-7273-4447-b5b3-758defdcbbf2",
+      "76766c68-a51e-4de4-8782-47381116bc3c",
+      "65555239-c503-41d9-9f5b-8189bfc16521"
+    ],
+    "explanation": "中国式现代化的五个中国特色是：人口规模巨大、全体人民共同富裕、物质文明和精神文明相协调、人与自然和谐共生、走和平发展道路。",
+    "distinction": "与“九项本质要求”区分开来，勿混入“服务业为主体”等非报告概括。",
+    "evidence": [
+      {
+        "sourceId": "S03",
+        "location": "二十大报告第三部分，第55至59段",
+        "claim": "中国式现代化的中国特色包括人口规模巨大、全体人民共同富裕、物质文明和精神文明相协调、人与自然和谐共生、走和平发展道路。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "b73149ec-7273-4447-b5b3-758defdcbbf2",
+          "76766c68-a51e-4de4-8782-47381116bc3c",
+          "65555239-c503-41d9-9f5b-8189bfc16521"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "33eb698a98a7aa3c3910761f241ecbddf8d1364e1bda4982a469542f9ffbe16b"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "b73149ec-7273-4447-b5b3-758defdcbbf2",
+          "76766c68-a51e-4de4-8782-47381116bc3c",
+          "65555239-c503-41d9-9f5b-8189bfc16521"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S03第三部分第55至59段核实准确，新干扰项B“服务业为主体的现代化”不在S03且为中性词，已消除emotionOnly，不与56f7376b重复。",
+        "digest": "33eb698a98a7aa3c3910761f241ecbddf8d1364e1bda4982a469542f9ffbe16b"
+      }
+    }
+  },
+  {
+    "id": "48cd4fba-70a6-4f96-85e7-f53b758e75bc",
+    "state": "ready",
+    "topicId": "t02",
+    "knowledgePointId": "875a80c4-a0e7-43ed-9a2a-e0a06697ca78",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "二十大报告寄语广大青年要立志做（ ）的新时代好青年。",
+    "scopeNote": "党的二十大报告",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为正向三字青年要求短语，“有本领”出自十九大报告表述，须按二十大原文区分。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "8e79f237-c2fa-4c60-9b03-2d49a45d7f42",
+        "text": "有本领",
+        "rationale": "“有本领”出自十九大报告“有理想、有本领、有担当”，不在二十大报告本句四项表述之列。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告结尾部分，第168段",
+            "claim": "“有本领”出自十九大报告“有理想、有本领、有担当”，不在二十大报告本句四项表述之列。"
+          }
+        ]
+      },
+      {
+        "id": "f33e5239-0f76-4635-ab93-3d86e9bef7df",
+        "text": "有理想",
+        "rationale": "属于原文四项要求之一。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告结尾部分，第168段",
+            "claim": "属于原文四项要求之一。"
+          }
+        ]
+      },
+      {
+        "id": "d2a81a5e-a801-4d27-9499-3f26e67e6097",
+        "text": "敢担当",
+        "rationale": "属于原文四项要求之一。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告结尾部分，第168段",
+            "claim": "属于原文四项要求之一。"
+          }
+        ]
+      },
+      {
+        "id": "ba9711ca-532f-4e48-bb5a-05b2155f5db7",
+        "text": "肯奋斗",
+        "rationale": "属于原文四项要求之一。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告结尾部分，第168段",
+            "claim": "属于原文四项要求之一。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "f33e5239-0f76-4635-ab93-3d86e9bef7df",
+      "d2a81a5e-a801-4d27-9499-3f26e67e6097",
+      "ba9711ca-532f-4e48-bb5a-05b2155f5db7"
+    ],
+    "explanation": "二十大报告明确寄语青年：“立志做有理想、敢担当、能吃苦、肯奋斗的新时代好青年”。",
+    "distinction": "二十大报告四项固定表述为“有理想、敢担当、能吃苦、肯奋斗”，不含“有本领”（十九大报告“有理想、有本领、有担当”）。",
+    "evidence": [
+      {
+        "sourceId": "S03",
+        "location": "二十大报告结尾部分，第168段",
+        "claim": "新时代好青年的标准是有理想、敢担当、能吃苦、肯奋斗。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "f33e5239-0f76-4635-ab93-3d86e9bef7df",
+          "d2a81a5e-a801-4d27-9499-3f26e67e6097",
+          "ba9711ca-532f-4e48-bb5a-05b2155f5db7"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "adae097bbf29c50779c0e3e48a3d4189bea3791442d7ac33d3a9bff91db07892"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "f33e5239-0f76-4635-ab93-3d86e9bef7df",
+          "d2a81a5e-a801-4d27-9499-3f26e67e6097",
+          "ba9711ca-532f-4e48-bb5a-05b2155f5db7"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S03结尾第168段核实为“有理想、敢担当、能吃苦、肯奋斗”，新干扰项A“有本领”为正向强干扰且不在第168段，已消除emotionOnly，无重复。",
+        "digest": "adae097bbf29c50779c0e3e48a3d4189bea3791442d7ac33d3a9bff91db07892"
+      }
+    }
+  },
+  {
+    "id": "0b854392-e0cc-426c-8adc-b4cad68ce514",
+    "state": "ready",
+    "topicId": "t02",
+    "knowledgePointId": "d8d4732d-2190-41a7-a3a5-60e0fdf8af1e",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "二十大报告总结的“五个必由之路”中，下列内容表述正确的有（ ）。",
+    "scopeNote": "党的二十大报告",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为对称的“某事是某目标的必由之路”陈述。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "ed218dbd-e1c4-44ba-9a7e-6ce64fa926be",
+        "text": "坚持党的全面领导是坚持和发展中国特色社会主义的必由之路",
+        "rationale": "与报告第166段原文完全一致。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第十五部分结尾，第166段",
+            "claim": "与报告第166段原文完全一致。"
+          }
+        ]
+      },
+      {
+        "id": "0663482a-f18e-4602-b7fe-3adcb7a93345",
+        "text": "团结奋斗是新时代我国发展壮大的必由之路",
+        "rationale": "原文中“新时代我国发展壮大的必由之路”对应贯彻新发展理念。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第十五部分结尾，第166段",
+            "claim": "原文中“新时代我国发展壮大的必由之路”对应贯彻新发展理念。"
+          }
+        ]
+      },
+      {
+        "id": "c744c584-6abb-4697-b7d7-269bb44c4cd3",
+        "text": "全面从严治党是党永葆生机活力、走好新的赶考之路的必由之路",
+        "rationale": "与报告第166段原文完全一致。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第十五部分结尾，第166段",
+            "claim": "与报告第166段原文完全一致。"
+          }
+        ]
+      },
+      {
+        "id": "003c8841-7169-4653-b6c2-ebf76e1102e5",
+        "text": "贯彻新发展理念是中国人民创造历史伟业的必由之路",
+        "rationale": "原文中“中国人民创造历史伟业的必由之路”对应团结奋斗。",
+        "evidence": [
+          {
+            "sourceId": "S03",
+            "location": "二十大报告第十五部分结尾，第166段",
+            "claim": "原文中“中国人民创造历史伟业的必由之路”对应团结奋斗。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "ed218dbd-e1c4-44ba-9a7e-6ce64fa926be",
+      "c744c584-6abb-4697-b7d7-269bb44c4cd3"
+    ],
+    "explanation": "“五个必由之路”包含：坚持党的全面领导是坚持和发展中国特色社会主义的必由之路；全面从严治党是党永葆生机活力、走好新的赶考之路的必由之路等。",
+    "distinction": "注意勿把“贯彻新发展理念”与“团结奋斗”各自对应的结论互换。",
+    "evidence": [
+      {
+        "sourceId": "S03",
+        "location": "二十大报告第十五部分结尾，第166段",
+        "claim": "坚持党的全面领导是坚持和发展中国特色社会主义的必由之路；全面从严治党是党永葆生机活力、走好新的赶考之路的必由之路。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "ed218dbd-e1c4-44ba-9a7e-6ce64fa926be",
+          "c744c584-6abb-4697-b7d7-269bb44c4cd3"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "9ee0d8449df806e060e8adf34499a18a27568f2f50aad4aaa762b70e2e3e8489"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "ed218dbd-e1c4-44ba-9a7e-6ce64fa926be",
+          "c744c584-6abb-4697-b7d7-269bb44c4cd3"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S03第166段原话匹配（注：原文无引号“五个必由之路”字样，为通用统称），B与D互换了后半句，辨析度高且不与ready题1035c2be（考第2条）重复。",
+        "digest": "9ee0d8449df806e060e8adf34499a18a27568f2f50aad4aaa762b70e2e3e8489"
+      }
+    }
+  },
+  {
+    "id": "503fafc6-d1af-4a64-a3ad-0cf044574f71",
+    "state": "ready",
+    "topicId": "t07",
+    "knowledgePointId": "366b36cb-af15-47b6-bf56-49d398ec6da4",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "现行《中国共产党章程（修正案）》于（ ）由中国共产党第二十次全国代表大会通过并生效。",
+    "scopeNote": "党的二十大关于《中国共产党章程（修正案）》的决议",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四个选项均为二十大会期或相邻重要日期，须精确记忆。",
+    "orderLocked": true,
+    "options": [
+      {
+        "id": "e6ff1e6b-9e87-458b-97bb-cb6585f13cf5",
+        "text": "2022年10月16日",
+        "rationale": "10月16日为党的二十大开幕日，并非修正案通过日。",
+        "evidence": [
+          {
+            "sourceId": "S55",
+            "location": "决议题头及正文第一段",
+            "claim": "10月16日为党的二十大开幕日，并非修正案通过日。"
+          }
+        ]
+      },
+      {
+        "id": "1957ed85-a572-43df-b424-44b9683d8c24",
+        "text": "2022年10月20日",
+        "rationale": "10月20日并非二十大通过党章修正案的日期。",
+        "evidence": [
+          {
+            "sourceId": "S55",
+            "location": "决议题头及正文第一段",
+            "claim": "10月20日并非二十大通过党章修正案的日期。"
+          }
+        ]
+      },
+      {
+        "id": "b94b8c48-6e2e-4152-9186-09c30f776fc7",
+        "text": "2022年10月22日",
+        "rationale": "决议明确记载修正案于2022年10月22日通过并自通过之日起生效。",
+        "evidence": [
+          {
+            "sourceId": "S55",
+            "location": "决议题头及正文第一段",
+            "claim": "决议明确记载修正案于2022年10月22日通过并自通过之日起生效。"
+          }
+        ]
+      },
+      {
+        "id": "dfd0cd56-7f8d-42c0-927e-afa9d726b3f9",
+        "text": "2022年10月25日",
+        "rationale": "10月25日是二十大报告全文公开刊发日期，不是党章修正案通过日。",
+        "evidence": [
+          {
+            "sourceId": "S55",
+            "location": "决议题头及正文第一段",
+            "claim": "10月25日是二十大报告全文公开刊发日期，不是党章修正案通过日。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "b94b8c48-6e2e-4152-9186-09c30f776fc7"
+    ],
+    "explanation": "党的二十大关于《中国共产党章程（修正案）》的决议标明：“2022年10月22日中国共产党第二十次全国代表大会通过”。",
+    "distinction": "区分二十大开幕日（10月16日）、闭幕及通过党章修正案日（10月22日）与报道刊发日（10月25日）。",
+    "evidence": [
+      {
+        "sourceId": "S55",
+        "location": "决议题头及正文第一段",
+        "claim": "现行《中国共产党章程（修正案）》于2022年10月22日由党的二十大通过。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "b94b8c48-6e2e-4152-9186-09c30f776fc7"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "0261f392dfb4ffe4b2f98bcc407d44c11565e9b55fae2ceb8ccb206bbb585a0e"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "b94b8c48-6e2e-4152-9186-09c30f776fc7"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S55第2行题头“2022年10月22日……通过”及第3行“自通过之日起生效”完全准确，无重复。",
+        "digest": "0261f392dfb4ffe4b2f98bcc407d44c11565e9b55fae2ceb8ccb206bbb585a0e"
+      }
+    }
+  },
+  {
+    "id": "89a1baad-c250-4edc-810f-a805fa3dcebd",
+    "state": "ready",
+    "topicId": "t07",
+    "knowledgePointId": "20b8c771-00b0-4923-9309-f461340cea6f",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "入党誓词中，“为共产主义奋斗终身”之后、“永不叛党”之前的一句是（ ）。",
+    "scopeNote": "现行《中国共产党章程》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为入党誓词或党员义务中的正向规范短语。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "2455f891-7e7d-4180-b001-a57ca465fa75",
+        "text": "随时准备为党和人民牺牲一切",
+        "rationale": "入党誓词在“为共产主义奋斗终身”之后即接“随时准备为党和人民牺牲一切”。",
+        "evidence": [
+          {
+            "sourceId": "S18",
+            "location": "第一章第六条（入党誓词）",
+            "claim": "入党誓词在“为共产主义奋斗终身”之后即接“随时准备为党和人民牺牲一切”。"
+          }
+        ]
+      },
+      {
+        "id": "82fd9755-64c8-423c-9fee-a6f9a6e719f2",
+        "text": "全心全意为人民服务",
+        "rationale": "“全心全意为人民服务”出自党章第二条，不在入党誓词中。",
+        "evidence": [
+          {
+            "sourceId": "S18",
+            "location": "第一章第六条（入党誓词）",
+            "claim": "“全心全意为人民服务”出自党章第二条，不在入党誓词中。"
+          }
+        ]
+      },
+      {
+        "id": "66f395e0-4479-4530-be2d-633e9bba3db8",
+        "text": "坚持党和人民的利益高于一切",
+        "rationale": "该表述出自党章第三条党员义务，不是誓词末段。",
+        "evidence": [
+          {
+            "sourceId": "S18",
+            "location": "第一章第六条（入党誓词）",
+            "claim": "该表述出自党章第三条党员义务，不是誓词末段。"
+          }
+        ]
+      },
+      {
+        "id": "9746cfa4-a6e9-4b7a-91b1-93dd31c966d2",
+        "text": "随时接受党组织的考验",
+        "rationale": "誓词原文为“随时准备为党和人民牺牲一切”。",
+        "evidence": [
+          {
+            "sourceId": "S18",
+            "location": "第一章第六条（入党誓词）",
+            "claim": "誓词原文为“随时准备为党和人民牺牲一切”。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "2455f891-7e7d-4180-b001-a57ca465fa75"
+    ],
+    "explanation": "党章第六条入党誓词原文为：“……积极工作，为共产主义奋斗终身，随时准备为党和人民牺牲一切，永不叛党。”",
+    "distinction": "精确记忆入党誓词末段的句序衔接。",
+    "evidence": [
+      {
+        "sourceId": "S18",
+        "location": "第一章第六条（入党誓词）",
+        "claim": "入党誓词中“为共产主义奋斗终身”之后、“永不叛党”之前为“随时准备为党和人民牺牲一切”。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "2455f891-7e7d-4180-b001-a57ca465fa75"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "6b3a6f10eee5e4771744c03fad26c28866cc0db357194cebccfa7436f027ef64"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "2455f891-7e7d-4180-b001-a57ca465fa75"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S18第六条入党誓词原文准确（提取件省略章标题，依党章体例属第一章），与ready题1145456f挖空位置不同，无重复。",
+        "digest": "6b3a6f10eee5e4771744c03fad26c28866cc0db357194cebccfa7436f027ef64"
+      }
+    }
+  },
+  {
+    "id": "da4f3410-6454-49e7-bde3-d21cfd0b574a",
+    "state": "ready",
+    "topicId": "t07",
+    "knowledgePointId": "2bd08348-aa9e-40c3-9c97-0a37494096e8",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "党章规定，中央委员会总书记必须从（ ）中产生。",
+    "scopeNote": "现行《中国共产党章程》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为党中央层级组织成员类别，需依据条款精确区分。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "81a4699e-c8ee-4164-8ef0-66f99d485e18",
+        "text": "中央委员会委员",
+        "rationale": "产生范围比党章规定的更宽，不符合第二十三条。",
+        "evidence": [
+          {
+            "sourceId": "S18",
+            "location": "第三章第二十三条",
+            "claim": "产生范围比党章规定的更宽，不符合第二十三条。"
+          }
+        ]
+      },
+      {
+        "id": "64fa14b5-d518-4ec8-8254-d5abf13693ad",
+        "text": "中央政治局委员",
+        "rationale": "须进一步限定在中央政治局常务委员会委员范围内。",
+        "evidence": [
+          {
+            "sourceId": "S18",
+            "location": "第三章第二十三条",
+            "claim": "须进一步限定在中央政治局常务委员会委员范围内。"
+          }
+        ]
+      },
+      {
+        "id": "5fe8bfba-1403-4a4a-ada0-6acff3516505",
+        "text": "中央书记处成员",
+        "rationale": "中央书记处是办事机构，不是总书记产生来源。",
+        "evidence": [
+          {
+            "sourceId": "S18",
+            "location": "第三章第二十三条",
+            "claim": "中央书记处是办事机构，不是总书记产生来源。"
+          }
+        ]
+      },
+      {
+        "id": "24385a0e-947c-4e27-bcea-c1f5cba17ccf",
+        "text": "中央政治局常务委员会委员",
+        "rationale": "党章第二十三条明确规定总书记必须从中央政治局常务委员会委员中产生。",
+        "evidence": [
+          {
+            "sourceId": "S18",
+            "location": "第三章第二十三条",
+            "claim": "党章第二十三条明确规定总书记必须从中央政治局常务委员会委员中产生。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "24385a0e-947c-4e27-bcea-c1f5cba17ccf"
+    ],
+    "explanation": "党章第二十三条明确规定：“中央委员会总书记必须从中央政治局常务委员会委员中产生。”",
+    "distinction": "注意是“中央政治局常务委员会委员”，而非范围更宽的政治局委员或中央委员。",
+    "evidence": [
+      {
+        "sourceId": "S18",
+        "location": "第三章第二十三条",
+        "claim": "中央委员会总书记必须从中央政治局常务委员会委员中产生。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "24385a0e-947c-4e27-bcea-c1f5cba17ccf"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "1b901396446cb2a5765b99bc21c242919ba5b8e297f518251266857b0b372f42"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "24385a0e-947c-4e27-bcea-c1f5cba17ccf"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S18第二十三条原文“中央委员会总书记必须从中央政治局常务委员会委员中产生”准确（提取件省略章标题，依党章体例属第三章），无重复。",
+        "digest": "1b901396446cb2a5765b99bc21c242919ba5b8e297f518251266857b0b372f42"
+      }
+    }
+  },
+  {
+    "id": "fa54e86a-574e-4777-8c0e-d95c247e3702",
+    "state": "ready",
+    "topicId": "t07",
+    "knowledgePointId": "0a730852-8dd6-420a-b605-c4285a4821b4",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "党章第十条规定，党禁止任何形式的（ ）。",
+    "scopeNote": "现行《中国共产党章程》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为党内政治生活语境中常被提及的负向行为词。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "e1155508-0a48-4a0d-9c99-2dd9603840f6",
+        "text": "个人崇拜",
+        "rationale": "党章第十条第（六）项明确写明“党禁止任何形式的个人崇拜”。",
+        "evidence": [
+          {
+            "sourceId": "S18",
+            "location": "第二章第十条第（六）项",
+            "claim": "党章第十条第（六）项明确写明“党禁止任何形式的个人崇拜”。"
+          }
+        ]
+      },
+      {
+        "id": "5e7a9525-1af7-430c-b2df-4ee90ea7ae7e",
+        "text": "宗派活动",
+        "rationale": "“宗派活动”并非第十条第（六）项“禁止任何形式的”后的原文宾语。",
+        "evidence": [
+          {
+            "sourceId": "S18",
+            "location": "第二章第十条第（六）项",
+            "claim": "“宗派活动”并非第十条第（六）项“禁止任何形式的”后的原文宾语。"
+          }
+        ]
+      },
+      {
+        "id": "18d6d440-7f40-4c83-8c64-e6bb461800b0",
+        "text": "小圈子行为",
+        "rationale": "“小圈子行为”属于纪律监督表述，不是党章第十条原文。",
+        "evidence": [
+          {
+            "sourceId": "S18",
+            "location": "第二章第十条第（六）项",
+            "claim": "“小圈子行为”属于纪律监督表述，不是党章第十条原文。"
+          }
+        ]
+      },
+      {
+        "id": "78fdff27-cc6c-4bc5-8155-e8ee413a53d5",
+        "text": "暗箱操作",
+        "rationale": "“暗箱操作”并非党章第十条第（六）项原文用语。",
+        "evidence": [
+          {
+            "sourceId": "S18",
+            "location": "第二章第十条第（六）项",
+            "claim": "“暗箱操作”并非党章第十条第（六）项原文用语。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "e1155508-0a48-4a0d-9c99-2dd9603840f6"
+    ],
+    "explanation": "党章第十条第（六）项明确规定：“党禁止任何形式的个人崇拜。”",
+    "distinction": "第十条（六）紧接着强调要保证党的领导人的活动处于党和人民监督之下。",
+    "evidence": [
+      {
+        "sourceId": "S18",
+        "location": "第二章第十条第（六）项",
+        "claim": "党章第十条规定，党禁止任何形式的个人崇拜。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "e1155508-0a48-4a0d-9c99-2dd9603840f6"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "cce1d4eb638437393417d97e75ae9565f226d9dc3d00c93419c6f37c11fa1abe"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "e1155508-0a48-4a0d-9c99-2dd9603840f6"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S18第十条第（六）项原文“党禁止任何形式的个人崇拜”准确（提取件省略章标题，依党章体例属第二章），四个干扰项均为负面行为，无重复。",
+        "digest": "cce1d4eb638437393417d97e75ae9565f226d9dc3d00c93419c6f37c11fa1abe"
+      }
+    }
+  },
+  {
+    "id": "5d6869db-063e-4399-9c25-ab66c0679721",
+    "state": "ready",
+    "topicId": "t06",
+    "knowledgePointId": "1fce7fc3-236f-4e33-9f23-dd5bcbbdd462",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "中国共产党第一次全国代表大会共有（ ）名代表出席，代表全国50多名党员。",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项为相邻数字，须记忆史实。",
+    "orderLocked": true,
+    "options": [
+      {
+        "id": "7e2543d5-d198-4acb-b7b6-883c4ecc4e95",
+        "text": "12",
+        "rationale": "12名是1922年中共二大的出席代表人数。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1921年7月23日条",
+            "claim": "12名是1922年中共二大的出席代表人数。"
+          }
+        ]
+      },
+      {
+        "id": "10cc6e81-fd42-4827-93a2-d2bd5dfc8dee",
+        "text": "13",
+        "rationale": "大事记逐一列明中共一大国内及旅日代表共13名。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1921年7月23日条",
+            "claim": "大事记逐一列明中共一大国内及旅日代表共13名。"
+          }
+        ]
+      },
+      {
+        "id": "837260d1-cdd8-434f-905f-b9a197b1f36b",
+        "text": "15",
+        "rationale": "15名高于中共一大实际出席的国内代表总数（未计两位共产国际代表）。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1921年7月23日条",
+            "claim": "15名高于中共一大实际出席的国内代表总数（未计两位共产国际代表）。"
+          }
+        ]
+      },
+      {
+        "id": "4952b555-7e2c-4bdb-9b6b-f6a378bd1e03",
+        "text": "19",
+        "rationale": "19名不符合中共一大代表人数的历史记载。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1921年7月23日条",
+            "claim": "19名不符合中共一大代表人数的历史记载。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "10cc6e81-fd42-4827-93a2-d2bd5dfc8dee"
+    ],
+    "explanation": "中共一大出席代表为上海2人、北京2人、长沙2人、武汉2人、济南2人、广州1人、旅日1人及陈独秀派遣的包惠僧，共13名，代表全国50多名党员。",
+    "distinction": "区分中共一大13名代表与中共二大12名代表。",
+    "evidence": [
+      {
+        "sourceId": "S17",
+        "location": "1921年7月23日条",
+        "claim": "中共一大共有13名代表出席，代表全国50多名党员。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "10cc6e81-fd42-4827-93a2-d2bd5dfc8dee"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "d716af75786666afddd97a402ec0aaa202ed7f1686010a8751ac80a0a6d6c474"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "10cc6e81-fd42-4827-93a2-d2bd5dfc8dee"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S17第7行1921年7月23日条列举12位各地代表加包惠僧共13人（原文未直接印出数字“13”，史实准确，代表50多名党员），无重复。",
+        "digest": "d716af75786666afddd97a402ec0aaa202ed7f1686010a8751ac80a0a6d6c474"
+      }
+    }
+  },
+  {
+    "id": "8ba33435-7b24-45b9-938e-c55fa2fd8578",
+    "state": "ready",
+    "topicId": "t06",
+    "knowledgePointId": "61002d6c-49dc-4516-bdc4-f3021c7cfe5a",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "1922年召开的（ ），第一次区分了党的最高纲领和最低纲领。",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项为中共早期连续举行的四次全国代表大会。",
+    "orderLocked": true,
+    "options": [
+      {
+        "id": "d1cd56ba-dc5d-48d2-8629-a9d21a3c5109",
+        "text": "中共一大",
+        "rationale": "中共一大通过党的第一个纲领，未区分最高纲领和最低纲领。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1922年7月16日－23日条",
+            "claim": "中共一大通过党的第一个纲领，未区分最高纲领和最低纲领。"
+          }
+        ]
+      },
+      {
+        "id": "bbddeae4-6b17-4c8e-8e76-8220c48896be",
+        "text": "中共二大",
+        "rationale": "1922年中共二大明确区分了最高纲领和最低纲领。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1922年7月16日－23日条",
+            "claim": "1922年中共二大明确区分了最高纲领和最低纲领。"
+          }
+        ]
+      },
+      {
+        "id": "08a1d9f4-a157-41bc-a562-feb9f2175c5c",
+        "text": "中共三大",
+        "rationale": "中共三大主要决定国共合作方针。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1922年7月16日－23日条",
+            "claim": "中共三大主要决定国共合作方针。"
+          }
+        ]
+      },
+      {
+        "id": "2d0ef25f-fca2-47ee-8065-6772751f4b3f",
+        "text": "中共四大",
+        "rationale": "中共四大主要提出无产阶级领导权与工农联盟问题。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1922年7月16日－23日条",
+            "claim": "中共四大主要提出无产阶级领导权与工农联盟问题。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "bbddeae4-6b17-4c8e-8e76-8220c48896be"
+    ],
+    "explanation": "1922年7月召开的中共二大，第一次提出明确的反帝反封建的民主革命纲领，区分了最高纲领和最低纲领。",
+    "distinction": "区分一大确定党的名称和第一个纲领、二大区分最高纲领和最低纲领。",
+    "evidence": [
+      {
+        "sourceId": "S17",
+        "location": "1922年7月16日－23日条",
+        "claim": "中共二大区分了党的最高纲领和最低纲领。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "bbddeae4-6b17-4c8e-8e76-8220c48896be"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "b337d594a84912f7e84ab3ec787654cce7dad8a07d977b57f67c8542792cacc3"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "bbddeae4-6b17-4c8e-8e76-8220c48896be"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S17第14行1922年7月16日－23日条明载中共二大“区分了最高纲领和最低纲领”，与ready题72065e73设问角度不同，无重复。",
+        "digest": "b337d594a84912f7e84ab3ec787654cce7dad8a07d977b57f67c8542792cacc3"
+      }
+    }
+  },
+  {
+    "id": "2242d681-1a01-4dbd-a2ee-aacdfcd64dc8",
+    "state": "ready",
+    "topicId": "t06",
+    "knowledgePointId": "7e910714-07c6-41a3-9a13-a0ab5cdfc4a3",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "1927年7月15日，汪精卫以“分共”名义正式同共产党决裂，标志着国共合作全面破裂、（ ）宣告失败。",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为中国近现代史上的革命阶段或运动名称。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "8430c3c9-16bf-410f-a1a9-ba643db8a3c0",
+        "text": "辛亥革命",
+        "rationale": "辛亥革命发生于1911年，与1927年国共决裂无关。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1927年7月15日条",
+            "claim": "辛亥革命发生于1911年，与1927年国共决裂无关。"
+          }
+        ]
+      },
+      {
+        "id": "78161b6a-1f78-46f4-943f-6f862b8e21a4",
+        "text": "护法运动",
+        "rationale": "护法运动是孙中山早期反对北洋军阀的斗争，非1927年事件。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1927年7月15日条",
+            "claim": "护法运动是孙中山早期反对北洋军阀的斗争，非1927年事件。"
+          }
+        ]
+      },
+      {
+        "id": "e529ab20-050a-400f-a17d-47d7f45bfdc5",
+        "text": "土地革命",
+        "rationale": "土地革命战争是在大革命失败后兴起的。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1927年7月15日条",
+            "claim": "土地革命战争是在大革命失败后兴起的。"
+          }
+        ]
+      },
+      {
+        "id": "16505673-f31a-4e5a-b7c4-ec6301196d59",
+        "text": "大革命",
+        "rationale": "大事记明确写明“国共两党合作发动的大革命宣告失败”。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1927年7月15日条",
+            "claim": "大事记明确写明“国共两党合作发动的大革命宣告失败”。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "16505673-f31a-4e5a-b7c4-ec6301196d59"
+    ],
+    "explanation": "大事记记载，1927年7月15日汪精卫发动“分共”后，“国共合作全面破裂，国共两党合作发动的大革命宣告失败”。",
+    "distinction": "区分“四一二”是大革命走向失败的转折点，“七一五”是大革命宣告失败。",
+    "evidence": [
+      {
+        "sourceId": "S17",
+        "location": "1927年7月15日条",
+        "claim": "1927年7月15日汪精卫以“分共”名义决裂，标志着国共合作全面破裂、大革命宣告失败。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "16505673-f31a-4e5a-b7c4-ec6301196d59"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "ad5123404f25784e06d4e567e49a4922e14cf40473ead558eeae3fde0b3c9f14"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "16505673-f31a-4e5a-b7c4-ec6301196d59"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S17第42行1927年7月15日条明载“国共合作全面破裂，国共两党合作发动的大革命宣告失败”，准确无重复。",
+        "digest": "ad5123404f25784e06d4e567e49a4922e14cf40473ead558eeae3fde0b3c9f14"
+      }
+    }
+  },
+  {
+    "id": "889e1f3e-8b77-422a-955a-e3c8dcdb39fc",
+    "state": "ready",
+    "topicId": "t06",
+    "knowledgePointId": "e2645d5e-b832-4cab-91c7-a8e78df61b56",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "1945年10月10日，国共双方在重庆谈判后签署《政府与中共代表会谈纪要》，简称（ ）。",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为近现代党史上的重要协定或决议名称。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "25a7543b-46df-45b2-a06d-b844e0e99cd8",
+        "text": "西安协定",
+        "rationale": "不存在1945年重庆谈判签署的《西安协定》。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1945年8月28日条",
+            "claim": "不存在1945年重庆谈判签署的《西安协定》。"
+          }
+        ]
+      },
+      {
+        "id": "5c3d5b31-0bdd-4e5e-b20b-953701919480",
+        "text": "停战协定",
+        "rationale": "《停战协定》不能代指1945年10月10日的重庆会谈纪要。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1945年8月28日条",
+            "claim": "《停战协定》不能代指1945年10月10日的重庆会谈纪要。"
+          }
+        ]
+      },
+      {
+        "id": "213efdb0-2618-4dbd-b024-efccb2e5fac6",
+        "text": "双十协定",
+        "rationale": "因签署于1945年10月10日，《政府与中共代表会谈纪要》又称双十协定。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1945年8月28日条",
+            "claim": "因签署于1945年10月10日，《政府与中共代表会谈纪要》又称双十协定。"
+          }
+        ]
+      },
+      {
+        "id": "b2398603-5bbf-43bf-b684-f4ec497ac8cc",
+        "text": "和平协定",
+        "rationale": "1949年北平谈判才涉及《国内和平协定》。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1945年8月28日条",
+            "claim": "1949年北平谈判才涉及《国内和平协定》。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "213efdb0-2618-4dbd-b024-efccb2e5fac6"
+    ],
+    "explanation": "1945年8月28日毛泽东、周恩来、王若飞赴重庆谈判，10月10日双方签署《政府与中共代表会谈纪要》（双十协定）。",
+    "distinction": "注意不要将《双十协定》与1937年的国共合作宣言或1949年的《国内和平协定》混淆。",
+    "evidence": [
+      {
+        "sourceId": "S17",
+        "location": "1945年8月28日条",
+        "claim": "1945年10月10日国共签署《政府与中共代表会谈纪要》，即双十协定。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "213efdb0-2618-4dbd-b024-efccb2e5fac6"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "3e27f95ee603bf87ef4bed7dcde65ec7e4c6e4a1285dbf83dfadcaa592382c10"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "213efdb0-2618-4dbd-b024-efccb2e5fac6"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S17第188行1945年8月28日条明载“10月10日，国共双方签署《政府与中共代表会谈纪要》（双十协定）”，准确无重复。",
+        "digest": "3e27f95ee603bf87ef4bed7dcde65ec7e4c6e4a1285dbf83dfadcaa592382c10"
+      }
+    }
+  },
+  {
+    "id": "6f56e5bd-38be-4f47-a45f-dc7dc1eecdc6",
+    "state": "ready",
+    "topicId": "t06",
+    "knowledgePointId": "3405a3c1-8e01-4fbf-a3cd-22b334b7946a",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "1949年4月23日，人民解放军在渡江战役中解放（ ），延续22年的国民党统治宣告覆灭。",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为解放战争时期解放的重要城市。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "e7ef3a0c-3439-4bf7-9fe7-c33e0634b63e",
+        "text": "上海",
+        "rationale": "上海于1949年5月27日解放。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1949年4月21日条",
+            "claim": "上海于1949年5月27日解放。"
+          }
+        ]
+      },
+      {
+        "id": "92c08dfa-718d-4295-beb9-7afad9118178",
+        "text": "南京",
+        "rationale": "1949年4月23日解放南京标志着国民党22年统治覆灭。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1949年4月21日条",
+            "claim": "1949年4月23日解放南京标志着国民党22年统治覆灭。"
+          }
+        ]
+      },
+      {
+        "id": "a7beb864-7261-4090-a0a6-f6376e95bb8b",
+        "text": "北平",
+        "rationale": "北平于1949年1月31日和平解放，并非渡江战役。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1949年4月21日条",
+            "claim": "北平于1949年1月31日和平解放，并非渡江战役。"
+          }
+        ]
+      },
+      {
+        "id": "8c9cb601-a59e-43d4-86c1-6dde909f7093",
+        "text": "武汉",
+        "rationale": "武汉三镇于1949年5月解放。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1949年4月21日条",
+            "claim": "武汉三镇于1949年5月解放。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "92c08dfa-718d-4295-beb9-7afad9118178"
+    ],
+    "explanation": "渡江战役于1949年4月20日夜至21日发起，23日解放南京，延续22年的国民党统治宣告覆灭。",
+    "distinction": "区分南京（4月23日）、上海（5月27日）、武汉三镇（5月）。",
+    "evidence": [
+      {
+        "sourceId": "S17",
+        "location": "1949年4月21日条",
+        "claim": "1949年4月23日人民解放军解放南京，延续22年的国民党统治宣告覆灭。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "92c08dfa-718d-4295-beb9-7afad9118178"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "8195711d35e784eabd1fcf0ba3df9c2c05aaebb3eb687702321c4980ae7539d1"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "92c08dfa-718d-4295-beb9-7afad9118178"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S17第239行1949年4月21日条明载“23日解放南京，延续22年的国民党统治宣告覆灭”，准确无重复。",
+        "digest": "8195711d35e784eabd1fcf0ba3df9c2c05aaebb3eb687702321c4980ae7539d1"
+      }
+    }
+  },
+  {
+    "id": "7d4765d4-2967-4914-b1d4-15cb81252bf0",
+    "state": "ready",
+    "topicId": "t06",
+    "knowledgePointId": "8eb095da-7cd9-4591-8494-d6e6e276e654",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "1950年10月，毛泽东发布命令组成中国人民志愿军，任命（ ）为司令员兼政治委员。",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为中国人民解放军开国元帅姓名。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "41365e96-99f1-4b49-b088-9ff9ce236203",
+        "text": "朱德",
+        "rationale": "朱德当时任中央人民政府副主席及人民解放军总司令。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1950年10月上旬条",
+            "claim": "朱德当时任中央人民政府副主席及人民解放军总司令。"
+          }
+        ]
+      },
+      {
+        "id": "5ea423cd-4fe2-445a-a600-75f0bb95713c",
+        "text": "陈毅",
+        "rationale": "陈毅当时任华东军区兼第三野战军司令员等职。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1950年10月上旬条",
+            "claim": "陈毅当时任华东军区兼第三野战军司令员等职。"
+          }
+        ]
+      },
+      {
+        "id": "1677cdb9-b54f-4c82-9d66-5d5c3988597d",
+        "text": "彭德怀",
+        "rationale": "大事记明确记载彭德怀为中国人民志愿军司令员兼政治委员。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1950年10月上旬条",
+            "claim": "大事记明确记载彭德怀为中国人民志愿军司令员兼政治委员。"
+          }
+        ]
+      },
+      {
+        "id": "7fe692a4-b4bd-4a93-8bfc-a0ef5d8fffe7",
+        "text": "贺龙",
+        "rationale": "贺龙当时任西南军区司令员。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1950年10月上旬条",
+            "claim": "贺龙当时任西南军区司令员。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "1677cdb9-b54f-4c82-9d66-5d5c3988597d"
+    ],
+    "explanation": "1950年10月8日毛泽东发布命令组成中国人民志愿军，彭德怀为司令员兼政治委员；19日志愿军进入朝鲜战场。",
+    "distinction": "彭德怀担任中国人民志愿军首任司令员兼政治委员。",
+    "evidence": [
+      {
+        "sourceId": "S17",
+        "location": "1950年10月上旬条",
+        "claim": "1950年10月组成中国人民志愿军，任命彭德怀为司令员兼政治委员。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "1677cdb9-b54f-4c82-9d66-5d5c3988597d"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "2d0ffb91d28412ad486c04eff6eb823f4f33e7f9417de5b83ef600be2124e56a"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "1677cdb9-b54f-4c82-9d66-5d5c3988597d"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S17第266行1950年10月上旬条明载“10月8日，毛泽东发布命令，组成中国人民志愿军，彭德怀为司令员兼政治委员”，准确无重复。",
+        "digest": "2d0ffb91d28412ad486c04eff6eb823f4f33e7f9417de5b83ef600be2124e56a"
+      }
+    }
+  },
+  {
+    "id": "33c294d4-096d-4855-9f9e-9fa9a4104eb5",
+    "state": "ready",
+    "topicId": "t06",
+    "knowledgePointId": "ae7bb96d-b291-40a9-a33a-eb0be3550200",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "1967年6月17日，我国第一颗（ ）空爆试验成功。",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为国防科技标志性成果名称。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "6e22cffb-3071-4fbf-8386-96d0ad4b8f79",
+        "text": "原子弹",
+        "rationale": "我国第一颗原子弹于1964年10月16日爆炸成功。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1967年6月17日条",
+            "claim": "我国第一颗原子弹于1964年10月16日爆炸成功。"
+          }
+        ]
+      },
+      {
+        "id": "a8b6d0ed-d61f-4b39-9432-df63ea94d0c5",
+        "text": "中程导弹",
+        "rationale": "并非1967年6月17日空爆试验的国防科技成果。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1967年6月17日条",
+            "claim": "并非1967年6月17日空爆试验的国防科技成果。"
+          }
+        ]
+      },
+      {
+        "id": "6166d4d0-d750-4505-be8b-2d5818ce2dbe",
+        "text": "氢弹",
+        "rationale": "大事记记载1967年6月17日中国第一颗氢弹空爆试验成功。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1967年6月17日条",
+            "claim": "大事记记载1967年6月17日中国第一颗氢弹空爆试验成功。"
+          }
+        ]
+      },
+      {
+        "id": "276c6db3-77db-4787-a761-adc05c060c9c",
+        "text": "运载火箭",
+        "rationale": "并非1967年6月17日空爆试验成果。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1967年6月17日条",
+            "claim": "并非1967年6月17日空爆试验成果。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "6166d4d0-d750-4505-be8b-2d5818ce2dbe"
+    ],
+    "explanation": "1964年10月16日我国第一颗原子弹爆炸成功，1967年6月17日我国第一颗氢弹空爆试验成功，1970年4月24日第一颗人造地球卫星发射成功。",
+    "distinction": "精确区分1964原子弹、1967氢弹、1970人造地球卫星三个年份。",
+    "evidence": [
+      {
+        "sourceId": "S17",
+        "location": "1967年6月17日条",
+        "claim": "1967年6月17日中国第一颗氢弹空爆试验成功。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "6166d4d0-d750-4505-be8b-2d5818ce2dbe"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "d293c347dcdf53e433e0d3880d786713ad84e6e21cad68c64a7314b1d7db77a4"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "6166d4d0-d750-4505-be8b-2d5818ce2dbe"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S17第402行1967年6月17日条明载“中国第一颗氢弹空爆试验成功”，准确无重复。",
+        "digest": "d293c347dcdf53e433e0d3880d786713ad84e6e21cad68c64a7314b1d7db77a4"
+      }
+    }
+  },
+  {
+    "id": "824c5a9b-eb78-42dd-936a-bce92cb7eee0",
+    "state": "ready",
+    "topicId": "t06",
+    "knowledgePointId": "4d82c552-e8f6-4621-bfc5-cbbf66f18cf9",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "我国第一颗人造地球卫星发射成功的日期是（ ）。",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为“两弹一星”及航天史上的重要年份与日期。",
+    "orderLocked": true,
+    "options": [
+      {
+        "id": "cd43b255-6dc3-4dda-8fa7-fa3e9e54d363",
+        "text": "1964年10月16日",
+        "rationale": "该日期为我国第一颗原子弹爆炸成功日。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1970年4月24日条",
+            "claim": "该日期为我国第一颗原子弹爆炸成功日。"
+          }
+        ]
+      },
+      {
+        "id": "cb20718f-f4fe-48ea-a682-9e105d5ceffc",
+        "text": "1967年6月17日",
+        "rationale": "该日期为我国第一颗氢弹空爆试验成功日。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1970年4月24日条",
+            "claim": "该日期为我国第一颗氢弹空爆试验成功日。"
+          }
+        ]
+      },
+      {
+        "id": "392bebd1-a418-456b-be40-4fd7cdf87871",
+        "text": "1970年4月24日",
+        "rationale": "我国第一颗人造地球卫星于1970年4月24日发射成功。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1970年4月24日条",
+            "claim": "我国第一颗人造地球卫星于1970年4月24日发射成功。"
+          }
+        ]
+      },
+      {
+        "id": "575a1302-636e-4a6e-ad4d-7b4f4b34a881",
+        "text": "1971年9月13日",
+        "rationale": "该日期与第一颗人造地球卫星发射无关。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1970年4月24日条",
+            "claim": "该日期与第一颗人造地球卫星发射无关。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "392bebd1-a418-456b-be40-4fd7cdf87871"
+    ],
+    "explanation": "大事记记载：“1970年4月24日，中国第一颗人造地球卫星发射成功。”",
+    "distinction": "区分1964年10月16日（原子弹）、1967年6月17日（氢弹）与1970年4月24日（人造地球卫星）。",
+    "evidence": [
+      {
+        "sourceId": "S17",
+        "location": "1970年4月24日条",
+        "claim": "1970年4月24日中国第一颗人造地球卫星发射成功。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "392bebd1-a418-456b-be40-4fd7cdf87871"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "034c1ee9ed15429765a8a303be94a889ba71aaf315587b81d66014fe25a3e8d0"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "392bebd1-a418-456b-be40-4fd7cdf87871"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S17第415行1970年4月24日条明载“中国第一颗人造地球卫星发射成功”，准确无重复。",
+        "digest": "034c1ee9ed15429765a8a303be94a889ba71aaf315587b81d66014fe25a3e8d0"
+      }
+    }
+  },
+  {
+    "id": "e5104347-b1a5-498f-be8e-073212a4c084",
+    "state": "ready",
+    "topicId": "t06",
+    "knowledgePointId": "4e663aff-9586-42fd-ae86-939e82a7968e",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "1936年10月，红军三大主力先后在下列哪些地点胜利会师？（ ）",
+    "scopeNote": "《中国共产党一百年大事记（1921年7月－2021年6月）》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为长征途中的重要地名，需依据会师史实判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "0a569016-1b20-4a2a-9425-bda877d60b07",
+        "text": "甘肃会宁",
+        "rationale": "1936年10月9日红一、红四方面军在甘肃会宁会师。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1936年10月9日条",
+            "claim": "1936年10月9日红一、红四方面军在甘肃会宁会师。"
+          }
+        ]
+      },
+      {
+        "id": "0f7a79b2-4876-4f75-a16e-e8a6fafe0362",
+        "text": "陕西吴起镇",
+        "rationale": "吴起镇会师发生于1935年10月，是中央红军到达陕北的会师。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1936年10月9日条",
+            "claim": "吴起镇会师发生于1935年10月，是中央红军到达陕北的会师。"
+          }
+        ]
+      },
+      {
+        "id": "e79d137c-a043-428b-9706-a88916afa950",
+        "text": "甘肃隆德将台堡",
+        "rationale": "1936年10月22日红一、红二方面军在甘肃隆德将台堡会师。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1936年10月9日条",
+            "claim": "1936年10月22日红一、红二方面军在甘肃隆德将台堡会师。"
+          }
+        ]
+      },
+      {
+        "id": "ec855343-ccba-45c8-95b2-1559273d6031",
+        "text": "贵州遵义",
+        "rationale": "遵义是1935年1月遵义会议召开地，不是三大主力会师地。",
+        "evidence": [
+          {
+            "sourceId": "S17",
+            "location": "1936年10月9日条",
+            "claim": "遵义是1935年1月遵义会议召开地，不是三大主力会师地。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "0a569016-1b20-4a2a-9425-bda877d60b07",
+      "e79d137c-a043-428b-9706-a88916afa950"
+    ],
+    "explanation": "1936年10月9日红一、红四方面军在甘肃会宁会师；22日红一、红二方面军在甘肃隆德将台堡（今属宁夏西吉）会师，三大主力红军胜利会师。",
+    "distinction": "吴起镇是1935年10月中央红军与陕北红军会师地，并非1936年10月三大主力会师地。",
+    "evidence": [
+      {
+        "sourceId": "S17",
+        "location": "1936年10月9日条",
+        "claim": "1936年10月，三大主力红军在甘肃会宁和甘肃隆德将台堡胜利会师。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "0a569016-1b20-4a2a-9425-bda877d60b07",
+          "e79d137c-a043-428b-9706-a88916afa950"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "8a7b1c4121a791d711d7a69a9c8d9e45d267cd72976c401f7bb5371b7c8eb20e"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "0a569016-1b20-4a2a-9425-bda877d60b07",
+          "e79d137c-a043-428b-9706-a88916afa950"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S17第109行1936年10月9日条明载甘肃会宁与甘肃隆德将台堡会师，吴起镇（1935年10月）为优质干扰项，不与ready题04a7b2ea/1f7df827重复。",
+        "digest": "8a7b1c4121a791d711d7a69a9c8d9e45d267cd72976c401f7bb5371b7c8eb20e"
+      }
+    }
+  },
+  {
+    "id": "fd4c83c3-d948-49ef-a4a8-b0db67656d34",
+    "state": "ready",
+    "topicId": "t08",
+    "knowledgePointId": "85a3da3f-71b2-4078-b8b1-8b1dce514c78",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "2023年修订、自2024年1月1日起施行的《中国共产党纪律处分条例》共三编十一章（ ）条。",
+    "scopeNote": "2023年修订、2024年1月1日起施行的《中国共产党纪律处分条例》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项为相邻条文数量，须依据现行版本准确记忆。",
+    "orderLocked": true,
+    "options": [
+      {
+        "id": "413a7006-7e92-4135-86aa-2c3d1eedd478",
+        "text": "133",
+        "rationale": "133条是2015年修订版的条文总数。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "全篇目录结构及第一百五十八条",
+            "claim": "133条是2015年修订版的条文总数。"
+          }
+        ]
+      },
+      {
+        "id": "f8629f3e-fb6c-4e77-98d8-f88cbd159d46",
+        "text": "142",
+        "rationale": "142条是2018年修订版的条文总数。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "全篇目录结构及第一百五十八条",
+            "claim": "142条是2018年修订版的条文总数。"
+          }
+        ]
+      },
+      {
+        "id": "4abae1b0-0b1f-403d-acdb-6eaa40be9ae1",
+        "text": "158",
+        "rationale": "2023年修订版共三编十一章158条。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "全篇目录结构及第一百五十八条",
+            "claim": "2023年修订版共三编十一章158条。"
+          }
+        ]
+      },
+      {
+        "id": "f9dde9ff-e809-4c0c-97ff-27986c38d462",
+        "text": "168",
+        "rationale": "现行《条例》正文止于第一百五十八条。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "全篇目录结构及第一百五十八条",
+            "claim": "现行《条例》正文止于第一百五十八条。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "4abae1b0-0b1f-403d-acdb-6eaa40be9ae1"
+    ],
+    "explanation": "现行《中国共产党纪律处分条例》共三编（总则、分则、附则）十一章158条，自2024年1月1日起施行。",
+    "distinction": "注意勿将2018年版的142条或旧版条数与现行158条混淆。",
+    "evidence": [
+      {
+        "sourceId": "S19",
+        "location": "全篇目录结构及第一百五十八条",
+        "claim": "现行《中国共产党纪律处分条例》共三编十一章158条。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "4abae1b0-0b1f-403d-acdb-6eaa40be9ae1"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "c1cd9a6271ebb4de315a8ca0f47113c923232bc396a3fd6c953103b79010b5d4"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "4abae1b0-0b1f-403d-acdb-6eaa40be9ae1"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S19实测共3编11章158条（L367第一百五十八条自2024年1月1日起施行），与ready题54cc1f0b考点不同，无重复。",
+        "digest": "c1cd9a6271ebb4de315a8ca0f47113c923232bc396a3fd6c953103b79010b5d4"
+      }
+    }
+  },
+  {
+    "id": "4e240cea-bc1b-4383-badf-ac0b40335816",
+    "state": "ready",
+    "topicId": "t08",
+    "knowledgePointId": "697506ec-0ea9-45e4-9ff5-963cbd66bf29",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "按《中国共产党纪律处分条例》第三十四条，党员因故意犯罪被依法判处刑法规定的主刑（含宣告缓刑）的，应当给予什么处分？",
+    "scopeNote": "2023年修订、2024年1月1日起施行的《中国共产党纪律处分条例》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为《条例》规定的正式处分档次。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "f3c566fa-178e-48bb-9110-949ec40fd88e",
+        "text": "严重警告",
+        "rationale": "严重警告不符合故意犯罪判处主刑时的法定党纪处分。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "第四章第三十四条第一款第（一）项",
+            "claim": "严重警告不符合故意犯罪判处主刑时的法定党纪处分。"
+          }
+        ]
+      },
+      {
+        "id": "ba3c522c-843c-4323-891e-248f0cf5a294",
+        "text": "撤销党内职务",
+        "rationale": "撤销党内职务轻于第三十四条要求的开除党籍。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "第四章第三十四条第一款第（一）项",
+            "claim": "撤销党内职务轻于第三十四条要求的开除党籍。"
+          }
+        ]
+      },
+      {
+        "id": "54b8490b-2bec-4c2a-90c4-6a00455d4b53",
+        "text": "留党察看",
+        "rationale": "留党察看轻于该条款规定的强制开除党籍。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "第四章第三十四条第一款第（一）项",
+            "claim": "留党察看轻于该条款规定的强制开除党籍。"
+          }
+        ]
+      },
+      {
+        "id": "818e226e-d325-4a4c-a294-26d409ca432a",
+        "text": "开除党籍",
+        "rationale": "第三十四条明确规定应当给予开除党籍处分。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "第四章第三十四条第一款第（一）项",
+            "claim": "第三十四条明确规定应当给予开除党籍处分。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "818e226e-d325-4a4c-a294-26d409ca432a"
+    ],
+    "explanation": "第三十四条第一款规定，因故意犯罪被依法判处刑法规定的主刑（含宣告缓刑）的，应当给予开除党籍处分。",
+    "distinction": "区分“应当开除党籍”（故意犯罪判主刑含缓刑、剥夺政治权利、过失犯罪3年以上有期徒刑）与“一般应当开除党籍”（过失犯罪3年以下等）。",
+    "evidence": [
+      {
+        "sourceId": "S19",
+        "location": "第四章第三十四条第一款第（一）项",
+        "claim": "因故意犯罪被依法判处刑法规定的主刑（含宣告缓刑）的，应当给予开除党籍处分。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "818e226e-d325-4a4c-a294-26d409ca432a"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "8841bc1b5b7a276c8a975800163b5e1ec28ae43d0b73a246b8fb029ed515f42c"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "818e226e-d325-4a4c-a294-26d409ca432a"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S19第四章（L75）第三十四条第一款第（一）项（L85-86）原文“应当给予开除党籍处分”完全一致，与e3d627e8所引法条不同。",
+        "digest": "8841bc1b5b7a276c8a975800163b5e1ec28ae43d0b73a246b8fb029ed515f42c"
+      }
+    }
+  },
+  {
+    "id": "f77a6a91-b370-43a5-80f3-d1a10407c5a8",
+    "state": "ready",
+    "topicId": "t08",
+    "knowledgePointId": "35dc784f-d2fb-4437-bcf4-149360b13143",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "按《中国共产党纪律处分条例》第七十九条，拒不执行党组织的分配、调动、交流等决定，在特殊时期或者紧急状况下，应给予（ ）处分。",
+    "scopeNote": "2023年修订、2024年1月1日起施行的《中国共产党纪律处分条例》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为《条例》常见的相邻处分档次组合。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "a20402ad-e382-45a9-9000-eef87b28e53b",
+        "text": "警告或者严重警告",
+        "rationale": "该档次轻于第七十九条第一款及第二款的范围。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "第七章第七十九条第二款",
+            "claim": "该档次轻于第七十九条第一款及第二款的范围。"
+          }
+        ]
+      },
+      {
+        "id": "75921821-4de2-41f8-828b-f65d235adc6f",
+        "text": "警告、严重警告或者撤销党内职务",
+        "rationale": "这是第七十九条第一款一般情形下的处分档次。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "第七章第七十九条第二款",
+            "claim": "这是第七十九条第一款一般情形下的处分档次。"
+          }
+        ]
+      },
+      {
+        "id": "ce5a7f07-1ba5-4205-977e-3a49aed3b8e3",
+        "text": "留党察看或者开除党籍",
+        "rationale": "第七十九条第二款明确规定特殊时期或者紧急状况下给予留党察看或者开除党籍处分。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "第七章第七十九条第二款",
+            "claim": "第七十九条第二款明确规定特殊时期或者紧急状况下给予留党察看或者开除党籍处分。"
+          }
+        ]
+      },
+      {
+        "id": "a24bad81-1a84-4a6a-a7e6-fd11dc99af00",
+        "text": "撤销党内职务或者留党察看",
+        "rationale": "与第七十九条第二款“留党察看或者开除党籍”的原文不符。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "第七章第七十九条第二款",
+            "claim": "与第七十九条第二款“留党察看或者开除党籍”的原文不符。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "ce5a7f07-1ba5-4205-977e-3a49aed3b8e3"
+    ],
+    "explanation": "第七十九条第一款规定一般情形给予警告、严重警告或者撤销党内职务处分；第二款规定在特殊时期或者紧急状况下给予留党察看或者开除党籍处分。",
+    "distinction": "注意区别一般时期与“特殊时期或者紧急状况下”两个量纪档次。",
+    "evidence": [
+      {
+        "sourceId": "S19",
+        "location": "第七章第七十九条第二款",
+        "claim": "拒不执行党组织的分配、调动、交流等决定，在特殊时期或者紧急状况下，给予留党察看或者开除党籍处分。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "ce5a7f07-1ba5-4205-977e-3a49aed3b8e3"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "16358d254c150669cafcefa66e768769f3bbad39b9fbf9d733a4b7e8735b0dcf"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "ce5a7f07-1ba5-4205-977e-3a49aed3b8e3"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S19第七章（L176）第七十九条第二款（L184）原文“给予留党察看或者开除党籍处分”准确，选项B为第一款普通情形强干扰，无重复。",
+        "digest": "16358d254c150669cafcefa66e768769f3bbad39b9fbf9d733a4b7e8735b0dcf"
+      }
+    }
+  },
+  {
+    "id": "4c396cbf-8322-4155-9739-6425c10b4787",
+    "state": "ready",
+    "topicId": "t08",
+    "knowledgePointId": "61c77822-30b0-4837-ac08-4e1b3d908add",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "按《中国共产党纪律处分条例》第五十一条，下列哪些行为属于该条明确列举的违反政治纪律情形？（ ）",
+    "scopeNote": "2023年修订、2024年1月1日起施行的《中国共产党纪律处分条例》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为《条例》真实违纪行为，须区分政治纪律第五十一条与组织纪律第八十三条。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "ad756782-b1bb-443f-81e7-e00129620df4",
+        "text": "公开发表违背四项基本原则的文章",
+        "rationale": "属于第五十一条第（一）项明确列举的违反政治纪律情形。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "第六章第五十一条第（一）项",
+            "claim": "属于第五十一条第（一）项明确列举的违反政治纪律情形。"
+          }
+        ]
+      },
+      {
+        "id": "4dbc22b2-dc35-449f-9f8b-c37bac2308fa",
+        "text": "妄议党中央大政方针，破坏党的集中统一",
+        "rationale": "属于第五十一条第（二）项明确列举的违反政治纪律情形。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "第六章第五十一条第（二）项",
+            "claim": "属于第五十一条第（二）项明确列举的违反政治纪律情形。"
+          }
+        ]
+      },
+      {
+        "id": "05e9b7ca-2509-4044-9798-360b1ac882d1",
+        "text": "在民主推荐中搞拉票、助选等非组织活动",
+        "rationale": "属于第七章第八十三条第（一）项规定的违反组织纪律行为，不在第五十一条内。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "第七章第八十三条第（一）项",
+            "claim": "属于第七章第八十三条第（一）项规定的违反组织纪律行为，不在第五十一条内。"
+          }
+        ]
+      },
+      {
+        "id": "6c7e3199-1417-460d-98ed-ef0152d9dff5",
+        "text": "丑化党和国家形象，或者歪曲党的历史",
+        "rationale": "属于第五十一条第（三）项明确列举的违反政治纪律情形。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "第六章第五十一条第（三）项",
+            "claim": "属于第五十一条第（三）项明确列举的违反政治纪律情形。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "ad756782-b1bb-443f-81e7-e00129620df4",
+      "4dbc22b2-dc35-449f-9f8b-c37bac2308fa",
+      "6c7e3199-1417-460d-98ed-ef0152d9dff5"
+    ],
+    "explanation": "第五十一条列明：（一）公开发表违背四项基本原则等的文章；（二）妄议党中央大政方针，破坏党的集中统一；（三）丑化党和国家形象、歪曲党的历史等。“搞拉票、助选等非组织活动”属第八十三条组织纪律。",
+    "distinction": "区分第六章政治纪律（第五十一条）与第七章组织纪律（第八十三条拉票、助选）。",
+    "evidence": [
+      {
+        "sourceId": "S19",
+        "location": "第六章第五十一条",
+        "claim": "第五十一条列明：（一）公开发表违背四项基本原则等的文章；（二）妄议党中央大政方针，破坏党的集中统一；（三）丑化党和国家形象、歪曲党的历史等。“搞拉票、助选等非组织活动”属第八十三条组织纪律。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "ad756782-b1bb-443f-81e7-e00129620df4",
+          "4dbc22b2-dc35-449f-9f8b-c37bac2308fa",
+          "6c7e3199-1417-460d-98ed-ef0152d9dff5"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "d8a6e58f5bfad36c05e0cbb74b1a329168fdc742ef0c5a56830fe257293e19b6"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "ad756782-b1bb-443f-81e7-e00129620df4",
+          "4dbc22b2-dc35-449f-9f8b-c37bac2308fa",
+          "6c7e3199-1417-460d-98ed-ef0152d9dff5"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S19第六章第五十一条（L122-125）逐字核实A/B/D，题干措辞已准确；新干扰项C取自第七章第八十三条第（一）项（L196，组织纪律），已消除emotionOnly且无重复。",
+        "digest": "d8a6e58f5bfad36c05e0cbb74b1a329168fdc742ef0c5a56830fe257293e19b6"
+      }
+    }
+  },
+  {
+    "id": "9befec3b-48f5-4794-b08d-d7781a21b910",
+    "state": "ready",
+    "topicId": "t08",
+    "knowledgePointId": "ecdcad3f-d719-4e18-862b-9afe14487f13",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "按《中国共产党纪律处分条例》第五十九条，下列哪些情形按该条规定予以相应党纪处分？（ ）",
+    "scopeNote": "2023年修订、2024年1月1日起施行的《中国共产党纪律处分条例》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为《条例》明文禁止的违纪行为，须精确区分第五十九条与组织、廉洁纪律条款。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "e2b627c3-5447-4b07-a412-9ad8c1786ec8",
+        "text": "制造、散布、传播政治谣言，破坏党的团结统一",
+        "rationale": "属于第五十九条第一款明确规定的违纪行为。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "第六章第五十九条第一款",
+            "claim": "属于第五十九条第一款明确规定的违纪行为。"
+          }
+        ]
+      },
+      {
+        "id": "48922dff-1c25-4d56-baec-d14a5c06f93a",
+        "text": "政治品行恶劣，匿名诬告，有意陷害，造成损害或者不良影响",
+        "rationale": "属于第五十九条第二款明确规定的违纪行为。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "第六章第五十九条第二款",
+            "claim": "属于第五十九条第二款明确规定的违纪行为。"
+          }
+        ]
+      },
+      {
+        "id": "0d0347b9-bac4-497e-9992-27a1faa2898c",
+        "text": "违反个人有关事项报告规定，隐瞒不报",
+        "rationale": "属于第七章第八十一条第（一）项规定的违反组织纪律行为，不在第五十九条内。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "第七章第八十一条第（一）项",
+            "claim": "属于第七章第八十一条第（一）项规定的违反组织纪律行为，不在第五十九条内。"
+          }
+        ]
+      },
+      {
+        "id": "a7d7447a-7a8f-43ec-9801-07332e853fb7",
+        "text": "违反有关规定组织、参加用公款支付的宴请",
+        "rationale": "属于第八章第一百一十三条规定的违反廉洁纪律行为，不在第五十九条内。",
+        "evidence": [
+          {
+            "sourceId": "S19",
+            "location": "第八章第一百一十三条",
+            "claim": "属于第八章第一百一十三条规定的违反廉洁纪律行为，不在第五十九条内。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "e2b627c3-5447-4b07-a412-9ad8c1786ec8",
+      "48922dff-1c25-4d56-baec-d14a5c06f93a"
+    ],
+    "explanation": "第五十九条第一款针对制造、散布、传播政治谣言，破坏党的团结统一；第二款针对政治品行恶劣，匿名诬告，有意陷害或者制造其他谣言，造成损害或者不良影响。其余两项分属组织纪律第八十一条与廉洁纪律第一百一十三条。",
+    "distinction": "区分第六章政治纪律（第五十九条）与组织纪律（第八十一条隐瞒不报）、廉洁纪律（第一百一十三条公款宴请）。",
+    "evidence": [
+      {
+        "sourceId": "S19",
+        "location": "第六章第五十九条",
+        "claim": "第五十九条涵盖制造散布传播政治谣言破坏团结统一，以及政治品行恶劣、匿名诬告、有意陷害等行为。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "e2b627c3-5447-4b07-a412-9ad8c1786ec8",
+          "48922dff-1c25-4d56-baec-d14a5c06f93a"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "1b2a1f458c5d1d4722ce3883a36951d4a2ecdbd5a4a9107d2b18c41a279b7d93"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "e2b627c3-5447-4b07-a412-9ad8c1786ec8",
+          "48922dff-1c25-4d56-baec-d14a5c06f93a"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S19第六章第五十九条（L141-142）逐字核实A/B（B已补全“造成损害或者不良影响”）；新干扰项C取自第七章第八十一条第（一）项（L187）、D取自第八章第一百一十三条（L263），已消除emotionOnly且无重复。",
+        "digest": "1b2a1f458c5d1d4722ce3883a36951d4a2ecdbd5a4a9107d2b18c41a279b7d93"
+      }
+    }
+  },
+  {
+    "id": "8d763e1d-a9fd-4d1f-884a-6cd1498739b8",
+    "state": "ready",
+    "topicId": "t03",
+    "knowledgePointId": "ace952cb-7ce9-4380-a167-55b75cf41419",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "出席中国共产党第二十届中央委员会第五次全体会议的中央委员有（ ）人。",
+    "scopeNote": "2026年10月党的二十届五中全会公报",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为公报相关人数及相近整数。",
+    "orderLocked": true,
+    "options": [
+      {
+        "id": "75265261-5a74-4577-839e-a012da4f6fb1",
+        "text": "117",
+        "rationale": "117人为出席本次全会的候补中央委员人数。",
+        "evidence": [
+          {
+            "sourceId": "S05",
+            "location": "公报第4段",
+            "claim": "117人为出席本次全会的候补中央委员人数。"
+          }
+        ]
+      },
+      {
+        "id": "c9773418-505c-41ee-bbb4-d72f1dfb2cfe",
+        "text": "158",
+        "rationale": "158并非公报记载的中央委员出席人数。",
+        "evidence": [
+          {
+            "sourceId": "S05",
+            "location": "公报第4段",
+            "claim": "158并非公报记载的中央委员出席人数。"
+          }
+        ]
+      },
+      {
+        "id": "4ab084c1-e864-4f24-9d55-c623b7e4e48d",
+        "text": "162",
+        "rationale": "二十届五中全会公报记载出席中央委员162人。",
+        "evidence": [
+          {
+            "sourceId": "S05",
+            "location": "公报第4段",
+            "claim": "二十届五中全会公报记载出席中央委员162人。"
+          }
+        ]
+      },
+      {
+        "id": "2ec87ddf-e013-4481-809f-e33f7d7da7e9",
+        "text": "172",
+        "rationale": "172并非本次全会中央委员出席人数。",
+        "evidence": [
+          {
+            "sourceId": "S05",
+            "location": "公报第4段",
+            "claim": "172并非本次全会中央委员出席人数。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "4ab084c1-e864-4f24-9d55-c623b7e4e48d"
+    ],
+    "explanation": "二十届五中全会公报明确记载：“出席这次全会的有，中央委员162人，候补中央委员117人。”",
+    "distinction": "注意区分中央委员（162人）与候补中央委员（117人）。",
+    "evidence": [
+      {
+        "sourceId": "S05",
+        "location": "公报第4段",
+        "claim": "出席党的二十届五中全会的中央委员为162人。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "4ab084c1-e864-4f24-9d55-c623b7e4e48d"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "fe61da3730832cf672a3330f9395f5aaa7791303a0ff245d09b54eef3ad582a4"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "4ab084c1-e864-4f24-9d55-c623b7e4e48d"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S05第4段原文“中央委员162人，候补中央委员117人”完全准确，以117作干扰项设计合理，无重复。",
+        "digest": "fe61da3730832cf672a3330f9395f5aaa7791303a0ff245d09b54eef3ad582a4"
+      }
+    }
+  },
+  {
+    "id": "26c11f38-dc92-4e5c-8cd9-22b42fed2706",
+    "state": "ready",
+    "topicId": "t03",
+    "knowledgePointId": "37cc4322-4a26-44bc-9ba4-0870a1c7bbd0",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "党的二十届五中全会决定递补（ ）名中央委员会候补委员为中央委员会委员。",
+    "scopeNote": "2026年10月党的二十届五中全会公报",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项为相邻人数。",
+    "orderLocked": true,
+    "options": [
+      {
+        "id": "625581e9-4150-43b8-86d8-3f7fea5fa924",
+        "text": "8",
+        "rationale": "递补名单实际不止8人。",
+        "evidence": [
+          {
+            "sourceId": "S05",
+            "location": "公报递补名单段（第40段）",
+            "claim": "递补名单实际不止8人。"
+          }
+        ]
+      },
+      {
+        "id": "16af6979-fed5-4c84-88c0-2bb918c88a94",
+        "text": "10",
+        "rationale": "公报依次列明递补的候补委员共10名。",
+        "evidence": [
+          {
+            "sourceId": "S05",
+            "location": "公报递补名单段（第40段）",
+            "claim": "公报依次列明递补的候补委员共10名。"
+          }
+        ]
+      },
+      {
+        "id": "2844f27c-9ad6-4aa9-80bf-b8d5f4216c03",
+        "text": "11",
+        "rationale": "递补名单实际为10人，并非11人。",
+        "evidence": [
+          {
+            "sourceId": "S05",
+            "location": "公报递补名单段（第40段）",
+            "claim": "递补名单实际为10人，并非11人。"
+          }
+        ]
+      },
+      {
+        "id": "622cf906-b88f-42de-9ff2-e77314639844",
+        "text": "12",
+        "rationale": "递补名单实际为10人，并非12人。",
+        "evidence": [
+          {
+            "sourceId": "S05",
+            "location": "公报递补名单段（第40段）",
+            "claim": "递补名单实际为10人，并非12人。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "16af6979-fed5-4c84-88c0-2bb918c88a94"
+    ],
+    "explanation": "二十届五中全会公报决定递补卢东亮、包钢、邢善萍、曲莹璞、吕军、朱天舒、朱国贤、刘珺、刘捷、刘强等10人为中央委员会委员。",
+    "distinction": "公报依次列明10名递补中央委员会委员名单。",
+    "evidence": [
+      {
+        "sourceId": "S05",
+        "location": "公报递补名单段（第40段）",
+        "claim": "二十届五中全会决定递补10名候补中央委员为中央委员会委员。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "16af6979-fed5-4c84-88c0-2bb918c88a94"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "80b8ea22d7d1a209e9122be6bc9d69fd84493b85349d8bbc152f511ac85d724d"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "16af6979-fed5-4c84-88c0-2bb918c88a94"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S05第40段逐一计数递补候补委员共10名（卢东亮至刘强），完全准确且无重复。",
+        "digest": "80b8ea22d7d1a209e9122be6bc9d69fd84493b85349d8bbc152f511ac85d724d"
+      }
+    }
+  },
+  {
+    "id": "b5c6edf7-85a9-4f86-a139-f25d66a109d0",
+    "state": "ready",
+    "topicId": "t03",
+    "knowledgePointId": "51f88abd-8b2a-463f-a758-d6bde13dc2e3",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "党的二十届五中全会《决定》明确指出，（ ）不得代替党委常委会会议作出决策。",
+    "scopeNote": "党的二十届五中全会《决定》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为党内常见会议形式，须按《决定》原文区分。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "d531c6dd-6994-4db1-8c16-b7adb2459f46",
+        "text": "党员大会",
+        "rationale": "党员大会不是《决定》此处限制代替党委常委会决策的会议。",
+        "evidence": [
+          {
+            "sourceId": "S06",
+            "location": "第三部分第（四）项，第39段",
+            "claim": "党员大会不是《决定》此处限制代替党委常委会决策的会议。"
+          }
+        ]
+      },
+      {
+        "id": "6577e633-d4f5-4842-827a-54248b6efce8",
+        "text": "中心组学习会议",
+        "rationale": "中心组学习用于理论学习，非决策会议限制对象。",
+        "evidence": [
+          {
+            "sourceId": "S06",
+            "location": "第三部分第（四）项，第39段",
+            "claim": "中心组学习用于理论学习，非决策会议限制对象。"
+          }
+        ]
+      },
+      {
+        "id": "852baf87-9ea1-4bad-8e4f-3b03fd483da3",
+        "text": "书记专题会议",
+        "rationale": "《决定》明确规定“书记专题会议不得代替党委常委会会议作出决策”。",
+        "evidence": [
+          {
+            "sourceId": "S06",
+            "location": "第三部分第（四）项，第39段",
+            "claim": "《决定》明确规定“书记专题会议不得代替党委常委会会议作出决策”。"
+          }
+        ]
+      },
+      {
+        "id": "17318c5e-95af-4dbc-b7e9-b69cb9cf3548",
+        "text": "组织生活会",
+        "rationale": "组织生活会主要用于开展批评和自我批评，非此处所指。",
+        "evidence": [
+          {
+            "sourceId": "S06",
+            "location": "第三部分第（四）项，第39段",
+            "claim": "组织生活会主要用于开展批评和自我批评，非此处所指。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "852baf87-9ea1-4bad-8e4f-3b03fd483da3"
+    ],
+    "explanation": "二十届五中全会《决定》第39段明确规定：“书记专题会议不得代替党委常委会会议作出决策。”",
+    "distinction": "规范“一把手”履职用权，强调集体领导与程序决策。",
+    "evidence": [
+      {
+        "sourceId": "S06",
+        "location": "第三部分第（四）项，第39段",
+        "claim": "书记专题会议不得代替党委常委会会议作出决策。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "852baf87-9ea1-4bad-8e4f-3b03fd483da3"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "949cf8d7fcac8ea2b63e59c0b4b7677c57b1abc7eb0bed3bcae95fa2e94f47a8"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "852baf87-9ea1-4bad-8e4f-3b03fd483da3"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S06第三部分第（四）项第39段原文“书记专题会议不得代替党委常委会会议作出决策”及location均准确，无情绪偏向及重复。",
+        "digest": "949cf8d7fcac8ea2b63e59c0b4b7677c57b1abc7eb0bed3bcae95fa2e94f47a8"
+      }
+    }
+  },
+  {
+    "id": "2289072e-c472-463e-8ba3-046a09811b7d",
+    "state": "ready",
+    "topicId": "t03",
+    "knowledgePointId": "de789273-008f-44d6-a734-3cf0476472c7",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "党的二十届五中全会《决定》规定，下级纪委（派驻纪检监察组）至少（ ）向上级纪委（派出机关）报告一次党委（党组）领导班子成员特别是“一把手”履行职责、行使权力情况和自身履行监督责任情况。",
+    "scopeNote": "党的二十届五中全会《决定》",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为常见的定期报告频次。",
+    "orderLocked": true,
+    "options": [
+      {
+        "id": "a33207a0-2ed0-4764-9b14-eb4f42c6b869",
+        "text": "每季度",
+        "rationale": "《决定》规定的最低频次为每半年，不是每季度。",
+        "evidence": [
+          {
+            "sourceId": "S06",
+            "location": "第八部分之后的压紧压实管党治党责任段，第78段",
+            "claim": "《决定》规定的最低频次为每半年，不是每季度。"
+          }
+        ]
+      },
+      {
+        "id": "ccad41b9-e768-457e-a12a-2ee96324c137",
+        "text": "每半年",
+        "rationale": "《决定》明确要求至少每半年报告一次。",
+        "evidence": [
+          {
+            "sourceId": "S06",
+            "location": "第八部分之后的压紧压实管党治党责任段，第78段",
+            "claim": "《决定》明确要求至少每半年报告一次。"
+          }
+        ]
+      },
+      {
+        "id": "0fad5e41-223a-4154-899d-60e53e65da6d",
+        "text": "每年",
+        "rationale": "每年一次低于《决定》规定的最低频次要求。",
+        "evidence": [
+          {
+            "sourceId": "S06",
+            "location": "第八部分之后的压紧压实管党治党责任段，第78段",
+            "claim": "每年一次低于《决定》规定的最低频次要求。"
+          }
+        ]
+      },
+      {
+        "id": "df00b09c-0cf8-4c83-89fe-f40191ef2206",
+        "text": "每两年",
+        "rationale": "每两年一次不符合《决定》原文规定。",
+        "evidence": [
+          {
+            "sourceId": "S06",
+            "location": "第八部分之后的压紧压实管党治党责任段，第78段",
+            "claim": "每两年一次不符合《决定》原文规定。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "ccad41b9-e768-457e-a12a-2ee96324c137"
+    ],
+    "explanation": "二十届五中全会《决定》第78段明确规定下级纪委（派驻纪检监察组）至少每半年向上级纪委（派出机关）报告一次。",
+    "distinction": "区分下级纪委向上级纪委“至少每半年”报告一次的频次要求。",
+    "evidence": [
+      {
+        "sourceId": "S06",
+        "location": "第八部分之后的压紧压实管党治党责任段，第78段",
+        "claim": "下级纪委至少每半年向上级纪委报告一次“一把手”履职用权和自身监督责任情况。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "ccad41b9-e768-457e-a12a-2ee96324c137"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "a58c388554529a5aa022227e909e77dc594603120087294931a1107b8e459571"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "ccad41b9-e768-457e-a12a-2ee96324c137"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S06第八部分之后的第78段“至少每半年……报告一次党委（党组）领导班子成员特别是‘一把手’履行职责、行使权力情况和自身履行监督责任情况”与题干及location完全一致，不与a1e6c2c6重复。",
+        "digest": "a58c388554529a5aa022227e909e77dc594603120087294931a1107b8e459571"
+      }
+    }
+  },
+  {
+    "id": "0cb7d5ae-5256-419a-8af4-21c053620792",
+    "state": "ready",
+    "topicId": "t04",
+    "knowledgePointId": "b8ae88a6-d057-4f32-ae0e-d96bfda8abed",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "按2026年树立和践行正确政绩观学习教育《通知》，下列属于明确列举工作安排的有（ ）。",
+    "scopeNote": "2026年《关于在全党开展树立和践行正确政绩观学习教育的通知》公开报道",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查指定官方原文的核心术语、数字或规定条款。",
+    "emotionOnly": false,
+    "emotionReason": "四项均为党内学习教育工作常见中性词，须按《通知》明确列举的五项工作安排作答。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "e6f76319-654a-4a54-bbf5-a5d2c618e212",
+        "text": "学习研讨",
+        "rationale": "属于《通知》明列五项工作安排之一。",
+        "evidence": [
+          {
+            "sourceId": "S10",
+            "location": "正文第四段“认真落实……等工作安排”",
+            "claim": "属于《通知》明列五项工作安排之一。"
+          }
+        ]
+      },
+      {
+        "id": "73409b55-2b5f-4374-9d6b-311d89542298",
+        "text": "阶段验收",
+        "rationale": "《通知》强调“不分批次、不划阶段”，未列“阶段验收”为工作安排。",
+        "evidence": [
+          {
+            "sourceId": "S10",
+            "location": "正文第四段“认真落实……等工作安排”",
+            "claim": "《通知》强调“不分批次、不划阶段”，未列“阶段验收”为工作安排。"
+          }
+        ]
+      },
+      {
+        "id": "ff10321e-2e31-4678-b1a9-1e558f55af2d",
+        "text": "查摆问题",
+        "rationale": "属于《通知》明列五项工作安排之一。",
+        "evidence": [
+          {
+            "sourceId": "S10",
+            "location": "正文第四段“认真落实……等工作安排”",
+            "claim": "属于《通知》明列五项工作安排之一。"
+          }
+        ]
+      },
+      {
+        "id": "8adde69e-60cc-4a54-a08c-970b0b5c3d8d",
+        "text": "建章立制",
+        "rationale": "属于《通知》明列五项工作安排之一。",
+        "evidence": [
+          {
+            "sourceId": "S10",
+            "location": "正文第四段“认真落实……等工作安排”",
+            "claim": "属于《通知》明列五项工作安排之一。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "e6f76319-654a-4a54-bbf5-a5d2c618e212",
+      "ff10321e-2e31-4678-b1a9-1e558f55af2d",
+      "8adde69e-60cc-4a54-a08c-970b0b5c3d8d"
+    ],
+    "explanation": "中办《通知》明确，学习教育不分批次、不划阶段，认真落实学习研讨、查摆问题、整改整治、建章立制、开门教育等工作安排。",
+    "distinction": "《通知》强调“不分批次、不划阶段”，明确列举学习研讨、查摆问题、整改整治、建章立制、开门教育五项，未列“阶段验收”。",
+    "evidence": [
+      {
+        "sourceId": "S10",
+        "location": "正文第四段“认真落实……等工作安排”",
+        "claim": "2026年学习教育认真落实学习研讨、查摆问题、整改整治、建章立制、开门教育等工作安排。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "重点专题扩题编审",
+        "date": "2026-12-20",
+        "choice": [
+          "e6f76319-654a-4a54-bbf5-a5d2c618e212",
+          "ff10321e-2e31-4678-b1a9-1e558f55af2d",
+          "8adde69e-60cc-4a54-a08c-970b0b5c3d8d"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "已按指定官方文献原文核对题干、选项、定位与解析，符合识记型真题风格。",
+        "digest": "73a7b41d2946d788e5e7449f91ca60f72f71e77d54adf046a52e8c01e460b9da"
+      },
+      "independent": {
+        "reviewer": "独立盲审复核",
+        "date": "2026-12-20",
+        "choice": [
+          "e6f76319-654a-4a54-bbf5-a5d2c618e212",
+          "ff10321e-2e31-4678-b1a9-1e558f55af2d",
+          "8adde69e-60cc-4a54-a08c-970b0b5c3d8d"
+        ],
+        "decision": "approved",
+        "emotionOnly": false,
+        "notes": "S10（729360c6068d.txt）正文第4段（L6）核实五项工作安排不含“阶段验收”，题干已删去“不分批次、不划阶段”泄题提示，干扰合理且无重复。",
+        "digest": "73a7b41d2946d788e5e7449f91ca60f72f71e77d54adf046a52e8c01e460b9da"
+      }
+    }
   }
 ]

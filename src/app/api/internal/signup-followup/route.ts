@@ -41,15 +41,21 @@ export const POST = route(async (request: Request) => {
   const smtpAuthorizationCode = process.env.QQ_SMTP_AUTH_CODE
   if (!smtpAuthorizationCode) throw new HttpError(503, "邮件服务暂时不可用。")
   const batchHeader = request.headers.get("x-eqb-followup-batch")
-  const enqueue = !(neon && batchHeader !== null && /^[1-9]\d*$/.test(batchHeader))
+  const enqueue = !(batchHeader !== null && /^[1-9]\d*$/.test(batchHeader))
   const delivery = await deliverSignupFollowup(smtpAuthorizationCode, { enqueue })
   if (delivery.result !== "sent" && delivery.result !== "idle") throw new HttpError(503, "邮件发送暂未完成。")
   if (neon) {
-    await query(
-      `UPDATE signup_followup_scheduler SET last_scheduled_at = $1, last_checked_at = statement_timestamp()
-       WHERE singleton AND (last_scheduled_at IS NULL OR last_scheduled_at <= $1)`,
-      [new Date(scheduled).toISOString()],
-    )
+    if (!delivery.more) {
+      await query(
+        `UPDATE signup_followup_scheduler SET last_scheduled_at = $1, last_checked_at = statement_timestamp()
+         WHERE singleton AND (last_scheduled_at IS NULL OR last_scheduled_at <= $1)`,
+        [new Date(scheduled).toISOString()],
+      )
+    } else {
+      await query(
+        "UPDATE signup_followup_scheduler SET last_checked_at = statement_timestamp() WHERE singleton",
+      )
+    }
   }
   return delivery
 })

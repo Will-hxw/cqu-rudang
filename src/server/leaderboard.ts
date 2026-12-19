@@ -61,6 +61,11 @@ export function updateLeaderboardCachedIdentity(
   }
 }
 
+export function getCachedLeaderboardTopUserIds(): string[] | null {
+  if (isLoopbackDatabase() || !cachedSnapshot || cachedSnapshot.expiresAt <= Date.now()) return null
+  return cachedSnapshot.rows.map((row) => row.userId)
+}
+
 export function invalidateLeaderboardCache() {
   snapshotEpoch += 1
   cachedSnapshot = null
