@@ -3,8 +3,11 @@ name: Signup follow-up email
 on:
   workflow_dispatch:
   schedule:
-    # One-time all-user broadcast: 2026-12-24 12:00 CST (UTC+8) = 2026-12-24 04:00 UTC
+    # One-time all-user broadcast on 2026-12-24 (12:00 / 12:20 / 12:45 CST = 04:00 / 04:20 / 04:45 UTC).
+    # Extra slots are idempotent no-ops once all accounts are sent, and catch cron jitter or 15-min SMTP cooldowns.
     - cron: '0 4 24 12 *'
+    - cron: '20 4 24 12 *'
+    - cron: '45 4 24 12 *'
 
 permissions:
   id-token: write

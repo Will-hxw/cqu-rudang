@@ -33,7 +33,7 @@ async function deliverOne(
       [claim.user_id, nextState, reason, claim.attempts, wave],
     )
     console.error({ operation: "signup_followup", state: nextState, reason, wave })
-    return nextState
+    return { state: nextState, reason }
   }
 
   // An interrupted send can have been accepted. Keep pending claims out of the retry pool.
@@ -42,7 +42,7 @@ async function deliverOne(
       WHERE user_id = $1 AND state = 'sending' AND attempts = $2 AND wave = $3`,
     [claim.user_id, claim.attempts, wave],
   )
-  return "sent"
+  return { state: "sent" as const, reason: null }
 }
 
 export async function deliverSignupFollowup(
@@ -51,18 +51,24 @@ export async function deliverSignupFollowup(
 ) {
   let mailer: Awaited<ReturnType<typeof signupFollowupMailer>> | null = null
   let sent = 0
+  let processed = 0
   try {
     if (options?.enqueue !== false) {
       await query("SELECT enqueue_signup_followups()")
     }
-    while (sent < 3) {
+    while (processed < 3) {
       const [claim] = await query<Claim>("SELECT * FROM claim_signup_followup(false)")
       if (!claim) return { result: sent > 0 ? "sent" as const : "idle" as const, sent, more: false }
       mailer ??= await signupFollowupMailer(smtpAuthorizationCode)
-      const result = await deliverOne(claim, mailer.send)
-      if (result !== "sent") return { result, sent, more: false }
-      sent++
-      if (sent < 3) await wait(1_000)
+      const outcome = await deliverOne(claim, mailer.send)
+      processed++
+      if (outcome.state === "sent") {
+        sent++
+      } else if (outcome.reason !== "smtp_rejection") {
+        // Stop immediately on auth, connection, throttling, or uncertain transport errors.
+        return { result: outcome.state, sent, more: false }
+      }
+      if (processed < 3) await wait(1_000)
     }
     return { result: "sent" as const, sent, more: true }
   } finally {
