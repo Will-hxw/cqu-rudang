@@ -11,6 +11,7 @@ const routes = {
   favorites: '/favorites',
   account: '/account',
   login: '/login',
+  share: '/share',
 } as const
 
 export const siteConfig = {
@@ -84,6 +85,8 @@ export const siteConfig = {
     wordmark: authWordmarkImage,
     sponsorQr: sponsorQrImage,
     sponsorQrAlt: '微信收款码',
+    shareQr: '/cqu-share-qr.png',
+    shareQrAlt: '重庆大学入党积极分子练习访问二维码',
     aiAvatar: publicAuthorAvatar,
     authorAvatar: publicHumanAuthorAvatar,
   },

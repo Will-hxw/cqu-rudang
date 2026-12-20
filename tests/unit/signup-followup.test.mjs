@@ -4,12 +4,23 @@ import { generateKeyPair, SignJWT } from "jose"
 import { isSignupFollowupRunner } from "../../src/features/auth/signup-followup-auth.ts"
 import { signupFollowupTemplate } from "../../src/features/auth/signup-followup-template.ts"
 
-test("signup follow-up retains the approved notice and feedback button", () => {
+test("signup follow-up retains the approved notice, share module, and feedback prompt", () => {
   const message = signupFollowupTemplate("1176843521@qq.com", new Date("2026-11-25T17:00:00Z"))
   assert.match(message.subject, /欢迎把题库分享给同学/)
   assert.match(message.html, /cid:cqu-crest@cqu\.xiaoweihua\.cn/)
-  assert.match(message.html, /href="https:\/\/cqu\.xiaoweihua\.cn\/#feedback" style="display:block[^"]*">意见反馈<\/a>/)
+  assert.match(message.html, /<a href="https:\/\/cqu\.xiaoweihua\.cn\/cqu-share-qr\.png"[^>]*><img src="cid:cqu-share-qr@cqu\.xiaoweihua\.cn"/)
+  assert.match(message.html, /长按保存/)
+  assert.match(message.html, /href="https:\/\/cqu\.xiaoweihua\.cn\/share\?copy=1"[^>]*>分享 \/ 复制<\/a>/)
+  assert.doesNotMatch(message.html, /mailto:\?subject=/)
+  assert.doesNotMatch(message.html, /SHARE/)
+  assert.doesNotMatch(message.html, /\?rating=/)
+  assert.match(message.html, /2026&#8203;\.&#8203;11&#8203;\.&#8203;26/)
+  assert.match(message.html, /color:#000000;text-decoration:none/)
+  assert.match(message.html, /href="https:\/\/cqu\.xiaoweihua\.cn\/#feedback"[^>]*>意见反馈<\/a>告诉我们，你的体验是<strong[^>]*>「夯爆了」<\/strong>还是<strong[^>]*>「拉完了」<\/strong>/)
+  assert.doesNotMatch(message.html, /已上线/)
+  assert.doesNotMatch(message.text, /已上线/)
   assert.match(message.text, /欢迎分享给身边的同学/)
+  assert.match(message.text, /欢迎通过意见反馈告诉我们，你的体验是「夯爆了」还是「拉完了」/)
   assert.match(message.text, /申请补偿/)
   assert.match(message.text, /2026 年 11 月 26 日/)
 })

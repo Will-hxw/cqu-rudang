@@ -5,6 +5,7 @@ import { join } from "node:path"
 import nodemailer, { type SendMailOptions } from "nodemailer"
 import type { OtpEvent } from "./neon-webhook"
 import { crestContentId, otpTemplate, practiceSiteName } from "./otp-template"
+import { shareQrContentId } from "./signup-followup-template"
 
 export const smtpAccount = "1176843521@qq.com"
 const smtpHost = "smtp.qq.com"
@@ -63,12 +64,19 @@ function crestAttachment(crest: Buffer) {
   return { filename: "cqu-crest.png", content: crest, contentType: "image/png", cid: crestContentId }
 }
 
+function shareQrAttachment(qr: Buffer) {
+  return { filename: "cqu-share-qr.png", content: qr, contentType: "image/png", cid: shareQrContentId }
+}
+
 export async function signupFollowupMailer(smtpAuthorizationCode: string) {
-  const crest = crestAttachment(await readFile(join(process.cwd(), "public/cqu-crest.png")))
+  const [crest, shareQr] = await Promise.all([
+    readFile(join(process.cwd(), "public/cqu-crest.png")).then(crestAttachment),
+    readFile(join(process.cwd(), "public/cqu-share-qr.png")).then(shareQrAttachment),
+  ])
   const transport = qqTransport(smtpAuthorizationCode, true)
   return {
     send: (message: Omit<SendMailOptions, "from" | "attachments">) =>
-      sendFromQq(transport, { ...message, attachments: [crest] }),
+      sendFromQq(transport, { ...message, attachments: [crest, shareQr] }),
     close: () => transport.close(),
   }
 }
