@@ -2,6 +2,9 @@ name: Signup follow-up email
 
 on:
   workflow_dispatch:
+  schedule:
+    # One-time all-user broadcast: 2026-12-24 12:00 CST (UTC+8) = 2026-12-24 04:00 UTC
+    - cron: '0 4 24 12 *'
 
 permissions:
   id-token: write
@@ -14,27 +17,78 @@ jobs:
   deliver:
     if: github.repository_id == '1266193307' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 30
     steps:
       - name: Process eligible accounts in order
         shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
+          if [[ "$EVENT_NAME" == "schedule" ]]; then
+            today="$(date -u +%Y-%m-%d)"
+            if [[ "$today" != "2026-12-24" ]]; then
+              echo "Skipping scheduled run outside 2026-12-24 (current UTC date: $today)."
+              exit 0
+            fi
+            target_epoch="$(date -u -d '2026-12-24T04:00:02Z' +%s)"
+            now_epoch="$(date -u +%s)"
+            if (( now_epoch < target_epoch )); then
+              sleep $(( target_epoch - now_epoch ))
+            fi
+          fi
+
           endpoint='https://cqu.xiaoweihua.cn/api/internal/signup-followup'
           audience="$(jq -rn --arg value "$endpoint" '$value|@uri')"
-          token="$(curl --silent --show-error --fail --max-time 10 \
-            --header "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
-            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=$audience" | jq -er '.value')"
-          printf '::add-mask::%s\n' "$token"
-          for batch in {0..9}; do
-            result="$(curl --silent --show-error --fail-with-body --max-time 25 \
+          token=''
+          token_fetched_at=0
+
+          refresh_token() {
+            local now
+            now="$(date -u +%s)"
+            if [[ -z "$token" ]] || (( now - token_fetched_at >= 150 )); then
+              token="$(curl --silent --show-error --fail --max-time 10 \
+                --header "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+                "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=$audience" | jq -er '.value')"
+              printf '::add-mask::%s\n' "$token"
+              token_fetched_at="$now"
+            fi
+          }
+
+          retries=0
+          enqueued=false
+          for batch in {0..199}; do
+            refresh_token
+            batch_header="$batch"
+            if [[ "$enqueued" == "false" ]]; then
+              batch_header="0"
+            fi
+            http_status=0
+            body_file="$(mktemp)"
+            http_status="$(curl --silent --show-error --max-time 25 \
+              --output "$body_file" --write-out '%{http_code}' \
               --request POST --header "Authorization: Bearer $token" \
-              --header "x-eqb-followup-batch: $batch" "$endpoint")"
-            echo "$result"
+              --header "x-eqb-followup-batch: $batch_header" "$endpoint" || true)"
+            result="$(cat "$body_file")"
+            rm -f "$body_file"
+
+            if [[ "$http_status" != "200" ]]; then
+              echo "Batch $batch (header=$batch_header) returned HTTP $http_status: $result" >&2
+              if [[ "$http_status" == "503" && $retries -lt 2 ]]; then
+                retries=$((retries + 1))
+                sleep 20
+                continue
+              fi
+              exit 1
+            fi
+
+            enqueued=true
+            retries=0
+            echo "batch=$batch $result"
             if [[ "$(jq -er '.more | tostring' <<< "$result")" == 'false' ]]; then
               exit 0
             fi
             sleep 4
           done
-          echo "Signup follow-up did not finish within 10 batches." >&2
+          echo "Signup follow-up did not finish within 200 batches." >&2
           exit 1

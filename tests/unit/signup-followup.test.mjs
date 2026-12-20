@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { generateKeyPair, SignJWT } from "jose"
 import { isSignupFollowupRunner } from "../../src/features/auth/signup-followup-auth.ts"
-import { signupFollowupTemplate } from "../../src/features/auth/signup-followup-template.ts"
+import { signupFollowupMessageId, signupFollowupTemplate } from "../../src/features/auth/signup-followup-template.ts"
 
 test("signup follow-up retains the approved notice, share module, and feedback prompt", () => {
   const message = signupFollowupTemplate("1176843521@qq.com", new Date("2026-11-25T17:00:00Z"))
@@ -23,6 +23,16 @@ test("signup follow-up retains the approved notice, share module, and feedback p
   assert.match(message.text, /欢迎通过意见反馈告诉我们，你的体验是「夯爆了」还是「拉完了」/)
   assert.match(message.text, /申请补偿/)
   assert.match(message.text, /2026 年 11 月 26 日/)
+
+  const dec24 = signupFollowupTemplate("1176843521@qq.com", new Date("2026-12-24T04:00:00Z"))
+  assert.match(dec24.html, /2026&#8203;\.&#8203;12&#8203;\.&#8203;24/)
+  assert.match(dec24.text, /2026 年 12 月 24 日/)
+
+  const wave1Id = signupFollowupMessageId("user-123", 1)
+  const wave2Id = signupFollowupMessageId("user-123", 2)
+  assert.match(wave1Id, /^<signup-followup-[a-f0-9]{64}@cqu\.xiaoweihua\.cn>$/)
+  assert.match(wave2Id, /^<signup-followup-w2-[a-f0-9]{64}@cqu\.xiaoweihua\.cn>$/)
+  assert.notEqual(wave1Id, wave2Id)
 })
 
 test("signup scheduled endpoint accepts only its signed production workflow identity", async () => {

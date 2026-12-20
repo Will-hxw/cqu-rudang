@@ -437,18 +437,19 @@ test('follow-up starts at 20 actual answers and skips completed deliveries', asy
   const client = await pool.connect()
   try {
     await client.query('BEGIN')
+    const baseTime = '2026-12-20 10:00:00+08'
     await client.query(`
       TRUNCATE neon_auth."user", signup_followup_deliveries;
-      ALTER TABLE neon_auth."user" ADD COLUMN "updatedAt" timestamptz NOT NULL DEFAULT now();
-      INSERT INTO neon_auth."user" VALUES
-        ('threshold-old', 'below@example.test', true, now() - interval '3 days', now() - interval '3 days'),
-        ('threshold-exact', 'exact@example.test', true, now() - interval '1 hour', now() - interval '1 hour'),
-        ('threshold-over', 'over@example.test', true, now(), now()),
-        ('threshold-sent', 'sent@example.test', true, now() - interval '3 days', now() - interval '3 days'),
-        ('threshold-unverified', 'unverified@example.test', false, now() - interval '3 days', now() - interval '3 days');
+      ALTER TABLE neon_auth."user" ADD COLUMN IF NOT EXISTS "updatedAt" timestamptz NOT NULL DEFAULT now();
+      INSERT INTO neon_auth."user" (id, email, "emailVerified", "createdAt", "updatedAt") VALUES
+        ('threshold-old', 'below@example.test', true, TIMESTAMPTZ '${baseTime}' - interval '3 days', TIMESTAMPTZ '${baseTime}' - interval '3 days'),
+        ('threshold-exact', 'exact@example.test', true, TIMESTAMPTZ '${baseTime}' - interval '1 hour', TIMESTAMPTZ '${baseTime}' - interval '1 hour'),
+        ('threshold-over', 'over@example.test', true, TIMESTAMPTZ '${baseTime}', TIMESTAMPTZ '${baseTime}'),
+        ('threshold-sent', 'sent@example.test', true, TIMESTAMPTZ '${baseTime}' - interval '3 days', TIMESTAMPTZ '${baseTime}' - interval '3 days'),
+        ('threshold-unverified', 'unverified@example.test', false, TIMESTAMPTZ '${baseTime}' - interval '3 days', TIMESTAMPTZ '${baseTime}' - interval '3 days');
       INSERT INTO signup_followup_deliveries (user_id, state, attempts, verified_at, retry_at) VALUES
-        ('threshold-old', 'retryable', 1, now() - interval '3 days', now() - interval '1 hour'),
-        ('threshold-sent', 'sent', 1, now() - interval '3 days', NULL);
+        ('threshold-old', 'retryable', 1, TIMESTAMPTZ '${baseTime}' - interval '3 days', TIMESTAMPTZ '${baseTime}' - interval '1 hour'),
+        ('threshold-sent', 'sent', 1, TIMESTAMPTZ '${baseTime}' - interval '3 days', NULL);
       INSERT INTO profiles (user_id) SELECT id FROM neon_auth."user";
     `)
     const [question] = questions
@@ -466,22 +467,22 @@ test('follow-up starts at 20 actual answers and skips completed deliveries', asy
       VALUES ('threshold-old', gen_random_uuid(), $1, '{}', false, 'exam')
     `, [question.id])
 
-    const claim = async () => (await client.query('SELECT * FROM claim_signup_followup()')).rows
-    assert.deepEqual(await claim(), [{ user_id: 'threshold-exact', email: 'exact@example.test', attempts: 1 }])
-    assert.deepEqual(await claim(), [{ user_id: 'threshold-over', email: 'over@example.test', attempts: 1 }])
+    const claim = async () => (await client.query(`SELECT * FROM claim_signup_followup(true, TIMESTAMPTZ '${baseTime}')`)).rows
+    assert.deepEqual(await claim(), [{ user_id: 'threshold-exact', email: 'exact@example.test', attempts: 1, wave: 1 }])
+    assert.deepEqual(await claim(), [{ user_id: 'threshold-over', email: 'over@example.test', attempts: 1, wave: 1 }])
     assert.deepEqual(await claim(), [])
-    const { rows } = await client.query('SELECT user_id, state, attempts FROM signup_followup_deliveries ORDER BY user_id')
+    const { rows } = await client.query('SELECT user_id, state, attempts, wave FROM signup_followup_deliveries ORDER BY user_id')
     assert.deepEqual(rows, [
-      { user_id: 'threshold-exact', state: 'sending', attempts: 1 },
-      { user_id: 'threshold-old', state: 'retryable', attempts: 1 },
-      { user_id: 'threshold-over', state: 'sending', attempts: 1 },
-      { user_id: 'threshold-sent', state: 'sent', attempts: 1 },
+      { user_id: 'threshold-exact', state: 'sending', attempts: 1, wave: 1 },
+      { user_id: 'threshold-old', state: 'retryable', attempts: 1, wave: 1 },
+      { user_id: 'threshold-over', state: 'sending', attempts: 1, wave: 1 },
+      { user_id: 'threshold-sent', state: 'sent', attempts: 1, wave: 1 },
     ])
 
     // Explicit p_enqueue=false skips enrolling newly verified users until enqueue_signup_followups() runs.
     await client.query(`
       INSERT INTO neon_auth."user" (id, email, "emailVerified", "createdAt", "updatedAt")
-      VALUES ('threshold-late', 'late@example.test', true, now(), now());
+      VALUES ('threshold-late', 'late@example.test', true, TIMESTAMPTZ '${baseTime}', TIMESTAMPTZ '${baseTime}');
       INSERT INTO profiles (user_id) VALUES ('threshold-late');
     `)
     await client.query(`
@@ -489,11 +490,108 @@ test('follow-up starts at 20 actual answers and skips completed deliveries', asy
         SELECT 'threshold-late', gen_random_uuid(), $1, ARRAY[$2::uuid], true, 'practice'
         FROM generate_series(1, 20)
     `, [question.id, question.correct])
-    assert.deepEqual((await client.query('SELECT * FROM claim_signup_followup(false)')).rows, [])
-    await client.query('SELECT enqueue_signup_followups()')
-    assert.deepEqual((await client.query('SELECT * FROM claim_signup_followup(false)')).rows, [
-      { user_id: 'threshold-late', email: 'late@example.test', attempts: 1 },
+    assert.deepEqual((await client.query(`SELECT * FROM claim_signup_followup(false, TIMESTAMPTZ '${baseTime}')`)).rows, [])
+    await client.query(`SELECT enqueue_signup_followups(TIMESTAMPTZ '${baseTime}')`)
+    assert.deepEqual((await client.query(`SELECT * FROM claim_signup_followup(false, TIMESTAMPTZ '${baseTime}')`)).rows, [
+      { user_id: 'threshold-late', email: 'late@example.test', attempts: 1, wave: 1 },
     ])
+  } finally {
+    await client.query('ROLLBACK')
+    client.release()
+  }
+})
+
+test('Dec 24 12:00 CST broadcast sends once to all pre-cutoff verified users and preserves 20-answer rule for later signups', async () => {
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    const [question] = questions
+    const addAnswers = (userId, count) => client.query(`
+      INSERT INTO attempts (user_id, event_id, question_id, selection, correct, mode)
+        SELECT $1, gen_random_uuid(), $2, ARRAY[$3::uuid], true, 'practice'
+        FROM generate_series(1, $4)
+    `, [userId, question.id, question.correct, count])
+
+    await client.query(`
+      TRUNCATE neon_auth."user", signup_followup_deliveries;
+      ALTER TABLE neon_auth."user" ADD COLUMN IF NOT EXISTS "updatedAt" timestamptz NOT NULL DEFAULT now();
+      INSERT INTO neon_auth."user" (id, email, "emailVerified", "createdAt", "updatedAt") VALUES
+        ('pre-sent', 'pre-sent@example.test', true, TIMESTAMPTZ '2026-12-10 09:00:00+08', TIMESTAMPTZ '2026-12-10 09:00:00+08'),
+        ('pre-zero', 'pre-zero@example.test', true, TIMESTAMPTZ '2026-12-18 09:00:00+08', TIMESTAMPTZ '2026-12-18 09:00:00+08'),
+        ('pre-nineteen', 'pre-19@example.test', true, TIMESTAMPTZ '2026-12-22 09:00:00+08', TIMESTAMPTZ '2026-12-22 09:00:00+08'),
+        ('pre-late-pw', 'pre-pw@example.test', true, TIMESTAMPTZ '2026-12-24 11:55:00+08', TIMESTAMPTZ '2026-12-24 12:00:05+08'),
+        ('pre-unverified', 'pre-unv@example.test', false, TIMESTAMPTZ '2026-12-23 09:00:00+08', TIMESTAMPTZ '2026-12-23 09:00:00+08'),
+        ('post-new', 'post-new@example.test', true, TIMESTAMPTZ '2026-12-24 12:00:00+08', TIMESTAMPTZ '2026-12-24 12:00:00+08');
+      INSERT INTO profiles (user_id) SELECT id FROM neon_auth."user";
+      INSERT INTO signup_followup_deliveries (user_id, state, attempts, verified_at, wave) VALUES
+        ('pre-sent', 'sent', 1, TIMESTAMPTZ '2026-12-10 09:00:00+08', 1),
+        ('pre-zero', 'waiting', 0, TIMESTAMPTZ '2026-12-18 09:00:00+08', 1),
+        ('pre-nineteen', 'waiting', 0, TIMESTAMPTZ '2026-12-22 09:00:00+08', 1);
+    `)
+    await addAnswers('pre-sent', 25)
+    await addAnswers('pre-nineteen', 19)
+    await addAnswers('post-new', 19)
+
+    // 1 second before cutoff: no broadcast triggers; nobody is eligible.
+    assert.deepEqual(
+      (await client.query("SELECT * FROM claim_signup_followup(true, TIMESTAMPTZ '2026-12-24 11:59:59+08')")).rows,
+      [],
+    )
+
+    // At 2026-12-24 12:00:00+08: all pre-cutoff verified accounts (already sent or < 20 answers) get claimed in wave 2.
+    await client.query("SELECT enqueue_signup_followups(TIMESTAMPTZ '2026-12-24 12:00:00+08')")
+    const wave2Claimed = []
+    for (let i = 0; i < 10; i++) {
+      const { rows } = await client.query("SELECT * FROM claim_signup_followup(false, TIMESTAMPTZ '2026-12-24 12:00:00+08')")
+      if (!rows.length) break
+      wave2Claimed.push(rows[0])
+      await client.query(
+        "UPDATE signup_followup_deliveries SET state = 'sent', updated_at = TIMESTAMPTZ '2026-12-24 12:00:01+08' WHERE user_id = $1 AND state = 'sending' AND attempts = $2 AND wave = $3",
+        [rows[0].user_id, rows[0].attempts, rows[0].wave],
+      )
+    }
+    assert.deepEqual(wave2Claimed, [
+      { user_id: 'pre-sent', email: 'pre-sent@example.test', attempts: 1, wave: 2 },
+      { user_id: 'pre-zero', email: 'pre-zero@example.test', attempts: 1, wave: 2 },
+      { user_id: 'pre-nineteen', email: 'pre-19@example.test', attempts: 1, wave: 2 },
+      { user_id: 'pre-late-pw', email: 'pre-pw@example.test', attempts: 1, wave: 2 },
+    ])
+
+    // Pre-cutoff < 20 users later reaching 20+ answers must NOT be emailed again.
+    await addAnswers('pre-zero', 20)
+    await addAnswers('pre-nineteen', 5)
+    assert.deepEqual(
+      (await client.query("SELECT * FROM claim_signup_followup(true, TIMESTAMPTZ '2026-12-24 14:00:00+08')")).rows,
+      [],
+    )
+
+    // Post-cutoff user reaching 20 answers IS emailed once in wave 1, then never again.
+    await addAnswers('post-new', 1)
+    assert.deepEqual(
+      (await client.query("SELECT * FROM claim_signup_followup(true, TIMESTAMPTZ '2026-12-24 14:00:00+08')")).rows,
+      [{ user_id: 'post-new', email: 'post-new@example.test', attempts: 1, wave: 1 }],
+    )
+    await client.query("UPDATE signup_followup_deliveries SET state = 'sent' WHERE user_id = 'post-new'")
+    assert.deepEqual(
+      (await client.query("SELECT * FROM claim_signup_followup(true, TIMESTAMPTZ '2026-12-24 16:00:00+08')")).rows,
+      [],
+    )
+
+    // Unverified pre-cutoff signup who only verifies on Dec 25 follows the normal 20-answer rule, not the Dec 24 broadcast.
+    await client.query(`
+      UPDATE neon_auth."user"
+      SET "emailVerified" = true, "updatedAt" = TIMESTAMPTZ '2026-12-25 10:00:00+08'
+      WHERE id = 'pre-unverified'
+    `)
+    assert.deepEqual(
+      (await client.query("SELECT * FROM claim_signup_followup(true, TIMESTAMPTZ '2026-12-25 10:00:00+08')")).rows,
+      [],
+    )
+    await addAnswers('pre-unverified', 20)
+    assert.deepEqual(
+      (await client.query("SELECT * FROM claim_signup_followup(true, TIMESTAMPTZ '2026-12-25 12:00:00+08')")).rows,
+      [{ user_id: 'pre-unverified', email: 'pre-unv@example.test', attempts: 1, wave: 1 }],
+    )
   } finally {
     await client.query('ROLLBACK')
     client.release()

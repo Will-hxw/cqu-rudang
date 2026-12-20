@@ -101,7 +101,7 @@ export function SharePanel({ autoCopy = false }: { autoCopy?: boolean }) {
           分享给身边的同学
         </h1>
         <p className="m-0 mt-1.5 text-control text-ink-secondary leading-relaxed">
-          复制干净网址，或保存二维码发给同批备考的同学
+          复制网址，或保存二维码发给其他同学
         </p>
       </header>
 
@@ -127,20 +127,20 @@ export function SharePanel({ autoCopy = false }: { autoCopy?: boolean }) {
           </Button>
         </div>
 
-        <p
-          role="status"
-          className={`m-0 text-xs text-center leading-relaxed ${
-            copyState === 'copied'
-              ? 'text-correct-ink font-medium'
-              : 'text-ink-secondary'
-          }`}
-        >
-          {copyState === 'copied'
-            ? '链接已复制到剪贴板，直接粘贴发给同学即可。'
-            : copyState === 'manual'
-              ? '浏览器限制自动写入剪贴板，轻点上方「复制链接」即可复制。'
-              : '仅复制纯网址，不附带推广文案。'}
-        </p>
+        {copyState !== 'idle' && (
+          <p
+            role="status"
+            className={`m-0 text-xs text-center leading-relaxed ${
+              copyState === 'copied'
+                ? 'text-correct-ink font-medium'
+                : 'text-ink-secondary'
+            }`}
+          >
+            {copyState === 'copied'
+              ? '链接已复制到剪贴板，直接粘贴发给同学即可。'
+              : '浏览器限制自动写入剪贴板，轻点上方「复制链接」即可复制。'}
+          </p>
+        )}
       </div>
 
       <div id="qr" className="p-5 rounded-option bg-surface flex flex-col items-center gap-3 text-center">
