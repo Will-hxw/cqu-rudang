@@ -1,5 +1,5 @@
 export const crestImage = '/ui-images/cqu-crest.fead3fd758.webp'
-export const sponsorQrImage = '/ui-images/wechat.bda02bfa71.webp'
+export const sponsorQrImage = '/ui-images/wechat.eab30f9a2c.webp'
 export const authWordmarkImage = '/ui-images/cqu-wordmark.972e61c7ce.webp'
 export const publicAuthorAvatar = '/ui-images/feiyu.0f52518b07.webp'
 export const publicHumanAuthorAvatar = '/ui-images/author.6ca313d46e.webp'

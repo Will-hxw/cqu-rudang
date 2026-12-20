@@ -91,7 +91,7 @@ def check_shell(browser, origin, cookie_name, width=440, height=956):
         sponsor.click()
         expect(page.get_by_text('如果有帮助的话，感谢支持维护🥰')).to_be_visible()
         expect(page.get_by_text('如果遗憾没帮助，我会努力改善🥹')).to_be_visible()
-        expect(page.get_by_role('img', name='微信收款码')).to_have_js_property('naturalWidth', 309)
+        expect(page.get_by_role('img', name='微信收款码')).to_have_js_property('naturalWidth', 591)
         expect(footer).to_be_visible()
         footer.locator('a[href="#feedback"]').click()
         expect(page).to_have_url(origin + '/#feedback')

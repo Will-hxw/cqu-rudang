@@ -103,7 +103,7 @@ def check_slow_navigation(page):
     qr = page.get_by_role('img', name='微信收款码')
     expect(qr).to_have_attribute('src', re.compile(r'^/ui-images/wechat\.[\da-f]{10}\.webp$'))
     expect(qr).to_have_js_property('complete', True)
-    expect(qr).to_have_js_property('naturalWidth', 309)
+    expect(qr).to_have_js_property('naturalWidth', 591)
     tab.tap()
     expect(page).to_have_url(ORIGIN + target)
     expect(page.get_by_role('heading', name='友情赞助')).to_have_count(0)
