@@ -19,23 +19,68 @@ import { PracticeCard, type PracticeAnswer } from './practice-card'
 const modes = siteConfig.practiceModes
 
 type Mode = typeof modes[number]['id']
-type PracticeSettings = { mode: Mode; topic: string; seed: string; randomOnBank?: boolean }
+type PracticeSettings = {
+  mode: Mode
+  topic: string
+  seed: string
+  topicSeed?: string
+  randomOnBank?: boolean
+  topicRandomOnBank?: boolean
+}
 type BankBootstrap = Promise<PracticeBootstrap | null>
+
+const seedPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i
+
+/** Random modes draw seeded batches; `topic-random` limits the draw to the selected topic. */
+function isRandomMode(mode: Mode) {
+  return mode === 'random' || mode === 'topic-random'
+}
+
+function usesTopic(mode: Mode) {
+  return mode === 'topic' || mode === 'topic-random'
+}
 
 function readSettings(value: unknown, initialSeed: string): PracticeSettings {
   const saved = value as Partial<PracticeSettings> | undefined
+  // Retired modes (such as the former sequential mode) fall back to topic practice.
   const mode = modes.find(({ id }) => id === saved?.mode)?.id ?? 'topic'
   const topic = typeof saved?.topic === 'string' ? saved.topic : ''
-  const seed = typeof saved?.seed === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(saved.seed) ? saved.seed.toLowerCase() : initialSeed
-  return { mode, topic, seed, ...(typeof saved?.randomOnBank === 'boolean' ? { randomOnBank: saved.randomOnBank } : {}) }
+  const seed = typeof saved?.seed === 'string' && seedPattern.test(saved.seed) ? saved.seed.toLowerCase() : initialSeed
+  const topicSeed = typeof saved?.topicSeed === 'string' && seedPattern.test(saved.topicSeed) ? saved.topicSeed.toLowerCase() : undefined
+  return {
+    mode,
+    topic,
+    seed,
+    ...(topicSeed ? { topicSeed } : {}),
+    ...(typeof saved?.randomOnBank === 'boolean' ? { randomOnBank: saved.randomOnBank } : {}),
+    ...(typeof saved?.topicRandomOnBank === 'boolean' ? { topicRandomOnBank: saved.topicRandomOnBank } : {}),
+  }
+}
+
+function randomOnBankFor(settings: PracticeSettings, mode: Mode) {
+  return mode === 'topic-random' ? settings.topicRandomOnBank : settings.randomOnBank
+}
+
+function withRandomOnBank(settings: PracticeSettings, mode: Mode, value: boolean): PracticeSettings {
+  return mode === 'topic-random' ? { ...settings, topicRandomOnBank: value } : { ...settings, randomOnBank: value }
+}
+
+function seedFor(settings: PracticeSettings, mode: Mode) {
+  return mode === 'topic-random' ? settings.topicSeed ?? settings.seed : settings.seed
+}
+
+function withSeed(settings: PracticeSettings, mode: Mode, seed: string): PracticeSettings {
+  return mode === 'topic-random' ? { ...settings, topicSeed: seed } : { ...settings, seed }
 }
 
 function positionKey(mode: Mode, topic: string) {
-  return mode === 'topic' ? `topic:${topic}` : mode
+  return usesTopic(mode) ? `${mode}:${topic}` : mode
 }
 
 function positionPreference(mode: Mode, topic: string, randomOnBank: boolean) {
-  return `practice-position:${mode === 'random' && randomOnBank ? 'random-undone' : positionKey(mode, topic)}`
+  if (randomOnBank && mode === 'random') return 'practice-position:random-undone'
+  if (randomOnBank && mode === 'topic-random') return `practice-position:topic-random-undone:${topic}`
+  return `practice-position:${positionKey(mode, topic)}`
 }
 
 function practicePosition(values: StudyPreferences, mode: Mode, topic: string, randomOnBank = false) {
@@ -54,7 +99,7 @@ function batchFor(index: number) {
 function practicePagePath(mode: Mode, topic: string, { position, seed }: PracticeBookmark) {
   const { offset, limit } = batchFor(position)
   return questionUrl({
-    topic: mode === 'topic' ? topic : undefined,
+    topic: usesTopic(mode) ? topic : undefined,
     offset: seed ? undefined : offset,
     limit,
     practice: true,
@@ -144,17 +189,25 @@ function buildPracticeTrail(
   onlyUndone: boolean,
   available: PracticePosition[] | undefined,
   undoneSeed: string | undefined,
+  weighted: boolean,
 ) {
   const restored = restorePracticeHistory(saved, start)
   const active = restored.entries[restored.cursor]
   const history = { ...restored, filtered: onlyUndone, empty: false }
   if (available && !available.length) return { ...history, empty: true }
+  // 「只刷未做」 only decides where a session starts and which new questions are drawn;
+  // once a question is in the trail, 上一题/下一题 replay it even after it has been answered.
   const eligible = eligibleBookmarks(available)
   if (!available || (restored.filtered && !restored.empty) || eligible(active)) return history
   const next = findPracticeBookmark(history, 'next', eligible)
   if (next >= 0) return { ...history, cursor: next }
-  const position = initialUndonePosition(available, active.seed ? null : active.position, undoneSeed)
-  return position === null ? { ...history, empty: true } : addPracticeBookmark(history, { position }, 'next')
+  const position = initialUndonePosition(available, active.seed ? null : active.position, undoneSeed, weighted)
+  if (position === null) return { ...history, empty: true }
+  // Replace an unvisited seeded placeholder so 上一题 never jumps to a phantom question.
+  if (active.seed && !active.id) {
+    return { ...history, entries: history.entries.map((entry, at) => at === history.cursor ? { position } : entry), empty: false }
+  }
+  return addPracticeBookmark(history, { position }, 'next')
 }
 
 function PracticeLayout({ children, rail }: { children: React.ReactNode; rail: React.ReactNode }) {
@@ -195,15 +248,17 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
   const { userId, topics: shellTopics, attempts, personalReads, prefetchQuestionStates, revision } = useStudySessionContext()
   const storageKey = siteConfig.storageKeys.practiceHistory(userId, positionKey(mode, topic))
   const onlyUndone = remaining !== undefined
-  const undoneSeed = onlyUndone && mode === 'random' ? seed : undefined
+  const randomMode = isRandomMode(mode)
+  const undoneSeed = onlyUndone && randomMode ? seed : undefined
+  const weighted = mode === 'random'
   const { recentlyAttemptedIds } = attempts
   const attempted = useMemo(() => recentlyAttemptedIds(), [recentlyAttemptedIds])
   const available = useMemo(() => remaining?.filter(({ id }) => !attempted.has(id)), [attempted, remaining])
   const hydrated = useStudyPreferencesReady()
   const [userTrail, setTrail] = useState<PracticeHistory | null>(null)
   const trail = useMemo(
-    () => userTrail ?? buildPracticeTrail(hydrated ? readStudyPreference(storageKey) : undefined, start, onlyUndone, available, undoneSeed),
-    [available, hydrated, onlyUndone, start, storageKey, undoneSeed, userTrail],
+    () => userTrail ?? buildPracticeTrail(hydrated ? readStudyPreference(storageKey) : undefined, start, onlyUndone, available, undoneSeed, weighted),
+    [available, hydrated, onlyUndone, start, storageKey, undoneSeed, userTrail, weighted],
   )
   if (hydrated && !userTrail) setTrail(trail)
   const active = trail.entries[trail.cursor]
@@ -214,7 +269,7 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
   const [navDirection, setNavDirection] = useState<'forward' | 'backward' | 'jump'>('jump')
   const refreshed = useRef(new Set<string>())
   const seededBatch = Boolean(active.seed)
-  const ordered = mode === 'topic' || mode === 'sequence'
+  const ordered = mode === 'topic'
   const status = mode === 'wrong' || mode === 'favorite' ? mode : ''
   const personal = Boolean(status)
   const { offset } = batchFor(requestedIndex)
@@ -234,7 +289,8 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
     ? `${siteConfig.api.publicPrefix}questions/${active.id}/position${topic ? '?' + new URLSearchParams({ topic }) : ''}` : null
   const position = useStudyData<{ position: number | null }>(positionPath)
   const relocating = Boolean(positionPath && !position.data)
-  const fallbackIndex = (personal || ordered) && visiblePage?.total !== undefined
+  // Seeded batches of small topics can be shorter than a saved position; clamp to the batch.
+  const fallbackIndex = ((personal || ordered) && visiblePage?.total !== undefined) || (seededBatch && visiblePage?.questions.length)
     ? Math.min(requestedIndex, Math.max(0, total - 1)) : requestedIndex
   const index = inBatch >= 0 ? offset + inBatch : position.data?.position ?? fallbackIndex
   const question = relocating ? undefined : visiblePage?.questions[seededBatch ? index : index - offset]
@@ -270,21 +326,31 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
 
   function findNeighbor(direction: PracticeDirection): PracticeBookmark | undefined {
     if (available && question) {
-      const target = stepUndonePosition(available, { position: index, id: question.id }, direction, undoneSeed)
+      if (weighted && direction === 'previous') return undefined
+      let pool = available
+      if (weighted && direction === 'next') {
+        const trailIds = new Set(history.entries.flatMap(({ id }) => id ? [id] : []))
+        const unvisited = available.filter(({ id }) => id === question.id || !trailIds.has(id))
+        if (unvisited.length > 1) pool = unvisited
+      }
+      const target = stepUndonePosition(pool, { position: index, id: question.id }, direction, undoneSeed, weighted)
       return target === null ? undefined : { position: target, id: available.find(({ position }) => position === target)?.id }
     }
-    if (mode === 'random' && !active.seed) return undefined
+    if (randomMode && !active.seed) return undefined
     const target = index + (direction === 'previous' ? -1 : 1)
     return target >= 0 && target < total ? { position: target, seed: active.seed } : undefined
   }
 
-  const eligible = available ? eligibleBookmarks(available) : (entry: PracticeBookmark) =>
-    entry.position < total || Boolean(entry.seed || (ordered && entry.id))
+  // The trail is a true history: answered questions stay reachable with 上一题/下一题 in every mode,
+  // while 「只刷未做」 filters only the new questions drawn past either end of the trail.
+  const eligible = randomMode
+    ? (entry: PracticeBookmark) => Boolean(entry.seed) || entry.position < topicCount
+    : (entry: PracticeBookmark) => entry.position < total || Boolean(entry.seed || (ordered && entry.id))
   const nextIndex = findPracticeBookmark(history, 'next', eligible)
   const previousIndex = findPracticeBookmark(history, 'previous', eligible)
   const ahead = nextIndex >= 0 ? history.entries[nextIndex] : findNeighbor('next')
   const behind = previousIndex >= 0 ? history.entries[previousIndex] : findNeighbor('previous')
-  const canNext = Boolean(ahead) || (!onlyUndone && mode === 'random')
+  const canNext = Boolean(ahead) || (!onlyUndone && randomMode)
   const warmPaths = question
     ? [...new Set([ahead, behind].flatMap((entry) => entry ? [practicePagePath(mode, topic, entry)] : []))]
       .filter((path) => path !== query).join('\n') : ''
@@ -326,7 +392,7 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
     const target = direction === 'previous' ? behind : ahead
     if (target) {
       move(addPracticeBookmark(history, target, direction))
-    } else if (!available && direction === 'next' && mode === 'random') {
+    } else if (!available && direction === 'next' && randomMode) {
       move(addPracticeBookmark(history, { position: 0, seed: createUuid() }, 'next'))
       setRound((previous) => previous + 1)
       setAnswers({})
@@ -337,7 +403,9 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
     ? messages.practice.wrongModeFallback(total)
     : mode === 'favorite'
       ? messages.practice.favoriteModeFallback(total)
-      : messages.practice.randomModeFallback
+      : mode === 'topic-random'
+        ? messages.practice.topicRandomModeFallback
+        : messages.practice.randomModeFallback
 
   return (
     <>
@@ -435,24 +503,29 @@ function PracticeContent({ bootstrap, initialSeed: serverSeed }: { bootstrap?: B
   const topics = bootTopics.data ? bootTopics : shellTopics
   const [initialSeed] = useState(() => serverSeed ?? createUuid())
   const settings = readSettings(preferences.values.practice, initialSeed)
-  const { mode, topic: chosenTopic, seed } = settings
+  const { mode, topic: chosenTopic } = settings
+  const seed = seedFor(settings, mode)
+  const randomMode = isRandomMode(mode)
   const entries = topics.data?.topics ?? []
   const topic = entries.find((entry) => entry.id === chosenTopic) ?? entries.find((entry) => entry.count > 0) ?? entries[0]
   const topicId = topic?.id ?? ''
   const total = entries.reduce((sum, entry) => sum + entry.count, 0)
-  const topicCount = mode === 'topic' ? topic?.count ?? 0 : total
+  const topicCount = usesTopic(mode) ? topic?.count ?? 0 : total
   const onlyUndone = preferences.values[practiceUndonePreference] === true
   const filtering = onlyUndone && supportsUndoneMode(mode)
-  const randomOnBank = mode === 'random' && (settings.randomOnBank
-    ?? (filtering && practicePosition(preferences.values, mode, topicId, true) !== null))
+  // Continue from the last bank-ordered (only-undone) question only when one was actually saved.
+  const savedOnBank = randomOnBankFor(settings, mode)
+  const bankPosition = randomMode ? practicePosition(preferences.values, mode, topicId, true) : null
+  const randomOnBank = randomMode && bankPosition !== null && (topicCount <= 0 || bankPosition < topicCount)
+    && (savedOnBank ?? filtering)
   const position = practicePosition(preferences.values, mode, topicId, randomOnBank)
-  const pastEnd = (mode === 'topic' || mode === 'sequence') && topicCount > 0 && (position ?? 0) >= topicCount
+  const pastEnd = mode === 'topic' && topicCount > 0 && (position ?? 0) >= topicCount
   const boundedPosition = pastEnd ? 0 : position ?? 0
-  const start: PracticeBookmark = mode === 'random' && !randomOnBank
+  const start: PracticeBookmark = randomMode && !randomOnBank
     ? { position: Math.min(boundedPosition, batchSize - 1), seed } : { position: boundedPosition }
-  const range = mode === 'topic' ? topicId : ''
+  const range = usesTopic(mode) ? topicId : ''
   const remaining = useStudyData<{ positions: PracticePosition[] }>(
-    filtering && (mode !== 'topic' || topicId) ? undonePath(range) : null, revision, { ...personalReads, keepPreviousData: true },
+    filtering && (!usesTopic(mode) || topicId) ? undonePath(range) : null, revision, { ...personalReads, keepPreviousData: true },
   )
 
   function saveSettings(next: PracticeSettings) {
@@ -460,11 +533,12 @@ function PracticeContent({ bootstrap, initialSeed: serverSeed }: { bootstrap?: B
   }
 
   function warmPath(next: Mode) {
-    if (onlyUndone && supportsUndoneMode(next)) return undonePath(next === 'topic' ? topicId : '')
-    const onBank = next === 'random' && settings.randomOnBank === true
+    if (onlyUndone && supportsUndoneMode(next)) return undonePath(usesTopic(next) ? topicId : '')
+    const onBank = isRandomMode(next) && randomOnBankFor(settings, next) === true
+      && practicePosition(preferences.values, next, topicId, true) !== null
     return practicePagePath(next, topicId, {
       position: practicePosition(preferences.values, next, topicId, onBank) ?? 0,
-      seed: next === 'random' && !onBank ? seed : undefined,
+      seed: isRandomMode(next) && !onBank ? seedFor(settings, next) : undefined,
     })
   }
 
@@ -476,13 +550,29 @@ function PracticeContent({ bootstrap, initialSeed: serverSeed }: { bootstrap?: B
 
   function rememberPosition(bookmark: PracticeBookmark) {
     const nextSeed = bookmark.seed ?? seed
-    const nextRandomOnBank = mode === 'random' ? !bookmark.seed : settings.randomOnBank
-    const updateSettings = nextSeed !== seed || nextRandomOnBank !== settings.randomOnBank || !preferences.values.practice
+    const nextOnBank = randomMode ? !bookmark.seed : undefined
+    const updateSettings = nextSeed !== seed
+      || (nextOnBank !== undefined && nextOnBank !== savedOnBank)
+      || !preferences.values.practice
+    const nextSettings = nextOnBank === undefined
+      ? withSeed(settings, mode, nextSeed)
+      : withRandomOnBank(withSeed(settings, mode, nextSeed), mode, nextOnBank)
     preferences.save({
-      [positionPreference(mode, topicId, nextRandomOnBank === true)]: bookmark.position,
-      ...(updateSettings ? { practice: { ...settings, seed: nextSeed, randomOnBank: nextRandomOnBank } } : {}),
+      [positionPreference(mode, topicId, nextOnBank === true)]: bookmark.position,
+      ...(updateSettings ? { practice: nextSettings } : {}),
     })
   }
+
+  const onlyUndoneToggle = (
+    <button
+      type="button"
+      className={`tactile h-8 px-3 rounded-micro text-meta font-medium ${onlyUndone ? 'bg-selected-fill text-selected-ink' : 'bg-canvas text-ink-primary hover:bg-surface-hover'}`}
+      aria-pressed={onlyUndone}
+      onClick={() => preferences.save({ [practiceUndonePreference]: !onlyUndone })}
+    >
+      {messages.shell.onlyUndone}
+    </button>
+  )
 
   const rightRailHeader = (
     <div className="p-4 rounded-option bg-surface flex flex-col gap-3">
@@ -501,26 +591,17 @@ function PracticeContent({ bootstrap, initialSeed: serverSeed }: { bootstrap?: B
             >
               {entry.label}
             </button>
-            {entry.id === 'sequence' && (
-              <button
-                type="button"
-                className={`tactile h-8 px-3 rounded-micro text-meta font-medium ${onlyUndone ? 'bg-selected-fill text-selected-ink' : 'bg-canvas text-ink-primary hover:bg-surface-hover'}`}
-                aria-pressed={onlyUndone}
-                onClick={() => preferences.save({ [practiceUndonePreference]: !onlyUndone })}
-              >
-                {messages.shell.onlyUndone}
-              </button>
-            )}
+            {entry.id === 'random' && onlyUndoneToggle}
           </Fragment>
         ))}
       </div>
-      {mode === 'topic' && topic && (
+      {usesTopic(mode) && topic && (
         <TopicPicker topics={entries} value={topic.id} onChange={(value) => saveSettings({ ...settings, topic: value })} />
       )}
     </div>
   )
 
-  const missingTopics = mode === 'topic' && !topic
+  const missingTopics = usesTopic(mode) && !topic
   if (missingTopics || (filtering && !remaining.data)) {
     const state = missingTopics ? topics : remaining
     return <PracticeLayout rail={rightRailHeader}>

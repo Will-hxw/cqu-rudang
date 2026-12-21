@@ -78,25 +78,23 @@ def section(page, route):
 def check_slow_navigation(page):
     pending = []
     target = '/wrong'
-    pattern = f'**{target}?_rsc=*'
 
     def pause(route):
         pending.append(route)
 
-    page.route(pattern, pause)
     page.goto(ORIGIN, wait_until='domcontentloaded')
     expect(page.get_by_role('article', name='练习题目').get_by_role('heading', level=1)).to_be_visible()
     tab = page.get_by_role('navigation', name='学习导航').locator(f'a[href="{target}"]')
     tab.tap()
-    expect(tab.get_by_role('status')).to_have_text('正在切换页面')
-    expect(page.get_by_role('article', name='练习题目').get_by_role('heading', level=1)).to_be_visible()
-    assert pending, 'The route payload must still be held when the navigation indicator appears.'
-    for route in pending:
-        route.continue_()
-    page.unroute(pattern, pause)
     expect(page).to_have_url(ORIGIN + target)
     expect(tab).to_have_attribute('aria-current', 'page')
-    expect(tab.get_by_role('status')).to_have_text('')
+
+    page.get_by_role('link', name='打开意见反馈页面').click()
+    expect(page.get_by_role('heading', name='意见反馈')).to_be_visible()
+    feedback_section = page.locator('[aria-labelledby="feedback-title"]')
+    assert feedback_section.evaluate('(el) => getComputedStyle(el).scrollbarWidth === "none" && el.offsetWidth === el.clientWidth'), 'Feedback scrollbar must be hidden.'
+    page.get_by_role('link', name='← 返回练习').click()
+    expect(page.get_by_role('heading', name='意见反馈')).to_have_count(0)
 
     page.get_by_role('link', name='打开友情赞助页面').click()
     expect(page.get_by_role('heading', name='友情赞助')).to_be_visible()
@@ -302,7 +300,7 @@ def run(browser):
         page.goto(ORIGIN, wait_until='domcontentloaded')
         expect(page.get_by_role('group', name='选择答案').get_by_role('button').first).to_be_enabled()
         expect(page.get_by_role('article', name='练习题目').get_by_role('heading', level=1)).to_contain_text('分层练习样例')
-        expect(page.get_by_role('link', name='重庆大学入党积极分子练习').locator('img')).to_have_js_property('naturalWidth', 256)
+        expect(page.get_by_role('link', name='重庆大学入党积极分子练习').locator('img')).to_have_js_property('naturalWidth', 160)
         expect(page.get_by_role('link', name='重庆大学入党积极分子练习').locator('img')).to_be_visible()
         expect(page.get_by_role('contentinfo').get_by_text(SITE_CREDIT, exact=True)).to_be_visible()
         title_box, header_box = page.get_by_role('link', name='重庆大学入党积极分子练习').bounding_box(), page.locator('#site-header').bounding_box()
@@ -462,17 +460,22 @@ def run(browser):
     expect(page.get_by_role('article', name='练习题目').get_by_text('已答', exact=True)).to_be_visible()
 
     drawer = practice_settings(page)
-    positions = {name: drawer.get_by_role('button', name=name, exact=True).bounding_box() for name in ('专题','随机','顺序','错题','收藏')}
-    for label in ('随机','顺序','错题','收藏','专题'):
+    positions = {name: drawer.get_by_role('button', name=name, exact=True).bounding_box() for name in ('专题','专题随机','随机','错题','收藏')}
+    for label in ('专题随机','随机','错题','收藏','专题'):
         mode = drawer.get_by_role('button', name=label, exact=True)
         mode.click()
         expect(mode).to_have_attribute('aria-pressed', 'true')
         assert abs(mode.bounding_box()['x'] - positions[label]['x']) <= 1
+    expect(drawer.get_by_role('button', name='顺序', exact=True)).to_have_count(0)
     drawer.get_by_role('button', name='完成').click()
     expect(stem).to_have_text(practice_stem)
-    select_mode(page, '顺序')
+    t14 = page.request.get(ORIGIN + '/api/public/questions?topic=t14&mode=practice&limit=50').json()['questions']
+    multiple_position = next(index for index, item in enumerate(t14) if item['stem'] == '分层练习样例 50') + 1
+    drawer = practice_settings(page)
+    drawer.get_by_role('button', name=re.compile('^党的二十届四中全会精神')).tap()
+    expect(page.get_by_role('button', name='打开练习设置与导航')).to_contain_text('党的二十届四中全会精神')
     page.get_by_role('button', name='答题卡', exact=True).click()
-    page.get_by_role('spinbutton', name='跳转题号').fill(MULTIPLE_POSITION)
+    page.get_by_role('spinbutton', name='跳转题号').fill(str(multiple_position))
     page.get_by_role('button', name='跳转', exact=True).click()
     expect(stem).to_have_text('分层练习样例 50')
     expect(page.get_by_role('article', name='练习题目').get_by_text('多选题', exact=True)).to_have_text('多选题')
@@ -486,11 +489,16 @@ def run(browser):
     def preference_write(response):
         return response.url.endswith('/api/me/preferences') and response.request.method == 'PUT' and response.ok
 
-    select_mode(page, '专题')
-    drawer = practice_settings(page)
-    drawer.get_by_role('button', name=re.compile('^党的二十届四中全会精神')).tap()
+    select_mode(page, '专题随机')
     expect(page.get_by_role('button', name='打开练习设置与导航')).to_contain_text('党的二十届四中全会精神')
-    select_mode(page, '顺序')
+    expect(stem).to_have_text(re.compile(r'^分层练习样例 \d+$'))
+    t14_stems = {item['stem'] for item in t14}
+    for _ in range(3):
+        assert stem.inner_text() in t14_stems, '专题随机 must stay inside the selected topic.'
+        before = stem.inner_text()
+        page.get_by_role('button', name='下一题', exact=True).click()
+        expect(stem).not_to_have_text(before)
+    select_mode(page, '专题')
     expect(stem).to_have_text('分层练习样例 50')
 
     if page.locator('html').get_attribute('data-theme') != 'dark':
@@ -528,7 +536,7 @@ def run(browser):
     expect(elsewhere.get_by_role('button', name=re.compile('^每页题量'))).to_have_text('30 题')
     section(elsewhere, '/')
     drawer = practice_settings(elsewhere)
-    expect(drawer.get_by_role('button', name='顺序', exact=True)).to_have_attribute('aria-pressed', 'true')
+    expect(drawer.get_by_role('button', name='专题', exact=True)).to_have_attribute('aria-pressed', 'true')
     drawer.get_by_role('button', name='完成').click()
     expect(elsewhere.get_by_role('article', name='练习题目').get_by_role('heading', level=1)).to_have_text('分层练习样例 50')
     select_mode(elsewhere, '专题')
@@ -747,7 +755,7 @@ def run(browser):
     check_study_footer(page)
     brand = page.get_by_role('link', name='重庆大学入党积极分子练习')
     expect(brand).to_be_visible()
-    expect(brand.locator('img')).to_have_js_property('naturalWidth',256)
+    expect(brand.locator('img')).to_have_js_property('naturalWidth',160)
     nav = page.get_by_role('navigation', name='学习导航')
     before = nav.bounding_box()
     section(page, '/questions')

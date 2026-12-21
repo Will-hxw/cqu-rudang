@@ -8,6 +8,7 @@ import { feedbackMail } from '../../src/features/auth/feedback-template.ts'
 import { detectFeedbackImageType } from '../../src/features/study/feedback.ts'
 import { chatAiIdentityName, chatAiKnowledgeBase, chatAiPersona, formatChatAiReply } from '../../src/server/chat-ai-knowledge.ts'
 import { initialUndonePosition, stepUndonePosition, supportsUndoneMode } from '../../src/features/study/practice-undone.ts'
+import { focusTopicIds, interleaveFocus, isFocusTopic, randomSlotIsFocus } from '../../src/features/study/practice-random.ts'
 import { readLibraryView, validLibraryEdits } from '../../src/features/study/library-view.ts'
 import { addPracticeBookmark, findPracticeBookmark, practiceHistoryLimit, restorePracticeHistory } from '../../src/features/study/practice-history.ts'
 
@@ -43,6 +44,83 @@ test('unattempted navigation keeps original positions and follows the seeded ran
   assert.equal(stepUndonePosition(remaining, { id: 'f', position: 6 }, 'next', 'c'), 7)
   assert.equal(stepUndonePosition(remaining, { id: 'g', position: 7 }, 'next', 'c'), 1)
   assert.equal(stepUndonePosition(remaining, { id: 'd', position: 4 }, 'previous', 'c'), null)
+})
+
+test('focus-weighted random draws about 90% from the focus topics on both server batches and only-undone steps', () => {
+  assert.deepEqual([...focusTopicIds], ['t01', 't06', 't07', 't08', 't02', 't03', 't04', 't10'])
+  assert.equal(isFocusTopic('t10'), true)
+  assert.equal(isFocusTopic('t14'), false)
+  // Exactly one non-focus slot in every block of ten.
+  for (let s = 0; s < 200; s++) {
+    const seed = createUuid()
+    const block = Array.from({ length: 10 }, (_, slot) => randomSlotIsFocus(seed, slot))
+    assert.equal(block.filter((focus) => !focus).length, 1)
+    assert.equal(randomSlotIsFocus(seed, 3), randomSlotIsFocus(seed, 3))
+  }
+  // Server-side interleaving of the two seeded pools.
+  let focusPicked = 0
+  let picked = 0
+  for (let s = 0; s < 400; s++) {
+    const seed = createUuid()
+    const focus = Array.from({ length: 40 }, (_, index) => `f${index}`)
+    const other = Array.from({ length: 40 }, (_, index) => `o${index}`)
+    const page = interleaveFocus(focus, other, seed, 15)
+    assert.equal(page.length, 15)
+    assert.equal(new Set(page).size, 15)
+    assert.deepEqual(interleaveFocus(focus, other, seed, 15), page)
+    focusPicked += page.filter((id) => id.startsWith('f')).length
+    picked += page.length
+  }
+  const share = focusPicked / picked
+  assert.ok(share > 0.88 && share < 0.92, `focus share ${share}`)
+  // Pools that run dry fall back to the other pool without duplicates.
+  assert.deepEqual(interleaveFocus(['f0'], ['o0', 'o1', 'o2'], 'seed', 15).sort(), ['f0', 'o0', 'o1', 'o2'])
+  assert.deepEqual(interleaveFocus([], [], 'seed', 15), [])
+
+  // Only-undone random steps prefer the focus pool ~90% of the time and never return the current question.
+  const candidates = Array.from({ length: 300 }, (_, index) => ({
+    id: createUuid(), position: index, focus: index % 2 === 0,
+  }))
+  const byPosition = new Map(candidates.map((candidate) => [candidate.position, candidate]))
+  let steps = 0
+  let focusSteps = 0
+  for (let s = 0; s < 20; s++) {
+    const seed = createUuid()
+    let current = byPosition.get(initialUndonePosition(candidates, null, seed, true))
+    for (let i = 0; i < 100; i++) {
+      const next = stepUndonePosition(candidates, current, 'next', seed, true)
+      assert.notEqual(next, current.position)
+      assert.equal(stepUndonePosition(candidates, current, 'next', seed, true), next)
+      current = byPosition.get(next)
+      steps++
+      if (current.focus) focusSteps++
+    }
+  }
+  const stepShare = focusSteps / steps
+  assert.ok(stepShare > 0.86 && stepShare < 0.94, `undone focus share ${stepShare}`)
+  // With only non-focus questions left the weighted step still finds one; a lone current question has no next.
+  const onlyOther = [{ id: 'b', position: 2, focus: false }, { id: 'e', position: 5, focus: false }]
+  assert.equal(stepUndonePosition(onlyOther, { id: 'b', position: 2 }, 'next', 'c', true), 5)
+  assert.equal(stepUndonePosition([{ id: 'b', position: 2, focus: true }], { id: 'b', position: 2 }, 'next', 'c', true), null)
+  assert.equal(initialUndonePosition(onlyOther, 5, 'c', true), 5)
+  assert.equal(initialUndonePosition([], null, 'c', true), null)
+  // Skipping through a sparse non-focus pool without revisiting the trail avoids 2-cycles.
+  const sparse = [
+    ...Array.from({ length: 20 }, (_, i) => ({ id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`, position: i, focus: true })),
+    { id: '00000000-0000-4000-8000-00000000000a', position: 20, focus: false },
+  ]
+  const seen = new Set()
+  let cursor = sparse.find((item) => item.position === initialUndonePosition(sparse, null, 'c', true))
+  seen.add(cursor.id)
+  for (let step = 0; step < sparse.length - 1; step++) {
+    const pool = sparse.filter((item) => item.id === cursor.id || !seen.has(item.id))
+    const nextPos = stepUndonePosition(pool, cursor, 'next', 'c', true)
+    assert.notEqual(nextPos, null)
+    cursor = sparse.find((item) => item.position === nextPos)
+    assert.equal(seen.has(cursor.id), false)
+    seen.add(cursor.id)
+  }
+  assert.equal(seen.size, sparse.length)
 })
 
 test('feedback mail derives the reply address and allows a rating without a comment', () => {
@@ -277,7 +355,8 @@ test('library view topic validation matches the API regex and undone mode gate e
   assert.equal(validLibraryEdits({ topic: 'T01' }), false)
   assert.equal(supportsUndoneMode('topic'), true)
   assert.equal(supportsUndoneMode('random'), true)
-  assert.equal(supportsUndoneMode('sequence'), true)
+  assert.equal(supportsUndoneMode('topic-random'), true)
+  assert.equal(supportsUndoneMode('sequence'), false)
   assert.equal(supportsUndoneMode('wrong'), false)
   assert.equal(supportsUndoneMode('favorite'), false)
 })

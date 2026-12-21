@@ -133,7 +133,7 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
 
   return (
     <section
-      className="max-w-feedback w-full mx-auto py-2 flex flex-1 min-h-0 flex-col overflow-y-auto overscroll-contain px-1 animate-view-enter"
+      className="max-w-feedback w-full mx-auto py-2 flex flex-1 min-h-0 flex-col overflow-y-auto overscroll-contain no-scrollbar px-1 animate-view-enter"
       aria-labelledby="leaderboard-title"
     >
       <ActionLink variant="surface" size="sm" className="mb-5 self-start shrink-0" href={pathname} onClick={onBack}>

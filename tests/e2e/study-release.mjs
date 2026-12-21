@@ -27,7 +27,9 @@ export async function checkBankOrder(call, db) {
     const afterCursor = (await call(`/api/public/questions?cursor=${ordered[48]}&limit=2`)).data
     assert.deepEqual(afterCursor.questions.map(({ id }) => id), ordered.slice(-2))
     const { positions } = (await call('/api/me/practice-undone', { user: 'conflict' })).data
-    assert.deepEqual(positions.at(-1), { id: unranked[0], position: 50 })
+    const { rows: [{ topic_id: topic }] } = await db.query('SELECT topic_id FROM questions WHERE id = $1', [unranked[0]])
+    const focus = ['t01', 't06', 't07', 't08', 't02', 't03', 't04', 't10'].includes(topic)
+    assert.deepEqual(positions.at(-1), { id: unranked[0], position: 50, focus })
   } finally {
     await db.query('DELETE FROM question_bank_positions')
   }

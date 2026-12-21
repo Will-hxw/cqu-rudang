@@ -1,15 +1,7 @@
 import { randomInt } from 'node:crypto'
+import { focusTopicIds } from '../features/study/practice-random.ts'
 
-export const EXAM_FOCUS_TOPIC_IDS = [
-  't01', // 习近平新时代中国特色社会主义思想
-  't06', // 中国共产党历史
-  't07', // 中国共产党章程
-  't08', // 中国共产党纪律处分条例
-  't02', // 党的二十大精神
-  't03', // 党的二十届五中全会精神
-  't04', // 树立和践行正确政绩观学习教育
-  't10', // 发展党员程序与重庆大学工作要求
-] as const
+export const EXAM_FOCUS_TOPIC_IDS = focusTopicIds
 
 const focusTopicSet = new Set<string>(EXAM_FOCUS_TOPIC_IDS)
 

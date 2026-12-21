@@ -34,7 +34,8 @@ export async function studyStats(user: string) {
 function validPreference(name: string, value: unknown) {
   if (name === 'theme') return value === 'light' || value === 'dark'
   if (name === practiceUndonePreference) return typeof value === 'boolean'
-  if (/^practice-position:(topic:[a-z0-9-]{1,50}|random|random-undone|sequence|wrong|favorite)$/.test(name) || /^scroll:(practice|questions|wrong|favorites|exam)$/.test(name)) {
+  // `sequence` stays accepted so tabs still running the previous release can flush queued edits.
+  if (/^practice-position:((?:topic|topic-random|topic-random-undone):[a-z0-9][a-z0-9-]{0,49}|random|random-undone|sequence|wrong|favorite)$/.test(name) || /^scroll:(practice|questions|wrong|favorites|exam)$/.test(name)) {
     return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 1000000
   }
   if (!['practice', 'library:all', 'library:wrong', 'library:favorite', 'exam'].includes(name)) return false

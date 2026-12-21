@@ -80,7 +80,7 @@ def check_undone_practice(browser, origin, host, cookie_name):
 
         expect(stem).to_have_text(favorite['stem'])
         open_settings()
-        assert drawer.locator('button[aria-pressed]').all_text_contents() == ['专题', '随机', '顺序', '只刷未做', '错题', '收藏']
+        assert drawer.locator('button[aria-pressed]').all_text_contents() == ['专题', '专题随机', '随机', '只刷未做', '错题', '收藏']
         expect(drawer.get_by_role('button', name='只刷未做')).to_have_attribute('aria-pressed', 'false')
         close_settings()
         page.get_by_role('button', name='下一题', exact=True).tap()
@@ -144,25 +144,59 @@ def check_undone_practice(browser, origin, host, cookie_name):
         assert synced.value.ok
         attempted.append(topic_questions[2])
 
-        change_mode('顺序')
+        change_mode('专题随机')
         check_filter(True)
         completed = {item['id'] for item in attempted}
-        anchor = next(index for index, item in enumerate(all_questions) if item['id'] in completed)
-        target = next(item for item in all_questions[anchor + 1:] + all_questions[:anchor] if item['id'] not in completed)
-        jump(anchor + 1)
-        expect(stem).to_have_text(all_questions[anchor]['stem'])
+        by_stem = {item['stem']: item for item in topic_questions}
+        expect(stem).to_have_text(re.compile(r'^分层练习样例 \d+$'))
+        drawn = by_stem[stem.inner_text()]
+        assert drawn['id'] not in completed, '专题随机 + 只刷未做 must start on an unanswered topic question.'
+        with page.expect_response(attempt_url) as answered:
+            article.get_by_role('group', name='选择答案').get_by_role('button').first.tap()
+            if drawn['type'] == 'multiple':
+                page.get_by_role('button', name='确认提交', exact=True).tap()
+        assert answered.value.ok
+        attempted.append(drawn)
+        completed.add(drawn['id'])
+        expect(article.get_by_role('button', name='重做本题')).to_be_visible()
+        # 上一题 must be disabled on the very first question of a fresh 专题随机 + 只刷未做 session.
+        expect(page.get_by_role('button', name='上一题', exact=True)).to_be_disabled()
+        # Clicking 重做本题 and re-answering must record a fresh attempt so the leaderboard climbs by +1.
+        before_attempts = page.request.get(origin + '/api/me/leaderboard', headers=headers).json()['me']['attempts']
+        with page.expect_response(attempt_url) as redone:
+            article.get_by_role('button', name='重做本题').tap()
+            article.get_by_role('group', name='选择答案').get_by_role('button').first.tap()
+            if drawn['type'] == 'multiple':
+                page.get_by_role('button', name='确认提交', exact=True).tap()
+        assert redone.value.ok
+        expect(article.get_by_role('button', name='重做本题')).to_be_visible()
+        after_redo = page.request.get(origin + '/api/me/leaderboard', headers=headers).json()['me']['attempts']
+        assert after_redo == before_attempts + 1, f'Expected redo to add +1 attempt ({before_attempts} -> {after_redo})'
         page.get_by_role('button', name='下一题', exact=True).tap()
-        expect(stem).to_have_text(target['stem'])
+        expect(stem).not_to_have_text(drawn['stem'])
+        following = by_stem[stem.inner_text()]
+        assert following['id'] not in completed, 'New draws skip answered questions.'
+        # The visit history still replays the question that was just answered, then returns to the newer draw.
+        page.get_by_role('button', name='上一题', exact=True).tap()
+        expect(stem).to_have_text(drawn['stem'])
+        expect(article.get_by_text('已答', exact=True)).to_be_visible()
+        page.get_by_role('button', name='下一题', exact=True).tap()
+        expect(stem).to_have_text(following['stem'])
 
         change_mode('随机')
         check_filter(True)
         expect(stem).to_be_visible()
+        expect(page.get_by_role('button', name='上一题', exact=True)).to_be_disabled()
         completed_stems = {item['stem'] for item in attempted}
         assert stem.inner_text() not in completed_stems
         before = stem.inner_text()
         page.get_by_role('button', name='下一题', exact=True).tap()
         expect(stem).not_to_have_text(before)
         assert stem.inner_text() not in completed_stems
+        page.get_by_role('button', name='上一题', exact=True).tap()
+        expect(stem).to_have_text(before)
+        page.get_by_role('button', name='下一题', exact=True).tap()
+        expect(stem).not_to_have_text(before)
 
         change_mode('错题')
         expect(stem).to_be_visible()
@@ -203,5 +237,16 @@ def check_undone_practice(browser, origin, host, cookie_name):
         expect(stem).to_have_text(topic_questions[0]['stem'])
         expect(page.get_by_role('button', name='下一题', exact=True)).to_be_disabled()
         expect(page.get_by_text('这个范围的题都做过了。')).to_be_visible()
+        # Re-answering an already-done question that offers 展开解析 must also add +1 to the leaderboard count.
+        expect(article.get_by_text('已答', exact=True)).to_be_visible()
+        expect(article.get_by_role('button', name='展开解析', exact=True)).to_be_visible()
+        before_reanswer = page.request.get(origin + '/api/me/leaderboard', headers=headers).json()['me']['attempts']
+        with page.expect_response(attempt_url) as reanswered:
+            article.get_by_role('group', name='选择答案').get_by_role('button').first.tap()
+            if topic_questions[0]['type'] == 'multiple':
+                page.get_by_role('button', name='确认提交', exact=True).tap()
+        assert reanswered.value.ok
+        after_reanswer = page.request.get(origin + '/api/me/leaderboard', headers=headers).json()['me']['attempts']
+        assert after_reanswer == before_reanswer + 1, f'Expected re-answer to add +1 attempt ({before_reanswer} -> {after_reanswer})'
     finally:
         context.close()

@@ -69,8 +69,11 @@ def check_exam_result_header(page):
     replay = header.get_by_role('button', name='原卷重考', exact=True)
     expect(back).to_be_visible()
     expect(replay).to_be_enabled()
-    left, right = back.bounding_box(), replay.bounding_box()
-    assert left['x'] + left['width'] <= right['x'] and abs(left['y'] - right['y']) <= 4
+    left, right = header.evaluate('''(el) => {
+      const buttons = el.querySelectorAll('button')
+      return [buttons[0].getBoundingClientRect().toJSON(), buttons[buttons.length - 1].getBoundingClientRect().toJSON()]
+    }''')
+    assert left['x'] + left['width'] <= right['x'] and abs(left['y'] - right['y']) <= 4, f'{left} vs {right}'
     return replay
 
 

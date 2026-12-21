@@ -60,6 +60,7 @@ export const messages = {
     },
     practiceModes: {
       topic: '专题',
+      topicRandom: '专题随机',
       random: '随机',
       wrong: '错题',
       favorite: '收藏',
@@ -140,6 +141,7 @@ export const messages = {
     wrongModeFallback: (total: number) => `错题模式 剩余 ${total} 题`,
     favoriteModeFallback: (total: number) => `收藏模式 共 ${total} 题`,
     randomModeFallback: '随机练习',
+    topicRandomModeFallback: '专题随机',
     emptyUndone: '这个范围没有未做题。',
     emptyWrong: '暂无错题',
     emptyFavorite: '暂无收藏题目',

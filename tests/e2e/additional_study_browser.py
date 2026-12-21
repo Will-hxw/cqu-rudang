@@ -26,7 +26,7 @@ def rejected_answer(browser):
     try:
         page = context.new_page()
         page.goto(ORIGIN + '/')
-        page.get_by_role('group', name='练习模式').get_by_role('button', name='顺序').click()
+        page.get_by_role('group', name='练习模式').get_by_role('button', name='专题随机').click()
         article = page.get_by_role('article', name='练习题目')
         options = article.get_by_role('group', name='选择答案').get_by_role('button')
         attempts_url = ORIGIN + '/api/attempts/batch'
@@ -188,14 +188,14 @@ def practice_recovery(browser, token='recovery'):
         page = context.new_page()
         owner = f'e2e-{token}'
         headers = {'Cookie': f'{COOKIE}={token}', 'Origin': ORIGIN, 'X-Study-Account': owner}
-        qs = page.request.get(ORIGIN + '/api/public/questions?mode=practice&limit=15').json()['questions']
+        qs = page.request.get(ORIGIN + '/api/public/questions?topic=t01&mode=practice&limit=15').json()['questions']
         pref_url = ORIGIN + '/api/me/preferences'
         assert page.request.put(pref_url, headers=headers, data={
-            'practice': {'mode': 'sequence'}, 'practice-position:sequence': 2, 'practice-only-undone': False, 'theme': 'light',
+            'practice': {'mode': 'topic', 'topic': 't01'}, 'practice-position:topic:t01': 2, 'practice-only-undone': False, 'theme': 'light',
         }).ok
         page.goto(ORIGIN + '/questions')
         pref_key = f'cqu-account-preferences:{owner}'
-        trail_key = f'cqu-practice-history:{owner}:sequence'
+        trail_key = f'cqu-practice-history:{owner}:topic:t01'
         history = {'entries': [{'position': i, 'id': qs[i]['id']} for i in (1, 6, 2)], 'cursor': 2, 'filtered': False, 'empty': False}
         page.route(pref_url, lambda r: r.fulfill(status=503, json={'error': '临时不可用'}))
         page.evaluate("""([pref,trail,history]) => {
@@ -238,7 +238,7 @@ def practice_recovery(browser, token='recovery'):
         page.wait_for_timeout(250)
         assert not posted, posted
         page.goto(ORIGIN + '/')
-        total = page.request.get(ORIGIN + '/api/public/questions?mode=practice&limit=15').json()['total']
+        total = page.request.get(ORIGIN + '/api/public/questions?topic=t01&mode=practice&limit=15').json()['total']
         page.get_by_role('spinbutton', name='跳转题号').fill(str(total))
         page.get_by_role('button', name='跳转', exact=True).click()
         expect(article.get_by_role('button', name='下一题', exact=True)).to_be_disabled()
@@ -265,19 +265,20 @@ def moved_bookmark(browser, token='bookmark-recovery'):
         page = context.new_page()
         owner = f'e2e-{token}'
         headers = {'Cookie': f'{COOKIE}={token}', 'Origin': ORIGIN, 'X-Study-Account': owner}
-        bank = ORIGIN + '/api/public/questions?mode=practice&limit=15'
+        bank = ORIGIN + '/api/public/questions?topic=t01&mode=practice&limit=15'
         older = page.request.get(bank).json()['questions'][1]
-        moved = page.request.get(bank + '&offset=15').json()['questions'][3]
-        still_published = page.request.get(bank + '&offset=30').json()['questions'][0]
-        last_batch = page.request.get(bank + '&offset=45').json()['questions']
+        second_batch = page.request.get(bank + '&offset=15').json()['questions']
+        moved = second_batch[3]
+        still_published = second_batch[8]
+        last_batch = second_batch
         position = ORIGIN + '/api/public/questions/' + moved['id'] + '/position'
-        assert page.request.get(position).json() == {'position': 18}
+        assert page.request.get(position + '?topic=t01').json() == {'position': 18}
         assert page.request.get(position + '?topic=t02').json() == {'position': None}
         assert page.request.get(position + '?topic=t01&topic=t14').status == 400
         assert page.request.put(ORIGIN + '/api/me/preferences', headers=headers, data={
-            'practice': {'mode': 'sequence'}, 'practice-position:sequence': 1,
+            'practice': {'mode': 'topic', 'topic': 't01'}, 'practice-position:topic:t01': 1,
         }).ok
-        page.add_init_script(f"""localStorage.setItem('cqu-practice-history:{owner}:sequence', JSON.stringify({{
+        page.add_init_script(f"""localStorage.setItem('cqu-practice-history:{owner}:topic:t01', JSON.stringify({{
           entries: [{{position: 1, id: '{moved['id']}'}}, {{position: 95}}, {{position: 96, id: '{still_published['id']}'}},
             {{position: 97, id: '{uuid4()}'}}], cursor: 0
         }}));""")
@@ -285,7 +286,7 @@ def moved_bookmark(browser, token='bookmark-recovery'):
         article = page.get_by_role('article', name='练习题目')
         expect(article.get_by_role('heading', level=1)).to_have_text(moved['stem'])
         expect(article).not_to_contain_text(older['stem'])
-        assert page.evaluate('owner => { const h = JSON.parse(localStorage.getItem(`cqu-practice-history:${owner}:sequence`)); return h.entries[h.cursor].position }', owner) == 18
+        assert page.evaluate('owner => { const h = JSON.parse(localStorage.getItem(`cqu-practice-history:${owner}:topic:t01`)); return h.entries[h.cursor].position }', owner) == 18
         article.get_by_role('button', name='下一题', exact=True).click()
         expect(article.get_by_role('heading', level=1)).to_have_text(still_published['stem'])
         article.get_by_role('button', name='下一题', exact=True).click()
@@ -380,10 +381,10 @@ def practice_error_controls(browser, token='recovery'):
         context = device(browser, token, viewport={'width': width, 'height': 800}, is_mobile=mobile, has_touch=mobile)
         try:
             page = context.new_page()
-            bank = page.request.get(ORIGIN + '/api/public/questions?mode=practice&limit=15').json()
+            bank = page.request.get(ORIGIN + '/api/public/questions?topic=t01&mode=practice&limit=15').json()
             index = next(i for i, q in enumerate(bank['questions']) if q['type'] == 'single')
             assert page.request.put(ORIGIN + '/api/me/preferences', headers=headers, data={
-                'practice': {'mode': 'sequence'}, 'practice-position:sequence': index, 'practice-only-undone': False,
+                'practice': {'mode': 'topic', 'topic': 't01'}, 'practice-position:topic:t01': index, 'practice-only-undone': False,
             }).ok
             page.goto(ORIGIN + '/')
             article = page.get_by_role('article', name='练习题目')
@@ -449,10 +450,10 @@ def touch_navigation(browser, token='touch'):
         page = context.new_page()
         owner = f'e2e-{token}'
         headers = {'Cookie': f'{COOKIE}={token}', 'Origin': ORIGIN, 'X-Study-Account': owner}
-        bank = page.request.get(ORIGIN + '/api/public/questions?mode=practice&limit=15').json()
+        bank = page.request.get(ORIGIN + '/api/public/questions?topic=t14&mode=practice&limit=15').json()
         i = next(i for i, q in enumerate(bank['questions'][:-1]) if q['type'] == 'single')
         assert page.request.put(ORIGIN + '/api/me/preferences', headers=headers, data={
-            'practice': {'mode': 'sequence'}, 'practice-position:sequence': i, 'practice-only-undone': False,
+            'practice': {'mode': 'topic', 'topic': 't14'}, 'practice-position:topic:t14': i, 'practice-only-undone': False,
         }).ok
         page.add_init_script("""
           window.practiceMoves = {native: 0, claimed: 0}
@@ -510,7 +511,7 @@ def touch_navigation(browser, token='touch'):
         # A fresh topic with fewer cells than the desktop sheet window must still allow a numeric jump.
         page.goto(ORIGIN + '/questions')
         topics = page.request.get(ORIGIN + '/api/public/topics').json()['topics']
-        topic = next(t for t in topics if 0 < t['count'] < 35)
+        topic = next(t for t in topics if 0 < t['count'] < 35 and t['id'] != 't14')
         assert page.request.put(ORIGIN + '/api/me/preferences', headers=headers, data={
             'practice': {'mode': 'topic', 'topic': topic['id']}, 'practice-only-undone': False,
         }).ok
@@ -539,7 +540,7 @@ def touch_navigation(browser, token='touch'):
         assert edge['native'] > 0 and edge['claimed'] == 0, edge
         expect(stem).to_have_text(last_topic_stem)
         assert len(posted) == 1
-        print(f"TOUCH_NAVIGATION left/right, vertical scroll, edge, tap, sequence ({bank['total']}), short topic ({topic['count']}) and last item passed", flush=True)
+        print(f"TOUCH_NAVIGATION left/right, vertical scroll, edge, tap, topic ({bank['total']}), short topic ({topic['count']}) and last item passed", flush=True)
     finally:
         context.close()
 
@@ -549,7 +550,7 @@ def explanation_links(browser, token='source-links'):
         page = context.new_page()
         owner = f'e2e-{token}'
         headers = {'Cookie': f'{COOKIE}={token}', 'Origin': ORIGIN, 'X-Study-Account': owner}
-        question = page.request.get(ORIGIN + '/api/public/questions?mode=practice&limit=15').json()['questions'][0]
+        question = page.request.get(ORIGIN + '/api/public/questions?topic=t01&mode=practice&limit=15').json()['questions'][0]
         question_id = question['id']
         wrong_id = next((o['id'] for o in question['options'] if o['id'] not in question['answerIds']), question['options'][0]['id'])
         saved = page.request.post(ORIGIN + '/api/attempts/batch', headers=headers, data={'ownerId': owner, 'events': [{
@@ -558,7 +559,7 @@ def explanation_links(browser, token='source-links'):
         }]}).json()
         assert saved['results'][0]['status'] == 'saved'
         assert page.request.put(f'{ORIGIN}/api/me/favorites/{question_id}', headers=headers, data={'favorite': True}).ok
-        prefs = {'practice': {'mode': 'sequence'}, 'practice-position:sequence': 0, 'practice-only-undone': False, 'theme': 'light', 'exam': {'screen': 'entrance'}}
+        prefs = {'practice': {'mode': 'topic', 'topic': 't01'}, 'practice-position:topic:t01': 0, 'practice-only-undone': False, 'theme': 'light', 'exam': {'screen': 'entrance'}}
         for scope in ('all', 'wrong', 'favorite'):
             prefs['library:' + scope] = {'page': 0, 'limit': 20, 'topic': '', 'search': '', 'type': '', 'status': ''}
         assert page.request.put(ORIGIN + '/api/me/preferences', headers=headers, data=prefs).ok

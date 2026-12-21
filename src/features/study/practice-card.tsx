@@ -59,7 +59,7 @@ export function PracticeCard({
   const selected = answer?.ids ?? selection
   const immediate = question.type === 'single'
   const canExplain = Boolean(answer?.eventId || (!wrongMode && attempted))
-  const ordered = mode === 'topic' || mode === 'sequence'
+  const ordered = mode === 'topic'
   const pct = total > 0 ? Math.max(siteConfig.examRing.minProgressPct, Math.min(100, ((index + 1) / total) * 100)) : 0
 
   function saveAnswer(ids: string[], correct: boolean) {

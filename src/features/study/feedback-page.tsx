@@ -297,7 +297,7 @@ export function FeedbackPage({ pathname, userId, active, unread, onBack, warmAut
   const busy = status === 'sending' || preparingImages
 
   return (
-    <section className="max-w-feedback w-full mx-auto py-2 flex flex-1 min-h-0 flex-col overflow-y-auto overscroll-contain px-1" aria-labelledby="feedback-title">
+    <section className="max-w-feedback w-full mx-auto py-2 flex flex-1 min-h-0 flex-col overflow-y-auto overscroll-contain no-scrollbar px-1" aria-labelledby="feedback-title">
       <ActionLink variant="surface" size="sm" className="mb-5 self-start shrink-0" href={pathname} onClick={onBack}>
         {messages.common.backToPractice}
       </ActionLink>

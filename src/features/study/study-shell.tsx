@@ -523,7 +523,8 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
   const activeTopic = topicEntries.find((entry) => entry.id === practicePref.topic) ?? topicEntries.find((entry) => entry.count > 0) ?? topicEntries[0]
   const practiceOnlyUndone = preferences.values[practiceUndonePreference] === true
   const mobileSubtitle = `${practiceModeLabel}${messages.shell.practiceSubtitleSuffix}${practiceOnlyUndone && supportsUndoneMode(practiceMode) ? messages.shell.practiceOnlyUndoneTag : ''}`
-  const mobileTitle = practiceMode === 'topic' ? (activeTopic?.name ?? messages.shell.topicPracticeTitle) : messages.shell.drawerSettingsTitle
+  const practiceUsesTopic = practiceMode === 'topic' || practiceMode === 'topic-random'
+  const mobileTitle = practiceUsesTopic ? (activeTopic?.name ?? messages.shell.topicPracticeTitle) : messages.shell.drawerSettingsTitle
   const statValues = session.stats.data
 
   const themeIcon = resolvedTheme === 'dark' ? <SunIcon /> : <MoonIcon />
@@ -749,7 +750,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
                       >
                         {entry.label}
                       </Button>
-                      {entry.id === 'sequence' && (
+                      {entry.id === 'random' && (
                         <Button
                           variant={practiceOnlyUndone ? 'selected' : 'surface'}
                           size="md"
@@ -769,14 +770,15 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
                   <div className="text-xs font-medium text-ink-muted mb-2.5">{messages.shell.sectionTopics}</div>
                   <div className="flex flex-col gap-2">
                     {topicEntries.map((entry) => {
-                      const active = practiceMode === 'topic' && activeTopic?.id === entry.id
+                      const active = practiceUsesTopic && activeTopic?.id === entry.id
                       return (
                         <button
                           key={entry.id}
                           type="button"
                           className={`tactile px-4 py-3.5 rounded-control flex items-center justify-between gap-3 text-left ${active ? 'bg-selected-fill text-selected-ink' : 'bg-surface text-ink-primary'}`}
                           onClick={() => {
-                            preferences.save({ practice: { ...practicePref, mode: 'topic', topic: entry.id } })
+                            // Keep 专题随机 when it is active; any other mode switches to ordered topic practice.
+                            preferences.save({ practice: { ...practicePref, mode: practiceMode === 'topic-random' ? 'topic-random' : 'topic', topic: entry.id } })
                             setMobileSettingsOpen(false)
                           }}
                         >

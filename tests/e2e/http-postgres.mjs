@@ -372,10 +372,25 @@ async function runApiChecks(origin, db, items, secret) {
   const seed = randomUUID()
   const shufflePath = `/api/public/questions?limit=15&mode=practice&random=${seed}`
   assert.deepEqual((await call(shufflePath)).data.questions, (await call(shufflePath)).data.questions)
+  const focusTopics = new Set(['t01', 't06', 't07', 't08', 't02', 't03', 't04', 't10'])
+  let shuffledFocus = 0
+  let shuffledTotal = 0
+  for (let round = 0; round < 12; round++) {
+    const page = (await call(`/api/public/questions?limit=15&mode=practice&random=${randomUUID()}`)).data
+    assert.equal(page.questions.length, 15)
+    assert.equal(new Set(page.questions.map(({ id }) => id)).size, 15)
+    assert.ok(page.questions.every((item) => item.answerIds?.length && typeof item.explanation === 'string'))
+    shuffledFocus += page.questions.filter((item) => focusTopics.has(item.topicId)).length
+    shuffledTotal += page.questions.length
+  }
+  assert.ok(shuffledFocus / shuffledTotal >= 0.85, `random focus share ${shuffledFocus / shuffledTotal}`)
+  const topicShuffle = (await call(`/api/public/questions?topic=t14&limit=15&mode=practice&random=${seed}`)).data
+  assert.ok(topicShuffle.questions.length > 0 && topicShuffle.questions.every((item) => item.topicId === 't14'))
 
   const alice = users.get('alice').id
   const samplePreferences = { theme: 'dark', practice: { mode: 'topic', topic: 't14' }, 'practice-position:topic:t14': 8,
-    'practice-only-undone': true, 'practice-position:random-undone': 21 }
+    'practice-only-undone': true, 'practice-position:random-undone': 21,
+    'practice-position:topic-random:t01': 3, 'practice-position:topic-random-undone:t01': 5 }
   await call('/api/me/preferences', { method: 'PUT', user: 'alice', owner: alice, body: samplePreferences })
   await call('/api/me/preferences', { method: 'PUT', user: 'alice', owner: alice, body: { unknown: true }, status: 400 })
   await call('/api/me/preferences', { method: 'PUT', user: 'alice', owner: alice, body: { 'practice-only-undone': 'true' }, status: 400 })
@@ -400,18 +415,24 @@ async function runApiChecks(origin, db, items, secret) {
   assert.ok(results.every(({ data }) => data.results[0].status === 'saved' && data.results[0].correct === false))
   const { rows } = await db.query('SELECT user_id, attempt_count, is_wrong FROM question_progress WHERE question_id=$1', [first.id])
   assert.deepEqual(rows, [{ user_id: alice, attempt_count: 1, is_wrong: true }])
+  // 重做本题 sends a fresh event for the same question, which counts as another answer for the leaderboard.
+  const redo = { ...attempt, eventId: randomUUID(), optionIds: [firstFixture.correct ?? firstFixture.wrong] }
+  const redoResult = await call(attemptPath, { ...writeOptions, body: { ownerId: alice, events: [redo] }, metric: undefined })
+  assert.equal(redoResult.data.results[0].status, 'saved')
+  assert.equal((await db.query('SELECT attempt_count FROM question_progress WHERE question_id=$1 AND user_id=$2', [first.id, alice])).rows[0].attempt_count, 2)
   const undonePath = '/api/me/practice-undone?topic=t01'
   await call(undonePath, { status: 401 })
   await call(undonePath + '&topic=t14', { user: 'alice', status: 400 })
   const aliceUndone = (await call(undonePath, { user: 'alice' })).data.positions
   const bobUndone = (await call(undonePath, { user: 'bob' })).data.positions
   assert.equal(bobUndone.length, 26)
-  assert.deepEqual(bobUndone[0], { id: first.id, position: 0 })
+  assert.deepEqual(bobUndone[0], { id: first.id, position: 0, focus: true })
   assert.deepEqual(aliceUndone, bobUndone.slice(1))
-  assert.deepEqual(aliceUndone[0], { id: initialPage.questions[1].id, position: 1 })
+  assert.deepEqual(aliceUndone[0], { id: initialPage.questions[1].id, position: 1, focus: true })
   const revisionMismatch = await call(attemptPath, { ...writeOptions, body: { ownerId: alice, events: [{ ...attempt, eventId: randomUUID(), contentRevision: '0'.repeat(64) }] }, metric: undefined })
   assert.equal(revisionMismatch.data.results[0].status, 'unavailable')
-  assert.equal((await db.query('SELECT attempt_count FROM question_progress WHERE user_id=$1 AND question_id=$2', [alice, first.id])).rows[0].attempt_count, 1)
+  // The outdated-revision answer is rejected and leaves the original answer plus the redo counted.
+  assert.equal((await db.query('SELECT attempt_count FROM question_progress WHERE user_id=$1 AND question_id=$2', [alice, first.id])).rows[0].attempt_count, 2)
   const favoritePath = `/api/me/favorites/${first.id}`
   await call(favoritePath, { method: 'PUT', user: 'alice', owner: alice, body: { favorite: true } })
   const detailsPath = `/api/me/question-state?ids=${first.id}`
@@ -678,7 +699,7 @@ async function runApiChecks(origin, db, items, secret) {
   const avatarResponse = await fetch(origin + avatarPath, { headers: { cookie: `${tokenCookie}=bob` } })
   assert.equal(avatarResponse.status, 200)
   assert.equal(avatarResponse.headers.get('content-type'), 'image/webp')
-  assert.equal(avatarResponse.headers.get('cache-control'), 'private, no-store')
+  assert.equal(avatarResponse.headers.get('cache-control'), 'private, max-age=3600')
   assert.deepEqual(Buffer.from(await avatarResponse.arrayBuffer()), avatarImage)
   await db.query('DELETE FROM chat_messages WHERE user_id = $1', [chatAlice.owner])
   await call(avatarPath, { ...chatBob, status: 404 })

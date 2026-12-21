@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { cache } from 'react'
+import { siteConfig } from '@/config/site'
 import { practiceBankPageSize, questionUrl, type QuestionPage, type Topic, validManifest, validPage } from '@/features/study/api'
 import { practiceUndonePreference } from '@/features/study/practice-undone'
 import { bankRelease } from './content'
@@ -34,15 +35,17 @@ export async function initialPracticeBank(userId: string): Promise<PracticeBoots
   const topics = manifest.topics
   if (!preferences) return { topics }
   const practice = preferences.practice as { mode?: string; topic?: string } | undefined
-  const mode = practice?.mode ?? 'topic'
-  if (preferences[practiceUndonePreference] === true || (mode !== 'topic' && mode !== 'sequence')) return { topics }
+  // Mirror the client: unknown or retired modes (e.g. the former sequential mode) open topic practice.
+  const mode = siteConfig.practiceModes.find(({ id }) => id === practice?.mode)?.id ?? 'topic'
+  if (preferences[practiceUndonePreference] === true || mode !== 'topic') return { topics }
 
   const selected = topics.find(({ id }) => id === practice?.topic) ?? topics.find(({ count }) => count > 0) ?? topics[0]
-  const topic = mode === 'topic' ? selected?.id : undefined
-  const group = topic ?? '_all'
+  const topic = selected?.id
+  if (!topic) return { topics }
+  const group = topic
   const bank = manifest.groups[group]
   if (!bank?.total) return { topics }
-  const saved = preferences[`practice-position:${topic ? `topic:${topic}` : 'sequence'}`]
+  const saved = preferences[`practice-position:topic:${topic}`]
   const index = typeof saved === 'number' && Number.isSafeInteger(saved) && saved >= 0 && saved < bank.total ? saved : 0
   const pageIndex = Math.floor(index / pageSize)
   const offset = pageIndex * pageSize

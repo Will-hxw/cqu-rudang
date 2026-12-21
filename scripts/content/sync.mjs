@@ -87,9 +87,11 @@ async function practiceOrder(client) {
   const { rows } = await client.query('SELECT id, topic_id, bank_position FROM active_bank_questions ORDER BY bank_position NULLS LAST, id')
   const groups = new Map([['sequence', rows], ['random-undone', rows]])
   for (const item of rows) {
-    const scope = `topic:${item.topic_id}`
-    if (!groups.has(scope)) groups.set(scope, [])
-    groups.get(scope).push(item)
+    // Topic practice and only-undone topic-random both bookmark positions inside the topic order.
+    for (const scope of [`topic:${item.topic_id}`, `topic-random-undone:${item.topic_id}`]) {
+      if (!groups.has(scope)) groups.set(scope, [])
+      groups.get(scope).push(item)
+    }
   }
   return groups
 }

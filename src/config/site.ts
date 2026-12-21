@@ -118,8 +118,8 @@ export const siteConfig = {
   ] as const,
   practiceModes: [
     { id: 'topic', label: '专题' },
+    { id: 'topic-random', label: '专题随机' },
     { id: 'random', label: '随机' },
-    { id: 'sequence', label: '顺序' },
     { id: 'wrong', label: '错题' },
     { id: 'favorite', label: '收藏' },
   ] as const,

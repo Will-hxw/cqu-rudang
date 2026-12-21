@@ -2,6 +2,7 @@ import 'server-only'
 import { randomUUID } from 'node:crypto'
 import { unstable_cache } from 'next/cache'
 import { topicIdPattern } from '@/features/study/api'
+import { focusTopicIds, interleaveFocus } from '@/features/study/practice-random'
 import type { PracticePosition } from '@/features/study/practice-undone'
 import { query } from './db'
 import { HttpError, uuid } from './http'
@@ -107,7 +108,7 @@ export async function topics() {
 }
 
 const orderedPracticeBank = `
-  SELECT q.id, (row_number() OVER (ORDER BY q.bank_position NULLS LAST, q.id) - 1)::int AS position
+  SELECT q.id, q.topic_id, (row_number() OVER (ORDER BY q.bank_position NULLS LAST, q.id) - 1)::int AS position
   FROM active_bank_questions q
   WHERE ($2::text IS NULL OR q.topic_id = $2)
 `
@@ -131,18 +132,68 @@ export async function practiceBookmarkPosition(id: string, params: URLSearchPara
 export async function practiceUndonePositions(userId: string, params: URLSearchParams) {
   const positions = await query<PracticePosition>(`
     WITH ordered AS (${orderedPracticeBank})
-    SELECT o.id, o.position FROM ordered o
+    SELECT o.id, o.position, o.topic_id = ANY($3::text[]) AS focus FROM ordered o
     WHERE NOT EXISTS (
       SELECT 1 FROM question_progress p
       WHERE p.question_id = o.id AND p.user_id = $1 AND p.attempt_count > 0
     )
     ORDER BY o.position
-  `, [userId, practiceTopic(params)])
+  `, [userId, practiceTopic(params), [...focusTopicIds]])
   return { positions }
+}
+
+/** Bank-wide random batches draw ~90% from the focus topics, deterministically per seed. */
+async function focusWeightedRandomPage(seed: string, limit: number, practice: boolean, userId: string | null) {
+  const pools = await query<{ id: string; focus: boolean; total: number }>(`
+    WITH pool AS (
+      SELECT q.id, q.topic_id = ANY($2::text[]) AS focus, q.id < $1::uuid AS wrap
+      FROM active_bank_questions q
+    ), ranked AS (
+      SELECT id, focus, row_number() OVER (PARTITION BY focus ORDER BY wrap, id) AS rank,
+        count(*) OVER ()::int AS total
+      FROM pool
+    )
+    SELECT id::text AS id, focus, total FROM ranked WHERE rank <= $3 ORDER BY focus DESC, rank
+  `, [seed, [...focusTopicIds], limit])
+  const total = pools[0]?.total ?? 0
+  const ids = interleaveFocus(
+    pools.filter((row) => row.focus).map((row) => row.id),
+    pools.filter((row) => !row.focus).map((row) => row.id),
+    seed, limit,
+  )
+  if (!ids.length) return { questions: [] as PracticeQuestion[], nextCursor: null, total }
+  const [{ questions }] = await query<{ questions: PracticeQuestion[] }>(`
+    SELECT COALESCE(jsonb_agg(entry.data ORDER BY entry.ord), '[]'::jsonb) AS questions FROM (
+      SELECT i.ord,
+        jsonb_build_object('id', q.id, 'type', q.type, 'stem', q.stem, 'topicId', q.topic_id,
+          'options', ${optionProjection.replaceAll('$7', '$2')}) ||
+        CASE WHEN q.content_revision IS NOT NULL THEN jsonb_build_object('contentRevision', q.content_revision)
+          ELSE '{}'::jsonb END ||
+        CASE WHEN $2 THEN jsonb_build_object(
+          'answerIds', (SELECT jsonb_agg(a.option_id ORDER BY a.option_id) FROM question_answers a WHERE a.question_id = q.id),
+          'explanation', (SELECT e.explanation FROM question_explanations e WHERE e.question_id = q.id),
+          'sources', ${evidenceProjection}
+        ) ELSE '{}'::jsonb END ||
+        CASE WHEN $3::text IS NOT NULL THEN jsonb_build_object(
+          'isFavorite', f.question_id IS NOT NULL,
+          'attempted', COALESCE(p.attempt_count, 0) > 0,
+          'isWrong', COALESCE(p.is_wrong, false)
+        ) ELSE '{}'::jsonb END AS data
+      FROM unnest($1::uuid[]) WITH ORDINALITY AS i(id, ord)
+      JOIN active_bank_questions b ON b.id = i.id
+      JOIN questions q ON q.id = i.id
+      LEFT JOIN question_progress p ON p.user_id = $3::text AND p.question_id = q.id
+      LEFT JOIN favorites f ON f.user_id = $3::text AND f.question_id = q.id
+    ) entry
+  `, [ids, practice, userId])
+  return { questions, nextCursor: null, total }
 }
 
 export async function questionPage(filters: Filters, userId: string | null = null) {
   const { topic, type, q, cursor, offset, limit, practice, random, status } = filters
+  if (random && practice && !topic && !type && !q && !cursor && !offset && !status) {
+    return focusWeightedRandomPage(random, limit, practice, userId)
+  }
   const pattern = q ? '%' + q.replace(/[!%_]/g, char => '!' + char) + '%' : null
   const [{ questions, total }] = await query<{ questions: PracticeQuestion[]; total: number }>(`
     WITH matched AS (
