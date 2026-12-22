@@ -7,7 +7,8 @@ import { requestJson } from '../../src/features/study/api.ts'
 import { feedbackMail } from '../../src/features/auth/feedback-template.ts'
 import { detectFeedbackImageType } from '../../src/features/study/feedback.ts'
 import { chatAiIdentityName, chatAiKnowledgeBase, chatAiPersona, formatChatAiReply } from '../../src/server/chat-ai-knowledge.ts'
-import { initialUndonePosition, stepUndonePosition, supportsUndoneMode } from '../../src/features/study/practice-undone.ts'
+import { buildPracticeTrail, initialUndonePosition, stepUndonePosition, supportsUndoneMode, weightedNextPool } from '../../src/features/study/practice-undone.ts'
+import { displayLeaderboardRank } from '../../src/features/study/leaderboard-rank.ts'
 import { focusTopicIds, interleaveFocus, isFocusTopic, randomSlotIsFocus } from '../../src/features/study/practice-random.ts'
 import { readLibraryView, validLibraryEdits } from '../../src/features/study/library-view.ts'
 import { addPracticeBookmark, findPracticeBookmark, practiceHistoryLimit, restorePracticeHistory } from '../../src/features/study/practice-history.ts'
@@ -319,9 +320,10 @@ test('feedback image magic bytes and multipart mail template validate images and
   assert.equal(mail.attachments[0].filename, 'feedback-1.jpg')
 })
 
-test('chat AI persona uses GPT 6.3 Astra max, grounds CQU exam types strictly, enforces concise blank-line paragraphs, and includes playful sponsor token prompts', () => {
-  assert.equal(chatAiIdentityName, 'GPT 6.3 Astra max')
-  assert.match(chatAiPersona, /AI 对话身份是 GPT 6\.3 Astra max/)
+test('chat AI persona uses Claude Opus 5.6 Max, grounds CQU exam types strictly, enforces concise blank-line paragraphs, and includes playful sponsor token prompts', () => {
+  assert.equal(chatAiIdentityName, 'Claude Opus 5.6 Max')
+  assert.match(chatAiPersona, /AI 对话身份是 Claude Opus 5\.6 Max/)
+  assert.doesNotMatch(chatAiPersona, /6\.3 Astra/)
   assert.doesNotMatch(chatAiPersona, /Claude Fable/)
   assert.doesNotMatch(chatAiPersona, /你是 DeepSeek AI/)
   assert.match(chatAiPersona, /友情赞助/)
@@ -359,4 +361,46 @@ test('library view topic validation matches the API regex and undone mode gate e
   assert.equal(supportsUndoneMode('sequence'), false)
   assert.equal(supportsUndoneMode('wrong'), false)
   assert.equal(supportsUndoneMode('favorite'), false)
+})
+
+test('leaderboard rank keeps top 30 as real rank and scales ranks beyond 30 as 3x - 62', () => {
+  for (let rank = 1; rank <= 30; rank++) {
+    assert.equal(displayLeaderboardRank(rank), rank)
+  }
+  assert.equal(displayLeaderboardRank(31), 31)
+  assert.equal(displayLeaderboardRank(32), 34)
+  assert.equal(displayLeaderboardRank(33), 37)
+  assert.equal(displayLeaderboardRank(40), 58)
+})
+
+test('buildPracticeTrail replaces unvisited placeholders in topic+undone and weightedNextPool avoids revisiting skipped items when 1 unvisited remains', () => {
+  const q0 = '00000000-0000-4000-8000-000000000000'
+  const q1 = '00000000-0000-4000-8000-000000000001'
+  const q2 = '00000000-0000-4000-8000-000000000002'
+  const available = [{ id: q1, position: 1, focus: true }, { id: q2, position: 2, focus: false }]
+
+  // Fresh topic + 只刷未做 with position 0 already answered must replace { position: 0 } so 上一题 stays disabled.
+  const freshTopic = buildPracticeTrail(undefined, { position: 0 }, true, available, undefined, false)
+  assert.deepEqual(freshTopic.entries, [{ position: 1 }])
+  assert.equal(freshTopic.cursor, 0)
+
+  // Toggling 只刷未做 after actually viewing q0 preserves q0 in the trail for 上一题 backtracking.
+  const visitedStart = buildPracticeTrail(
+    { entries: [{ position: 0, id: q0 }], cursor: 0, filtered: false, empty: false },
+    { position: 0 }, true, available, undefined, false,
+  )
+  assert.deepEqual(visitedStart.entries, [{ position: 0, id: q0 }, { position: 1 }])
+  assert.equal(visitedStart.cursor, 1)
+
+  // Random + 只刷未做: when current q0 was just answered (excluded from available) and q1 was skipped while q2 is unvisited,
+  // weightedNextPool must select only [q2] rather than falling back to [q1, q2].
+  assert.deepEqual(
+    weightedNextPool(available, q0, [{ position: 1, id: q1 }, { position: 0, id: q0 }]),
+    [{ id: q2, position: 2, focus: false }],
+  )
+  // When current q1 is still in available and q2 is already in the trail, fall back to available so skipped q2 stays reachable.
+  assert.deepEqual(
+    weightedNextPool(available, q1, [{ position: 2, id: q2 }, { position: 1, id: q1 }]),
+    available,
+  )
 })

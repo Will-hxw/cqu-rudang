@@ -3,6 +3,7 @@ import { siteConfig } from '@/config/site'
 import { authorEmail, isSiteAuthor, type VerifiedUser } from '@/features/auth/server'
 import { publicHumanAuthorNickname, type ChatProfile } from '@/features/chat/types'
 import { publicHumanAuthorAvatar } from '@/ui-images'
+import { displayLeaderboardRank } from '@/features/study/leaderboard-rank'
 import { chatAuthorKey, presentChatProfile } from './chat'
 import { isLoopbackDatabase, query } from './db'
 
@@ -193,10 +194,11 @@ async function readOwnLeaderboardStatus(user: VerifiedUser): Promise<Leaderboard
     avatarImageId: row?.avatarImageId ?? null,
     author,
   })
+  const realRank = attempts > 0 && row && row.higherCount >= 0 ? row.higherCount + 1 : null
   return {
     ...profile,
     attempts,
-    rank: attempts > 0 && row && row.higherCount >= 0 ? row.higherCount + 1 : null,
+    rank: realRank === null ? null : displayLeaderboardRank(realRank, leaderboardTopLimit),
   }
 }
 
@@ -219,7 +221,7 @@ export async function studyLeaderboard(user: VerifiedUser): Promise<LeaderboardR
       ...(ownEntry.avatarImageId ? { avatarImageId: ownEntry.avatarImageId } : {}),
       ...(ownEntry.avatarUrl ? { avatarUrl: ownEntry.avatarUrl } : {}),
       ...(ownEntry.author ? { author: true } : {}),
-      rank: ownEntry.rank,
+      rank: displayLeaderboardRank(ownEntry.rank, leaderboardTopLimit),
       attempts: ownEntry.attempts,
     }
     : await readOwnLeaderboardStatus(user)

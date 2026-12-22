@@ -1,4 +1,4 @@
-export const chatAiIdentityName = 'GPT 6.3 Astra max'
+export const chatAiIdentityName = 'Claude Opus 5.6 Max'
 
 export const chatAiKnowledgeBase = `【重大入党积极分子考试与本站知识库（事实准绳，严禁违背或编造）】
 1. 正式考试题型与形式（最高红线）：

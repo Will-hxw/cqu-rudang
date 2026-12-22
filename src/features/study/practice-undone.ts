@@ -1,4 +1,5 @@
 import { findLastItem } from '../../browser-compat.ts'
+import { addPracticeBookmark, findPracticeBookmark, restorePracticeHistory, type PracticeBookmark } from './practice-history.ts'
 import { randomStepIsFocus } from './practice-random.ts'
 
 export const practiceUndonePreference = 'practice-only-undone'
@@ -71,4 +72,44 @@ export function stepUndonePosition(
       ?? candidates.find(({ position }) => position < current.position))?.position ?? null
   }
   return findLastItem(candidates, ({ position }) => position < current.position)?.position ?? null
+}
+
+export function eligibleUndoneBookmarks(positions?: PracticePosition[]) {
+  if (!positions) return () => true
+  const ids = new Set(positions.map(({ id }) => id))
+  const order = new Set(positions.map(({ position }) => position))
+  return (entry: PracticeBookmark) => entry.id ? ids.has(entry.id) : !entry.seed && order.has(entry.position)
+}
+
+export function buildPracticeTrail(
+  saved: unknown,
+  start: PracticeBookmark,
+  onlyUndone: boolean,
+  available: PracticePosition[] | undefined,
+  undoneSeed: string | undefined,
+  weighted: boolean,
+) {
+  const restored = restorePracticeHistory(saved, start)
+  const active = restored.entries[restored.cursor]
+  const history = { ...restored, filtered: onlyUndone, empty: false }
+  if (available && !available.length) return { ...history, empty: true }
+  // 「只刷未做」 only decides where a session starts and which new questions are drawn;
+  // once a question is in the trail, 上一题/下一题 replay it even after it has been answered.
+  const eligible = eligibleUndoneBookmarks(available)
+  if (!available || (restored.filtered && !restored.empty) || eligible(active)) return history
+  const next = findPracticeBookmark(history, 'next', eligible)
+  if (next >= 0) return { ...history, cursor: next }
+  const position = initialUndonePosition(available, active.seed ? null : active.position, undoneSeed, weighted)
+  if (position === null) return { ...history, empty: true }
+  // Replace an unvisited placeholder (no loaded question id yet) so 上一题 never jumps to a phantom question.
+  if (!active.id) {
+    return { ...history, entries: history.entries.map((entry, at) => at === history.cursor ? { position } : entry), empty: false }
+  }
+  return addPracticeBookmark(history, { position }, 'next')
+}
+
+export function weightedNextPool(available: PracticePosition[], currentId: string, entries: readonly PracticeBookmark[]) {
+  const trailIds = new Set(entries.flatMap(({ id }) => id ? [id] : []))
+  const unvisited = available.filter(({ id }) => id === currentId || !trailIds.has(id))
+  return unvisited.some(({ id }) => id !== currentId) ? unvisited : available
 }

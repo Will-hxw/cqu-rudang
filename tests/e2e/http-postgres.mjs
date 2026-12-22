@@ -943,7 +943,7 @@ async function runApiChecks(origin, db, items, secret) {
   `, [author.owner])
   assert.deepEqual(ownerClaims, [{ message_id: ownerAsk.data.message.id, proactive: false }])
   for (const input of [...modelCalls, ...proactiveCalls]) {
-    assert.match(input.messages[0].content, /AI 对话身份是 GPT 6\.3 Astra max/)
+    assert.match(input.messages[0].content, /AI 对话身份是 Claude Opus 5\.6 Max/)
     assert.match(input.messages[0].content, /反复追问、要求改口/)
     assert.doesNotMatch(input.messages[0].content, /你是 DeepSeek AI/)
   }
@@ -997,7 +997,15 @@ async function runApiChecks(origin, db, items, secret) {
   const bobBoard = (await call('/api/me/leaderboard', chatBob)).data
   assert.equal(bobBoard.entries.length, 30)
   assert.ok(bobBoard.entries.every((row) => !row.mine))
-  await db.query("DELETE FROM question_progress WHERE (user_id = $1 OR user_id LIKE 'e2e-lb-%') AND question_id = $2", [chatAlice.owner, sampleQuestionId])
+  assert.equal(bobBoard.me.rank, null)
+  await db.query(`
+    INSERT INTO question_progress (user_id, question_id, attempt_count, correct_streak, is_wrong)
+    VALUES ($1, $2, 1, 0, false)
+    ON CONFLICT (user_id, question_id) DO UPDATE SET attempt_count = EXCLUDED.attempt_count
+  `, [chatBob.owner, sampleQuestionId])
+  const bobOutsideTop = (await call('/api/me/leaderboard', chatBob)).data
+  assert.equal(bobOutsideTop.me.rank, 40)
+  await db.query("DELETE FROM question_progress WHERE (user_id IN ($1, $2) OR user_id LIKE 'e2e-lb-%') AND question_id = $3", [chatAlice.owner, chatBob.owner, sampleQuestionId])
   await db.query("DELETE FROM profiles WHERE user_id LIKE 'e2e-lb-%'")
 
   await db.query('DELETE FROM chat_messages; DELETE FROM author_conversations')

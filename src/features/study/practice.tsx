@@ -9,9 +9,10 @@ import type { PracticeBootstrap } from '@/server/study-bootstrap'
 import { practiceBankPageSize as batchSize, rememberPublicPage, type QuestionPage, questionUrl, readPublic, requestJson, type Topic } from './api'
 import { LoadMessage, TopicPicker } from './controls'
 import { readStudyPreference, type StudyPreferences, useStudyPreferencesReady, writeStudyPreference } from './preferences'
-import { addPracticeBookmark, findPracticeBookmark, identifyPracticeBookmark, practiceHistoryLimit, restorePracticeHistory,
+import { addPracticeBookmark, findPracticeBookmark, identifyPracticeBookmark, practiceHistoryLimit,
   sameBookmark, type PracticeBookmark, type PracticeDirection, type PracticeHistory } from './practice-history'
-import { initialUndonePosition, practiceUndonePreference, stepUndonePosition, supportsUndoneMode, type PracticePosition } from './practice-undone'
+import { buildPracticeTrail, practiceUndonePreference, stepUndonePosition, supportsUndoneMode, weightedNextPool,
+  type PracticePosition } from './practice-undone'
 import { useQuestionStates, useStudySessionContext } from './study-shell'
 import { useStudyData } from './use-study-data'
 import { PracticeCard, type PracticeAnswer } from './practice-card'
@@ -176,40 +177,6 @@ function PracticeSheetPanel({ ordered, index, total, onJump }: {
   )
 }
 
-function eligibleBookmarks(positions?: PracticePosition[]) {
-  if (!positions) return () => true
-  const ids = new Set(positions.map(({ id }) => id))
-  const order = new Set(positions.map(({ position }) => position))
-  return (entry: PracticeBookmark) => entry.id ? ids.has(entry.id) : !entry.seed && order.has(entry.position)
-}
-
-function buildPracticeTrail(
-  saved: unknown,
-  start: PracticeBookmark,
-  onlyUndone: boolean,
-  available: PracticePosition[] | undefined,
-  undoneSeed: string | undefined,
-  weighted: boolean,
-) {
-  const restored = restorePracticeHistory(saved, start)
-  const active = restored.entries[restored.cursor]
-  const history = { ...restored, filtered: onlyUndone, empty: false }
-  if (available && !available.length) return { ...history, empty: true }
-  // 「只刷未做」 only decides where a session starts and which new questions are drawn;
-  // once a question is in the trail, 上一题/下一题 replay it even after it has been answered.
-  const eligible = eligibleBookmarks(available)
-  if (!available || (restored.filtered && !restored.empty) || eligible(active)) return history
-  const next = findPracticeBookmark(history, 'next', eligible)
-  if (next >= 0) return { ...history, cursor: next }
-  const position = initialUndonePosition(available, active.seed ? null : active.position, undoneSeed, weighted)
-  if (position === null) return { ...history, empty: true }
-  // Replace an unvisited seeded placeholder so 上一题 never jumps to a phantom question.
-  if (active.seed && !active.id) {
-    return { ...history, entries: history.entries.map((entry, at) => at === history.cursor ? { position } : entry), empty: false }
-  }
-  return addPracticeBookmark(history, { position }, 'next')
-}
-
 function PracticeLayout({ children, rail }: { children: React.ReactNode; rail: React.ReactNode }) {
   const { attempts, stats } = useStudySessionContext()
   const statData = stats.data
@@ -327,12 +294,7 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
   function findNeighbor(direction: PracticeDirection): PracticeBookmark | undefined {
     if (available && question) {
       if (weighted && direction === 'previous') return undefined
-      let pool = available
-      if (weighted && direction === 'next') {
-        const trailIds = new Set(history.entries.flatMap(({ id }) => id ? [id] : []))
-        const unvisited = available.filter(({ id }) => id === question.id || !trailIds.has(id))
-        if (unvisited.length > 1) pool = unvisited
-      }
+      const pool = weighted && direction === 'next' ? weightedNextPool(available, question.id, history.entries) : available
       const target = stepUndonePosition(pool, { position: index, id: question.id }, direction, undoneSeed, weighted)
       return target === null ? undefined : { position: target, id: available.find(({ position }) => position === target)?.id }
     }
