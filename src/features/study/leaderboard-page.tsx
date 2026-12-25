@@ -127,9 +127,7 @@ function getStandingMeta(me: LeaderboardMe, kind: LeaderboardKind, minAttempts: 
     ? messages.leaderboard.attemptsUnit
     : kind === 'correct'
       ? messages.leaderboard.correctUnit
-      : needMoreForAccuracy && me.accuracy !== null
-        ? messages.leaderboard.accuracyPreviewUnit
-        : ''
+      : ''
 
   return { needMoreForAccuracy, thresholdPct, rankSubtext, primaryValue, primaryUnit }
 }
@@ -347,9 +345,8 @@ function resolveBoard(data: LeaderboardResponse | null, kind: LeaderboardKind): 
   return null
 }
 
-function columnMetaText(kind: LeaderboardKind, topCount: number, minAttempts: number) {
-  if (kind === 'accuracy') return messages.leaderboard.tabs.accuracy.columnMeta(topCount, minAttempts)
-  return messages.leaderboard.tabs[kind].columnMeta(topCount)
+function columnMetaText(kind: LeaderboardKind, minAttempts: number) {
+  return kind === 'accuracy' ? messages.leaderboard.tabs.accuracy.columnMeta(minAttempts) : ''
 }
 
 function emptyBoardText(kind: LeaderboardKind, minAttempts: number) {
@@ -448,11 +445,9 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
   const activeMe = activeBoard?.me ?? null
   const activeIndex = boardOrder.indexOf(kind)
 
-  const mobileSubtitle = kind === 'attempts'
-    ? messages.leaderboard.tabs.attempts.subtitle(topCount)
-    : kind === 'correct'
-      ? messages.leaderboard.tabs.correct.subtitle(topCount)
-      : messages.leaderboard.tabs.accuracy.subtitle(topCount, minAttempts)
+  const mobileSubtitle = kind === 'accuracy'
+    ? messages.leaderboard.tabs.accuracy.subtitle(minAttempts)
+    : messages.leaderboard.tabs[kind].subtitle
 
   function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let nextIndex = -1
@@ -584,15 +579,18 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
             <div className="shrink-0 grid grid-cols-3 gap-5 xl:gap-6 pb-3.5">
               {boardOrder.map((boardKind) => {
                 const board = resolveBoard(data, boardKind)
+                const columnMeta = columnMetaText(boardKind, minAttempts)
                 return (
                   <div key={boardKind} className="flex flex-col gap-3 min-w-0">
                     <div className="flex items-baseline justify-between gap-2 px-1">
                       <h2 className="font-serif m-0 text-section-title font-bold text-ink-primary">
                         {messages.leaderboard.tabs[boardKind].shortLabel}
                       </h2>
-                      <span className="text-xs text-ink-muted tabular-nums shrink-0">
-                        {columnMetaText(boardKind, topCount, minAttempts)}
-                      </span>
+                      {columnMeta && (
+                        <span className="text-xs text-ink-muted tabular-nums shrink-0">
+                          {columnMeta}
+                        </span>
+                      )}
                     </div>
                     {board?.me && (
                       <DesktopStandingCard
