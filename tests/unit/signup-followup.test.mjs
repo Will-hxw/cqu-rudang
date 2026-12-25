@@ -19,6 +19,8 @@ test("signup follow-up retains the approved notice, share module, and feedback p
   assert.match(message.html, /href="https:\/\/cqu\.xiaoweihua\.cn\/#feedback"[^>]*>意见反馈<\/a>告诉我们，你的体验是<strong[^>]*>「夯爆了」<\/strong>还是<strong[^>]*>「拉完了」<\/strong>/)
   assert.doesNotMatch(message.html, /已上线/)
   assert.doesNotMatch(message.text, /已上线/)
+  assert.doesNotMatch(message.html, /练习站/)
+  assert.match(message.html, /<tr>\n<td valign="bottom"[^>]*>联系邮箱 <a href="mailto:1176843521@qq\.com"[^>]*>1176843521@qq\.com<\/a><\/td>\n<td align="right" valign="bottom"[^>]*>Hua Xiaowei &mdash; ZJU<\/td>\n<\/tr>/)
   assert.match(message.text, /欢迎分享给身边的同学/)
   assert.match(message.text, /欢迎通过意见反馈告诉我们，你的体验是「夯爆了」还是「拉完了」/)
   assert.match(message.text, /申请补偿/)

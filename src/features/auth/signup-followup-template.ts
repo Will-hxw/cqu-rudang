@@ -82,11 +82,8 @@ export function signupFollowupTemplate(sender: string, now = new Date()) {
 
   const footer = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0">
 <tr>
-<td colspan="2" style="padding-bottom:4px;font-family:${mailSansFont};font-size:12.5px;line-height:1.6;color:#646a73">联系邮箱 <a href="mailto:${sender}" style="color:#111318;text-decoration:underline">${sender}</a></td>
-</tr>
-<tr>
-<td valign="baseline" style="font-family:${mailSansFont};font-size:12.5px;line-height:1.6;color:#646a73;white-space:nowrap">练习站 <a href="${site}" style="color:#111318;text-decoration:underline">cqu.xiaoweihua.cn</a></td>
-<td align="right" valign="baseline" style="padding-left:10px;font-family:${mailCreditFont};font-size:13.5px;line-height:1.5;color:#646a73;white-space:nowrap">Hua Xiaowei &mdash; ZJU</td>
+<td valign="bottom" style="vertical-align:bottom;font-family:${mailSansFont};font-size:12.5px;line-height:1.6;color:#646a73">联系邮箱 <a href="mailto:${sender}" style="color:#111318;text-decoration:underline;white-space:nowrap">${sender}</a></td>
+<td align="right" valign="bottom" style="vertical-align:bottom;padding-left:10px;font-family:${mailCreditFont};font-size:13.5px;line-height:1.5;color:#646a73;white-space:nowrap">Hua Xiaowei &mdash; ZJU</td>
 </tr>
 </table>`
 
