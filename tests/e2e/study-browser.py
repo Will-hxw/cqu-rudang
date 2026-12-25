@@ -654,10 +654,14 @@ def run(browser):
     def wrong_row(text):
         return page.locator('main article').filter(has=page.get_by_text(text, exact=True))
 
+    answered_stems = {practice_stem, '分层练习样例 50', wrong_exam_stem}
     section(page, '/wrong')
     for text in original:
         expect(wrong_row(text)).to_have_count(1)
-        expect(wrong_row(text).get_by_text('已答', exact=False)).to_be_visible()
+        if text in answered_stems:
+            expect(wrong_row(text).get_by_text('已答', exact=False)).to_be_visible()
+        else:
+            expect(wrong_row(text).get_by_text('已答', exact=False)).to_have_count(0)
     wrong_row(wrong_exam_stem).get_by_role('button', name='移出错题集').click()
     expect(wrong_row(wrong_exam_stem)).to_have_count(0)
     page.reload(wait_until='domcontentloaded')

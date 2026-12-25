@@ -597,3 +597,95 @@ test('Dec 24 12:00 CST broadcast sends once to all pre-cutoff verified users and
     client.release()
   }
 })
+
+test('unanswered exam items enter the wrong book without counting as practiced or leaderboard attempts, and migration 030 reconciles history', async () => {
+  const [untouched, removed, practiced] = questions
+  const progress = async (owner, { id }) => (await pool.query(
+    'SELECT attempt_count, is_wrong, updated_at FROM question_progress WHERE user_id=$1 AND question_id=$2',
+    [owner, id],
+  )).rows[0]
+
+  // Historical reconciliation from migration 030 on rows created under migration 010.
+  const omittedUntouched = await progress('omitted-exam-fixture', untouched)
+  assert.deepEqual({ attempt_count: omittedUntouched.attempt_count, is_wrong: omittedUntouched.is_wrong }, { attempt_count: 0, is_wrong: true })
+  const omittedRemoved = await progress('omitted-exam-fixture', removed)
+  assert.deepEqual({ attempt_count: omittedRemoved.attempt_count, is_wrong: omittedRemoved.is_wrong }, { attempt_count: 1, is_wrong: false })
+  const omittedPracticed = await progress('omitted-exam-fixture', practiced)
+  assert.deepEqual({ attempt_count: omittedPracticed.attempt_count, is_wrong: omittedPracticed.is_wrong }, { attempt_count: 1, is_wrong: true })
+  const historicalSkipped = await progress('new-wrong-rules', practiced)
+  assert.deepEqual({ attempt_count: historicalSkipped.attempt_count, is_wrong: historicalSkipped.is_wrong }, { attempt_count: 0, is_wrong: true })
+  const historicalFirst = await progress('new-wrong-rules', untouched)
+  assert.deepEqual({ attempt_count: historicalFirst.attempt_count, is_wrong: historicalFirst.is_wrong }, { attempt_count: 5, is_wrong: true })
+
+  // Fresh user testing all unanswered exam rules after migration 030.
+  const owner = 'empty-exam-rules'
+  const [freshEmpty, freshAnsweredWrong, priorPracticed, freshEmptyThenDismiss] = questions.slice(6, 10)
+  const practice = ({ id }, option) => pool.query('SELECT record_practice_batch($1, $2) AS results', [
+    owner, JSON.stringify([{ eventId: randomUUID(), questionId: id, optionIds: [option] }]),
+  ])
+
+  // Prior practiced question answered twice (both correct, not in wrong book).
+  await practice(priorPracticed, priorPracticed.correct)
+  await practice(priorPracticed, priorPracticed.correct)
+  const priorBefore = await progress(owner, priorPracticed)
+  assert.deepEqual({ attempt_count: priorBefore.attempt_count, is_wrong: priorBefore.is_wrong }, { attempt_count: 2, is_wrong: false })
+
+  // Start and submit an exam where only freshAnsweredWrong has an option selected; the other three are empty.
+  const paper = [freshEmpty.id, freshAnsweredWrong.id, priorPracticed.id, freshEmptyThenDismiss.id]
+  const { rows: [{ id: examId }] } = await pool.query('SELECT start_exam($1, $2) AS id', [owner, paper])
+  const submitSql = 'SELECT update_exam($1, $2, 0, 0, ARRAY[]::uuid[], $3, true) AS status'
+  const submitAnswers = JSON.stringify({ [freshAnsweredWrong.id]: [freshAnsweredWrong.wrong] })
+  assert.equal((await pool.query(submitSql, [owner, examId, submitAnswers])).rows[0].status, 'ok')
+  // Idempotent retry does not alter counts or status.
+  assert.equal((await pool.query(submitSql, [owner, examId, submitAnswers])).rows[0].status, 'ok')
+
+  const emptyRow = await progress(owner, freshEmpty)
+  assert.deepEqual({ attempt_count: emptyRow.attempt_count, is_wrong: emptyRow.is_wrong }, { attempt_count: 0, is_wrong: true })
+
+  const answeredWrongRow = await progress(owner, freshAnsweredWrong)
+  assert.deepEqual({ attempt_count: answeredWrongRow.attempt_count, is_wrong: answeredWrongRow.is_wrong }, { attempt_count: 1, is_wrong: true })
+
+  const priorAfter = await progress(owner, priorPracticed)
+  assert.deepEqual({ attempt_count: priorAfter.attempt_count, is_wrong: priorAfter.is_wrong }, { attempt_count: 2, is_wrong: true })
+  assert.equal(priorAfter.updated_at.getTime(), priorBefore.updated_at.getTime())
+
+  const dismissRow = await progress(owner, freshEmptyThenDismiss)
+  assert.deepEqual({ attempt_count: dismissRow.attempt_count, is_wrong: dismissRow.is_wrong }, { attempt_count: 0, is_wrong: true })
+
+  // Verify stats, leaderboard attempt sum, and undone pool SQL semantics match the rules.
+  const { rows: [summary] } = await pool.query(`
+    SELECT
+      count(*) FILTER (WHERE attempt_count > 0)::int AS practiced_questions,
+      count(*) FILTER (WHERE is_wrong)::int AS wrong_questions,
+      COALESCE(SUM(attempt_count) FILTER (WHERE attempt_count > 0), 0)::int AS leaderboard_attempts
+    FROM question_progress WHERE user_id = $1
+  `, [owner])
+  assert.deepEqual(summary, { practiced_questions: 2, wrong_questions: 4, leaderboard_attempts: 3 })
+
+  // A user who ONLY submits an all-empty exam has 0 leaderboard attempts and 0 practiced questions, but wrong book populated.
+  const blankOwner = 'all-empty-exam-only'
+  const { rows: [{ id: blankExamId }] } = await pool.query('SELECT start_exam($1, $2) AS id', [blankOwner, [freshEmpty.id, freshAnsweredWrong.id]])
+  assert.equal((await pool.query("SELECT update_exam($1, $2, 0, 0, ARRAY[]::uuid[], '{}'::jsonb, true) AS status", [blankOwner, blankExamId])).rows[0].status, 'ok')
+  const { rows: [blankSummary] } = await pool.query(`
+    SELECT
+      count(*) FILTER (WHERE attempt_count > 0)::int AS practiced_questions,
+      count(*) FILTER (WHERE is_wrong)::int AS wrong_questions,
+      COALESCE(SUM(attempt_count) FILTER (WHERE attempt_count > 0), 0)::int AS leaderboard_attempts
+    FROM question_progress WHERE user_id = $1
+  `, [blankOwner])
+  assert.deepEqual(blankSummary, { practiced_questions: 0, wrong_questions: 2, leaderboard_attempts: 0 })
+
+  // Subsequent first practice on an empty-exam wrong question:
+  // 1) Answering correctly counts as 1 attempt while keeping is_wrong=true until manual removal.
+  await practice(freshEmpty, freshEmpty.correct)
+  const emptyThenCorrect = await progress(owner, freshEmpty)
+  assert.deepEqual({ attempt_count: emptyThenCorrect.attempt_count, is_wrong: emptyThenCorrect.is_wrong }, { attempt_count: 1, is_wrong: true })
+
+  // 2) Manually dismissing from wrong book before first practice leaves attempt_count=0; then first practice wrong re-adds to wrong book.
+  await pool.query('UPDATE question_progress SET is_wrong = false, correct_streak = 0 WHERE user_id = $1 AND question_id = $2', [owner, freshEmptyThenDismiss.id])
+  const afterDismiss = await progress(owner, freshEmptyThenDismiss)
+  assert.deepEqual({ attempt_count: afterDismiss.attempt_count, is_wrong: afterDismiss.is_wrong }, { attempt_count: 0, is_wrong: false })
+  await practice(freshEmptyThenDismiss, freshEmptyThenDismiss.wrong)
+  const afterFirstPracticeWrong = await progress(owner, freshEmptyThenDismiss)
+  assert.deepEqual({ attempt_count: afterFirstPracticeWrong.attempt_count, is_wrong: afterFirstPracticeWrong.is_wrong }, { attempt_count: 1, is_wrong: true })
+})

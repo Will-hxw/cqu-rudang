@@ -469,8 +469,13 @@ async function runApiChecks(origin, db, items, secret) {
   assert.equal(examCount.rows[0].count, 50)
   const wrongBookPath = '/api/me/questions?status=wrong&limit=50'
   const wrongBook = (await call(wrongBookPath, { user: 'alice' })).data.questions
-  assert.ok(exam.items.slice(1).every(({ id }) => wrongBook.some((item) => item.id === id && item.attempted)))
+  assert.ok(exam.items.slice(1).every(({ id }) => wrongBook.some((item) => item.id === id && item.attempted === (id === first.id))))
   assert.equal(new Set(wrongBook.map(({ id }) => id)).size, wrongBook.length)
+  const statsAfterExam = (await call('/api/me/stats', { user: 'alice' })).data
+  assert.equal(statsAfterExam.attempted, answerItem.id === first.id ? 1 : 2)
+  assert.equal(statsAfterExam.wrong, exam.items.slice(1).some(({ id }) => id === first.id) ? 49 : 50)
+  const aliceLeaderboardAfterExam = (await call('/api/me/leaderboard', { user: 'alice' })).data
+  assert.equal(aliceLeaderboardAfterExam.me.attempts, 3)
   await call(`${examPath}/replay`, { method: 'POST', user: 'bob', owner: users.get('bob').id, status: 404 })
   const replayRequests = await Promise.all(Array.from({ length: 2 }, () => call(`${examPath}/replay`, {
     method: 'POST', user: 'alice', owner: alice,
