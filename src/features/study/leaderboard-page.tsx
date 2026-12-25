@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, type KeyboardEvent, type MouseEventHandler, useEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, type MouseEventHandler, useEffect, useRef, useState } from 'react'
 import { withTimeoutSignal } from '@/browser-compat'
 import { TrophyIcon } from '@/components/icons'
 import { ActionLink, Button } from '@/components/ui'
@@ -23,37 +23,38 @@ function formatInteger(value: number) {
   return value.toLocaleString('en-US')
 }
 
-function RankNumber({ rank, mine }: { rank: number; mine: boolean }) {
+function RankNumber({ rank, mine, compact = false }: { rank: number; mine: boolean; compact?: boolean }) {
+  const width = compact ? 'w-6' : 'w-7'
   if (mine) {
     return (
-      <span className="w-7 text-center text-sm font-bold tabular-nums text-selected-ink shrink-0">
+      <span className={`${width} text-center text-sm font-bold tabular-nums text-selected-ink shrink-0`}>
         {rank}
       </span>
     )
   }
   if (rank === 1) {
     return (
-      <span className="w-7 text-center text-[15px] font-bold tabular-nums text-[#B47B00] dark:text-[#F5C542] shrink-0">
+      <span className={`${width} text-center text-[15px] font-bold tabular-nums text-[#B47B00] dark:text-[#F5C542] shrink-0`}>
         1
       </span>
     )
   }
   if (rank === 2) {
     return (
-      <span className="w-7 text-center text-[15px] font-bold tabular-nums text-[#64748B] dark:text-[#CBD5E1] shrink-0">
+      <span className={`${width} text-center text-[15px] font-bold tabular-nums text-[#64748B] dark:text-[#CBD5E1] shrink-0`}>
         2
       </span>
     )
   }
   if (rank === 3) {
     return (
-      <span className="w-7 text-center text-[15px] font-bold tabular-nums text-[#A85D2E] dark:text-[#E59A6B] shrink-0">
+      <span className={`${width} text-center text-[15px] font-bold tabular-nums text-[#A85D2E] dark:text-[#E59A6B] shrink-0`}>
         3
       </span>
     )
   }
   return (
-    <span className="w-7 text-center text-xs font-medium tabular-nums text-ink-muted shrink-0">
+    <span className={`${width} text-center text-xs font-medium tabular-nums text-ink-muted shrink-0`}>
       {rank}
     </span>
   )
@@ -103,23 +104,13 @@ function EntryMetric({ entry, kind }: { entry: LeaderboardEntry; kind: Leaderboa
   )
 }
 
-function MyStandingCard({
-  me,
-  kind,
-  minAttempts,
-  onSelectKind,
-}: {
-  me: LeaderboardMe
-  kind: LeaderboardKind
-  minAttempts: number
-  onSelectKind: (next: LeaderboardKind) => void
-}) {
+function getStandingMeta(me: LeaderboardMe, kind: LeaderboardKind, minAttempts: number) {
   const needMoreForAccuracy = kind === 'accuracy' && me.attempts < minAttempts
   const remainingForAccuracy = Math.max(0, minAttempts - me.attempts)
   const thresholdPct = Math.min(100, Math.round((me.attempts / Math.max(1, minAttempts)) * 100))
 
   const rankSubtext = me.rank !== null
-    ? `${messages.leaderboard.myRankPrefix} / ${messages.leaderboard.rankLabel(me.rank)}`
+    ? messages.leaderboard.rankLabel(me.rank)
     : kind === 'attempts'
       ? messages.leaderboard.tabs.attempts.noRankHint
       : kind === 'correct'
@@ -140,10 +131,26 @@ function MyStandingCard({
         ? messages.leaderboard.accuracyPreviewUnit
         : ''
 
-  const summaryItems: readonly { id: LeaderboardKind; text: string }[] = [
-    { id: 'attempts', text: `${messages.leaderboard.tabs.attempts.statLabel} ${formatInteger(me.attempts)} ${messages.leaderboard.attemptsUnit}` },
-    { id: 'correct', text: `${messages.leaderboard.tabs.correct.statLabel} ${formatInteger(me.correct)} ${messages.leaderboard.correctUnit}` },
-    { id: 'accuracy', text: `${messages.leaderboard.tabs.accuracy.statLabel} ${formatAccuracyPercent(me.accuracy)}` },
+  return { needMoreForAccuracy, thresholdPct, rankSubtext, primaryValue, primaryUnit }
+}
+
+function MobileStandingCard({
+  me,
+  kind,
+  minAttempts,
+  onSelectKind,
+}: {
+  me: LeaderboardMe
+  kind: LeaderboardKind
+  minAttempts: number
+  onSelectKind: (next: LeaderboardKind) => void
+}) {
+  const { needMoreForAccuracy, thresholdPct, rankSubtext, primaryValue, primaryUnit } = getStandingMeta(me, kind, minAttempts)
+
+  const summaryItems: readonly { id: LeaderboardKind; label: string; value: string }[] = [
+    { id: 'attempts', label: messages.leaderboard.tabs.attempts.statLabel, value: `${formatInteger(me.attempts)} ${messages.leaderboard.attemptsUnit}` },
+    { id: 'correct', label: messages.leaderboard.tabs.correct.statLabel, value: `${formatInteger(me.correct)} ${messages.leaderboard.correctUnit}` },
+    { id: 'accuracy', label: messages.leaderboard.tabs.accuracy.statLabel, value: formatAccuracyPercent(me.accuracy) },
   ]
 
   return (
@@ -193,27 +200,143 @@ function MyStandingCard({
         </div>
       )}
 
-      <div className="mt-3.5 flex items-center flex-wrap gap-x-2 gap-y-1 text-xs tabular-nums">
-        {summaryItems.map((item, index) => {
+      <div className="mt-3.5 grid grid-cols-3 gap-1.5">
+        {summaryItems.map((item) => {
           const selected = item.id === kind
           return (
-            <Fragment key={item.id}>
-              {index > 0 && <span aria-hidden="true" className="opacity-40 select-none">/</span>}
-              <button
-                type="button"
-                onClick={() => onSelectKind(item.id)}
-                aria-pressed={selected}
-                className={`border-0 bg-transparent p-0 text-inherit cursor-pointer transition-opacity duration-tactile ${
-                  selected ? 'font-semibold opacity-100' : 'font-normal opacity-70 hover:opacity-100'
-                }`}
-              >
-                {item.text}
-              </button>
-            </Fragment>
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelectKind(item.id)}
+              aria-pressed={selected}
+              className={`tactile px-1.5 py-2 rounded-micro text-center transition-colors duration-tactile ${
+                selected
+                  ? 'bg-white/85 dark:bg-white/12 shadow-nav-pill'
+                  : 'bg-white/35 dark:bg-white/5 hover:bg-white/60 dark:hover:bg-white/10 opacity-80 hover:opacity-100'
+              }`}
+            >
+              <div className="text-micro opacity-75 leading-none">{item.label}</div>
+              <div className="mt-1.5 text-xs font-semibold tabular-nums leading-none">{item.value}</div>
+            </button>
           )
         })}
       </div>
     </div>
+  )
+}
+
+function DesktopStandingCard({
+  me,
+  kind,
+  minAttempts,
+}: {
+  me: LeaderboardMe
+  kind: LeaderboardKind
+  minAttempts: number
+}) {
+  const { needMoreForAccuracy, thresholdPct, rankSubtext, primaryValue, primaryUnit } = getStandingMeta(me, kind, minAttempts)
+
+  return (
+    <div
+      role="region"
+      aria-label={`${messages.leaderboard.tabs[kind].shortLabel}${messages.leaderboard.myRankCardAria}`}
+      className="flex-1 px-3.5 py-3 rounded-option bg-selected-fill text-selected-ink flex flex-col justify-center gap-2.5"
+    >
+      <div className="flex items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Avatar profile={me} size={36} />
+          <div className="min-w-0 flex flex-col gap-0.5">
+            <strong className="text-xs font-semibold leading-snug truncate">{me.nickname}</strong>
+            <span className="text-micro font-medium opacity-85 leading-snug truncate">
+              {rankSubtext}
+            </span>
+          </div>
+        </div>
+        <div className="text-right shrink-0 tabular-nums">
+          <div className="flex items-baseline justify-end gap-0.5 leading-none">
+            <span className="text-lg font-bold tracking-tight">{primaryValue}</span>
+            {primaryUnit && (
+              <span className="text-micro font-medium opacity-75">{primaryUnit}</span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {needMoreForAccuracy && (
+        <div className="flex items-center gap-2">
+          <div
+            role="progressbar"
+            aria-label={messages.leaderboard.thresholdProgressAria}
+            aria-valuemin={0}
+            aria-valuemax={minAttempts}
+            aria-valuenow={me.attempts}
+            className="flex-1 h-1 rounded-full bg-black/10 dark:bg-white/15 overflow-hidden"
+          >
+            <div
+              className="h-full rounded-full bg-selected-badge transition-all duration-progress ease-silk"
+              style={{ width: `${thresholdPct}%` }}
+            />
+          </div>
+          <span className="tabular-nums text-micro font-medium opacity-80 shrink-0">
+            {me.attempts} / {minAttempts}
+          </span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function LeaderboardRows({
+  entries,
+  kind,
+  listAria,
+  emptyText,
+  compact = false,
+}: {
+  entries: LeaderboardEntry[]
+  kind: LeaderboardKind
+  listAria: string
+  emptyText: string
+  compact?: boolean
+}) {
+  if (entries.length === 0) {
+    return <p className="py-12 text-center text-sm text-ink-muted m-0">{emptyText}</p>
+  }
+
+  return (
+    <ol
+      className="m-0 p-0 list-none flex flex-col gap-2"
+      aria-label={listAria}
+    >
+      {entries.map((entry, idx) => (
+        <li
+          key={entry.authorKey}
+          data-mine={entry.mine || undefined}
+          className={`${compact ? 'px-3 py-2.75 gap-2.5' : 'px-3.5 py-3 gap-3'} rounded-option flex items-center justify-between transition-colors duration-tactile ${
+            idx < 7 ? `animate-option-in stagger-${idx}` : ''
+          } ${entry.mine ? 'bg-selected-fill text-selected-ink' : 'bg-surface text-ink-primary'}`}
+        >
+          <div className={`flex items-center ${compact ? 'gap-2.5' : 'gap-3'} min-w-0`}>
+            <RankNumber rank={entry.rank} mine={entry.mine} compact={compact} />
+            <Avatar profile={entry} size={compact ? 36 : 38} />
+            <div className="flex items-baseline gap-1.5 min-w-0">
+              <span
+                className={`truncate text-sm leading-snug ${entry.mine || entry.rank <= 3 ? 'font-semibold' : 'font-medium'}`}
+                title={entry.nickname}
+              >
+                {entry.nickname}
+              </span>
+              {entry.mine && (
+                <span className="text-xs font-medium opacity-70 shrink-0">
+                  / {messages.leaderboard.meInlineTag}
+                </span>
+              )}
+            </div>
+          </div>
+          <EntryMetric entry={entry} kind={kind} />
+        </li>
+      ))}
+    </ol>
   )
 }
 
@@ -222,6 +345,16 @@ function resolveBoard(data: LeaderboardResponse | null, kind: LeaderboardKind): 
   if (data.boards?.[kind]) return data.boards[kind]
   if (kind === 'attempts') return { entries: data.entries, me: data.me }
   return null
+}
+
+function columnMetaText(kind: LeaderboardKind, topCount: number, minAttempts: number) {
+  if (kind === 'accuracy') return messages.leaderboard.tabs.accuracy.columnMeta(topCount, minAttempts)
+  return messages.leaderboard.tabs[kind].columnMeta(topCount)
+}
+
+function emptyBoardText(kind: LeaderboardKind, minAttempts: number) {
+  if (kind === 'accuracy') return messages.leaderboard.tabs.accuracy.empty(minAttempts)
+  return messages.leaderboard.tabs[kind].empty
 }
 
 export default function LeaderboardPage({ userId, pathname, active, onBack }: {
@@ -310,21 +443,16 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
   const topCount = data?.topCount ?? leaderboardTopLimit
   const minAttempts = data?.accuracyMinAttempts ?? leaderboardAccuracyMinAttempts
   const updatedLabel = data ? formatUpdatedTime(data.updatedAt) : ''
-  const board = resolveBoard(data, kind)
-  const entries = board?.entries.slice(0, topCount) ?? []
-  const me = board?.me ?? null
+  const activeBoard = resolveBoard(data, kind)
+  const activeEntries = activeBoard?.entries.slice(0, topCount) ?? []
+  const activeMe = activeBoard?.me ?? null
   const activeIndex = boardOrder.indexOf(kind)
 
-  const subtitle = kind === 'attempts'
+  const mobileSubtitle = kind === 'attempts'
     ? messages.leaderboard.tabs.attempts.subtitle(topCount)
     : kind === 'correct'
       ? messages.leaderboard.tabs.correct.subtitle(topCount)
       : messages.leaderboard.tabs.accuracy.subtitle(topCount, minAttempts)
-
-  const listAria = messages.leaderboard.tabs[kind].listAria
-  const emptyText = kind === 'accuracy'
-    ? messages.leaderboard.tabs.accuracy.empty(minAttempts)
-    : messages.leaderboard.tabs[kind].empty
 
   function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let nextIndex = -1
@@ -341,15 +469,16 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
 
   return (
     <section
-      className="max-w-feedback w-full mx-auto py-2 flex flex-1 min-h-0 flex-col overflow-y-auto overscroll-contain no-scrollbar px-1 animate-view-enter"
+      className="max-w-feedback lg:max-w-none w-full mx-auto py-2 flex flex-1 min-h-0 flex-col overflow-y-auto lg:overflow-hidden overscroll-contain no-scrollbar px-1 lg:px-0 animate-view-enter"
       aria-labelledby="leaderboard-title"
     >
-      <ActionLink variant="surface" size="sm" className="mb-5 self-start shrink-0" href={pathname} onClick={onBack}>
-        {messages.common.backToPractice}
-      </ActionLink>
-
-      <div className="shrink-0 flex items-center justify-between gap-3 flex-wrap mb-4">
-        <div className="flex items-center gap-2.5">
+      <header className="shrink-0 grid grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-y-4 gap-x-3 mb-4 lg:mb-5">
+        <div className="col-span-2 lg:col-span-1 justify-self-start">
+          <ActionLink variant="surface" size="sm" href={pathname} onClick={onBack}>
+            {messages.common.backToPractice}
+          </ActionLink>
+        </div>
+        <div className="flex items-center gap-2.5 lg:justify-center">
           <span className="w-9 h-9 rounded-compact bg-surface inline-flex items-center justify-center text-ink-primary shrink-0">
             <TrophyIcon />
           </span>
@@ -357,51 +486,12 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
             {messages.leaderboard.title}
           </h1>
         </div>
-        {updatedLabel && (
-          <span className="badge-tag tabular-nums">{messages.leaderboard.updatedAt(updatedLabel)}</span>
-        )}
-      </div>
-
-      <div
-        role="tablist"
-        aria-label={messages.leaderboard.tabsAria}
-        className="shrink-0 relative grid grid-cols-3 p-1 rounded-control bg-surface mb-2.5"
-      >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-micro bg-canvas shadow-nav-pill transition-transform duration-200 ease-silk motion-reduce:transition-none"
-          style={{
-            width: 'calc((100% - 8px) / 3)',
-            transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
-          }}
-        />
-        {boardOrder.map((tabKind, index) => {
-          const selected = tabKind === kind
-          return (
-            <button
-              key={tabKind}
-              ref={(node) => { tabRefs.current[tabKind] = node }}
-              id={`leaderboard-tab-${tabKind}`}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              aria-controls={`leaderboard-panel-${tabKind}`}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => setKind(tabKind)}
-              onKeyDown={(event) => onTabKeyDown(event, index)}
-              className={`relative z-10 h-9 px-2 rounded-micro inline-flex items-center justify-center text-meta border-0 bg-transparent cursor-pointer select-none transition-colors duration-tactile ${
-                selected ? 'font-semibold text-ink-primary' : 'font-medium text-ink-secondary hover:text-ink-primary'
-              }`}
-            >
-              <span className="truncate">{messages.leaderboard.tabs[tabKind].shortLabel}</span>
-            </button>
-          )
-        })}
-      </div>
-
-      <p className="shrink-0 m-0 mb-4 px-0.5 text-xs text-ink-secondary leading-relaxed">
-        {subtitle}
-      </p>
+        <div className="justify-self-end">
+          {updatedLabel && (
+            <span className="badge-tag tabular-nums">{messages.leaderboard.updatedAt(updatedLabel)}</span>
+          )}
+        </div>
+      </header>
 
       {error && (
         <div className="shrink-0 mb-4 px-4 py-3 rounded-option bg-wrong-fill text-wrong-ink text-xs flex items-center justify-between gap-3" role="alert">
@@ -412,61 +502,131 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
         </div>
       )}
 
-      <div
-        id={`leaderboard-panel-${kind}`}
-        role="tabpanel"
-        aria-labelledby={`leaderboard-tab-${kind}`}
-        className="shrink-0 flex flex-col"
-      >
-        {me && (
-          <MyStandingCard
-            me={me}
-            kind={kind}
-            minAttempts={minAttempts}
-            onSelectKind={setKind}
+      {/* Mobile single-column tabbed view */}
+      <div className="lg:hidden shrink-0 flex flex-col">
+        <div
+          role="tablist"
+          aria-label={messages.leaderboard.tabsAria}
+          className="relative grid grid-cols-3 p-1 rounded-control bg-surface mb-2.5"
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-micro bg-canvas shadow-nav-pill transition-transform duration-200 ease-silk motion-reduce:transition-none"
+            style={{
+              width: 'calc((100% - 8px) / 3)',
+              transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
+            }}
           />
-        )}
-
-        {loading && !data ? (
-          <p className="py-12 text-center text-sm text-ink-muted" role="status">{messages.common.loading}</p>
-        ) : entries.length > 0 ? (
-          <ol
-            key={kind}
-            className="shrink-0 m-0 p-0 list-none flex flex-col gap-2 pb-4 animate-view-enter"
-            aria-label={listAria}
-          >
-            {entries.map((entry, idx) => (
-              <li
-                key={entry.authorKey}
-                data-mine={entry.mine || undefined}
-                className={`px-3.5 py-3 rounded-option flex items-center justify-between gap-3 transition-colors duration-tactile ${
-                  idx < 7 ? `animate-option-in stagger-${idx}` : ''
-                } ${entry.mine ? 'bg-selected-fill text-selected-ink' : 'bg-surface text-ink-primary'}`}
+          {boardOrder.map((tabKind, index) => {
+            const selected = tabKind === kind
+            return (
+              <button
+                key={tabKind}
+                ref={(node) => { tabRefs.current[tabKind] = node }}
+                id={`leaderboard-tab-${tabKind}`}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls={`leaderboard-panel-${tabKind}`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => setKind(tabKind)}
+                onKeyDown={(event) => onTabKeyDown(event, index)}
+                className={`relative z-10 h-9 px-2 rounded-micro inline-flex items-center justify-center text-meta border-0 bg-transparent cursor-pointer select-none transition-colors duration-tactile ${
+                  selected ? 'font-semibold text-ink-primary' : 'font-medium text-ink-secondary hover:text-ink-primary'
+                }`}
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <RankNumber rank={entry.rank} mine={entry.mine} />
-                  <Avatar profile={entry} size={38} />
-                  <div className="flex items-baseline gap-1.5 min-w-0">
-                    <span
-                      className={`truncate text-sm leading-snug ${entry.mine || entry.rank <= 3 ? 'font-semibold' : 'font-medium'}`}
-                      title={entry.nickname}
-                    >
-                      {entry.nickname}
-                    </span>
-                    {entry.mine && (
-                      <span className="text-xs font-medium opacity-70 shrink-0">
-                        / {messages.leaderboard.meInlineTag}
+                <span className="truncate">{messages.leaderboard.tabs[tabKind].shortLabel}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        <p className="m-0 mb-4 px-0.5 text-xs text-ink-secondary leading-relaxed">
+          {mobileSubtitle}
+        </p>
+
+        <div
+          id={`leaderboard-panel-${kind}`}
+          role="tabpanel"
+          aria-labelledby={`leaderboard-tab-${kind}`}
+          className="flex flex-col pb-4"
+        >
+          {activeMe && (
+            <MobileStandingCard
+              me={activeMe}
+              kind={kind}
+              minAttempts={minAttempts}
+              onSelectKind={setKind}
+            />
+          )}
+
+          {loading && !data ? (
+            <p className="py-12 text-center text-sm text-ink-muted" role="status">{messages.common.loading}</p>
+          ) : !error || activeEntries.length > 0 ? (
+            <div key={kind} className="animate-view-enter">
+              <LeaderboardRows
+                entries={activeEntries}
+                kind={kind}
+                listAria={messages.leaderboard.tabs[kind].listAria}
+                emptyText={emptyBoardText(kind, minAttempts)}
+              />
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Desktop three-column panoramic view */}
+      <div className="hidden lg:flex lg:flex-1 lg:min-h-0 lg:flex-col">
+        {loading && !data ? (
+          <p className="py-16 text-center text-sm text-ink-muted" role="status">{messages.common.loading}</p>
+        ) : data ? (
+          <>
+            <div className="shrink-0 grid grid-cols-3 gap-5 xl:gap-6 pb-3.5">
+              {boardOrder.map((boardKind) => {
+                const board = resolveBoard(data, boardKind)
+                return (
+                  <div key={boardKind} className="flex flex-col gap-3 min-w-0">
+                    <div className="flex items-baseline justify-between gap-2 px-1">
+                      <h2 className="font-serif m-0 text-section-title font-bold text-ink-primary">
+                        {messages.leaderboard.tabs[boardKind].shortLabel}
+                      </h2>
+                      <span className="text-xs text-ink-muted tabular-nums shrink-0">
+                        {columnMetaText(boardKind, topCount, minAttempts)}
                       </span>
+                    </div>
+                    {board?.me && (
+                      <DesktopStandingCard
+                        me={board.me}
+                        kind={boardKind}
+                        minAttempts={minAttempts}
+                      />
                     )}
                   </div>
-                </div>
-                <EntryMetric entry={entry} kind={kind} />
-              </li>
-            ))}
-          </ol>
-        ) : !error && (
-          <p className="py-12 text-center text-sm text-ink-muted">{emptyText}</p>
-        )}
+                )
+              })}
+            </div>
+
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar pb-6">
+              <div className="grid grid-cols-3 gap-5 xl:gap-6 items-start">
+                {boardOrder.map((boardKind) => {
+                  const board = resolveBoard(data, boardKind)
+                  const columnEntries = board?.entries.slice(0, topCount) ?? []
+                  return (
+                    <section key={boardKind} className="min-w-0" aria-label={messages.leaderboard.tabs[boardKind].listAria}>
+                      <LeaderboardRows
+                        entries={columnEntries}
+                        kind={boardKind}
+                        listAria={messages.leaderboard.tabs[boardKind].listAria}
+                        emptyText={emptyBoardText(boardKind, minAttempts)}
+                        compact
+                      />
+                    </section>
+                  )
+                })}
+              </div>
+            </div>
+          </>
+        ) : null}
       </div>
     </section>
   )

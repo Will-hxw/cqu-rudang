@@ -625,7 +625,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
         </header>
 
         {/* Main canvas */}
-        <main className={`max-w-shell w-full mx-auto px-5 lg:px-7 flex-1 ${viewportPageOpen ? 'study-panel-main' : 'pt-4 lg:pt-7 pb-6 lg:pb-12'}`}>
+        <main className={`${leaderboardOpen ? 'max-w-topbar' : 'max-w-shell'} w-full mx-auto px-5 lg:px-7 flex-1 ${viewportPageOpen ? 'study-panel-main' : 'pt-4 lg:pt-7 pb-6 lg:pb-12'}`}>
           {pathname === siteConfig.routes.practice && !footerPageOpen && (
             <div className="mb-4 flex items-center lg:hidden">
               <button
