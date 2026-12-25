@@ -3,7 +3,12 @@ import { avatarMaxBytes, detectAvatarImageType } from '@/features/chat/avatar-va
 import { authorIdSql, resetUserUploadedAvatar, saveUserUploadedAvatar } from '@/server/chat'
 import { query } from '@/server/db'
 import { HttpError, readMultipartFormData, route, uuid } from '@/server/http'
-import { getCachedLeaderboardTopUserIds, leaderboardTopLimit, updateLeaderboardCachedIdentity } from '@/server/leaderboard'
+import {
+  getCachedLeaderboardTopUserIds,
+  leaderboardAccuracyMinAttempts,
+  leaderboardTopLimit,
+  updateLeaderboardCachedIdentity,
+} from '@/server/leaderboard'
 
 export const runtime = 'nodejs'
 
@@ -24,20 +29,29 @@ export const GET = route(async (request: Request) => {
         OR ($5::boolean AND CASE
           WHEN $7::text[] IS NOT NULL THEN a.user_id = ANY($7::text[])
           ELSE a.user_id IN (
-            SELECT qp.user_id
-            FROM question_progress qp
-            WHERE qp.attempt_count > 0
-            GROUP BY qp.user_id
-            HAVING SUM(qp.attempt_count) > 0
-            ORDER BY SUM(qp.attempt_count) DESC, MAX(qp.updated_at) ASC, qp.user_id ASC
-            LIMIT $6
+            WITH totals AS (
+              SELECT
+                qp.user_id,
+                SUM(qp.attempt_count)::integer AS attempts,
+                SUM(qp.correct_count)::integer AS correct,
+                MAX(qp.updated_at) AS last_active
+              FROM question_progress qp
+              WHERE qp.attempt_count > 0
+              GROUP BY qp.user_id
+              HAVING SUM(qp.attempt_count) > 0
+            )
+            (SELECT user_id FROM totals ORDER BY attempts DESC, last_active ASC, user_id ASC LIMIT $6)
+            UNION
+            (SELECT user_id FROM totals WHERE correct > 0 ORDER BY correct DESC, attempts ASC, last_active ASC, user_id ASC LIMIT $6)
+            UNION
+            (SELECT user_id FROM totals WHERE attempts >= $8 ORDER BY correct::numeric / attempts DESC, attempts DESC, last_active ASC, user_id ASC LIMIT $6)
           )
         END)
       ))
       OR ($3::boolean AND EXISTS (SELECT 1 FROM author_conversations c WHERE c.user_id = a.user_id))
       OR (a.user_id = (SELECT id FROM owner_account) AND EXISTS (SELECT 1 FROM author_conversations c WHERE c.user_id = $2))
     )
-  `, [id, user.id, isSiteAuthor(user), authorEmail, leaderboardScope, leaderboardTopLimit, cachedTopIds])
+  `, [id, user.id, isSiteAuthor(user), authorEmail, leaderboardScope, leaderboardTopLimit, cachedTopIds, leaderboardAccuracyMinAttempts])
   if (!avatar) throw new HttpError(404, '头像不存在。')
   const bytes = Uint8Array.from(Buffer.from(avatar.image, 'base64'))
   const detected = detectAvatarImageType(bytes)

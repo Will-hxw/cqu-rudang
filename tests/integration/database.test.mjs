@@ -689,3 +689,41 @@ test('unanswered exam items enter the wrong book without counting as practiced o
   const afterFirstPracticeWrong = await progress(owner, freshEmptyThenDismiss)
   assert.deepEqual({ attempt_count: afterFirstPracticeWrong.attempt_count, is_wrong: afterFirstPracticeWrong.is_wrong }, { attempt_count: 1, is_wrong: true })
 })
+
+test('migration 031 tracks per-question correct_count accurately across practice, exam answers, and unanswered exam items', async () => {
+  const [untouched, , practiced] = questions
+  const readRow = async (owner, { id }) => (await pool.query(
+    'SELECT attempt_count, correct_count, is_wrong FROM question_progress WHERE user_id = $1 AND question_id = $2',
+    [owner, id],
+  )).rows[0]
+
+  // Historical backfill check from earlier fixtures.
+  assert.deepEqual(await readRow('omitted-exam-fixture', untouched), { attempt_count: 0, correct_count: 0, is_wrong: true })
+  assert.deepEqual(await readRow('omitted-exam-fixture', practiced), { attempt_count: 1, correct_count: 1, is_wrong: true })
+  assert.deepEqual(await readRow('new-wrong-rules', untouched), { attempt_count: 5, correct_count: 2, is_wrong: true })
+
+  // Ongoing writes check: practice correct/wrong + exam correct/wrong/empty.
+  const owner = 'correct-count-owner'
+  const [q1, q2, q3] = questions.slice(10, 13)
+  const practice = ({ id }, option) => pool.query('SELECT record_practice_batch($1, $2) AS results', [
+    owner, JSON.stringify([{ eventId: randomUUID(), questionId: id, optionIds: [option] }]),
+  ])
+  await practice(q1, q1.correct)
+  await practice(q1, q1.wrong)
+  await practice(q2, q2.wrong)
+
+  const { rows: [{ id: examId }] } = await pool.query('SELECT start_exam($1, $2) AS id', [owner, [q1.id, q2.id, q3.id]])
+  assert.equal((await pool.query(
+    'SELECT update_exam($1, $2, 0, 0, ARRAY[]::uuid[], $3, true) AS status',
+    [owner, examId, JSON.stringify({ [q1.id]: [q1.correct], [q2.id]: [q2.wrong] })],
+  )).rows[0].status, 'ok')
+
+  assert.deepEqual(await readRow(owner, q1), { attempt_count: 3, correct_count: 2, is_wrong: false })
+  assert.deepEqual(await readRow(owner, q2), { attempt_count: 2, correct_count: 0, is_wrong: true })
+  assert.deepEqual(await readRow(owner, q3), { attempt_count: 0, correct_count: 0, is_wrong: true })
+  const { rows: [totals] } = await pool.query(`
+    SELECT SUM(attempt_count)::int AS attempts, SUM(correct_count)::int AS correct
+    FROM question_progress WHERE user_id = $1 AND attempt_count > 0
+  `, [owner])
+  assert.deepEqual(totals, { attempts: 5, correct: 2 })
+})

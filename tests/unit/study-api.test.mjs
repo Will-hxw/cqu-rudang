@@ -8,7 +8,14 @@ import { feedbackMail } from '../../src/features/auth/feedback-template.ts'
 import { detectFeedbackImageType } from '../../src/features/study/feedback.ts'
 import { chatAiIdentityName, chatAiKnowledgeBase, chatAiPersona, formatChatAiReply } from '../../src/server/chat-ai-knowledge.ts'
 import { buildPracticeTrail, initialUndonePosition, stepUndonePosition, supportsUndoneMode, weightedNextPool } from '../../src/features/study/practice-undone.ts'
-import { displayLeaderboardRank } from '../../src/features/study/leaderboard-rank.ts'
+import {
+  computeAccuracyPercent,
+  displayLeaderboardRank,
+  formatAccuracyPercent,
+  leaderboardAccuracyMinAttempts,
+  rankLeaderboardRows,
+} from '../../src/features/study/leaderboard-rank.ts'
+import { messages } from '../../src/config/messages.ts'
 import { focusTopicIds, interleaveFocus, isFocusTopic, randomSlotIsFocus } from '../../src/features/study/practice-random.ts'
 import { readLibraryView, validLibraryEdits } from '../../src/features/study/library-view.ts'
 import { addPracticeBookmark, findPracticeBookmark, practiceHistoryLimit, restorePracticeHistory } from '../../src/features/study/practice-history.ts'
@@ -372,6 +379,37 @@ test('leaderboard rank keeps top 30 as real rank and scales ranks beyond 30 as 3
   assert.equal(displayLeaderboardRank(32), 34)
   assert.equal(displayLeaderboardRank(33), 37)
   assert.equal(displayLeaderboardRank(40), 58)
+})
+
+test('three leaderboard rankings enforce exact ordering, 100-attempt accuracy gate, and omit outside-top-30 copy', () => {
+  const rows = [
+    { userId: 'u-99-perfect', attempts: 99, correct: 99, lastActiveMs: 10, author: false },
+    { userId: 'u-100-high', attempts: 100, correct: 80, lastActiveMs: 20, author: false },
+    { userId: 'u-200-tie', attempts: 200, correct: 160, lastActiveMs: 30, author: false },
+    { userId: 'u-300-more-correct', attempts: 300, correct: 210, lastActiveMs: 40, author: false },
+    { userId: 'u-zero-correct', attempts: 50, correct: 0, lastActiveMs: 5, author: false },
+  ]
+  assert.equal(leaderboardAccuracyMinAttempts, 100)
+  assert.deepEqual(
+    rankLeaderboardRows(rows, 'attempts').map((r) => r.userId),
+    ['u-300-more-correct', 'u-200-tie', 'u-100-high', 'u-99-perfect', 'u-zero-correct'],
+  )
+  assert.deepEqual(
+    rankLeaderboardRows(rows, 'correct').map((r) => r.userId),
+    ['u-300-more-correct', 'u-200-tie', 'u-99-perfect', 'u-100-high'],
+  )
+  // u-99-perfect is excluded (<100); u-200-tie beats u-100-high at identical 80.0% because of higher attempts.
+  assert.deepEqual(
+    rankLeaderboardRows(rows, 'accuracy').map((r) => r.userId),
+    ['u-200-tie', 'u-100-high', 'u-300-more-correct'],
+  )
+  assert.equal(computeAccuracyPercent(74, 103), 71.8)
+  assert.equal(computeAccuracyPercent(0, 0), null)
+  assert.equal(formatAccuracyPercent(71.8), '71.8%')
+  assert.equal(formatAccuracyPercent(null), '—')
+  assert.equal('outsideTopLabel' in messages.leaderboard, false)
+  assert.equal(messages.leaderboard.tabs.correct.shortLabel, '正确题次数')
+  assert.doesNotMatch(JSON.stringify(messages.leaderboard), /暂未进入前|做对/)
 })
 
 test('buildPracticeTrail replaces unvisited placeholders in topic+undone and weightedNextPool avoids revisiting skipped items when 1 unvisited remains', () => {

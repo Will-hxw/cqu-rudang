@@ -3,44 +3,73 @@ import { siteConfig } from '@/config/site'
 import { authorEmail, isSiteAuthor, type VerifiedUser } from '@/features/auth/server'
 import { publicHumanAuthorNickname, type ChatProfile } from '@/features/chat/types'
 import { publicHumanAuthorAvatar } from '@/ui-images'
-import { displayLeaderboardRank } from '@/features/study/leaderboard-rank'
+import {
+  compareLeaderboardTotals,
+  computeAccuracyPercent,
+  displayLeaderboardRank,
+  leaderboardAccuracyMinAttempts,
+  leaderboardTopLimit,
+  rankLeaderboardRows,
+  type LeaderboardKind,
+  type LeaderboardRawTotals,
+} from '@/features/study/leaderboard-rank'
 import { chatAuthorKey, presentChatProfile } from './chat'
 import { isLoopbackDatabase, query } from './db'
 
-export const leaderboardTopLimit = 30
+export { leaderboardAccuracyMinAttempts, leaderboardTopLimit, type LeaderboardKind }
 export const leaderboardRefreshIntervalMs = 10 * 60 * 1000
+
+const leaderboardKinds: readonly LeaderboardKind[] = ['attempts', 'correct', 'accuracy']
 
 export type LeaderboardEntry = ChatProfile & {
   rank: number
   attempts: number
+  correct: number
+  accuracy: number
   mine: boolean
 }
 
 export type LeaderboardMe = ChatProfile & {
   rank: number | null
   attempts: number
+  correct: number
+  accuracy: number | null
+}
+
+export type LeaderboardBoard = {
+  entries: LeaderboardEntry[]
+  me: LeaderboardMe
 }
 
 export type LeaderboardResponse = {
   entries: LeaderboardEntry[]
   me: LeaderboardMe
+  boards: Record<LeaderboardKind, LeaderboardBoard>
   topCount: number
+  accuracyMinAttempts: number
   updatedAt: string
   nextRefreshAt: string
   refreshIntervalMs: number
 }
 
-type StoredLeaderboardRow = {
+type StoredIdentity = {
   userId: string
-  attempts: number
   nickname: string | null
   nicknameRevision: string | null
   avatarImageId: string | null
-  author: boolean
+}
+
+type StoredRankedEntry = LeaderboardRawTotals & {
+  rank: number
 }
 
 type CachedSnapshot = {
-  rows: StoredLeaderboardRow[]
+  topByKind: Record<LeaderboardKind, StoredRankedEntry[]>
+  rankedByKind: Record<LeaderboardKind, LeaderboardRawTotals[]>
+  rankIndexByKind: Record<LeaderboardKind, Map<string, number>>
+  totalsByUser: Map<string, LeaderboardRawTotals>
+  identities: Map<string, StoredIdentity>
+  topUserIds: string[]
   updatedAt: number
   expiresAt: number
 }
@@ -54,17 +83,16 @@ export function updateLeaderboardCachedIdentity(
   update: { nickname?: string; nicknameRevision?: string; avatarImageId?: string | null },
 ) {
   if (!cachedSnapshot) return
-  for (const row of cachedSnapshot.rows) {
-    if (row.userId !== userId) continue
-    if (update.nickname !== undefined) row.nickname = update.nickname
-    if (update.nicknameRevision !== undefined) row.nicknameRevision = update.nicknameRevision
-    if (update.avatarImageId !== undefined) row.avatarImageId = update.avatarImageId
-  }
+  const existing = cachedSnapshot.identities.get(userId)
+  if (!existing) return
+  if (update.nickname !== undefined) existing.nickname = update.nickname
+  if (update.nicknameRevision !== undefined) existing.nicknameRevision = update.nicknameRevision
+  if (update.avatarImageId !== undefined) existing.avatarImageId = update.avatarImageId
 }
 
 export function getCachedLeaderboardTopUserIds(): string[] | null {
   if (isLoopbackDatabase() || !cachedSnapshot || cachedSnapshot.expiresAt <= Date.now()) return null
-  return cachedSnapshot.rows.map((row) => row.userId)
+  return cachedSnapshot.topUserIds
 }
 
 export function invalidateLeaderboardCache() {
@@ -73,46 +101,98 @@ export function invalidateLeaderboardCache() {
   pendingRefresh = null
 }
 
-async function fetchLeaderboardRows(): Promise<StoredLeaderboardRow[]> {
-  return query<StoredLeaderboardRow>(`
+async function fetchLeaderboardSnapshot(): Promise<CachedSnapshot> {
+  const rawRows = await query<{
+    userId: string
+    attempts: number
+    correct: number
+    lastActiveMs: number
+    author: boolean
+  }>(`
     WITH author_account AS (
       SELECT id::text FROM neon_auth."user" WHERE "emailVerified" AND email = $1
     ),
     totals AS (
-      SELECT user_id, SUM(attempt_count)::integer AS attempts, MAX(updated_at) AS last_active
+      SELECT
+        user_id,
+        SUM(attempt_count)::integer AS attempts,
+        SUM(correct_count)::integer AS correct,
+        MAX(updated_at) AS last_active
       FROM question_progress
       WHERE attempt_count > 0
       GROUP BY user_id
       HAVING SUM(attempt_count) > 0
     )
-    SELECT t.user_id AS "userId", t.attempts,
-      p.nickname, p.nickname_revision::text AS "nicknameRevision",
-      a.id::text AS "avatarImageId",
+    SELECT
+      t.user_id AS "userId",
+      t.attempts,
+      t.correct,
+      EXTRACT(EPOCH FROM t.last_active)::double precision * 1000 AS "lastActiveMs",
       (t.user_id = (SELECT id FROM author_account)) AS author
     FROM totals t
-    LEFT JOIN chat_profiles p ON p.user_id = t.user_id
-    LEFT JOIN chat_avatars a ON a.user_id = t.user_id
-    ORDER BY t.attempts DESC, t.last_active ASC, t.user_id ASC
-    LIMIT $2
-  `, [authorEmail, leaderboardTopLimit])
+  `, [authorEmail])
+
+  const totalsByUser = new Map<string, LeaderboardRawTotals>()
+  for (const row of rawRows) totalsByUser.set(row.userId, row)
+
+  const rankedByKind = {
+    attempts: rankLeaderboardRows(rawRows, 'attempts', leaderboardAccuracyMinAttempts),
+    correct: rankLeaderboardRows(rawRows, 'correct', leaderboardAccuracyMinAttempts),
+    accuracy: rankLeaderboardRows(rawRows, 'accuracy', leaderboardAccuracyMinAttempts),
+  } satisfies Record<LeaderboardKind, LeaderboardRawTotals[]>
+
+  const topByKind = {} as Record<LeaderboardKind, StoredRankedEntry[]>
+  const rankIndexByKind = {} as Record<LeaderboardKind, Map<string, number>>
+  const topIdSet = new Set<string>()
+
+  for (const kind of leaderboardKinds) {
+    const ranked = rankedByKind[kind]
+    const indexMap = new Map<string, number>()
+    for (let i = 0; i < ranked.length; i++) indexMap.set(ranked[i].userId, i + 1)
+    rankIndexByKind[kind] = indexMap
+    const top = ranked.slice(0, leaderboardTopLimit).map((row, i) => ({ ...row, rank: i + 1 }))
+    topByKind[kind] = top
+    for (const entry of top) topIdSet.add(entry.userId)
+  }
+
+  const topUserIds = [...topIdSet]
+  const identities = new Map<string, StoredIdentity>()
+  if (topUserIds.length > 0) {
+    const profileRows = await query<StoredIdentity>(`
+      SELECT
+        u.id AS "userId",
+        p.nickname,
+        p.nickname_revision::text AS "nicknameRevision",
+        a.id::text AS "avatarImageId"
+      FROM unnest($1::text[]) AS u(id)
+      LEFT JOIN chat_profiles p ON p.user_id = u.id
+      LEFT JOIN chat_avatars a ON a.user_id = u.id
+    `, [topUserIds])
+    for (const identity of profileRows) identities.set(identity.userId, identity)
+  }
+
+  const refreshedAt = Date.now()
+  return {
+    topByKind,
+    rankedByKind,
+    rankIndexByKind,
+    totalsByUser,
+    identities,
+    topUserIds,
+    updatedAt: refreshedAt,
+    expiresAt: refreshedAt + leaderboardRefreshIntervalMs,
+  }
 }
 
 async function loadLeaderboardSnapshot(): Promise<CachedSnapshot> {
   if (isLoopbackDatabase()) {
-    const now = Date.now()
-    return { rows: await fetchLeaderboardRows(), updatedAt: now, expiresAt: now + leaderboardRefreshIntervalMs }
+    return fetchLeaderboardSnapshot()
   }
   const now = Date.now()
   if (cachedSnapshot && cachedSnapshot.expiresAt > now) return cachedSnapshot
   if (pendingRefresh) return pendingRefresh
   const epoch = snapshotEpoch
-  const request = fetchLeaderboardRows().then((rows) => {
-    const refreshedAt = Date.now()
-    const next: CachedSnapshot = {
-      rows,
-      updatedAt: refreshedAt,
-      expiresAt: refreshedAt + leaderboardRefreshIntervalMs,
-    }
+  const request = fetchLeaderboardSnapshot().then((next) => {
     if (epoch === snapshotEpoch) cachedSnapshot = next
     return next
   }).finally(() => {
@@ -152,84 +232,136 @@ function presentLeaderboardProfile(row: {
   return base
 }
 
-async function readOwnLeaderboardStatus(user: VerifiedUser): Promise<LeaderboardMe> {
-  const author = isSiteAuthor(user)
+async function readOwnIdentityAndTotals(user: VerifiedUser, hasSnapshotTotals: boolean): Promise<{
+  identity: StoredIdentity
+  totals: LeaderboardRawTotals | null
+}> {
   const [row] = await query<{
-    attempts: number
     nickname: string | null
     nicknameRevision: string | null
     avatarImageId: string | null
-    higherCount: number
+    attempts: number | null
+    correct: number | null
+    lastActiveMs: number | null
   }>(`
-    WITH own_total AS (
-      SELECT COALESCE(SUM(attempt_count), 0)::integer AS attempts, MAX(updated_at) AS last_active
-      FROM question_progress
-      WHERE user_id = $1 AND attempt_count > 0
-    )
-    SELECT o.attempts,
-      p.nickname, p.nickname_revision::text AS "nicknameRevision",
+    SELECT
+      p.nickname,
+      p.nickname_revision::text AS "nicknameRevision",
       a.id::text AS "avatarImageId",
-      CASE WHEN o.attempts > 0 THEN (
-        SELECT count(*)::integer FROM (
-          SELECT user_id, SUM(attempt_count)::integer AS attempts, MAX(updated_at) AS last_active
-          FROM question_progress
-          WHERE attempt_count > 0
-          GROUP BY user_id
-          HAVING SUM(attempt_count) > 0
-        ) ranked
-        WHERE ranked.attempts > o.attempts
-          OR (ranked.attempts = o.attempts AND (ranked.last_active < o.last_active
-            OR (ranked.last_active = o.last_active AND ranked.user_id < $1)))
-      ) ELSE -1 END AS "higherCount"
-    FROM own_total o
-    LEFT JOIN chat_profiles p ON p.user_id = $1
-    LEFT JOIN chat_avatars a ON a.user_id = $1
-  `, [user.id])
+      CASE WHEN $2::boolean THEN NULL ELSE t.attempts END AS attempts,
+      CASE WHEN $2::boolean THEN NULL ELSE t.correct END AS correct,
+      CASE WHEN $2::boolean THEN NULL ELSE t.last_active_ms END AS "lastActiveMs"
+    FROM (SELECT $1::text AS user_id) u
+    LEFT JOIN chat_profiles p ON p.user_id = u.user_id
+    LEFT JOIN chat_avatars a ON a.user_id = u.user_id
+    LEFT JOIN LATERAL (
+      SELECT
+        COALESCE(SUM(attempt_count), 0)::integer AS attempts,
+        COALESCE(SUM(correct_count), 0)::integer AS correct,
+        EXTRACT(EPOCH FROM MAX(updated_at))::double precision * 1000 AS last_active_ms
+      FROM question_progress
+      WHERE user_id = u.user_id AND attempt_count > 0
+    ) t ON NOT $2::boolean
+  `, [user.id, hasSnapshotTotals])
 
-  const attempts = row?.attempts ?? 0
-  const profile = presentLeaderboardProfile({
+  const identity: StoredIdentity = {
     userId: user.id,
     nickname: row?.nickname ?? null,
     nicknameRevision: row?.nicknameRevision ?? null,
     avatarImageId: row?.avatarImageId ?? null,
-    author,
-  })
-  const realRank = attempts > 0 && row && row.higherCount >= 0 ? row.higherCount + 1 : null
-  return {
-    ...profile,
-    attempts,
-    rank: realRank === null ? null : displayLeaderboardRank(realRank, leaderboardTopLimit),
   }
+  const totals: LeaderboardRawTotals | null = !hasSnapshotTotals && row && (row.attempts ?? 0) > 0
+    ? {
+      userId: user.id,
+      attempts: row.attempts ?? 0,
+      correct: row.correct ?? 0,
+      lastActiveMs: row.lastActiveMs ?? Date.now(),
+      author: isSiteAuthor(user),
+    }
+    : null
+  return { identity, totals }
+}
+
+function estimateRankAgainstSnapshot(
+  kind: LeaderboardKind,
+  ranked: readonly LeaderboardRawTotals[],
+  candidate: LeaderboardRawTotals,
+): number | null {
+  if (kind === 'attempts' && candidate.attempts <= 0) return null
+  if (kind === 'correct' && candidate.correct <= 0) return null
+  if (kind === 'accuracy' && candidate.attempts < leaderboardAccuracyMinAttempts) return null
+  let higher = 0
+  for (const row of ranked) {
+    if (row.userId === candidate.userId) continue
+    if (compareLeaderboardTotals(kind, row, candidate) < 0) higher += 1
+  }
+  return higher + 1
 }
 
 export async function studyLeaderboard(user: VerifiedUser): Promise<LeaderboardResponse> {
   const snapshot = await loadLeaderboardSnapshot()
-  const entries: LeaderboardEntry[] = snapshot.rows.map((row, index) => ({
-    ...presentLeaderboardProfile(row),
-    rank: index + 1,
-    attempts: row.attempts,
-    mine: row.userId === user.id,
-  }))
+  const author = isSiteAuthor(user)
+  const snapshotTotals = snapshot.totalsByUser.get(user.id) ?? null
+  const cachedIdentity = snapshot.identities.get(user.id)
 
-  const ownEntry = entries.find((entry) => entry.mine)
-  const me: LeaderboardMe = ownEntry
-    ? {
-      authorKey: ownEntry.authorKey,
-      nickname: ownEntry.nickname,
-      nicknameRevision: ownEntry.nicknameRevision,
-      avatar: ownEntry.avatar,
-      ...(ownEntry.avatarImageId ? { avatarImageId: ownEntry.avatarImageId } : {}),
-      ...(ownEntry.avatarUrl ? { avatarUrl: ownEntry.avatarUrl } : {}),
-      ...(ownEntry.author ? { author: true } : {}),
-      rank: displayLeaderboardRank(ownEntry.rank, leaderboardTopLimit),
-      attempts: ownEntry.attempts,
+  let ownIdentity = cachedIdentity
+  let ownTotals = snapshotTotals
+  if (!ownIdentity || !ownTotals) {
+    const fetched = await readOwnIdentityAndTotals(user, ownTotals !== null)
+    ownIdentity ??= fetched.identity
+    ownTotals ??= fetched.totals
+  }
+
+  const ownProfile = presentLeaderboardProfile({
+    userId: user.id,
+    nickname: ownIdentity.nickname,
+    nicknameRevision: ownIdentity.nicknameRevision,
+    avatarImageId: ownIdentity.avatarImageId,
+    author,
+  })
+  const ownAttempts = ownTotals?.attempts ?? 0
+  const ownCorrect = ownTotals?.correct ?? 0
+  const ownAccuracy = computeAccuracyPercent(ownCorrect, ownAttempts)
+
+  const boards = {} as Record<LeaderboardKind, LeaderboardBoard>
+  for (const kind of leaderboardKinds) {
+    const entries: LeaderboardEntry[] = snapshot.topByKind[kind].map((row) => {
+      const identity = snapshot.identities.get(row.userId)
+      return {
+        ...presentLeaderboardProfile({
+          userId: row.userId,
+          nickname: identity?.nickname ?? null,
+          nicknameRevision: identity?.nicknameRevision ?? null,
+          avatarImageId: identity?.avatarImageId ?? null,
+          author: row.author,
+        }),
+        rank: row.rank,
+        attempts: row.attempts,
+        correct: row.correct,
+        accuracy: computeAccuracyPercent(row.correct, row.attempts) ?? 0,
+        mine: row.userId === user.id,
+      }
+    })
+
+    const indexedRank = snapshot.rankIndexByKind[kind].get(user.id) ?? null
+    const realRank = indexedRank ?? (ownTotals ? estimateRankAgainstSnapshot(kind, snapshot.rankedByKind[kind], ownTotals) : null)
+    const me: LeaderboardMe = {
+      ...ownProfile,
+      attempts: ownAttempts,
+      correct: ownCorrect,
+      accuracy: ownAccuracy,
+      rank: realRank === null ? null : displayLeaderboardRank(realRank, leaderboardTopLimit),
     }
-    : await readOwnLeaderboardStatus(user)
+
+    boards[kind] = { entries, me }
+  }
 
   return {
-    entries,
-    me,
+    entries: boards.attempts.entries,
+    me: boards.attempts.me,
+    boards,
     topCount: leaderboardTopLimit,
+    accuracyMinAttempts: leaderboardAccuracyMinAttempts,
     updatedAt: new Date(snapshot.updatedAt).toISOString(),
     nextRefreshAt: new Date(snapshot.expiresAt).toISOString(),
     refreshIntervalMs: leaderboardRefreshIntervalMs,
