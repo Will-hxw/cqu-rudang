@@ -1,13 +1,8 @@
 'use client'
 
-import { type KeyboardEvent, type MouseEventHandler, useEffect, useRef, useState } from 'react'
+import { Fragment, type KeyboardEvent, type MouseEventHandler, useEffect, useRef, useState } from 'react'
 import { withTimeoutSignal } from '@/browser-compat'
-import {
-  LeaderboardAccuracyIcon,
-  LeaderboardAttemptsIcon,
-  LeaderboardCorrectIcon,
-  TrophyIcon,
-} from '@/components/icons'
+import { TrophyIcon } from '@/components/icons'
 import { ActionLink, Button } from '@/components/ui'
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
@@ -19,36 +14,6 @@ import { formatAccuracyPercent, leaderboardAccuracyMinAttempts, leaderboardTopLi
 const clockFormat = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const boardOrder: readonly LeaderboardKind[] = ['attempts', 'correct', 'accuracy']
 
-const boardVisuals: Record<LeaderboardKind, {
-  tabIconActive: string
-  myCard: string
-  myBadge: string
-  myRow: string
-  progressFill: string
-}> = {
-  attempts: {
-    tabIconActive: 'text-selected-ink',
-    myCard: 'bg-selected-fill text-selected-ink ring-1 ring-selected-ring',
-    myBadge: 'bg-selected-badge text-white',
-    myRow: 'bg-selected-fill text-selected-ink shadow-nav-pill ring-1 ring-selected-ring',
-    progressFill: 'bg-selected-badge',
-  },
-  correct: {
-    tabIconActive: 'text-correct-ink',
-    myCard: 'bg-correct-fill text-correct-ink ring-1 ring-[#047857]/24 dark:ring-[#34D399]/28',
-    myBadge: 'bg-correct-badge text-white',
-    myRow: 'bg-correct-fill text-correct-ink shadow-nav-pill ring-1 ring-[#047857]/28 dark:ring-[#34D399]/30',
-    progressFill: 'bg-correct-badge',
-  },
-  accuracy: {
-    tabIconActive: 'text-missed-ink',
-    myCard: 'bg-missed-fill text-missed-ink ring-1 ring-[#B45309]/24 dark:ring-[#FBBF24]/28',
-    myBadge: 'bg-missed-badge text-white',
-    myRow: 'bg-missed-fill text-missed-ink shadow-nav-pill ring-1 ring-[#B45309]/28 dark:ring-[#FBBF24]/30',
-    progressFill: 'bg-missed-badge',
-  },
-}
-
 function formatUpdatedTime(iso: string) {
   const parsed = new Date(iso)
   return Number.isFinite(parsed.getTime()) ? clockFormat.format(parsed) : ''
@@ -58,54 +23,45 @@ function formatInteger(value: number) {
   return value.toLocaleString('en-US')
 }
 
-function TabIcon({ kind, active }: { kind: LeaderboardKind; active: boolean }) {
-  const cls = active ? `${boardVisuals[kind].tabIconActive} shrink-0 transition-colors duration-tactile` : 'opacity-65 shrink-0 transition-opacity duration-tactile'
-  if (kind === 'attempts') return <LeaderboardAttemptsIcon className={cls} />
-  if (kind === 'correct') return <LeaderboardCorrectIcon className={cls} />
-  return <LeaderboardAccuracyIcon className={cls} />
-}
-
-function RankBadge({ rank }: { rank: number }) {
+function RankNumber({ rank, mine }: { rank: number; mine: boolean }) {
+  if (mine) {
+    return (
+      <span className="w-7 text-center text-sm font-bold tabular-nums text-selected-ink shrink-0">
+        {rank}
+      </span>
+    )
+  }
   if (rank === 1) {
     return (
-      <span className="w-7.5 h-7.5 rounded-full inline-flex items-center justify-center text-xs font-bold tabular-nums bg-[#F5C542]/26 text-[#8A5D00] dark:text-[#FCD977] ring-1 ring-[#E2AF2C]/45 shrink-0">
+      <span className="w-7 text-center text-[15px] font-bold tabular-nums text-[#B47B00] dark:text-[#F5C542] shrink-0">
         1
       </span>
     )
   }
   if (rank === 2) {
     return (
-      <span className="w-7.5 h-7.5 rounded-full inline-flex items-center justify-center text-xs font-bold tabular-nums bg-[#94A3B8]/24 text-[#475569] dark:text-[#E2E8F0] ring-1 ring-[#94A3B8]/40 shrink-0">
+      <span className="w-7 text-center text-[15px] font-bold tabular-nums text-[#64748B] dark:text-[#CBD5E1] shrink-0">
         2
       </span>
     )
   }
   if (rank === 3) {
     return (
-      <span className="w-7.5 h-7.5 rounded-full inline-flex items-center justify-center text-xs font-bold tabular-nums bg-[#D97736]/20 text-[#9A4A18] dark:text-[#F6AD7B] ring-1 ring-[#D97736]/38 shrink-0">
+      <span className="w-7 text-center text-[15px] font-bold tabular-nums text-[#A85D2E] dark:text-[#E59A6B] shrink-0">
         3
       </span>
     )
   }
   return (
-    <span className="w-7.5 text-center text-xs font-semibold tabular-nums text-ink-muted shrink-0">
+    <span className="w-7 text-center text-xs font-medium tabular-nums text-ink-muted shrink-0">
       {rank}
     </span>
   )
 }
 
-function rowSurfaceClass(rank: number, mine: boolean, kind: LeaderboardKind) {
-  if (mine) return boardVisuals[kind].myRow
-  if (rank === 1) return 'bg-[#F5C542]/[0.08] dark:bg-[#F5C542]/[0.07] text-ink-primary ring-1 ring-[#E2AF2C]/22'
-  if (rank === 2) return 'bg-surface text-ink-primary ring-1 ring-[#94A3B8]/22'
-  if (rank === 3) return 'bg-[#D97736]/[0.06] dark:bg-[#D97736]/[0.06] text-ink-primary ring-1 ring-[#D97736]/18'
-  return 'bg-surface text-ink-primary'
-}
-
 function EntryMetric({ entry, kind }: { entry: LeaderboardEntry; kind: LeaderboardKind }) {
-  const topThree = entry.rank <= 3
-  const primarySize = topThree ? 'text-[15px] font-bold' : entry.mine ? 'text-sm font-bold' : 'text-sm font-semibold'
-  const secondaryTone = entry.mine ? 'opacity-78' : 'text-ink-muted'
+  const primarySize = entry.rank <= 3 || entry.mine ? 'text-sm font-bold' : 'text-sm font-semibold'
+  const secondaryTone = entry.mine ? 'text-selected-ink opacity-75' : 'text-ink-muted'
 
   if (kind === 'attempts') {
     return (
@@ -114,8 +70,8 @@ function EntryMetric({ entry, kind }: { entry: LeaderboardEntry; kind: Leaderboa
           <span className={primarySize}>{formatInteger(entry.attempts)}</span>
           <span className={`text-micro ${secondaryTone}`}>{messages.leaderboard.attemptsUnit}</span>
         </div>
-        <div className={`mt-0.5 text-micro leading-none ${secondaryTone}`}>
-          正确 {formatInteger(entry.correct)} · {formatAccuracyPercent(entry.accuracy)}
+        <div className={`mt-1 text-micro leading-none ${secondaryTone}`}>
+          正确 {formatInteger(entry.correct)} / {formatAccuracyPercent(entry.accuracy)}
         </div>
       </div>
     )
@@ -128,8 +84,8 @@ function EntryMetric({ entry, kind }: { entry: LeaderboardEntry; kind: Leaderboa
           <span className={primarySize}>{formatInteger(entry.correct)}</span>
           <span className={`text-micro ${secondaryTone}`}>{messages.leaderboard.correctUnit}</span>
         </div>
-        <div className={`mt-0.5 text-micro leading-none ${secondaryTone}`}>
-          {formatAccuracyPercent(entry.accuracy)} · 做题 {formatInteger(entry.attempts)}
+        <div className={`mt-1 text-micro leading-none ${secondaryTone}`}>
+          {formatAccuracyPercent(entry.accuracy)} / 做题 {formatInteger(entry.attempts)}
         </div>
       </div>
     )
@@ -140,7 +96,7 @@ function EntryMetric({ entry, kind }: { entry: LeaderboardEntry; kind: Leaderboa
       <div className={`${primarySize} leading-tight`}>
         {formatAccuracyPercent(entry.accuracy)}
       </div>
-      <div className={`mt-0.5 text-micro leading-none ${secondaryTone}`}>
+      <div className={`mt-1 text-micro leading-none ${secondaryTone}`}>
         {formatInteger(entry.correct)} / {formatInteger(entry.attempts)} {messages.leaderboard.attemptsUnit}
       </div>
     </div>
@@ -158,13 +114,12 @@ function MyStandingCard({
   minAttempts: number
   onSelectKind: (next: LeaderboardKind) => void
 }) {
-  const theme = boardVisuals[kind]
   const needMoreForAccuracy = kind === 'accuracy' && me.attempts < minAttempts
   const remainingForAccuracy = Math.max(0, minAttempts - me.attempts)
   const thresholdPct = Math.min(100, Math.round((me.attempts / Math.max(1, minAttempts)) * 100))
 
   const rankSubtext = me.rank !== null
-    ? messages.leaderboard.rankLabel(me.rank)
+    ? `${messages.leaderboard.myRankPrefix} / ${messages.leaderboard.rankLabel(me.rank)}`
     : kind === 'attempts'
       ? messages.leaderboard.tabs.attempts.noRankHint
       : kind === 'correct'
@@ -183,80 +138,78 @@ function MyStandingCard({
       ? messages.leaderboard.correctUnit
       : needMoreForAccuracy && me.accuracy !== null
         ? messages.leaderboard.accuracyPreviewUnit
-        : messages.leaderboard.accuracyUnit
+        : ''
 
-  const summaryItems: readonly { id: LeaderboardKind; label: string; value: string }[] = [
-    { id: 'attempts', label: messages.leaderboard.tabs.attempts.statLabel, value: `${formatInteger(me.attempts)}${messages.leaderboard.attemptsUnit}` },
-    { id: 'correct', label: messages.leaderboard.tabs.correct.statLabel, value: `${formatInteger(me.correct)}${messages.leaderboard.correctUnit}` },
-    { id: 'accuracy', label: messages.leaderboard.tabs.accuracy.statLabel, value: formatAccuracyPercent(me.accuracy) },
+  const summaryItems: readonly { id: LeaderboardKind; text: string }[] = [
+    { id: 'attempts', text: `${messages.leaderboard.tabs.attempts.statLabel} ${formatInteger(me.attempts)} ${messages.leaderboard.attemptsUnit}` },
+    { id: 'correct', text: `${messages.leaderboard.tabs.correct.statLabel} ${formatInteger(me.correct)} ${messages.leaderboard.correctUnit}` },
+    { id: 'accuracy', text: `${messages.leaderboard.tabs.accuracy.statLabel} ${formatAccuracyPercent(me.accuracy)}` },
   ]
 
   return (
     <div
       role="region"
       aria-label={messages.leaderboard.myRankCardAria}
-      className={`shrink-0 mb-5 p-4 rounded-option transition-colors duration-200 ease-silk ${theme.myCard}`}
+      className="shrink-0 mb-5 px-4 py-4 rounded-option bg-selected-fill text-selected-ink"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <Avatar profile={me} size={44} />
+          <Avatar profile={me} size={42} />
           <div className="min-w-0 flex flex-col gap-1">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <strong className="text-sm font-semibold leading-snug truncate">{me.nickname}</strong>
-              <span className={`inline-flex items-center justify-center h-4 px-1.5 rounded-tag text-nano font-semibold leading-none shrink-0 translate-y-[1px] ${theme.myBadge}`}>
-                {messages.leaderboard.meBadge}
-              </span>
-            </div>
-            <span className="text-xs font-medium opacity-90 leading-snug">
+            <strong className="text-sm font-semibold leading-snug truncate">{me.nickname}</strong>
+            <span className="text-xs font-medium opacity-85 leading-snug">
               {rankSubtext}
             </span>
           </div>
         </div>
         <div className="text-right shrink-0 tabular-nums">
-          <div className="text-2xl font-bold tracking-tight leading-none">{primaryValue}</div>
-          <div className="mt-1 text-micro opacity-80">{primaryUnit}</div>
+          <div className="flex items-baseline justify-end gap-1 leading-none">
+            <span className="text-2xl font-bold tracking-tight">{primaryValue}</span>
+            {primaryUnit && (
+              <span className="text-xs font-medium opacity-75">{primaryUnit}</span>
+            )}
+          </div>
         </div>
       </div>
 
       {needMoreForAccuracy && (
-        <div className="mt-3 flex items-center gap-2.5">
+        <div className="mt-3.5 flex items-center gap-2.5">
           <div
             role="progressbar"
             aria-label={messages.leaderboard.thresholdProgressAria}
             aria-valuemin={0}
             aria-valuemax={minAttempts}
             aria-valuenow={me.attempts}
-            className="flex-1 h-1.25 rounded-full bg-black/10 dark:bg-white/15 overflow-hidden"
+            className="flex-1 h-1 rounded-full bg-black/10 dark:bg-white/15 overflow-hidden"
           >
             <div
-              className={`h-full rounded-full transition-all duration-progress ease-silk ${theme.progressFill}`}
+              className="h-full rounded-full bg-selected-badge transition-all duration-progress ease-silk"
               style={{ width: `${thresholdPct}%` }}
             />
           </div>
-          <span className="tabular-nums text-micro font-medium opacity-85 shrink-0">
+          <span className="tabular-nums text-micro font-medium opacity-80 shrink-0">
             {me.attempts} / {minAttempts}
           </span>
         </div>
       )}
 
-      <div className="mt-3.5 pt-3 border-t border-black/10 dark:border-white/12 grid grid-cols-3 gap-1.5">
-        {summaryItems.map((item) => {
+      <div className="mt-3.5 flex items-center flex-wrap gap-x-2 gap-y-1 text-xs tabular-nums">
+        {summaryItems.map((item, index) => {
           const selected = item.id === kind
           return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSelectKind(item.id)}
-              aria-pressed={selected}
-              className={`tactile px-1.5 py-1.75 rounded-micro text-center transition-colors duration-tactile ${
-                selected
-                  ? 'bg-white/80 dark:bg-white/12 shadow-nav-pill'
-                  : 'bg-transparent hover:bg-white/45 dark:hover:bg-white/8 opacity-82 hover:opacity-100'
-              }`}
-            >
-              <div className="text-micro opacity-78 leading-none">{item.label}</div>
-              <div className="mt-1 text-xs font-semibold tabular-nums leading-none">{item.value}</div>
-            </button>
+            <Fragment key={item.id}>
+              {index > 0 && <span aria-hidden="true" className="opacity-40 select-none">/</span>}
+              <button
+                type="button"
+                onClick={() => onSelectKind(item.id)}
+                aria-pressed={selected}
+                className={`border-0 bg-transparent p-0 text-inherit cursor-pointer transition-opacity duration-tactile ${
+                  selected ? 'font-semibold opacity-100' : 'font-normal opacity-70 hover:opacity-100'
+                }`}
+              >
+                {item.text}
+              </button>
+            </Fragment>
           )
         })}
       </div>
@@ -436,11 +389,10 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
               tabIndex={selected ? 0 : -1}
               onClick={() => setKind(tabKind)}
               onKeyDown={(event) => onTabKeyDown(event, index)}
-              className={`relative z-10 h-9.5 px-1 sm:px-2 rounded-micro inline-flex items-center justify-center gap-1 sm:gap-1.5 text-xs sm:text-meta border-0 bg-transparent cursor-pointer select-none transition-colors duration-tactile ${
+              className={`relative z-10 h-9 px-2 rounded-micro inline-flex items-center justify-center text-meta border-0 bg-transparent cursor-pointer select-none transition-colors duration-tactile ${
                 selected ? 'font-semibold text-ink-primary' : 'font-medium text-ink-secondary hover:text-ink-primary'
               }`}
             >
-              <TabIcon kind={tabKind} active={selected} />
               <span className="truncate">{messages.leaderboard.tabs[tabKind].shortLabel}</span>
             </button>
           )
@@ -489,14 +441,12 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
                 data-mine={entry.mine || undefined}
                 className={`px-3.5 py-3 rounded-option flex items-center justify-between gap-3 transition-colors duration-tactile ${
                   idx < 7 ? `animate-option-in stagger-${idx}` : ''
-                } ${rowSurfaceClass(entry.rank, entry.mine, kind)}`}
+                } ${entry.mine ? 'bg-selected-fill text-selected-ink' : 'bg-surface text-ink-primary'}`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <RankBadge rank={entry.rank} />
-                  <div className={entry.rank === 1 && !entry.mine ? 'rounded-full ring-2 ring-[#E5B84B]/55 shrink-0' : 'shrink-0'}>
-                    <Avatar profile={entry} size={entry.rank <= 3 ? 40 : 38} />
-                  </div>
-                  <div className="flex items-center gap-1.5 min-w-0">
+                  <RankNumber rank={entry.rank} mine={entry.mine} />
+                  <Avatar profile={entry} size={38} />
+                  <div className="flex items-baseline gap-1.5 min-w-0">
                     <span
                       className={`truncate text-sm leading-snug ${entry.mine || entry.rank <= 3 ? 'font-semibold' : 'font-medium'}`}
                       title={entry.nickname}
@@ -504,8 +454,8 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
                       {entry.nickname}
                     </span>
                     {entry.mine && (
-                      <span className={`inline-flex items-center justify-center h-4 px-1.5 rounded-tag text-nano font-semibold leading-none shrink-0 translate-y-[1px] ${boardVisuals[kind].myBadge}`}>
-                        {messages.leaderboard.meBadge}
+                      <span className="text-xs font-medium opacity-70 shrink-0">
+                        / {messages.leaderboard.meInlineTag}
                       </span>
                     )}
                   </div>

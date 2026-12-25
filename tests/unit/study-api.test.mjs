@@ -409,7 +409,11 @@ test('three leaderboard rankings enforce exact ordering, 100-attempt accuracy ga
   assert.equal(formatAccuracyPercent(null), '—')
   assert.equal('outsideTopLabel' in messages.leaderboard, false)
   assert.equal(messages.leaderboard.tabs.correct.shortLabel, '正确题次数')
-  assert.doesNotMatch(JSON.stringify(messages.leaderboard), /暂未进入前|做对/)
+  assert.doesNotMatch(JSON.stringify(messages.leaderboard), /暂未进入前|做对|·/)
+  assert.match(messages.leaderboard.tabs.attempts.subtitle(30), /\//)
+  assert.match(messages.leaderboard.tabs.correct.subtitle(30), /\//)
+  assert.match(messages.leaderboard.tabs.accuracy.subtitle(30, 100), /\//)
+  assert.match(messages.leaderboard.tabs.accuracy.noRankHint(10, 100), /\//)
 })
 
 test('buildPracticeTrail replaces unvisited placeholders in topic+undone and weightedNextPool avoids revisiting skipped items when 1 unvisited remains', () => {

@@ -183,31 +183,3 @@ export function TrophyIcon() {
     </svg>
   )
 }
-
-export function LeaderboardAttemptsIcon({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" className={className} width={iconSizes.sm} height={iconSizes.sm} viewBox={iconViewBox} fill="none" stroke="currentColor" strokeWidth={iconStrokes.chevron} strokeLinecap="round" strokeLinejoin="round">
-      <path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
-      <path d="m3 12.2 9 4.5 9-4.5M3 16.7l9 4.5 9-4.5" />
-    </svg>
-  )
-}
-
-export function LeaderboardCorrectIcon({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" className={className} width={iconSizes.sm} height={iconSizes.sm} viewBox={iconViewBox} fill="none" stroke="currentColor" strokeWidth={iconStrokes.chevron} strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="8.8" />
-      <path d="m8.6 12.2 2.3 2.3 4.7-4.9" />
-    </svg>
-  )
-}
-
-export function LeaderboardAccuracyIcon({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" className={className} width={iconSizes.sm} height={iconSizes.sm} viewBox={iconViewBox} fill="none" stroke="currentColor" strokeWidth={iconStrokes.chevron} strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="8.8" />
-      <circle cx="12" cy="12" r="4.6" />
-      <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
-    </svg>
-  )
-}
