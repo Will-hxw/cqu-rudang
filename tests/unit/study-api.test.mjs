@@ -2,6 +2,15 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
 import { detectAvatarImageType } from '../../src/features/chat/avatar-validation.ts'
+import {
+  adjectives,
+  allCharacterVariants,
+  avatarsPerCharacter,
+  characterGroups,
+  isReservedNickname,
+  normalizeNicknameKey,
+  totalDefaultAvatars,
+} from '../../src/features/chat/profile-defaults.ts'
 import { createUuid, findLastItem, hasOwnKey, lastItem, withTimeoutSignal } from '../../src/browser-compat.ts'
 import { requestJson } from '../../src/features/study/api.ts'
 import { feedbackMail } from '../../src/features/auth/feedback-template.ts'
@@ -411,11 +420,32 @@ test('three leaderboard rankings enforce exact ordering, 100-attempt accuracy ga
   assert.equal('accuracyPreviewUnit' in messages.leaderboard, false)
   assert.equal(messages.leaderboard.tabs.correct.shortLabel, '正确题次数')
   assert.doesNotMatch(JSON.stringify(messages.leaderboard), /暂未进入前|前 30|当前参考|做对|·|自动更新|10 分钟/)
+  assert.equal('columnMeta' in messages.leaderboard.tabs.accuracy, false)
   assert.doesNotMatch(messages.leaderboard.tabs.attempts.subtitle, /前 \d+ 名/)
   assert.doesNotMatch(messages.leaderboard.tabs.correct.subtitle, /前 \d+ 名/)
   assert.doesNotMatch(messages.leaderboard.tabs.accuracy.subtitle(100), /前 \d+ 名/)
-  assert.doesNotMatch(messages.leaderboard.tabs.accuracy.columnMeta(100), /前 \d+ 名/)
   assert.match(messages.leaderboard.tabs.accuracy.noRankHint(10, 100), /\//)
+})
+
+test('profile defaults expand avatar pool to 156 and normalize nicknames without stripping ASCII s', () => {
+  assert.equal(characterGroups.length, 13)
+  assert.equal(avatarsPerCharacter, 12)
+  assert.equal(totalDefaultAvatars, 156)
+  assert.equal(new Set(adjectives).size, adjectives.length)
+  assert.equal(new Set(allCharacterVariants).size, allCharacterVariants.length)
+  assert.ok(adjectives.length * allCharacterVariants.length >= 10_000)
+
+  assert.equal(normalizeNicknameKey('  Osma s  '), 'osmas')
+  assert.equal(normalizeNicknameKey('ＡＢｃ\u200B １２３'), 'abc123')
+  assert.equal(normalizeNicknameKey('稳如泰山的小橘猫'), normalizeNicknameKey('  稳如 泰山 的 小橘猫 '))
+
+  assert.equal(isReservedNickname('Hua Xiaowei（作者）'), true)
+  assert.equal(isReservedNickname('Xiaowei Hua(作者)'), true)
+  assert.equal(isReservedNickname('肥鱼 AI（可@）'), true)
+  assert.equal(isReservedNickname('AI（可@）'), true)
+  assert.equal(isReservedNickname('作者'), true)
+  assert.equal(isReservedNickname('站长'), true)
+  assert.equal(isReservedNickname('爱晒太阳的小橘猫'), false)
 })
 
 test('buildPracticeTrail replaces unvisited placeholders in topic+undone and weightedNextPool avoids revisiting skipped items when 1 unvisited remains', () => {

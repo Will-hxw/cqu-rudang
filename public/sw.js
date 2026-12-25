@@ -2,11 +2,14 @@
 
 const cacheName = 'eqb-public-1'
 const assetCacheName = 'eqb-assets-1'
-const maxImmutableAssets = 16
+const avatarCacheName = 'eqb-avatars-1'
+const maxImmutableAssets = 24
+const maxAvatarAssets = 200
 const manifest = '/bank/manifest.json'
 const shard = /^\/bank\/pages\/[a-f0-9]{64}\.json$/
 const searchAsset = /^\/bank\/search\/[a-f0-9]{64}\.json$/
 const immutableAsset = /^\/(?:ui-images\/[^/]+\.[a-f0-9]{8,}\.webp|fonts\/[^/]+\.[a-f0-9]{8,}\.woff)$/
+const chatAvatarAsset = /^\/chat-avatars\/\d+\.webp$/
 const offline = '/offline.html'
 
 self.addEventListener('install', event => {
@@ -19,6 +22,7 @@ self.addEventListener('activate', event => {
       if (
         (key.startsWith('eqb-public-') && key !== cacheName) ||
         (key.startsWith('eqb-assets-') && key !== assetCacheName) ||
+        (key.startsWith('eqb-avatars-') && key !== avatarCacheName) ||
         key.startsWith('cquccp-')
       ) await caches.delete(key)
     }
@@ -38,17 +42,21 @@ self.addEventListener('fetch', event => {
     return
   }
   if (!url.search && immutableAsset.test(url.pathname)) {
-    event.respondWith(immutableContent(request))
+    event.respondWith(cacheFirstAsset(request, assetCacheName, maxImmutableAssets))
+    return
+  }
+  if (!url.search && chatAvatarAsset.test(url.pathname)) {
+    event.respondWith(cacheFirstAsset(request, avatarCacheName, maxAvatarAssets))
     return
   }
   if (url.search || request.credentials !== 'omit' || (url.pathname !== manifest && !shard.test(url.pathname) && !searchAsset.test(url.pathname))) return
   event.respondWith(publicContent(request, url.pathname))
 })
 
-async function immutableContent(request) {
+async function cacheFirstAsset(request, targetCache, maxEntries) {
   let cache = null
   try {
-    cache = await caches.open(assetCacheName)
+    cache = await caches.open(targetCache)
     const saved = await cache.match(request)
     if (saved) return saved
   } catch {
@@ -59,7 +67,7 @@ async function immutableContent(request) {
     try {
       await cache.put(request, response.clone())
       const keys = await cache.keys()
-      for (const key of keys.slice(0, -maxImmutableAssets)) await cache.delete(key)
+      for (const key of keys.slice(0, -maxEntries)) await cache.delete(key)
     } catch { /* Ignore quota or CacheStorage errors; the network response is already ready. */ }
   }
   return response
@@ -92,7 +100,7 @@ async function publicContent(request, path) {
     }
     await cache.put(request, response.clone()).catch(() => {})
     const pages = (await cache.keys()).filter(key => shard.test(new URL(key.url).pathname))
-    for (const key of pages.slice(0, -24)) await cache.delete(key)
+    for (const key of pages.slice(0, -48)) await cache.delete(key)
     return response
   } catch {
     const saved = cache ? await cache.match(request).catch(() => undefined) : undefined

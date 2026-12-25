@@ -6,7 +6,7 @@ import { bankReleaseEvent, cachedPublic, readPublic, requestJson, StudyRequestEr
 type DataState<T> = { key: string; path: string | null; data: T | null; error: string | null }
 
 export function createPersonalStudyReads(userId: string) {
-  const entries = new Map<string, { value?: unknown; expires: number; request: Promise<unknown> }>()
+  const entries = new Map<string, { value?: unknown; expires: number; request?: Promise<unknown> }>()
   return {
     peek<T>(path: string): T | undefined {
       const entry = entries.get(path)
@@ -14,23 +14,41 @@ export function createPersonalStudyReads(userId: string) {
     },
     load<T>(path: string): Promise<T> {
       const existing = entries.get(path)
-      if (existing && existing.expires > Date.now()) return existing.request as Promise<T>
-      const entry = {
+      if (existing?.request && existing.expires > Date.now()) return existing.request as Promise<T>
+      const entry: { value?: unknown; expires: number; request?: Promise<unknown> } = {
         value: existing?.value,
         expires: Infinity,
-        request: requestJson<T>(path, { headers: { 'X-Study-Account': userId } }).then((value) => {
-          entry.value = value
-          entry.expires = Date.now() + 45_000
-          return value
-        }, (error: unknown) => {
-          if (entries.get(path) === entry) entries.delete(path)
-          throw error
-        }),
       }
+      entry.request = requestJson<T>(path, { headers: { 'X-Study-Account': userId } }).then((value) => {
+        entry.value = value
+        entry.expires = Date.now() + 120_000
+        return value
+      }, (error: unknown) => {
+        if (entries.get(path) === entry) {
+          if (entry.value !== undefined) {
+            entry.expires = 0
+            entry.request = undefined
+          } else {
+            entries.delete(path)
+          }
+        }
+        throw error
+      })
       entries.delete(path)
       entries.set(path, entry)
-      if (entries.size > 24) entries.delete(entries.keys().next().value!)
-      return entry.request
+      if (entries.size > 48) entries.delete(entries.keys().next().value!)
+      return entry.request as Promise<T>
+    },
+    invalidateWhere(predicate: (path: string) => boolean, keepStale = false) {
+      for (const [path, entry] of entries) {
+        if (!predicate(path)) continue
+        if (keepStale && entry.value !== undefined) {
+          entry.expires = 0
+          entry.request = undefined
+        } else {
+          entries.delete(path)
+        }
+      }
     },
     invalidate() { entries.clear() },
   }

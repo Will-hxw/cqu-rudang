@@ -212,7 +212,7 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
   bootstrap?: BankBootstrap
   rightRailHeader: React.ReactNode
 }) {
-  const { userId, topics: shellTopics, attempts, personalReads, prefetchQuestionStates, revision } = useStudySessionContext()
+  const { userId, topics: shellTopics, attempts, personalReads, prefetchQuestionStates, revisions } = useStudySessionContext()
   const storageKey = siteConfig.storageKeys.practiceHistory(userId, positionKey(mode, topic))
   const onlyUndone = remaining !== undefined
   const randomMode = isRandomMode(mode)
@@ -247,8 +247,9 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
       rememberPublicPage(query, data.page.data)
       return data.page.data
     }) : undefined, [bootstrap, personal, query])
-  const page = useStudyData<QuestionPage>(query, personal ? revision : 0,
-    personal ? personalReads : { initial: initialPage })
+  const personalRevision = mode === 'wrong' ? revisions.wrong : mode === 'favorite' ? revisions.favorite : 0
+  const page = useStudyData<QuestionPage>(query, personal ? personalRevision : 0,
+    personal ? { ...personalReads, keepPreviousData: true } : { initial: initialPage })
   const visiblePage = page.data
   const total = (seededBatch ? visiblePage?.questions.length : visiblePage?.total) ?? topicCount
   const inBatch = (personal || ordered) && active.id ? visiblePage?.questions.findIndex(({ id }) => id === active.id) ?? -1 : -1
@@ -458,7 +459,7 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
 }
 
 function PracticeContent({ bootstrap, initialSeed: serverSeed }: { bootstrap?: BankBootstrap; initialSeed?: string }) {
-  const { topics: shellTopics, preferences, personalReads, revision } = useStudySessionContext()
+  const { topics: shellTopics, preferences, personalReads, revisions } = useStudySessionContext()
   const initialTopics = useMemo(() => bootstrap
     ? Promise.resolve(bootstrap).then((data) => data ? { topics: data.topics } : null) : undefined, [bootstrap])
   const bootTopics = useStudyData<{ topics: Topic[] }>(initialTopics ? siteConfig.api.topics : null, 0, { initial: initialTopics })
@@ -487,7 +488,7 @@ function PracticeContent({ bootstrap, initialSeed: serverSeed }: { bootstrap?: B
     ? { position: Math.min(boundedPosition, batchSize - 1), seed } : { position: boundedPosition }
   const range = usesTopic(mode) ? topicId : ''
   const remaining = useStudyData<{ positions: PracticePosition[] }>(
-    filtering && (!usesTopic(mode) || topicId) ? undonePath(range) : null, revision, { ...personalReads, keepPreviousData: true },
+    filtering && (!usesTopic(mode) || topicId) ? undonePath(range) : null, revisions.undone, { ...personalReads, keepPreviousData: true },
   )
 
   function saveSettings(next: PracticeSettings) {
@@ -525,11 +526,20 @@ function PracticeContent({ bootstrap, initialSeed: serverSeed }: { bootstrap?: B
     })
   }
 
+  function warmUndone() {
+    if (!navigator.onLine || onlyUndone || !supportsUndoneMode(mode)) return
+    if (usesTopic(mode) && !topicId) return
+    void personalReads.load(undonePath(usesTopic(mode) ? topicId : '')).catch(() => {})
+  }
+
   const onlyUndoneToggle = (
     <button
       type="button"
       className={`tactile h-8 px-3 rounded-micro text-meta font-medium ${onlyUndone ? 'bg-selected-fill text-selected-ink' : 'bg-canvas text-ink-primary hover:bg-surface-hover'}`}
       aria-pressed={onlyUndone}
+      onPointerEnter={warmUndone}
+      onFocus={warmUndone}
+      onPointerDown={warmUndone}
       onClick={() => preferences.save({ [practiceUndonePreference]: !onlyUndone })}
     >
       {messages.shell.onlyUndone}

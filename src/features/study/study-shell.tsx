@@ -11,13 +11,14 @@ import { messages } from '@/config/messages'
 import { ChatBubbleIcon, ChevronDownIcon, MailboxIcon, MoonIcon, OverviewIcon, SponsorIcon, SunIcon, TrophyIcon, UserIcon } from '@/components/icons'
 import { ActionLink, BottomDrawer, Button, StatTile, UnreadDot } from '@/components/ui'
 import { warmSharedChat } from '../chat/shared-chat-cache'
+import { warmSharedLeaderboard } from './shared-leaderboard-cache'
 import { authorChatHash, unreadDescriptionId } from '../chat/types'
 import { useChatUnread } from '../chat/use-chat-unread'
-import { questionUrl, readPublic, requestJson, StudyRequestError, type QuestionState, type StudyStats, type Topic, writeJson } from './api'
+import { questionUrl, readPublic, rememberPublicPage, requestJson, StudyRequestError, type QuestionState, type StudyStats, type Topic, writeJson } from './api'
 import { FeedbackPage } from './feedback-page'
 import { practiceUndonePreference, supportsUndoneMode } from './practice-undone'
 import { libraryPath, readLibraryView, type StudyPreferences, useAccountStudyPreferences, useAccountStudyScroll } from './preferences'
-import { useAttemptQueue } from './use-attempt-queue'
+import { type SyncedAttemptItem, useAttemptQueue } from './use-attempt-queue'
 import { createPersonalStudyReads, useStudyData } from './use-study-data'
 
 const loadPracticeModule = () => import('./practice')
@@ -60,8 +61,17 @@ function warmChat(userId: string) {
 }
 
 type QuestionStates = { states: Record<string, QuestionState> }
-type QuestionStateRead = { revision: number; expiresAt: number; response: Promise<QuestionStates> }
+type QuestionStateRead = { revision: number; expiresAt: number; value?: QuestionStates; response: Promise<QuestionStates> }
 type FavoriteWrite = { desired: boolean }
+export type StudyRefreshScope = 'all' | 'practice' | 'favorite' | 'wrong' | 'exam'
+export type StudyRevisions = {
+  stats: number
+  exam: number
+  wrong: number
+  favorite: number
+  undone: number
+  state: number
+}
 
 function statesPath(ids: string[]) {
   return `/api/me/question-state?${new URLSearchParams({ ids: ids.join(',') })}`
@@ -177,8 +187,13 @@ function useTheme(theme: unknown, save: (edits: Record<string, unknown>) => void
   return { resolvedTheme, toggleTheme }
 }
 
-function useStudySession(userId: string, initialPreferences: Promise<StudyPreferences | null>, initialStats: Promise<StudyStats | null>) {
-  const [revision, setRevision] = useState(0)
+function useStudySession(
+  userId: string,
+  initialPreferences: Promise<StudyPreferences | null>,
+  initialStats: Promise<StudyStats | null>,
+  initialTopics?: Promise<{ topics: Topic[] } | null>,
+) {
+  const [revisions, setRevisions] = useState<StudyRevisions>({ stats: 0, exam: 0, wrong: 0, favorite: 0, undone: 0, state: 0 })
   const [personalReads] = useState(() => createPersonalStudyReads(userId))
   const stateRevision = useRef(0)
   const stateReads = useRef(new Map<string, QuestionStateRead>())
@@ -188,12 +203,93 @@ function useStudySession(userId: string, initialPreferences: Promise<StudyPrefer
   const [favoriteErrors, setFavoriteErrors] = useState<Record<string, string>>({})
   const examActive = useRef(false)
   const markExamActive = useCallback((active: boolean) => { examActive.current = active }, [])
-  const refreshMe = useCallback(() => {
+  const refreshMe = useCallback((scope: StudyRefreshScope = 'all', synced?: SyncedAttemptItem[]) => {
+    if (scope === 'practice') {
+      if (synced?.length) {
+        const touchedIds = new Set(synced.map((item) => item.questionId))
+        setKnownStates((previous) => {
+          const next = { ...previous }
+          for (const item of synced) {
+            next[item.questionId] = { ...next[item.questionId], attempted: true }
+          }
+          return next
+        })
+        for (const path of stateReads.current.keys()) {
+          for (const id of touchedIds) {
+            if (path.includes(id)) {
+              stateReads.current.delete(path)
+              break
+            }
+          }
+        }
+      }
+      personalReads.invalidateWhere(
+        (path) => path === siteConfig.api.stats
+          || path.includes('status=wrong')
+          || path.includes('status=done')
+          || path.includes('status=undone')
+          || path.startsWith('/api/me/practice-undone'),
+        true,
+      )
+      setRevisions((prev) => ({
+        ...prev,
+        stats: prev.stats + 1,
+        wrong: prev.wrong + 1,
+        undone: prev.undone + 1,
+      }))
+      return
+    }
+    if (scope === 'favorite') {
+      personalReads.invalidateWhere(
+        (path) => path === siteConfig.api.stats || path.includes('status=favorite'),
+        true,
+      )
+      setRevisions((prev) => ({ ...prev, stats: prev.stats + 1, favorite: prev.favorite + 1 }))
+      return
+    }
+    if (scope === 'wrong') {
+      personalReads.invalidateWhere(
+        (path) => path === siteConfig.api.stats || path.includes('status=wrong'),
+        true,
+      )
+      setRevisions((prev) => ({ ...prev, stats: prev.stats + 1, wrong: prev.wrong + 1 }))
+      return
+    }
+    if (scope === 'exam') {
+      personalReads.invalidateWhere((path) => path.startsWith(siteConfig.api.exams), false)
+      personalReads.invalidateWhere(
+        (path) => path === siteConfig.api.stats
+          || path.includes('status=wrong')
+          || path.includes('status=done')
+          || path.includes('status=undone')
+          || path.startsWith('/api/me/practice-undone'),
+        true,
+      )
+      stateReads.current.clear()
+      stateRevision.current += 1
+      setRevisions((prev) => ({
+        ...prev,
+        stats: prev.stats + 1,
+        exam: prev.exam + 1,
+        wrong: prev.wrong + 1,
+        undone: prev.undone + 1,
+        state: stateRevision.current,
+      }))
+      return
+    }
     personalReads.invalidate()
+    stateReads.current.clear()
     stateRevision.current += 1
-    setRevision(stateRevision.current)
+    setRevisions((prev) => ({
+      stats: prev.stats + 1,
+      exam: prev.exam + 1,
+      wrong: prev.wrong + 1,
+      favorite: prev.favorite + 1,
+      undone: prev.undone + 1,
+      state: stateRevision.current,
+    }))
   }, [personalReads])
-  const stats = useStudyData<StudyStats>(siteConfig.api.stats, revision, { ...personalReads, initial: initialStats, keepPreviousData: true })
+  const stats = useStudyData<StudyStats>(siteConfig.api.stats, revisions.stats, { ...personalReads, initial: initialStats, keepPreviousData: true })
   const [bootstrapPreferences, setBootstrapPreferences] = useState<StudyPreferences>()
   useEffect(() => {
     let active = true
@@ -203,7 +299,13 @@ function useStudySession(userId: string, initialPreferences: Promise<StudyPrefer
     return () => { active = false }
   }, [initialPreferences])
   const preferences = useAccountStudyPreferences(userId, stats.data?.preferences ?? bootstrapPreferences, stats.loading)
-  const topics = useStudyData<{ topics: Topic[] }>(siteConfig.api.topics)
+  const [bootstrapTopics] = useState(() => initialTopics
+    ? Promise.resolve(initialTopics).then((value) => {
+      if (value) rememberPublicPage(siteConfig.api.topics, value)
+      return value
+    })
+    : undefined)
+  const topics = useStudyData<{ topics: Topic[] }>(siteConfig.api.topics, 0, { initial: bootstrapTopics, keepPreviousData: true })
   const retryTopics = topics.retry
   useEffect(() => {
     if (!topics.error) return
@@ -217,7 +319,18 @@ function useStudySession(userId: string, initialPreferences: Promise<StudyPrefer
       window.removeEventListener('focus', recover)
     }
   }, [retryTopics, topics.error])
-  const attempts = useAttemptQueue(userId, refreshMe)
+  const onAttemptsSynced = useCallback((synced?: SyncedAttemptItem[]) => {
+    refreshMe('practice', synced)
+  }, [refreshMe])
+  const attempts = useAttemptQueue(userId, onAttemptsSynced)
+
+  const peekQuestionStates = useCallback((path: string): QuestionStates | undefined => {
+    const cached = stateReads.current.get(path)
+    if (cached && cached.revision === stateRevision.current && cached.value && cached.expiresAt > Date.now()) {
+      return cached.value
+    }
+    return undefined
+  }, [])
 
   const readQuestionStates = useCallback((path: string) => {
     const reads = stateReads.current
@@ -227,8 +340,10 @@ function useStudySession(userId: string, initialPreferences: Promise<StudyPrefer
     const entry: QuestionStateRead = {
       revision: epoch,
       expiresAt: Infinity,
+      value: cached?.value,
       response: requestJson<QuestionStates>(path, { headers: { 'X-Study-Account': userId } }).then((data) => {
-        entry.expiresAt = Date.now() + 15_000
+        entry.value = data
+        entry.expiresAt = Date.now() + 90_000
         if (stateRevision.current === epoch) setKnownStates((previous) => ({ ...previous, ...data.states }))
         return data
       }).catch((error: unknown) => {
@@ -238,7 +353,7 @@ function useStudySession(userId: string, initialPreferences: Promise<StudyPrefer
     }
     reads.delete(path)
     reads.set(path, entry)
-    if (reads.size > 32) reads.delete(reads.keys().next().value!)
+    if (reads.size > 48) reads.delete(reads.keys().next().value!)
     return entry.response
   }, [userId])
 
@@ -265,7 +380,7 @@ function useStudySession(userId: string, initialPreferences: Promise<StudyPrefer
         delete next[id]
         return next
       })
-      if (saved !== undefined) refreshMe()
+      if (saved !== undefined) refreshMe('favorite')
     }
   }
 
@@ -294,7 +409,8 @@ function useStudySession(userId: string, initialPreferences: Promise<StudyPrefer
 
   async function removeWrong(id: string) {
     await writeJson(`/api/me/wrong/${id}`, userId, 'DELETE')
-    refreshMe()
+    setKnownStates((previous) => ({ ...previous, [id]: { ...previous[id], isWrong: false } }))
+    refreshMe('wrong')
   }
 
   function confirmLeaveExam() {
@@ -302,7 +418,8 @@ function useStudySession(userId: string, initialPreferences: Promise<StudyPrefer
   }
 
   return {
-    userId, revision, stats, topics, attempts, preferences, knownStates, readQuestionStates, prefetchQuestionStates, personalReads,
+    userId, revision: revisions.stats, revisions, stats, topics, attempts, preferences, knownStates,
+    readQuestionStates, peekQuestionStates, prefetchQuestionStates, personalReads,
     pendingFavorites, favoriteErrors, toggleFavorite, removeWrong, refreshMe, markExamActive, confirmLeaveExam,
   }
 }
@@ -316,8 +433,12 @@ export function useStudySessionContext() {
 }
 
 export function useQuestionStates(ids: string[]) {
-  const { revision, knownStates, readQuestionStates } = useStudySessionContext()
-  const result = useStudyData<QuestionStates>(ids.length ? statesPath(ids) : null, revision, { load: readQuestionStates })
+  const { revisions, knownStates, readQuestionStates, peekQuestionStates } = useStudySessionContext()
+  const result = useStudyData<QuestionStates>(ids.length ? statesPath(ids) : null, revisions.state, {
+    load: readQuestionStates,
+    peek: peekQuestionStates,
+    keepPreviousData: true,
+  })
   return {
     ...result,
     data: ids.some((id) => knownStates[id] !== undefined) ? { states: knownStates } : result.data,
@@ -335,9 +456,10 @@ export function useQuestionFavorite(id: string, serverFavorite?: boolean) {
   }
 }
 
-export function StudyShell({ userId, author, initialPreferences, initialStats, brandSlot, sponsorSlot, children }: {
+export function StudyShell({ userId, author, initialPreferences, initialStats, initialTopics, brandSlot, sponsorSlot, children }: {
   userId: string; author: boolean; initialPreferences: Promise<StudyPreferences | null>
   initialStats: Promise<StudyStats | null>
+  initialTopics?: Promise<{ topics: Topic[] } | null>
   brandSlot: ReactNode; sponsorSlot: ReactNode; children: ReactNode
 }) {
   const routerPathname = usePathname()
@@ -368,7 +490,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
   const viewportPageOpen = chatPageOpen || feedbackOpen || leaderboardOpen
   const viewportShell = useRef<HTMLDivElement>(null)
   const { unread, sharedUnread, updateUnread, updateSharedUnread } = useChatUnread(userId, feedbackOpen || authorChatOpen, chatOpen)
-  const session = useStudySession(userId, initialPreferences, initialStats)
+  const session = useStudySession(userId, initialPreferences, initialStats, initialTopics)
   const { personalReads, preferences } = session
   const { resolvedTheme, toggleTheme } = useTheme(preferences.values.theme, preferences.save)
   const [overviewOpen, setOverviewOpen] = useState(false)
@@ -380,6 +502,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
   const firstTopic = session.topics.data?.topics.find(({ count }) => count > 0)?.id
   const warmedLibrary = useRef<string | undefined>(undefined)
   const warmedShell = useRef(false)
+  const warmedSecondary = useRef(false)
   const navRef = useRef<HTMLElement>(null)
   const navLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
   const [navIndicator, setNavIndicator] = useState({ left: 0, width: 0, visible: false })
@@ -457,6 +580,27 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
     }, 450)
     return () => clearTimeout(timer)
   }, [pathname, personalReads, router])
+
+  useEffect(() => {
+    if (warmedSecondary.current || !navigator.onLine || !preferences.ready) return
+    const timer = setTimeout(() => {
+      if (warmedSecondary.current || !navigator.onLine || document.hidden) return
+      warmedSecondary.current = true
+      void loadLeaderboard().catch(() => {})
+      void loadChatPage().catch(() => {})
+      void warmSharedLeaderboard(userId).catch(() => {})
+      if (pathname !== siteConfig.routes.questions && publicLibrary.startsWith(siteConfig.api.publicPrefix)) {
+        void readPublic(publicLibrary).catch(() => {})
+      }
+      if (pathname !== siteConfig.routes.wrong && (session.stats.data?.wrong ?? 0) > 0) {
+        void personalReads.load(wrongLibrary).catch(() => {})
+      }
+      if (pathname !== siteConfig.routes.favorites && (session.stats.data?.favorites ?? 0) > 0) {
+        void personalReads.load(favoriteLibrary).catch(() => {})
+      }
+    }, 1100)
+    return () => clearTimeout(timer)
+  }, [favoriteLibrary, pathname, personalReads, preferences.ready, publicLibrary, session.stats.data?.favorites, session.stats.data?.wrong, userId, wrongLibrary])
 
   function warmRoute(href: string) {
     if (pathname === href || !navigator.onLine) return
@@ -573,9 +717,9 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
                 aria-label={messages.shell.openLeaderboardAria}
                 title={messages.shell.leaderboardLink}
                 onClick={(event) => openFooterPage(event)}
-                onPointerEnter={() => { void loadLeaderboard().catch(() => {}) }}
-                onPointerDown={() => { void loadLeaderboard().catch(() => {}) }}
-                onFocus={() => { void loadLeaderboard().catch(() => {}) }}
+                onPointerEnter={() => { void loadLeaderboard().catch(() => {}); void warmSharedLeaderboard(userId).catch(() => {}) }}
+                onPointerDown={() => { void loadLeaderboard().catch(() => {}); void warmSharedLeaderboard(userId).catch(() => {}) }}
+                onFocus={() => { void loadLeaderboard().catch(() => {}); void warmSharedLeaderboard(userId).catch(() => {}) }}
               >
                 <TrophyIcon />
               </a>
@@ -818,10 +962,24 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, b
             <StatTile label={messages.common.favoriteStat} value={statValues?.favorites ?? '—'} />
           </div>
           <div className="flex flex-wrap gap-2">
-            <ActionLink variant="surface" size="md" className="h-10 text-control" href={siteConfig.hashes.leaderboard} onClick={(event) => openFooterPage(event)}>
+            <ActionLink
+              variant="surface"
+              size="md"
+              className="h-10 text-control"
+              href={siteConfig.hashes.leaderboard}
+              onPointerDown={() => { void loadLeaderboard().catch(() => {}); void warmSharedLeaderboard(userId).catch(() => {}) }}
+              onClick={(event) => openFooterPage(event)}
+            >
               <TrophyIcon />{messages.shell.leaderboardLink}
             </ActionLink>
-            <ActionLink variant="surface" size="md" className="h-10 text-control" href={siteConfig.hashes.chat} onClick={(event) => openFooterPage(event)}>
+            <ActionLink
+              variant="surface"
+              size="md"
+              className="h-10 text-control"
+              href={siteConfig.hashes.chat}
+              onPointerDown={() => warmChat(userId)}
+              onClick={(event) => openFooterPage(event)}
+            >
               <ChatBubbleIcon />{messages.shell.chatLink}{sharedUnread && <UnreadDot />}
             </ActionLink>
             <ActionLink variant="surface" size="md" className="h-10 text-control" href={siteConfig.hashes.feedback} onClick={(event) => openFooterPage(event)}>

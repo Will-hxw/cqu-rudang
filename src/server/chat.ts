@@ -1,33 +1,29 @@
 import 'server-only'
 import { createHash, createHmac } from 'node:crypto'
 import { authorEmail, isSiteAuthor, type VerifiedUser } from '@/features/auth/server'
+import {
+  adjectives,
+  avatarsPerCharacter,
+  characterGroups,
+  characters,
+  fallbackPrefixes,
+  isReservedNickname,
+  nicknameSeedPrefix,
+  totalDefaultAvatars,
+} from '@/features/chat/profile-defaults'
 import { authorNickname, chatPageSize, messageLimit, nicknameLimit, publicAuthorNickname, publicHumanAuthorNickname, type ChatAuthor, type ChatMessage, type ChatPage, type ChatProfile, type ChatRoom, type ChatUpdates } from '@/features/chat/types'
 import { publicAuthorAvatar, publicHumanAuthorAvatar } from '@/ui-images'
 import { isLoopbackDatabase, query } from './db'
 import { HttpError, uuid } from './http'
 
-const characters = ['奶龙', '奶娃', '噜噜', '修勾', '露比', '吉伊', '布布']
-const adjectives = [
-  '困困的', '慢悠悠的', '有点皮的', '爱摸鱼的', '咕噜咕噜的', '不想起床的',
-  '乐呵呵的', '圆滚滚的', '一脸疑惑的', '神采奕奕的', '爱吃橘子的', '假装淡定的',
-  '软乎乎的', '得意洋洋的', '低调的', '认真的', '揣着奶茶的', '兴致勃勃的',
-  '小声碎碎念的', '今天很乖的', '偷偷刷题的', '跑得飞快的', '爱晒太阳的', '攒了好运的',
-  '嘴角上扬的', '脾气超好的', '还没睡醒的', '头顶冒泡的', '灵机一动的', '叼着饼干的',
-  '心满意足的', '刚下课的', '元气满满的', '爱听八卦的', '正在思考的', '看热闹的',
-  '早八清醒的', '图书馆常驻的', '爱喝冰美式的', '偷偷卷题的', '满血复活的', '稳如泰山的',
-  '正在摸鱼的', '背完党章的', '准时打卡的', '自带光环的', '淡定吃瓜的', '能量满满的',
-  '酷酷的', '软萌的', '笑眯眯的', '爱逛校园的', '夜猫子属性的', '刚考完试的',
-  '疯狂记笔记的', '信心十足的', '佛系刷题的', '手速超快的', '超有耐心的', '热爱生活的',
-  '风轻云淡的', '有点迷糊的', '精神抖擞的', '爱吃火锅的', '微辣起步的', '虎溪散步的',
-  '重大干饭的', '拿捏考点的', '稳稳上岸的', '手握热茶的', '满眼星星的', '开心到起飞的',
-  '认真听课的', '小步快跑的', '超级靠谱的', '随时待命的', '慢热但真诚的', '爱听音乐的',
-  '一边炫饭的', '脑洞大开的', '自带笑点的', '阳光灿烂的', '一秒入戏的', '效率拉满的',
-  '拒绝内耗的', '温柔有力的', '爱喝柠檬茶的', '悄悄努力的', '干劲十足的', '心态超稳的',
-  '不慌不忙的', '自带锦鲤的', '记性超好的', '刷完一轮的', '越战越勇的', '轻轻松松的',
-  '刚喝完豆浆的', '抱着书本的', '戴着耳机的', '迎着晚风的', '踩点进教室的', '专心致志的',
-  '自带滤镜的', '暖洋洋的', '蹦蹦跳跳的', '思路清晰的', '沉着冷静的', '志在必得的',
-]
-export const chatProfileDefaults = { characters, adjectives, seedPrefix: 'eqb/chat-profile:', avatarsPerCharacter: 12 }
+export const chatProfileDefaults = {
+  characters,
+  adjectives,
+  characterGroups,
+  seedPrefix: nicknameSeedPrefix,
+  avatarsPerCharacter,
+  totalDefaultAvatars,
+}
 
 export function chatAuthorKey(user: string) {
   const secret = process.env.NEON_AUTH_COOKIE_SECRET
@@ -86,25 +82,111 @@ function presentMessage({ avatarImageId, aiReplyTo, clientId, ...message }: Stor
   return { ...presentAuthor(message), ...avatarImage(avatarImageId), ...(aiReplyTo ? { aiReplyTo } : {}), ...(clientId ? { clientId } : {}) }
 }
 
-function defaultProfile(user: string): ChatProfile {
-  // The assignment stays stable across devices without saving a profile on read.
-  const { seedPrefix, avatarsPerCharacter } = chatProfileDefaults
-  const seed = createHash('sha256').update(seedPrefix).update(user).digest()
-  const avatar = seed.readUInt32BE(0) % (characters.length * avatarsPerCharacter)
-  const character = characters[Math.floor(avatar / avatarsPerCharacter)]
+export function candidateDefaultProfile(user: string, attempt = 0): { nickname: string; avatar: number } {
+  const seed = createHash('sha256')
+    .update(nicknameSeedPrefix)
+    .update(user)
+    .update(attempt > 0 ? `:${attempt}` : '')
+    .digest()
+  const avatar = seed.readUInt32BE(0) % totalDefaultAvatars
+  const group = characterGroups[Math.floor(avatar / avatarsPerCharacter)] ?? characterGroups[0]
   const adjective = adjectives[seed.readUInt32BE(4) % adjectives.length]
-  return { authorKey: chatAuthorKey(user), nickname: adjective + character, avatar, nicknameRevision: '0' }
+  const variant = group.variants[seed.readUInt32BE(8) % group.variants.length]
+  if (attempt < 24) {
+    return { nickname: `${adjective}${variant}`, avatar }
+  }
+  if (attempt < 56) {
+    const prefix = fallbackPrefixes[seed.readUInt32BE(12) % fallbackPrefixes.length]
+    const combined = `${prefix}${adjective}${variant}`
+    return { nickname: combined.slice(0, nicknameLimit), avatar }
+  }
+  const suffix = seed.toString('hex').slice(0, 4)
+  return { nickname: `${adjective}${variant}${suffix}`.slice(0, nicknameLimit), avatar }
+}
+
+function defaultProfile(user: string): ChatProfile {
+  const { nickname, avatar } = candidateDefaultProfile(user, 0)
+  return { authorKey: chatAuthorKey(user), nickname, avatar, nicknameRevision: '0' }
 }
 
 export function presentChatProfile(user: string, stored: {
   nickname?: string | null
   nicknameRevision?: string | null
+  defaultAvatar?: number | null
   avatarImageId: string | null
 }, author = false): ChatProfile {
   const profile = defaultProfile(user)
-  return { ...profile, nickname: author ? authorNickname : stored.nickname ?? profile.nickname,
-    nicknameRevision: stored.nicknameRevision ?? profile.nicknameRevision, ...avatarImage(stored.avatarImageId),
-    ...(author ? { author: true } : {}) }
+  const avatar = typeof stored.defaultAvatar === 'number'
+    && Number.isInteger(stored.defaultAvatar)
+    && stored.defaultAvatar >= 0
+    && stored.defaultAvatar < totalDefaultAvatars
+    ? stored.defaultAvatar
+    : profile.avatar
+  return {
+    ...profile,
+    avatar,
+    nickname: author ? authorNickname : stored.nickname ?? profile.nickname,
+    nicknameRevision: stored.nicknameRevision ?? profile.nicknameRevision,
+    ...avatarImage(stored.avatarImageId),
+    ...(author ? { author: true } : {}),
+  }
+}
+
+export type PersistedChatIdentity = {
+  userId: string
+  nickname: string
+  nicknameRevision: string
+  defaultAvatar: number | null
+}
+
+async function allocateUniqueDefaultProfile(userId: string): Promise<PersistedChatIdentity> {
+  for (let attempt = 0; attempt < 80; attempt++) {
+    const candidate = candidateDefaultProfile(userId, attempt)
+    const [inserted] = await query<PersistedChatIdentity>(`
+      INSERT INTO chat_profiles (user_id, nickname, nickname_revision, default_avatar)
+      VALUES ($1, $2, 0, $3)
+      ON CONFLICT DO NOTHING
+      RETURNING user_id AS "userId", nickname, nickname_revision::text AS "nicknameRevision", default_avatar AS "defaultAvatar"
+    `, [userId, candidate.nickname, candidate.avatar])
+    if (inserted) return inserted
+    const [existing] = await query<PersistedChatIdentity>(`
+      SELECT user_id AS "userId", nickname, nickname_revision::text AS "nicknameRevision", default_avatar AS "defaultAvatar"
+      FROM chat_profiles WHERE user_id = $1
+    `, [userId])
+    if (existing) return existing
+  }
+  throw new HttpError(500, '暂时无法分配默认昵称，请重试。')
+}
+
+export async function ensureChatProfile(userId: string): Promise<PersistedChatIdentity> {
+  const [existing] = await query<PersistedChatIdentity>(`
+    SELECT user_id AS "userId", nickname, nickname_revision::text AS "nicknameRevision", default_avatar AS "defaultAvatar"
+    FROM chat_profiles WHERE user_id = $1
+  `, [userId])
+  if (existing) return existing
+  await query('INSERT INTO profiles (user_id) VALUES ($1) ON CONFLICT DO NOTHING', [userId])
+  return allocateUniqueDefaultProfile(userId)
+}
+
+export async function ensureChatProfiles(userIds: readonly string[]): Promise<Map<string, PersistedChatIdentity>> {
+  const uniqueIds = [...new Set(userIds.filter(Boolean))]
+  const result = new Map<string, PersistedChatIdentity>()
+  if (uniqueIds.length === 0) return result
+
+  const existingRows = await query<PersistedChatIdentity>(`
+    SELECT user_id AS "userId", nickname, nickname_revision::text AS "nicknameRevision", default_avatar AS "defaultAvatar"
+    FROM chat_profiles WHERE user_id = ANY($1::text[])
+  `, [uniqueIds])
+  for (const row of existingRows) result.set(row.userId, row)
+
+  const missing = uniqueIds.filter((id) => !result.has(id))
+  if (missing.length === 0) return result
+
+  await query('INSERT INTO profiles (user_id) SELECT unnest($1::text[]) ON CONFLICT DO NOTHING', [missing])
+  for (const userId of missing) {
+    result.set(userId, await allocateUniqueDefaultProfile(userId))
+  }
+  return result
 }
 
 export function readChatText(value: unknown, limit: number, label: string, multiline: boolean) {
@@ -162,7 +244,8 @@ async function loadPublicChatSnapshot(): Promise<PublicChatSnapshot | null> {
     }>(`
       WITH author_account AS (${authorIdSql} $1), recent AS (
         SELECT m.id::text AS id, m.user_id AS "authorUserId", COALESCE(p.nickname, m.nickname) AS nickname,
-          COALESCE(p.nickname_revision, 0)::text AS "nicknameRevision", m.avatar, a.id AS "avatarImageId", m.body,
+          COALESCE(p.nickname_revision, 0)::text AS "nicknameRevision",
+          COALESCE(p.default_avatar, m.avatar) AS avatar, a.id AS "avatarImageId", m.body,
           m.sent_at AS "sentAt", m.ai_reply_to::text AS "aiReplyTo", m.client_id::text AS "clientId",
           (m.user_id = (SELECT id FROM author_account)) AS author
         FROM chat_messages m
@@ -198,16 +281,28 @@ export async function readUserChatProfile(user: VerifiedUser): Promise<ChatProfi
   const [row] = await query<{
     nickname: string | null
     nicknameRevision: string | null
+    defaultAvatar: number | null
     avatarImageId: string | null
   }>(`
-    SELECT p.nickname, p.nickname_revision::text AS "nicknameRevision", a.id::text AS "avatarImageId"
+    SELECT p.nickname, p.nickname_revision::text AS "nicknameRevision",
+      p.default_avatar AS "defaultAvatar", a.id::text AS "avatarImageId"
     FROM (SELECT $1::text AS id) viewer
     LEFT JOIN chat_profiles p ON p.user_id = viewer.id
     LEFT JOIN chat_avatars a ON a.user_id = viewer.id
   `, [user.id])
+  let nickname = row?.nickname ?? null
+  let nicknameRevision = row?.nicknameRevision ?? null
+  let defaultAvatar = row?.defaultAvatar ?? null
+  if (!author && nickname === null) {
+    const ensured = await ensureChatProfile(user.id)
+    nickname = ensured.nickname
+    nicknameRevision = ensured.nicknameRevision
+    defaultAvatar = ensured.defaultAvatar
+  }
   const profile = presentChatProfile(user.id, {
-    nickname: row?.nickname,
-    nicknameRevision: row?.nicknameRevision,
+    nickname,
+    nicknameRevision,
+    defaultAvatar,
     avatarImageId: author ? null : row?.avatarImageId ?? null,
   }, author)
   return author
@@ -216,11 +311,13 @@ export async function readUserChatProfile(user: VerifiedUser): Promise<ChatProfi
 }
 
 export async function saveUserUploadedAvatar(user: VerifiedUser, image: Buffer): Promise<ChatProfile> {
-  await query('INSERT INTO profiles (user_id) VALUES ($1) ON CONFLICT DO NOTHING', [user.id])
+  const ensured = isSiteAuthor(user) ? null : await ensureChatProfile(user.id)
+  if (!ensured) await query('INSERT INTO profiles (user_id) VALUES ($1) ON CONFLICT DO NOTHING', [user.id])
   const [row] = await query<{
     avatarImageId: string
     nickname: string | null
     nicknameRevision: string | null
+    defaultAvatar: number | null
   }>(`
     WITH saved AS (
       INSERT INTO chat_avatars (user_id, id, image)
@@ -229,14 +326,15 @@ export async function saveUserUploadedAvatar(user: VerifiedUser, image: Buffer):
       RETURNING id::text AS avatar_image_id
     )
     SELECT saved.avatar_image_id AS "avatarImageId",
-      p.nickname, p.nickname_revision::text AS "nicknameRevision"
+      p.nickname, p.nickname_revision::text AS "nicknameRevision", p.default_avatar AS "defaultAvatar"
     FROM saved
     LEFT JOIN chat_profiles p ON p.user_id = $1
   `, [user.id, image])
   invalidatePublicChatCache()
   return presentChatProfile(user.id, {
-    nickname: row?.nickname,
-    nicknameRevision: row?.nicknameRevision,
+    nickname: row?.nickname ?? ensured?.nickname,
+    nicknameRevision: row?.nicknameRevision ?? ensured?.nicknameRevision,
+    defaultAvatar: row?.defaultAvatar ?? ensured?.defaultAvatar,
     avatarImageId: row?.avatarImageId ?? null,
   })
 }
@@ -247,29 +345,76 @@ export async function resetUserUploadedAvatar(user: VerifiedUser): Promise<ChatP
   return readUserChatProfile(user)
 }
 
+function isUniqueViolation(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false
+  const candidate = error as { code?: unknown; cause?: { code?: unknown } }
+  return candidate.code === '23505' || candidate.cause?.code === '23505'
+}
+
 export async function saveChatNickname(user: string, value: unknown): Promise<ChatProfile> {
   const nickname = readChatText(value, nicknameLimit, '昵称', false)
-  const normalizedNickname = nickname.normalize('NFKC').replace(/[\s\u00ad\u200b-\u200f\u2060\ufeff]+/g, '').toLowerCase()
-  if (/^(?:huaxiaowei|xiaoweihua|(?:肥鱼)?ai|作者|站长)(?:\(|$)/u.test(normalizedNickname)) {
+  if (isReservedNickname(nickname)) {
     throw new HttpError(400, '这是作者的专用昵称，请换一个。')
   }
   await query('INSERT INTO profiles (user_id) VALUES ($1) ON CONFLICT DO NOTHING', [user])
-  // Serialize revision assignment so readers can safely advance their nickname cursor.
-  const [{ nicknameRevision, avatarImageId }] = await query<{ nicknameRevision: string; avatarImageId: string | null }>(`
-    WITH locked AS MATERIALIZED (SELECT pg_advisory_xact_lock(hashtext('eqb/chat-nicknames')))
-    INSERT INTO chat_profiles (user_id, nickname, nickname_revision)
-    SELECT $1, $2, nextval('chat_nickname_revision') FROM locked
-    ON CONFLICT (user_id) DO UPDATE SET
-      nickname = EXCLUDED.nickname, nickname_revision = EXCLUDED.nickname_revision
-    RETURNING nickname_revision::text AS "nicknameRevision",
-      (SELECT id FROM chat_avatars WHERE user_id = $1) AS "avatarImageId"
-  `, [user, nickname])
-  invalidatePublicChatCache()
-  return presentChatProfile(user, { nickname, nicknameRevision, avatarImageId })
+  const fallbackAvatar = candidateDefaultProfile(user, 0).avatar
+  // Serialize revision assignment and uniqueness checks so readers can safely advance their nickname cursor.
+  try {
+    const [saved] = await query<{
+      taken: boolean
+      nicknameRevision: string | null
+      defaultAvatar: number | null
+      avatarImageId: string | null
+    }>(`
+      WITH locked AS MATERIALIZED (SELECT pg_advisory_xact_lock(hashtext('eqb/chat-nicknames'))),
+      conflict AS (
+        SELECT EXISTS (
+          SELECT 1 FROM chat_profiles, locked
+          WHERE normalize_chat_nickname(nickname) = normalize_chat_nickname($2)
+            AND user_id <> $1
+        ) AS taken
+      ),
+      upserted AS (
+        INSERT INTO chat_profiles (user_id, nickname, nickname_revision, default_avatar)
+        SELECT $1, $2, nextval('chat_nickname_revision'), $3
+        FROM conflict WHERE NOT taken
+        ON CONFLICT (user_id) DO UPDATE SET
+          nickname = EXCLUDED.nickname,
+          nickname_revision = EXCLUDED.nickname_revision,
+          default_avatar = COALESCE(chat_profiles.default_avatar, EXCLUDED.default_avatar)
+        RETURNING nickname_revision::text AS "nicknameRevision", default_avatar AS "defaultAvatar"
+      )
+      SELECT
+        c.taken,
+        u."nicknameRevision",
+        u."defaultAvatar",
+        (SELECT id::text FROM chat_avatars WHERE user_id = $1) AS "avatarImageId"
+      FROM conflict c
+      LEFT JOIN upserted u ON true
+    `, [user, nickname, fallbackAvatar])
+
+    if (!saved || saved.taken || saved.nicknameRevision === null) {
+      throw new HttpError(409, '这个昵称已被其他同学使用，请换一个。')
+    }
+    invalidatePublicChatCache()
+    return presentChatProfile(user, {
+      nickname,
+      nicknameRevision: saved.nicknameRevision,
+      defaultAvatar: saved.defaultAvatar,
+      avatarImageId: saved.avatarImageId,
+    })
+  } catch (error) {
+    if (error instanceof HttpError) throw error
+    if (isUniqueViolation(error)) {
+      throw new HttpError(409, '这个昵称已被其他同学使用，请换一个。')
+    }
+    throw error
+  }
 }
 
 const messageFields = `m.id::text AS id, m.user_id AS "authorUserId", COALESCE(p.nickname, m.nickname) AS nickname,
-  COALESCE(p.nickname_revision, 0)::text AS "nicknameRevision", m.avatar, a.id AS "avatarImageId", m.body,
+  COALESCE(p.nickname_revision, 0)::text AS "nicknameRevision",
+  COALESCE(p.default_avatar, m.avatar) AS avatar, a.id AS "avatarImageId", m.body,
   m.sent_at AS "sentAt", (m.user_id = $1) AS mine, m.ai_reply_to::text AS "aiReplyTo",
   CASE WHEN m.user_id = $1 AND m.ai_reply_to IS NULL THEN m.client_id::text END AS "clientId"`
 
@@ -302,11 +447,14 @@ export async function markSharedChatRead(userId: string, through: unknown) {
 }
 
 export async function chatRoom(user: VerifiedUser): Promise<ChatRoom> {
+  const author = isSiteAuthor(user)
+  const ensured = author ? null : await ensureChatProfile(user.id)
   // The initial cursor and all visible names come from the same database snapshot.
   const [room] = await query<{
     messages: StoredMessage[]
     nickname: string | null
     nicknameRevision: string | null
+    defaultAvatar: number | null
     avatarImageId: string | null
     nicknameCursor: string
   }>(`
@@ -318,7 +466,7 @@ export async function chatRoom(user: VerifiedUser): Promise<ChatRoom> {
       ORDER BY m.id DESC LIMIT ${chatPageSize + 1}
     )
     SELECT (SELECT coalesce(jsonb_agg(recent ORDER BY recent.id::bigint DESC), '[]') FROM recent) AS messages,
-      p.nickname, p.nickname_revision::text AS "nicknameRevision", a.id AS "avatarImageId",
+      p.nickname, p.nickname_revision::text AS "nicknameRevision", p.default_avatar AS "defaultAvatar", a.id AS "avatarImageId",
       (SELECT COALESCE(max(nickname_revision), 0)::text
         FROM chat_profiles WHERE nickname_revision > 0) AS "nicknameCursor"
     FROM (SELECT $1::text AS id) viewer
@@ -328,8 +476,12 @@ export async function chatRoom(user: VerifiedUser): Promise<ChatRoom> {
   const messages = room.messages.slice(0, chatPageSize).reverse().map((message) => (
     presentMessage({ ...message, sentAt: new Date(message.sentAt).toISOString() })
   ))
-  const author = isSiteAuthor(user)
-  const profile = presentChatProfile(user.id, { ...room, avatarImageId: author ? null : room.avatarImageId }, author)
+  const profile = presentChatProfile(user.id, {
+    nickname: room.nickname ?? ensured?.nickname,
+    nicknameRevision: room.nicknameRevision ?? ensured?.nicknameRevision,
+    defaultAvatar: room.defaultAvatar ?? ensured?.defaultAvatar,
+    avatarImageId: author ? null : room.avatarImageId,
+  }, author)
   return {
     messages, hasMore: room.messages.length > chatPageSize,
     profile: author ? { ...profile, nickname: publicHumanAuthorNickname, avatarUrl: publicHumanAuthorAvatar } : profile,
@@ -463,15 +615,18 @@ export async function chatPollUpdates(user: string, params: URLSearchParams): Pr
 export async function postChatMessage(user: VerifiedUser, body: Record<string, unknown>) {
   const clientId = uuid(body.clientId)
   const content = readChatText(body.message, messageLimit, '消息', true)
-  const profile = defaultProfile(user.id)
   const author = isSiteAuthor(user)
+  const ensured = author ? null : await ensureChatProfile(user.id)
+  const fallback = defaultProfile(user.id)
+  const effectiveNickname = author ? publicHumanAuthorNickname : (ensured?.nickname ?? fallback.nickname)
+  const effectiveAvatar = ensured?.defaultAvatar ?? fallback.avatar
   const [message] = await query<StoredMessage>(`
     SELECT ${messageFields}, $6::boolean AS author
     FROM send_chat_message($1, $2, $3, $4, $5::smallint) m
     LEFT JOIN chat_profiles p ON p.user_id = m.user_id
     LEFT JOIN chat_avatars a ON a.user_id = m.user_id
     WHERE m.id IS NOT NULL
-  `, [user.id, clientId, content, author ? publicHumanAuthorNickname : profile.nickname, profile.avatar, author])
+  `, [user.id, clientId, content, effectiveNickname, effectiveAvatar, author])
   if (!message) throw new HttpError(429, '发得太快了，请稍后再试。')
   if (message.body !== content) throw new HttpError(409, '这条消息已发送，请重新输入。')
   invalidatePublicChatCache()

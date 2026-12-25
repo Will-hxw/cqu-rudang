@@ -181,11 +181,11 @@ export function useAccountStudyScroll(pathname: string, preferences: ReturnType<
     if (!ready || !scrollViews[pathname]) return
     const name = `scroll:${scrollViews[pathname]}`
     const saved = read(name)
-    const target = typeof saved === 'number' ? saved : 0
-    let restoring = true
+    const target = typeof saved === 'number' && saved > 0 ? saved : 0
+    let restoring = target > 0
     let debounce: ReturnType<typeof setTimeout> | undefined
     let last = target
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => restore()) : null
+    const observer = restoring && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => restore()) : null
     const finish = () => {
       restoring = false
       observer?.disconnect()
@@ -206,14 +206,20 @@ export function useAccountStudyScroll(pathname: string, preferences: ReturnType<
         save({ [name]: last })
       }, 180)
     }
-    const timeout = setTimeout(finish, 2000)
-    observer?.observe(document.body)
-    restore()
+    const timeout = restoring ? setTimeout(finish, 2000) : undefined
+    if (restoring) {
+      observer?.observe(document.body)
+      restore()
+    } else if (scrollY > 0) {
+      window.scrollTo(0, 0)
+    }
     window.addEventListener('scroll', persistPosition, { passive: true })
-    window.addEventListener('wheel', finish, { passive: true })
-    window.addEventListener('touchmove', finish, { passive: true })
+    if (restoring) {
+      window.addEventListener('wheel', finish, { passive: true })
+      window.addEventListener('touchmove', finish, { passive: true })
+    }
     return () => {
-      clearTimeout(timeout)
+      if (timeout !== undefined) clearTimeout(timeout)
       if (debounce) {
         clearTimeout(debounce)
         save({ [name]: last })

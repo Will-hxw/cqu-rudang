@@ -1,10 +1,32 @@
 import { lastItem } from '@/browser-compat'
+import { siteConfig } from '@/config/site'
 import { requestJson } from '@/features/study/api'
 import { chatPageSize, type ChatAuthor, type ChatRoom, type ChatUpdates } from './types'
 
 export const sharedChatPath = '/api/chat'
 const maxAge = 60_000
 let sharedRoom: { userId: string; expiresAt: number; pending: Promise<ChatRoom>; data?: ChatRoom } | undefined
+const warmedChatAvatars = new Set<string>()
+
+function warmChatAvatars(room: ChatRoom) {
+  if (typeof window === 'undefined' || !navigator.onLine) return
+  const urls = new Set<string>()
+  const add = (profile: Pick<ChatRoom['profile'], 'avatar' | 'avatarUrl' | 'avatarImageId'>) => {
+    if (urls.size >= 16) return
+    const src = profile.avatarUrl ?? (profile.avatarImageId ? siteConfig.api.chatAvatar(profile.avatarImageId) : siteConfig.api.chatAvatarFallback(profile.avatar))
+    if (!src.startsWith('data:') && !warmedChatAvatars.has(src)) urls.add(src)
+  }
+  add(room.profile)
+  for (let i = room.messages.length - 1; i >= 0 && urls.size < 16; i--) {
+    add(room.messages[i])
+  }
+  for (const src of urls) {
+    warmedChatAvatars.add(src)
+    const img = new window.Image()
+    img.decoding = 'async'
+    img.src = src
+  }
+}
 
 export function currentSharedRoom(userId: string) {
   return sharedRoom?.userId === userId && sharedRoom.expiresAt > Date.now() ? sharedRoom : undefined
@@ -17,6 +39,7 @@ export function warmSharedChat(userId: string) {
     userId, expiresAt: Date.now() + maxAge,
     pending: requestJson<ChatRoom>(sharedChatPath, { headers: { 'X-Study-Account': userId } }).then((room) => {
       entry.data = room
+      warmChatAvatars(room)
       return room
     }).catch((error: unknown) => {
       if (sharedRoom === entry) sharedRoom = undefined

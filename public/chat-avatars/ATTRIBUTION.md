@@ -89,6 +89,12 @@
 | 81 | [SigStick 一二布布表情](https://cdn2.cdnstep.com/U5qebrOFaLoczWLpay61/12.thumb128.webp) |
 | 82 | [SigStick 一二布布表情](https://cdn2.cdnstep.com/U5qebrOFaLoczWLpay61/13.thumb128.webp) |
 | 83 | [SigStick 一二布布表情](https://cdn2.cdnstep.com/U5qebrOFaLoczWLpay61/15.thumb128.webp) |
+| 84–95 | 本站原创萌系头像组：小橘猫（12 表情，96 × 96 WebP） |
+| 96–107 | 本站原创萌系头像组：垂耳兔（12 表情，96 × 96 WebP） |
+| 108–119 | 本站原创萌系头像组：小黄鸭（12 表情，96 × 96 WebP） |
+| 120–131 | 本站原创萌系头像组：小狐狸（12 表情，96 × 96 WebP） |
+| 132–143 | 本站原创萌系头像组：小企鹅（12 表情，96 × 96 WebP） |
+| 144–155 | 本站原创萌系头像组：小仓鼠（12 表情，96 × 96 WebP） |
 
 ## 群聊 AI 头像
 

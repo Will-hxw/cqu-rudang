@@ -509,7 +509,7 @@ function ExamResult({ exam, onBack, onRetry, filter, setFilter, busy }: {
 }
 
 function ExamContent({ initialHistory }: { initialHistory?: Promise<ExamHistory | null> }) {
-  const { userId, refreshMe, personalReads, preferences, revision } = useStudySessionContext()
+  const { userId, refreshMe, personalReads, preferences, revisions } = useStudySessionContext()
   const view = readExamView(preferences.values.exam)
   const selectedId = view.screen === 'exam' ? view.id : null
   const [loaded, setLoaded] = useState<ExamData | null>(null)
@@ -524,7 +524,7 @@ function ExamContent({ initialHistory }: { initialHistory?: Promise<ExamHistory 
   const loadingNow = useRef(false)
   const [restoreAttempt, setRestoreAttempt] = useState(0)
   const [restoreError, setRestoreError] = useState<{ id: string; message: string }>()
-  const list = useStudyData<ExamHistory>(exam ? null : siteConfig.api.exams, revision, { ...personalReads, initial: initialHistory })
+  const list = useStudyData<ExamHistory>(exam ? null : siteConfig.api.exams, revisions.exam, { ...personalReads, initial: initialHistory })
   const activeDraft = foundDraft ?? list.data?.exams.find((entry) => entry.status === 'draft')
   const [olderHistory, setOlderHistory] = useState<ExamHistory>()
   const [historyLoading, setHistoryLoading] = useState(false)
@@ -563,7 +563,12 @@ function ExamContent({ initialHistory }: { initialHistory?: Promise<ExamHistory 
     return () => { active = false }
   }, [exam, restoreAttempt, selectedId, userId])
 
-  async function load(kind: 'new' | 'open' | 'replay', id?: string) {
+  function warmSubmittedExam(id: string) {
+    if (!navigator.onLine) return
+    void personalReads.load<{ exam: ExamData }>(siteConfig.api.examById(id)).catch(() => {})
+  }
+
+  async function load(kind: 'new' | 'open' | 'replay', id?: string, immutableSubmitted = false) {
     if (loadingNow.current || (kind === 'new' && (!list.data || activeDraft))) return
     loadingNow.current = true
     setBusy(true)
@@ -571,13 +576,15 @@ function ExamContent({ initialHistory }: { initialHistory?: Promise<ExamHistory 
     try {
       const requestedCount = Number(questionCount)
       const response: { exam: ExamData; reusedDraft?: boolean } = kind === 'open'
-        ? await requestJson(siteConfig.api.examById(id!), { headers: { [siteConfig.api.accountHeader]: userId } })
+        ? (immutableSubmitted
+          ? await personalReads.load<{ exam: ExamData }>(siteConfig.api.examById(id!))
+          : await requestJson(siteConfig.api.examById(id!), { headers: { [siteConfig.api.accountHeader]: userId } }))
         : await writeJson(kind === 'replay' ? siteConfig.api.examReplay(id!) : siteConfig.api.exams, userId, 'POST',
           kind === 'new' ? { questionCount: requestedCount } : undefined)
       if (kind === 'new' && (response.reusedDraft || response.exam.items.length !== requestedCount)) {
         setFoundDraft({ ...response.exam, total: response.exam.items.length })
         setError(messages.exam.existingDraftError)
-        refreshMe()
+        refreshMe('exam')
         return
       }
       setFoundDraft(undefined)
@@ -588,7 +595,7 @@ function ExamContent({ initialHistory }: { initialHistory?: Promise<ExamHistory 
       if (selectedId !== response.exam.id) saveView({
         screen: 'exam', id: response.exam.id, filter: 'all', fromHistory: kind === 'open' && view.screen === 'history',
       })
-      if (kind !== 'open') refreshMe()
+      if (kind !== 'open') refreshMe('exam')
       window.scrollTo(0, 0)
     } catch (cause) {
       setError(cause instanceof StudyRequestError ? cause.message : messages.exam.loadPaperFailed)
@@ -615,7 +622,7 @@ function ExamContent({ initialHistory }: { initialHistory?: Promise<ExamHistory 
             setSubmittedElsewhere(elsewhere)
             setLoaded(result)
             saveView({ screen: 'exam', id: result.id, filter: 'all' })
-            refreshMe()
+            refreshMe('exam')
             window.scrollTo(0, 0)
           }}
         />
@@ -672,7 +679,10 @@ function ExamContent({ initialHistory }: { initialHistory?: Promise<ExamHistory 
                 type="button"
                 className="btn-surface p-4 rounded-option flex items-center justify-between gap-3 text-left"
                 disabled={busy}
-                onClick={() => void load('open', item.id)}
+                onPointerEnter={() => warmSubmittedExam(item.id)}
+                onFocus={() => warmSubmittedExam(item.id)}
+                onPointerDown={() => warmSubmittedExam(item.id)}
+                onClick={() => void load('open', item.id, true)}
               >
                 <div>
                   <div className="text-body font-semibold tabular-nums">{examDate(item)}</div>

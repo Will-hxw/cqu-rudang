@@ -20,13 +20,24 @@ export async function readStudyPreferences(user: string) {
 
 export async function studyStats(user: string) {
   const [stats] = await query<{ attempted: number; wrong: number; favorites: number; preferences: Record<string, unknown> }>(`
-    SELECT count(*) FILTER (WHERE p.attempt_count > 0)::int AS attempted,
-           count(*) FILTER (WHERE p.is_wrong)::int AS wrong,
-           count(f.question_id)::int AS favorites,
-           ${preferencesSql} AS preferences
-    FROM active_bank_questions q
-    LEFT JOIN question_progress p ON p.user_id = $1 AND p.question_id = q.id
-    LEFT JOIN favorites f ON f.user_id = $1 AND f.question_id = q.id
+    SELECT
+      COALESCE(progress.attempted, 0)::int AS attempted,
+      COALESCE(progress.wrong, 0)::int AS wrong,
+      (
+        SELECT count(*)::int
+        FROM favorites f
+        JOIN active_bank_questions q ON q.id = f.question_id
+        WHERE f.user_id = $1
+      ) AS favorites,
+      ${preferencesSql} AS preferences
+    FROM (
+      SELECT
+        count(*) FILTER (WHERE p.attempt_count > 0)::int AS attempted,
+        count(*) FILTER (WHERE p.is_wrong)::int AS wrong
+      FROM question_progress p
+      JOIN active_bank_questions q ON q.id = p.question_id
+      WHERE p.user_id = $1
+    ) progress
   `, [user])
   return stats
 }

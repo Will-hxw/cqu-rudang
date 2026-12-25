@@ -242,9 +242,7 @@ function bankSelection(path: string): BankRead | null {
   return { kind: 'search', topic, type: type as QuestionType | null, q, offset, limit }
 }
 
-async function getManifest(): Promise<BankManifest | null> {
-  if (!navigator.onLine) return manifest
-  if (Date.now() < manifestExpires) return manifestAvailable ? manifest : null
+function refreshManifest(): Promise<BankManifest | null> {
   if (manifestRequest) return manifestRequest
   const { signal, cleanup } = withTimeoutSignal(6000)
   const options: RequestInit = {
@@ -269,21 +267,32 @@ async function getManifest(): Promise<BankManifest | null> {
     const changed = Boolean(manifest && manifest.release !== response.release)
     manifest = response
     manifestAvailable = true
-    manifestExpires = Date.now() + 120_000
+    manifestExpires = Date.now() + 300_000
     if (changed) {
       resetPublicPages()
       window.dispatchEvent(new Event(bankReleaseEvent))
     }
     return response
   }).catch(() => {
-    manifestAvailable = false
-    manifestExpires = Date.now() + 5_000
-    return null
+    if (!manifestAvailable) manifestExpires = Date.now() + 5_000
+    else manifestExpires = Date.now() + 30_000
+    return manifestAvailable ? manifest : null
   }).finally(() => {
     cleanup()
     manifestRequest = null
   })
   return manifestRequest
+}
+
+async function getManifest(): Promise<BankManifest | null> {
+  if (!navigator.onLine) return manifest
+  if (Date.now() < manifestExpires) return manifestAvailable ? manifest : null
+  if (manifest && manifestAvailable) {
+    // Stale-while-revalidate: keep navigation instantaneous while validating releases in the background.
+    void refreshManifest()
+    return manifest
+  }
+  return refreshManifest()
 }
 
 function validBankQuestion(question: unknown, group: string): question is Question {
@@ -440,7 +449,7 @@ function watchBankConnection() {
     const previousRelease = manifest?.release
     manifestExpires = 0
     resetPublicPages()
-    void getManifest().then((next) => {
+    void refreshManifest().then((next) => {
       if (!next || next.release === previousRelease || !previousRelease) window.dispatchEvent(new Event(bankReleaseEvent))
     })
   })
@@ -449,19 +458,19 @@ function watchBankConnection() {
 export function cachedPublic<T>(path: string): T | undefined {
   const cached = publicPages.get(path)
   if (!cached || typeof window === 'undefined') return
-  if (!navigator.onLine || (cached.expiresAt > Date.now() && (!bankSelection(path) || manifestExpires > Date.now()))) {
+  if (!navigator.onLine || (cached.expiresAt > Date.now() && (!bankSelection(path) || manifestAvailable || manifestExpires > Date.now()))) {
     return cached.value as T
   }
 }
 
 export function rememberPublicPage(path: string, value: unknown) {
   publicPages.delete(path)
-  publicPages.set(path, { value, expiresAt: Date.now() + 45_000 })
+  publicPages.set(path, { value, expiresAt: Date.now() + 300_000 })
   if (path.startsWith('/api/public/questions?') && new URLSearchParams(path.split('?')[1]).get('mode') === 'practice') {
     const page = value as QuestionPage
     if (Array.isArray(page?.questions)) rememberExplanations(page.questions)
   }
-  if (publicPages.size > 24) {
+  if (publicPages.size > 64) {
     const first = publicPages.keys().next().value
     if (first) publicPages.delete(first)
   }

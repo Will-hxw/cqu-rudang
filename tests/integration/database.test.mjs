@@ -727,3 +727,37 @@ test('migration 031 tracks per-question correct_count accurately across practice
   `, [owner])
   assert.deepEqual(totals, { attempts: 5, correct: 2 })
 })
+
+test('migration 032 enforces normalized unique nicknames without stripping s and allows 156 default avatars', async () => {
+  const { rows: [norm] } = await pool.query(`
+    SELECT
+      normalize_chat_nickname('  Osma s  ') AS ascii_s,
+      normalize_chat_nickname('ＡＢｃ' || chr(8203) || ' １２３') AS nfkc_zw
+  `)
+  assert.deepEqual(norm, { ascii_s: 'osmas', nfkc_zw: 'abc123' })
+
+  await pool.query("INSERT INTO profiles (user_id) VALUES ('nick-u1'), ('nick-u2') ON CONFLICT DO NOTHING")
+  await pool.query(
+    "INSERT INTO chat_profiles (user_id, nickname, nickname_revision, default_avatar) VALUES ('nick-u1', '稳如泰山的小橘猫', 0, 155)",
+  )
+  await assert.rejects(
+    pool.query("INSERT INTO chat_profiles (user_id, nickname, nickname_revision, default_avatar) VALUES ('nick-u2', '  稳如 泰山的 小橘猫 ', 0, 84)"),
+    { code: '23505' },
+  )
+  await assert.rejects(
+    pool.query("INSERT INTO chat_profiles (user_id, nickname, nickname_revision, default_avatar) VALUES ('nick-u2', '测试头像越界', 0, 156)"),
+    { code: '23514' },
+  )
+  await pool.query("UPDATE chat_profiles SET nickname = 'Osma s' WHERE user_id = 'nick-u1'")
+  await assert.rejects(
+    pool.query("INSERT INTO chat_profiles (user_id, nickname, nickname_revision, default_avatar) VALUES ('nick-u2', 'Ｏｓｍａｓ', 0, 120)"),
+    { code: '23505' },
+  )
+  await pool.query(
+    "INSERT INTO chat_messages (user_id, client_id, nickname, avatar, body) VALUES ('nick-u1', gen_random_uuid(), 'Osma s', 155, '新头像测试')",
+  )
+  await assert.rejects(
+    pool.query("INSERT INTO chat_messages (user_id, client_id, nickname, avatar, body) VALUES ('nick-u1', gen_random_uuid(), 'Osma s', 156, '越界测试')"),
+    { code: '23514' },
+  )
+})

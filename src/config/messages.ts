@@ -429,7 +429,6 @@ export const messages = {
         statLabel: '正确率',
         listAria: '正确率排行榜',
         subtitle: (minAttempts: number) => `仅统计做满 ${minAttempts} 题的同学`,
-        columnMeta: (minAttempts: number) => `满 ${minAttempts} 题`,
         noRankHint: (remaining: number, minAttempts: number) => `满 ${minAttempts} 题入榜 / 还差 ${remaining} 题`,
         empty: (minAttempts: number) => `暂无累计做满 ${minAttempts} 题的上榜同学，继续加油。`,
       },

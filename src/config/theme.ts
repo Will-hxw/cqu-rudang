@@ -82,7 +82,7 @@ export const motionVars = {
   ringDelay: '120ms',
   themeTransition: '320ms',
   iconSwap: '380ms',
-  staggerStep: '42ms',
+  staggerStep: '28ms',
   checkStrokeLen: '28',
 } as const
 

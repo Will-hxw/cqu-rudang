@@ -2,7 +2,7 @@ import 'server-only'
 import { authorEmail, isSiteAuthor, type VerifiedUser } from '@/features/auth/server'
 import { detectAvatarImageType } from '@/features/chat/avatar-validation'
 import { chatPageSize, messageLimit, type AuthorChatRoom, type AuthorConversation, type AuthorInbox, type ChatMessage, type ChatPage } from '@/features/chat/types'
-import { authorIdSql, chatCursor, chatProfileDefaults, presentChatProfile, readChatText, sharedChatUnreadSql, validChatCursor } from './chat'
+import { authorIdSql, chatCursor, chatProfileDefaults, ensureChatProfile, presentChatProfile, readChatText, sharedChatUnreadSql, validChatCursor } from './chat'
 import { query } from './db'
 import { HttpError, uuid } from './http'
 
@@ -11,7 +11,7 @@ const inboxPageSize = 30
 const inboxMaxLimit = 150
 const threadMissing = '会话不存在。'
 const contactIdPattern = /^[\da-zA-Z_-]{1,128}$/
-type StoredProfile = { nickname: string | null; nicknameRevision: string | null; avatarImageId: string | null }
+type StoredProfile = { nickname: string | null; nicknameRevision: string | null; defaultAvatar: number | null; avatarImageId: string | null }
 type StoredMessage = { id: string; body: string; sentAt: string; fromAuthor: boolean; aiReplyTo: string | null; clientId: string | null }
 type StoredThread = {
   userId: string
@@ -26,7 +26,8 @@ type StoredThread = {
 const messageFields = `m.id::text AS id, m.body, m.sent_at AS "sentAt", m.from_author AS "fromAuthor",
   m.ai_reply_to::text AS "aiReplyTo", CASE WHEN m.from_author = $3 THEN m.client_id::text END AS "clientId"`
 const profileJson = (profile: string, avatar: string) => `jsonb_build_object(
-  'nickname', ${profile}.nickname, 'nicknameRevision', ${profile}.nickname_revision::text, 'avatarImageId', ${avatar}.id
+  'nickname', ${profile}.nickname, 'nicknameRevision', ${profile}.nickname_revision::text,
+  'defaultAvatar', ${profile}.default_avatar, 'avatarImageId', ${avatar}.id
 )`
 
 function threadPage(row: StoredThread, author: boolean, forward: boolean): ChatPage {
@@ -83,10 +84,12 @@ export async function authorInbox(user: VerifiedUser, params: URLSearchParams): 
   if (search.length > 100 || search.includes('\x00')) throw new HttpError(400, '搜索词无效。')
   const unreadOnly = params.get('unread') === '1'
   const directory = params.get('directory') === '1'
-  const { characters, adjectives, avatarsPerCharacter, seedPrefix } = chatProfileDefaults
+  const { characterGroups, adjectives, avatarsPerCharacter, seedPrefix, totalDefaultAvatars } = chatProfileDefaults
+  const variantsPerGroup = characterGroups[0].variants.length
+  const flatVariants = characterGroups.flatMap((group) => group.variants)
   const lastId = 'coalesce(c.last_message_id, 0)'
   const defaultNickname = `($6::text[])[(${unsignedWord(4)} % ${adjectives.length})::int + 1]
-    || ($5::text[])[((${unsignedWord(0)} % ${characters.length * avatarsPerCharacter}) / ${avatarsPerCharacter})::int + 1]`
+    || ($5::text[])[((((${unsignedWord(0)} % ${totalDefaultAvatars}) / ${avatarsPerCharacter})::int * ${variantsPerGroup}) + (${unsignedWord(8)} % ${variantsPerGroup})::int) + 1]`
   const defaultNicknameJoin = search
     ? `CROSS JOIN LATERAL (SELECT sha256(convert_to($7::text || u.id::text, 'UTF8')) AS seed) hashed`
     : ''
@@ -95,11 +98,11 @@ export async function authorInbox(user: VerifiedUser, params: URLSearchParams): 
         OR strpos(lower(coalesce(p.nickname, c.default_nickname, ${defaultNickname})), lower($1)) > 0)`
     : ''
   const queryParams = search
-    ? [search, last, contact, user.id, characters, adjectives, seedPrefix]
+    ? [search, last, contact, user.id, flatVariants, adjectives, seedPrefix]
     : [last, contact, user.id]
   const rows = await query<StoredProfile & Omit<AuthorConversation, 'peer'> & { email: string; cursor: string }>(`
     SELECT c.id, u.id::text AS "userId", u.email, p.nickname, p.nickname_revision::text AS "nicknameRevision",
-      a.id AS "avatarImageId", m.body AS preview, m.sent_at AS "sentAt", coalesce(m.from_author, false) AS mine,
+      p.default_avatar AS "defaultAvatar", a.id AS "avatarImageId", m.body AS preview, m.sent_at AS "sentAt", coalesce(m.from_author, false) AS mine,
       coalesce(c.last_user_id > c.author_read_id, false) AS unread, (${lastId})::text AS cursor
     FROM neon_auth."user" u
     LEFT JOIN author_conversations c ON c.user_id = u.id::text
@@ -160,7 +163,8 @@ export async function readAuthorChat(user: VerifiedUser, thread: string, params 
 
 export async function openAuthorChat(user: VerifiedUser) {
   if (isSiteAuthor(user)) throw new HttpError(403, '请从会话列表选择一位同学。')
-  const nickname = presentChatProfile(user.id, { avatarImageId: null }).nickname
+  const ensured = await ensureChatProfile(user.id)
+  const nickname = ensured.nickname
   const [room] = await query<{ id: string }>(`
     SELECT open_author_chat($1, $2, $3) AS id WHERE EXISTS (${authorIdSql} $4)
   `, [user.id, authorGreeting, nickname, authorEmail])
@@ -171,7 +175,8 @@ export async function openAuthorChat(user: VerifiedUser) {
 export async function openAuthorContact(user: VerifiedUser, contact: string) {
   if (!isSiteAuthor(user)) throw new HttpError(403, '仅作者可以选择联系人。')
   if (!contactIdPattern.test(contact) || contact === user.id) throw new HttpError(400, '联系人无效。')
-  const nickname = presentChatProfile(contact, { avatarImageId: null }).nickname
+  const [existing] = await query<{ nickname: string }>('SELECT nickname FROM chat_profiles WHERE user_id = $1', [contact])
+  const nickname = existing?.nickname ?? presentChatProfile(contact, { avatarImageId: null }).nickname
   const [room] = await query<{ id: string }>(`
     SELECT open_author_chat(u.id::text, NULL, $2) AS id
     FROM neon_auth."user" u WHERE u.id::text = $1
@@ -193,7 +198,7 @@ export async function postAuthorChat(user: VerifiedUser, thread: string, body: R
   const author = isSiteAuthor(user)
   const [row] = await query<StoredProfile & { id: string | null; body: string; sentAt: string }>(`
     SELECT m.id::text, m.body, m.sent_at AS "sentAt",
-      p.nickname, p.nickname_revision::text AS "nicknameRevision", a.id AS "avatarImageId"
+      p.nickname, p.nickname_revision::text AS "nicknameRevision", p.default_avatar AS "defaultAvatar", a.id AS "avatarImageId"
     FROM author_conversations c
     CROSS JOIN LATERAL send_author_message(c.id, $2, $3, $4, $5) m
     LEFT JOIN chat_profiles p ON p.user_id = $2

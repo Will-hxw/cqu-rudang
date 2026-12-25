@@ -6,7 +6,7 @@ import { isSiteAuthor } from '@/features/auth/server'
 import { loadStudyUser } from '@/features/auth/study-access'
 import { SponsorCard } from '@/features/study/sponsor-card'
 import { StudyShell } from '@/features/study/study-shell'
-import { initialStudyPreferences, initialStudyStats } from '@/server/study-bootstrap'
+import { initialStudyPreferencesFromStats, initialStudyStats, initialStudyTopics } from '@/server/study-bootstrap'
 
 export default async function StudyLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const auth = await loadStudyUser()
@@ -40,8 +40,9 @@ export default async function StudyLayout({ children }: Readonly<{ children: Rea
     <StudyShell
       userId={auth.user.id}
       author={isSiteAuthor(auth.user)}
-      initialPreferences={initialStudyPreferences(auth.user.id)}
+      initialPreferences={initialStudyPreferencesFromStats(auth.user.id)}
       initialStats={initialStudyStats(auth.user.id)}
+      initialTopics={initialStudyTopics()}
       brandSlot={<BrandMark />}
       sponsorSlot={<SponsorCard />}
       key={auth.user.id}

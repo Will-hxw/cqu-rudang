@@ -10,6 +10,7 @@ import { Avatar } from '@/features/chat/chat-page'
 import type { LeaderboardBoard, LeaderboardEntry, LeaderboardKind, LeaderboardMe, LeaderboardResponse } from '@/server/leaderboard'
 import { requestJson, StudyRequestError } from './api'
 import { formatAccuracyPercent, leaderboardAccuracyMinAttempts, leaderboardTopLimit } from './leaderboard-rank'
+import { currentSharedLeaderboard, setSharedLeaderboard, warmSharedLeaderboard } from './shared-leaderboard-cache'
 
 const clockFormat = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const boardOrder: readonly LeaderboardKind[] = ['attempts', 'correct', 'accuracy']
@@ -310,13 +311,14 @@ function LeaderboardRows({
         <li
           key={entry.authorKey}
           data-mine={entry.mine || undefined}
+          style={idx >= 10 ? { contentVisibility: 'auto', containIntrinsicSize: '60px' } : undefined}
           className={`${compact ? 'px-3 py-2.75 gap-2.5' : 'px-3.5 py-3 gap-3'} rounded-option flex items-center justify-between transition-colors duration-tactile ${
-            idx < 7 ? `animate-option-in stagger-${idx}` : ''
+            idx < 5 ? `animate-option-in stagger-${idx}` : ''
           } ${entry.mine ? 'bg-selected-fill text-selected-ink' : 'bg-surface text-ink-primary'}`}
         >
           <div className={`flex items-center ${compact ? 'gap-2.5' : 'gap-3'} min-w-0`}>
             <RankNumber rank={entry.rank} mine={entry.mine} compact={compact} />
-            <Avatar profile={entry} size={compact ? 36 : 38} />
+            <Avatar profile={entry} size={compact ? 36 : 38} loading={idx < 12 ? 'eager' : 'lazy'} />
             <div className="flex items-baseline gap-1.5 min-w-0">
               <span
                 className={`truncate text-sm leading-snug ${entry.mine || entry.rank <= 3 ? 'font-semibold' : 'font-medium'}`}
@@ -345,10 +347,6 @@ function resolveBoard(data: LeaderboardResponse | null, kind: LeaderboardKind): 
   return null
 }
 
-function columnMetaText(kind: LeaderboardKind, minAttempts: number) {
-  return kind === 'accuracy' ? messages.leaderboard.tabs.accuracy.columnMeta(minAttempts) : ''
-}
-
 function emptyBoardText(kind: LeaderboardKind, minAttempts: number) {
   if (kind === 'accuracy') return messages.leaderboard.tabs.accuracy.empty(minAttempts)
   return messages.leaderboard.tabs[kind].empty
@@ -362,11 +360,18 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
   const tabRefs = useRef<Partial<Record<LeaderboardKind, HTMLButtonElement | null>>>({})
-  const hasDataRef = useRef(false)
   const [kind, setKind] = useState<LeaderboardKind>('attempts')
-  const [data, setData] = useState<LeaderboardResponse | null>(null)
+  const [dataState, setDataState] = useState<{ owner: string; value: LeaderboardResponse | null }>(() => ({
+    owner: userId,
+    value: currentSharedLeaderboard(userId) ?? null,
+  }))
+  const data = dataState.owner === userId ? dataState.value : (currentSharedLeaderboard(userId) ?? null)
+  const hasDataRef = useRef(data !== null)
+  useEffect(() => {
+    hasDataRef.current = data !== null
+  }, [data])
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => data === null)
   const [retryCount, setRetryCount] = useState(0)
 
   useEffect(() => {
@@ -381,8 +386,28 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
     let fetching = false
     let nextRefreshAt = 0
 
-    async function load(silent: boolean) {
+    function scheduleNext(result: LeaderboardResponse) {
+      const parsedNext = Date.parse(result.nextRefreshAt)
+      const interval = result.refreshIntervalMs || siteConfig.timings.leaderboardRefreshMs
+      nextRefreshAt = Number.isFinite(parsedNext) ? parsedNext : Date.now() + interval
+      if (!document.hidden && navigator.onLine) {
+        clearTimeout(timer)
+        const delay = Math.max(15_000, Math.min(interval, nextRefreshAt - Date.now() + 1_000))
+        timer = setTimeout(() => { void load(true, true) }, delay)
+      }
+    }
+
+    async function load(silent: boolean, forceNetwork = false) {
       if (fetching || stop.signal.aborted || !navigator.onLine) return
+      const cached = !forceNetwork ? currentSharedLeaderboard(userId) : undefined
+      if (cached) {
+        hasDataRef.current = true
+        setDataState({ owner: userId, value: cached })
+        setError('')
+        setLoading(false)
+        scheduleNext(cached)
+        return
+      }
       fetching = true
       if (!silent) {
         setLoading(true)
@@ -390,22 +415,18 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
       }
       const { signal, cleanup } = withTimeoutSignal(12_000, stop.signal)
       try {
-        const result = await requestJson<LeaderboardResponse>(siteConfig.api.leaderboard, {
-          headers: { [siteConfig.api.accountHeader]: userId },
-          signal,
-        })
+        const result = forceNetwork
+          ? await requestJson<LeaderboardResponse>(siteConfig.api.leaderboard, {
+            headers: { [siteConfig.api.accountHeader]: userId },
+            signal,
+          })
+          : await warmSharedLeaderboard(userId)
         if (stop.signal.aborted) return
+        setSharedLeaderboard(userId, result)
         hasDataRef.current = true
-        setData(result)
+        setDataState({ owner: userId, value: result })
         setError('')
-        const parsedNext = Date.parse(result.nextRefreshAt)
-        const interval = result.refreshIntervalMs || siteConfig.timings.leaderboardRefreshMs
-        nextRefreshAt = Number.isFinite(parsedNext) ? parsedNext : Date.now() + interval
-        if (!document.hidden && navigator.onLine) {
-          clearTimeout(timer)
-          const delay = Math.max(15_000, Math.min(interval, nextRefreshAt - Date.now() + 1_000))
-          timer = setTimeout(() => { void load(true) }, delay)
-        }
+        scheduleNext(result)
       } catch (failure) {
         if (stop.signal.aborted) return
         setError(failure instanceof StudyRequestError ? failure.message : messages.leaderboard.loadError)
@@ -419,14 +440,14 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
     function onWake() {
       if (document.hidden || !navigator.onLine) return
       if (Date.now() >= nextRefreshAt) {
-        void load(hasDataRef.current)
+        void load(hasDataRef.current, true)
       } else {
         clearTimeout(timer)
-        timer = setTimeout(() => { void load(true) }, Math.max(15_000, nextRefreshAt - Date.now() + 1_000))
+        timer = setTimeout(() => { void load(true, true) }, Math.max(15_000, nextRefreshAt - Date.now() + 1_000))
       }
     }
 
-    void load(false)
+    void load(hasDataRef.current, retryCount > 0)
     document.addEventListener('visibilitychange', onWake)
     window.addEventListener('online', onWake)
     return () => {
@@ -579,18 +600,12 @@ export default function LeaderboardPage({ userId, pathname, active, onBack }: {
             <div className="shrink-0 grid grid-cols-3 gap-5 xl:gap-6 pb-3.5">
               {boardOrder.map((boardKind) => {
                 const board = resolveBoard(data, boardKind)
-                const columnMeta = columnMetaText(boardKind, minAttempts)
                 return (
                   <div key={boardKind} className="flex flex-col gap-3 min-w-0">
                     <div className="flex items-baseline justify-between gap-2 px-1">
                       <h2 className="font-serif m-0 text-section-title font-bold text-ink-primary">
                         {messages.leaderboard.tabs[boardKind].shortLabel}
                       </h2>
-                      {columnMeta && (
-                        <span className="text-xs text-ink-muted tabular-nums shrink-0">
-                          {columnMeta}
-                        </span>
-                      )}
                     </div>
                     {board?.me && (
                       <DesktopStandingCard

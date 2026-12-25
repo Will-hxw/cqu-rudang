@@ -47,7 +47,9 @@ function readQueue(prefix: string) {
   return items.sort((a, b) => a.createdAt - b.createdAt || a.eventId.localeCompare(b.eventId))
 }
 
-export function useAttemptQueue(userId: string, onSynced: () => void) {
+export type SyncedAttemptItem = { questionId: string; correct?: boolean }
+
+export function useAttemptQueue(userId: string, onSynced: (synced?: SyncedAttemptItem[]) => void) {
   const prefix = queuePrefix(userId)
   const busy = useRef(false)
   const syncedQuestions = useRef(new Set<string>())
@@ -64,6 +66,7 @@ export function useAttemptQueue(userId: string, onSynced: () => void) {
       setStatus('pending')
       if (!navigator.onLine) return
       let rejected = false
+      const syncedBatch: SyncedAttemptItem[] = []
       const sendBatch = async (batch: PendingAttempt[]) => {
         const events = batch.map(({ eventId, questionId, optionIds, mode, contentRevision }) => ({ eventId, questionId, optionIds, mode, contentRevision }))
         const { results } = await writeJson<{ results: AttemptResult[] }>('/api/attempts/batch', userId, 'POST', { ownerId: userId, events })
@@ -73,7 +76,10 @@ export function useAttemptQueue(userId: string, onSynced: () => void) {
           const outcome = byId.get(item.eventId)
           if (!outcome) throw new Error('Attempt response incomplete')
           if (outcome.status !== 'saved') failed[item.eventId] = item.questionId
-          else syncedQuestions.current.add(item.questionId)
+          else {
+            syncedQuestions.current.add(item.questionId)
+            syncedBatch.push({ questionId: item.questionId, correct: outcome.correct })
+          }
           localStorage.removeItem(`${prefix}${item.eventId}`)
         }
         if (Object.keys(failed).length) {
@@ -111,7 +117,7 @@ export function useAttemptQueue(userId: string, onSynced: () => void) {
         queue = readQueue(prefix)
       }
       setStatus(rejected ? 'rejected' : 'synced')
-      onSynced()
+      onSynced(syncedBatch)
     } catch (error) {
       if (error instanceof StudyRequestError) setStatus('error')
       else setStatus(navigator.onLine ? 'error' : 'pending')

@@ -6,6 +6,7 @@ import { BottomDrawer, Button } from '@/components/ui'
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
 import { requestJson, StudyRequestError } from '@/features/study/api'
+import { invalidateSharedLeaderboard } from '@/features/study/shared-leaderboard-cache'
 import { avatarMaxBytes, avatarOutputSize, detectAvatarImageType } from './avatar-validation'
 import type { ChatProfile } from './types'
 
@@ -159,6 +160,7 @@ export function useAvatarUploader(
         body: formData,
         signal,
       })
+      invalidateSharedLeaderboard()
       onUpdated(result.profile)
       setSource(null)
     } catch (failure) {
@@ -180,6 +182,7 @@ export function useAvatarUploader(
         headers: { [siteConfig.api.accountHeader]: userId },
         signal,
       })
+      invalidateSharedLeaderboard()
       onUpdated(result.profile)
     } catch (failure) {
       setError(failure instanceof StudyRequestError ? failure.message : messages.chat.avatarResetError)

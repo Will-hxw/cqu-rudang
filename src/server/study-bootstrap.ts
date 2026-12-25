@@ -1,6 +1,6 @@
 import 'server-only'
 import { createHash } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { cache } from 'react'
 import { siteConfig } from '@/config/site'
@@ -15,21 +15,66 @@ const bankRoot = join(process.cwd(), 'public', 'bank')
 const shardPattern = /^\/bank\/pages\/([a-f0-9]{64})\.json$/
 const pageSize = practiceBankPageSize
 
+type Manifest = NonNullable<ReturnType<typeof parseValidManifest>>
+let cachedManifest: { signature: string; value: Manifest } | null = null
+const verifiedShardCache = new Map<string, QuestionPage>()
+const maxVerifiedShards = 64
+
+function parseValidManifest(value: unknown) {
+  return validManifest(value) ? value : null
+}
+
 export const initialStudyStats = cache((userId: string) => studyStats(userId).catch(() => null))
 export const initialStudyPreferences = cache((userId: string) => readStudyPreferences(userId).catch(() => null))
+export const initialStudyPreferencesFromStats = cache((userId: string) =>
+  initialStudyStats(userId).then((stats) => (stats ? (stats.preferences ?? {}) : initialStudyPreferences(userId))),
+)
 
-async function releaseManifest() {
+async function releaseManifest(): Promise<Manifest | null> {
+  const manifestPath = join(bankRoot, 'manifest.json')
   try {
-    const value: unknown = JSON.parse(await readFile(join(bankRoot, 'manifest.json'), 'utf8'))
-    return validManifest(value) ? value : null
+    const info = await stat(manifestPath)
+    const signature = `${info.mtimeMs}:${info.size}`
+    if (cachedManifest?.signature === signature) return cachedManifest.value
+    const value: unknown = JSON.parse(await readFile(manifestPath, 'utf8'))
+    const parsed = parseValidManifest(value)
+    if (!parsed) return null
+    cachedManifest = { signature, value: parsed }
+    return parsed
   } catch {
     return null
   }
 }
 
+async function readVerifiedShard(digest: string, expectedCount: number, group: string, lastPage: boolean): Promise<QuestionPage | null> {
+  const cacheKey = `${digest}:${group}:${expectedCount}:${lastPage ? 1 : 0}`
+  const hit = verifiedShardCache.get(cacheKey)
+  if (hit) {
+    verifiedShardCache.delete(cacheKey)
+    verifiedShardCache.set(cacheKey, hit)
+    return hit
+  }
+  const bytes = await readFile(join(bankRoot, 'pages', `${digest}.json`))
+  if (createHash('sha256').update(bytes).digest('hex') !== digest) return null
+  const data: unknown = JSON.parse(bytes.toString('utf8'))
+  if (!validPage(data, expectedCount, group, lastPage)) return null
+  verifiedShardCache.set(cacheKey, data)
+  if (verifiedShardCache.size > maxVerifiedShards) {
+    const oldest = verifiedShardCache.keys().next().value
+    if (oldest) verifiedShardCache.delete(oldest)
+  }
+  return data
+}
+
+export const initialStudyTopics = cache(async (): Promise<{ topics: Topic[] } | null> => {
+  const [manifest, active] = await Promise.all([releaseManifest(), bankRelease().catch(() => null)])
+  if (!manifest || active?.release !== manifest.release) return null
+  return { topics: manifest.topics }
+})
+
 export async function initialPracticeBank(userId: string): Promise<PracticeBootstrap | null> {
   const [manifest, preferences, active] = await Promise.all([
-    releaseManifest(), initialStudyPreferences(userId), bankRelease().catch(() => null),
+    releaseManifest(), initialStudyPreferencesFromStats(userId), bankRelease().catch(() => null),
   ])
   if (!manifest || active?.release !== manifest.release) return null
   const topics = manifest.topics
@@ -53,10 +98,8 @@ export async function initialPracticeBank(userId: string): Promise<PracticeBoots
   if (!digest) return { topics }
 
   try {
-    const bytes = await readFile(join(bankRoot, 'pages', `${digest}.json`))
-    if (createHash('sha256').update(bytes).digest('hex') !== digest) return { topics }
-    const data: unknown = JSON.parse(bytes.toString('utf8'))
-    if (validPage(data, Math.min(pageSize, bank.total - offset), group, pageIndex === bank.pages.length - 1)) {
+    const data = await readVerifiedShard(digest, Math.min(pageSize, bank.total - offset), group, pageIndex === bank.pages.length - 1)
+    if (data) {
       return { topics, page: { path: questionUrl({ topic, offset, limit: pageSize, practice: true }), data: { ...data, total: bank.total } } }
     }
   } catch { /* The client can load the question batch from the CDN or the public API. */ }

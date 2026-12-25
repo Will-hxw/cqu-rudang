@@ -34,9 +34,10 @@ export default async function AccountPage() {
   }
   const user = auth.user
   if (!user) redirect(siteConfig.routes.login)
+  const preferences = initialStudyPreferences(user.id)
   const initialProfile = await readUserChatProfile(user).catch(() => null)
 
-  return <AccountScreen userId={user.id} preferences={initialStudyPreferences(user.id)}>
+  return <AccountScreen userId={user.id} preferences={preferences}>
     <AccountPanel userId={user.id} email={user.email} name={user.name} initialProfile={initialProfile} />
   </AccountScreen>
 }

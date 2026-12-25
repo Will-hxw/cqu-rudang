@@ -7,6 +7,7 @@ import { createUuid, findLastItem, lastItem } from '@/browser-compat'
 import { Button, TextInput } from '@/components/ui'
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
+import { invalidateSharedLeaderboard } from '@/features/study/shared-leaderboard-cache'
 import { useTabDraft } from '@/use-tab-draft'
 import { AvatarCropDrawer, useAvatarUploader } from './avatar-cropper'
 import { authorMention, messageLimit, nicknameLimit, publicAuthorMention, publicHumanAuthorMention, type ChatMessage, type ChatProfile } from './types'
@@ -21,8 +22,8 @@ export function messageTime(value: string) {
   return `${sent.toDateString() === new Date().toDateString() ? messages.chat.today : date.format(sent)} ${time.format(sent)}`
 }
 
-export function Avatar({ profile, size, authorAvatar, authorAvatarMime = 'image/webp' }: {
-  profile: ChatProfile; size: number; authorAvatar?: string; authorAvatarMime?: string
+export function Avatar({ profile, size, authorAvatar, authorAvatarMime = 'image/webp', loading = 'eager' }: {
+  profile: ChatProfile; size: number; authorAvatar?: string; authorAvatarMime?: string; loading?: 'eager' | 'lazy'
 }) {
   const fallback = siteConfig.api.chatAvatarFallback(profile.avatar)
   const src = profile.avatarUrl ?? (profile.author && authorAvatar ? `data:${authorAvatarMime};base64,${authorAvatar.replace(/\s/g, '')}`
@@ -34,6 +35,8 @@ export function Avatar({ profile, size, authorAvatar, authorAvatarMime = 'image/
       alt=""
       width={size}
       height={size}
+      loading={loading}
+      decoding="async"
       unoptimized
       onError={(event) => {
         if (event.currentTarget.getAttribute('src') !== fallback) event.currentTarget.src = fallback
@@ -326,6 +329,7 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
     setNameError('')
     try {
       await room.rename(nickname)
+      invalidateSharedLeaderboard()
       closeNickname()
     } catch (error) {
       setNameError(chatError(error, messages.chat.saveNicknameError))

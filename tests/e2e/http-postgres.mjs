@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { setTimeout as sleep } from 'node:timers/promises'
 import pg from 'pg'
 import { migrate } from '../../scripts/database/migrate.mjs'
+import { allCharacterVariants, totalDefaultAvatars } from '../../src/features/chat/profile-defaults.ts'
 import { reviewFixture, seedQuestions } from '../integration/fixture.mjs'
 import { checkAuthorDirectory, seedUnreadInbox } from './author-directory.mjs'
 import { checkBankOrder, checkRetiredQuestion } from './study-release.mjs'
@@ -606,8 +607,8 @@ async function runApiChecks(origin, db, items, secret) {
   assert.equal(initialChat.hasMore, false)
   assert.equal(initialChat.nicknameCursor, '0')
   assert.match(initialChat.profile.authorKey, /^[A-Za-z0-9_-]{43}$/)
-  assert.match(initialChat.profile.nickname, /(奶龙|奶娃|噜噜|修勾|露比|吉伊|布布)$/)
-  assert.ok(initialChat.profile.avatar >= 0 && initialChat.profile.avatar < 84)
+  assert.match(initialChat.profile.nickname, new RegExp(`(${allCharacterVariants.join('|')})$`))
+  assert.ok(initialChat.profile.avatar >= 0 && initialChat.profile.avatar < totalDefaultAvatars)
   assert.deepEqual((await call(chatPath, chatAlice)).data.profile, initialChat.profile)
   await call(chatPath, { ...chatAlice, method: 'PUT', body: { nickname: '   ' }, status: 400 })
   await call(chatPath, { ...chatAlice, method: 'PUT', body: { nickname: '新昵称' }, status: 403, requestOrigin: 'http://example.invalid' })
@@ -616,6 +617,8 @@ async function runApiChecks(origin, db, items, secret) {
   assert.ok(BigInt(savedChat.nicknameRevision) > BigInt(initialChat.profile.nicknameRevision))
   assert.deepEqual(savedChat, { ...initialChat.profile, nickname: '测试奶娃', nicknameRevision: savedChat.nicknameRevision })
   assert.deepEqual((await call(chatPath, chatAlice)).data.profile, savedChat)
+  await call(chatPath, { ...chatBob, method: 'PUT', body: { nickname: '测试奶娃' }, status: 409 })
+  await call(chatPath, { ...chatBob, method: 'PUT', body: { nickname: '  测 试 奶 娃  ' }, status: 409 })
   const chatWrite = { ...chatAlice, method: 'POST', body: { clientId: randomUUID(), message: '新消息 😀\n第二行' } }
   const [firstSend, replayedSend] = await Promise.all([call(chatPath, chatWrite), call(chatPath, chatWrite)])
   const sentChat = firstSend.data.message
@@ -704,7 +707,7 @@ async function runApiChecks(origin, db, items, secret) {
   const avatarResponse = await fetch(origin + avatarPath, { headers: { cookie: `${tokenCookie}=bob` } })
   assert.equal(avatarResponse.status, 200)
   assert.equal(avatarResponse.headers.get('content-type'), 'image/webp')
-  assert.equal(avatarResponse.headers.get('cache-control'), 'private, max-age=3600')
+  assert.equal(avatarResponse.headers.get('cache-control'), 'private, max-age=31536000, immutable')
   assert.deepEqual(Buffer.from(await avatarResponse.arrayBuffer()), avatarImage)
   await db.query('DELETE FROM chat_messages WHERE user_id = $1', [chatAlice.owner])
   await call(avatarPath, { ...chatBob, status: 404 })
@@ -999,6 +1002,7 @@ async function runApiChecks(origin, db, items, secret) {
   assert.equal(aliceBoard.accuracyMinAttempts, 100)
   assert.equal(aliceBoard.entries.length, 30)
   assert.equal(aliceBoard.entries[0].mine, true)
+  assert.match(aliceBoard.entries[0].avatarUrl, /^data:image\/webp;base64,/)
   assert.equal(aliceBoard.me.rank, 1)
   assert.equal(aliceBoard.boards.attempts.entries.length, 30)
   assert.equal(aliceBoard.boards.correct.entries.length, 30)

@@ -150,10 +150,17 @@ function QuestionList({ view, q, status, list, onPageChange, onLimitChange }: {
   const [loaded, setLoaded] = useState<{ index: number; data: QuestionPage }>()
   const scrollOnPage = useRef<number | null>(null)
   const rows = useRef<HTMLDivElement>(null)
-  const { revision, personalReads } = useStudySessionContext()
+  const { revisions, personalReads } = useStudySessionContext()
   const { page: pageIndex, limit } = view
+  const statusRevision = status === 'wrong'
+    ? revisions.wrong
+    : status === 'favorite'
+      ? revisions.favorite
+      : status === 'done' || status === 'undone'
+        ? revisions.undone
+        : 0
   const page = useStudyData<QuestionPage>(
-    libraryPath(list, view, q), status ? revision : 0, status ? personalReads : undefined,
+    libraryPath(list, view, q), statusRevision, status ? { ...personalReads, keepPreviousData: true } : undefined,
   )
   const total = page.data?.total ?? loaded?.data.total ?? 0
   const pageCount = Math.max(1, Math.ceil(total / limit))
@@ -300,7 +307,7 @@ function QuestionList({ view, q, status, list, onPageChange, onLimitChange }: {
 }
 
 function LibraryContent({ list }: { list: LibraryList }) {
-  const { topics, stats, preferences } = useStudySessionContext()
+  const { topics, stats, preferences, personalReads } = useStudySessionContext()
   const key = `library:${list}`
   const view = readLibraryView(preferences.values[key])
   const { search, type, topic, status } = view
@@ -308,6 +315,14 @@ function LibraryContent({ list }: { list: LibraryList }) {
   const filter = list === 'all' ? status : list
   const filterBy = (change: Partial<LibraryView>) => preferences.save({ [key]: { page: 0, ...change } })
   const title = messages.library.titles[list]
+
+  function warmFilter(change: Partial<LibraryView>) {
+    if (!navigator.onLine) return
+    const nextView = { ...view, page: 0, ...change }
+    const nextFilter = list === 'all' ? nextView.status : list
+    const path = libraryPath(list, nextView, q)
+    void (nextFilter ? personalReads.load(path) : readPublic(path)).catch(() => {})
+  }
 
   return (
     <div className="max-w-library mx-auto flex flex-col gap-5 animate-view-enter">
@@ -350,6 +365,8 @@ function LibraryContent({ list }: { list: LibraryList }) {
                 variant={active ? 'cta' : 'surface'}
                 size="sm"
                 aria-pressed={active}
+                onPointerEnter={() => { if (!active) warmFilter({ type: entry.value }) }}
+                onFocus={() => { if (!active) warmFilter({ type: entry.value }) }}
                 onClick={() => filterBy({ type: entry.value })}
               >
                 {entry.label}
@@ -369,6 +386,8 @@ function LibraryContent({ list }: { list: LibraryList }) {
                   variant={active ? 'selected' : 'surface'}
                   size="sm"
                   aria-pressed={active}
+                  onPointerEnter={() => { if (!active) warmFilter({ status: entry.value }) }}
+                  onFocus={() => { if (!active) warmFilter({ status: entry.value }) }}
                   onClick={() => filterBy({ status: entry.value })}
                 >
                   {entry.label}
