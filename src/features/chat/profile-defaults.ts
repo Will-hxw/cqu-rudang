@@ -21,7 +21,6 @@ export const characterGroups: readonly CharacterGroup[] = [
   { name: '小仓鼠', variants: ['小仓鼠', '鼠鼠', '仓仓', '瓜子鼠'] },
 ]
 
-export const characters: readonly string[] = characterGroups.map((group) => group.name)
 export const allCharacterVariants: readonly string[] = characterGroups.flatMap((group) => group.variants)
 export const totalDefaultAvatars = characterGroups.length * avatarsPerCharacter
 
@@ -81,7 +80,6 @@ export const fallbackPrefixes: readonly string[] = [
 ]
 
 export const nicknameSeedPrefix = 'eqb/chat-profile-v2:'
-export const legacyNicknameSeedPrefix = 'eqb/chat-profile:'
 
 export function normalizeNicknameKey(nickname: string): string {
   return nickname

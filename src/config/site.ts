@@ -92,10 +92,8 @@ export const siteConfig = {
   },
   imageDimensions: {
     headerCrest: 30,
-    mobileCrest: 24,
     drawerCrest: 34,
     examBadgeCrest: 28,
-    sponsorCrest: 40,
     sponsorQr: 280,
     wordmarkWidth: 194,
     wordmarkHeight: 61,
@@ -107,7 +105,6 @@ export const siteConfig = {
     passwordMin: 8,
     passwordMax: 128,
     mailboxHeaderSize: 24,
-    mailboxOverviewSize: 16,
   },
   nav: [
     { href: routes.practice, label: '刷题' },

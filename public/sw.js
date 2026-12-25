@@ -8,7 +8,7 @@ const maxAvatarAssets = 200
 const manifest = '/bank/manifest.json'
 const shard = /^\/bank\/pages\/[a-f0-9]{64}\.json$/
 const searchAsset = /^\/bank\/search\/[a-f0-9]{64}\.json$/
-const immutableAsset = /^\/(?:ui-images\/[^/]+\.[a-f0-9]{8,}\.webp|fonts\/[^/]+\.[a-f0-9]{8,}\.woff)$/
+const immutableAsset = /^\/ui-images\/[^/]+\.[a-f0-9]{8,}\.webp$/
 const chatAvatarAsset = /^\/chat-avatars\/\d+\.webp$/
 const offline = '/offline.html'
 

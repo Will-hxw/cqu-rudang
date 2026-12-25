@@ -1,10 +1,10 @@
 import { hasOwnKey } from '../../browser-compat.ts'
 
 export type ExamDraft = { answers: Record<string, string[]>; marked: string[]; position: number; revision: number }
-export type StoredExamDraft = { draft: ExamDraft; base: ExamDraft | null; sent?: ExamDraft }
+type StoredExamDraft = { draft: ExamDraft; base: ExamDraft | null; sent?: ExamDraft }
 export type ExamAnswerConflict = { id: string; local: string[]; cloud: string[] }
 
-export function sameIds(left: string[], right: string[]) {
+function sameIds(left: string[], right: string[]) {
   return left.length === right.length && left.every((id) => right.includes(id))
 }
 

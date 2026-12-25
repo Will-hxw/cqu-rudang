@@ -380,14 +380,14 @@ test('library view topic validation matches the API regex and undone mode gate e
   assert.equal(supportsUndoneMode('favorite'), false)
 })
 
-test('leaderboard rank keeps top 30 as real rank and scales ranks beyond 30 as 3x - 62', () => {
-  for (let rank = 1; rank <= 30; rank++) {
+test('leaderboard rank keeps top 40 as real rank and scales ranks beyond 40 continuously', () => {
+  for (let rank = 1; rank <= 40; rank++) {
     assert.equal(displayLeaderboardRank(rank), rank)
   }
-  assert.equal(displayLeaderboardRank(31), 31)
-  assert.equal(displayLeaderboardRank(32), 34)
-  assert.equal(displayLeaderboardRank(33), 37)
-  assert.equal(displayLeaderboardRank(40), 58)
+  assert.equal(displayLeaderboardRank(41), 41)
+  assert.equal(displayLeaderboardRank(42), 44)
+  assert.equal(displayLeaderboardRank(43), 47)
+  assert.equal(displayLeaderboardRank(50), 68)
 })
 
 test('three leaderboard rankings enforce exact ordering, 100-attempt accuracy gate, and omit outside-top-30 copy', () => {

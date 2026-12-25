@@ -5,7 +5,6 @@ import {
   adjectives,
   avatarsPerCharacter,
   characterGroups,
-  characters,
   fallbackPrefixes,
   isReservedNickname,
   nicknameSeedPrefix,
@@ -17,7 +16,6 @@ import { isLoopbackDatabase, query } from './db'
 import { HttpError, uuid } from './http'
 
 export const chatProfileDefaults = {
-  characters,
   adjectives,
   characterGroups,
   seedPrefix: nicknameSeedPrefix,
@@ -82,7 +80,7 @@ function presentMessage({ avatarImageId, aiReplyTo, clientId, ...message }: Stor
   return { ...presentAuthor(message), ...avatarImage(avatarImageId), ...(aiReplyTo ? { aiReplyTo } : {}), ...(clientId ? { clientId } : {}) }
 }
 
-export function candidateDefaultProfile(user: string, attempt = 0): { nickname: string; avatar: number } {
+function candidateDefaultProfile(user: string, attempt = 0): { nickname: string; avatar: number } {
   const seed = createHash('sha256')
     .update(nicknameSeedPrefix)
     .update(user)
@@ -132,7 +130,7 @@ export function presentChatProfile(user: string, stored: {
   }
 }
 
-export type PersistedChatIdentity = {
+type PersistedChatIdentity = {
   userId: string
   nickname: string
   nicknameRevision: string
@@ -487,20 +485,6 @@ export async function chatRoom(user: VerifiedUser): Promise<ChatRoom> {
     profile: author ? { ...profile, nickname: publicHumanAuthorNickname, avatarUrl: publicHumanAuthorAvatar } : profile,
     nicknameCursor: room.nicknameCursor,
   }
-}
-
-export async function chatNicknameUpdates(user: string, cursors: string[]) {
-  if (cursors.length !== 1 || !validChatCursor(cursors[0])) throw new HttpError(400, '昵称同步位置无效。')
-  const rows = await query<StoredAuthor>(`
-    SELECT user_id AS "authorUserId", nickname, nickname_revision::text AS "nicknameRevision",
-      (user_id = (${authorIdSql} $3)) AS author
-    FROM chat_profiles
-    WHERE nickname_revision > 0 AND nickname_revision > $1
-      AND (user_id = $2 OR EXISTS (SELECT 1 FROM chat_messages m WHERE m.user_id = chat_profiles.user_id))
-    ORDER BY nickname_revision
-    LIMIT ${chatPageSize + 1}
-  `, [cursors[0], user, authorEmail])
-  return { nicknames: rows.slice(0, chatPageSize).map(presentAuthor), hasMoreNicknames: rows.length > chatPageSize }
 }
 
 export function chatCursor(params: URLSearchParams) {

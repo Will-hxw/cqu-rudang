@@ -11,11 +11,9 @@ export const signupFollowupSite = "https://cqu.xiaoweihua.cn"
 export const signupFollowupPath = "/api/internal/signup-followup"
 export const shareQrContentId = "cqu-share-qr@cqu.xiaoweihua.cn"
 
-export function signupFollowupMessageId(userId: string, wave = 1) {
+export function signupFollowupMessageId(userId: string) {
   const recipientKey = createHash("sha256").update(userId).digest("hex")
-  return wave > 1
-    ? `<signup-followup-w${wave}-${recipientKey}@cqu.xiaoweihua.cn>`
-    : `<signup-followup-${recipientKey}@cqu.xiaoweihua.cn>`
+  return `<signup-followup-${recipientKey}@cqu.xiaoweihua.cn>`
 }
 
 export function signupFollowupTemplate(sender: string, now = new Date()) {

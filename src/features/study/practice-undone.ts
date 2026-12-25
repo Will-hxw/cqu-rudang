@@ -74,7 +74,7 @@ export function stepUndonePosition(
   return findLastItem(candidates, ({ position }) => position < current.position)?.position ?? null
 }
 
-export function eligibleUndoneBookmarks(positions?: PracticePosition[]) {
+function eligibleUndoneBookmarks(positions?: PracticePosition[]) {
   if (!positions) return () => true
   const ids = new Set(positions.map(({ id }) => id))
   const order = new Set(positions.map(({ position }) => position))

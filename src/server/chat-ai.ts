@@ -4,8 +4,9 @@ import { join } from 'node:path'
 import { after } from 'next/server'
 import { authorEmail, isSiteAuthor, type VerifiedUser } from '@/features/auth/server'
 import { detectAvatarImageType } from '@/features/chat/avatar-validation'
+import { characterNameForAvatar } from '@/features/chat/profile-defaults'
 import { publicAuthorNickname, messageLimit, type ChatMessage } from '@/features/chat/types'
-import { authorIdSql, chatProfileDefaults, invalidatePublicChatCache, presentChatProfile } from './chat'
+import { authorIdSql, invalidatePublicChatCache, presentChatProfile } from './chat'
 import { chatAiPersona, formatChatAiReply } from './chat-ai-knowledge'
 import { query } from './db'
 
@@ -291,10 +292,9 @@ export function scheduleChatReply(user: VerifiedUser, source: ChatMessage, threa
         relevantHistory(user.id, source.id, thread, mode === 'proactive'),
         thread ? undefined : groupAvatar(user.id, source),
       ])
-      const { characters, avatarsPerCharacter } = chatProfileDefaults
       const speaker = thread ? undefined : {
         nickname: source.nickname.replace(emailPattern, '[邮箱]'),
-        avatar: source.avatarImageId ? '自定义头像' : characters[Math.floor(source.avatar / avatarsPerCharacter)] ?? '可爱头像',
+        avatar: source.avatarImageId ? '自定义头像' : characterNameForAvatar(source.avatar),
       }
       const question = prompt.replace(emailPattern, '[邮箱]')
       const reply = await complete(apiKey, question, history, speaker, avatar, mode).catch((error: unknown) => {

@@ -18,7 +18,7 @@ import { chatAuthorKey, ensureChatProfile, ensureChatProfiles, presentChatProfil
 import { isLoopbackDatabase, query } from './db'
 
 export { leaderboardAccuracyMinAttempts, leaderboardTopLimit, type LeaderboardKind }
-export const leaderboardRefreshIntervalMs = 10 * 60 * 1000
+const leaderboardRefreshIntervalMs = 10 * 60 * 1000
 
 const leaderboardKinds: readonly LeaderboardKind[] = ['attempts', 'correct', 'accuracy']
 const maxInlineAvatarBytes = 24 * 1024
@@ -81,7 +81,6 @@ type CachedSnapshot = {
 
 let cachedSnapshot: CachedSnapshot | null = null
 let pendingRefresh: Promise<CachedSnapshot> | null = null
-let snapshotEpoch = 0
 
 function inlineAvatarDataUrl(base64: string | null | undefined): string | null {
   if (!base64) return null
@@ -123,12 +122,6 @@ export function updateLeaderboardCachedIdentity(
 export function getCachedLeaderboardTopUserIds(): string[] | null {
   if (isLoopbackDatabase() || !cachedSnapshot || cachedSnapshot.expiresAt <= Date.now()) return null
   return cachedSnapshot.topUserIds
-}
-
-export function invalidateLeaderboardCache() {
-  snapshotEpoch += 1
-  cachedSnapshot = null
-  pendingRefresh = null
 }
 
 async function fetchLeaderboardSnapshot(): Promise<CachedSnapshot> {
@@ -256,9 +249,8 @@ async function loadLeaderboardSnapshot(): Promise<CachedSnapshot> {
   const now = Date.now()
   if (cachedSnapshot && cachedSnapshot.expiresAt > now) return cachedSnapshot
   if (pendingRefresh) return pendingRefresh
-  const epoch = snapshotEpoch
   const request = fetchLeaderboardSnapshot().then((next) => {
-    if (epoch === snapshotEpoch) cachedSnapshot = next
+    cachedSnapshot = next
     return next
   }).finally(() => {
     if (pendingRefresh === request) pendingRefresh = null

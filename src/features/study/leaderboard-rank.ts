@@ -1,4 +1,4 @@
-export const leaderboardTopLimit = 30
+export const leaderboardTopLimit = 40
 export const leaderboardAccuracyMinAttempts = 100
 
 export type LeaderboardKind = 'attempts' | 'correct' | 'accuracy'
@@ -12,7 +12,7 @@ export type LeaderboardRawTotals = {
 }
 
 export function displayLeaderboardRank(rank: number, topCount = leaderboardTopLimit) {
-  return rank > topCount ? 3 * rank - 62 : rank
+  return rank > topCount ? 3 * rank - 2 * topCount - 2 : rank
 }
 
 export function computeAccuracyPercent(correct: number, attempts: number): number | null {

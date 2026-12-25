@@ -5,19 +5,18 @@ import { query } from "@/server/db"
 import { signupFollowupMailer, smtpAccount, smtpFailure } from "./qq-mail"
 import { signupFollowupMessageId, signupFollowupTemplate } from "./signup-followup-template"
 
-type Claim = { user_id: string; email: string; attempts: number; wave: number }
+type Claim = { user_id: string; email: string; attempts: number }
 
 async function deliverOne(
   claim: Claim,
   send: Awaited<ReturnType<typeof signupFollowupMailer>>["send"],
 ) {
-  const wave = claim.wave ?? 1
   try {
     await send({
       ...signupFollowupTemplate(smtpAccount),
       to: { name: "", address: claim.email },
       replyTo: smtpAccount,
-      messageId: signupFollowupMessageId(claim.user_id, wave),
+      messageId: signupFollowupMessageId(claim.user_id),
     })
   } catch (error) {
     const { state, reason } = smtpFailure(error)
@@ -29,18 +28,18 @@ async function deliverOne(
           CASE WHEN $3 = 'smtp_auth' THEN interval '1 hour' ELSE interval '15 minutes' END
           ELSE NULL END,
         updated_at = statement_timestamp()
-        WHERE user_id = $1 AND state = 'sending' AND attempts = $4 AND wave = $5`,
-      [claim.user_id, nextState, reason, claim.attempts, wave],
+        WHERE user_id = $1 AND state = 'sending' AND attempts = $4`,
+      [claim.user_id, nextState, reason, claim.attempts],
     )
-    console.error({ operation: "signup_followup", state: nextState, reason, wave })
+    console.error({ operation: "signup_followup", state: nextState, reason })
     return { state: nextState, reason }
   }
 
   // An interrupted send can have been accepted. Keep pending claims out of the retry pool.
   await query(
     `UPDATE signup_followup_deliveries SET state = 'sent', updated_at = statement_timestamp()
-      WHERE user_id = $1 AND state = 'sending' AND attempts = $2 AND wave = $3`,
-    [claim.user_id, claim.attempts, wave],
+      WHERE user_id = $1 AND state = 'sending' AND attempts = $2`,
+    [claim.user_id, claim.attempts],
   )
   return { state: "sent" as const, reason: null }
 }
