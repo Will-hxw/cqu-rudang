@@ -65,7 +65,7 @@ export function OverviewIcon() {
 
 export function SponsorIcon() {
   return (
-    <svg aria-hidden="true" width={iconSizes.standard} height={iconSizes.standard} viewBox={iconViewBox} fill="none" stroke="currentColor" strokeWidth={iconStrokes.nav} strokeLinejoin="round">
+    <svg aria-hidden="true" width={iconSizes.standard} height={iconSizes.standard} viewBox={iconViewBox} fill="#e60000" stroke="currentColor" strokeWidth={iconStrokes.nav} strokeLinejoin="round">
       <path d="M20.3 5.9a5 5 0 0 0-7.1 0L12 7.2l-1.2-1.3a5 5 0 0 0-7.1 7.1L12 21l8.3-8a5 5 0 0 0 0-7.1Z" />
     </svg>
   )
