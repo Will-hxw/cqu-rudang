@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { siteConfig } from '@/config/site'
 import { questionUrl, requestJson, StudyRequestError } from './api'
 import type { LibraryList, LibraryView } from './library-view'
@@ -143,16 +143,21 @@ export function useAccountStudyPreferences(userId: string, remote: StudyPreferen
   useEffect(() => {
     const retry = () => { void flush() }
     const leave = () => { void flush(true) }
+    const onVisibilityChange = () => {
+      if (document.hidden) void flush(true)
+    }
     const initial = setTimeout(retry, 0)
     window.addEventListener('online', retry)
     window.addEventListener('focus', retry)
     window.addEventListener('pagehide', leave)
+    document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
       clearTimeout(initial)
       if (timer.current) clearTimeout(timer.current)
       window.removeEventListener('online', retry)
       window.removeEventListener('focus', retry)
       window.removeEventListener('pagehide', leave)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
     }
   }, [flush])
 
@@ -162,7 +167,7 @@ export function useAccountStudyPreferences(userId: string, remote: StudyPreferen
     setPending({ ...queue.current })
     persist()
     if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(() => { void flush() }, 400)
+    timer.current = setTimeout(() => { void flush() }, 4000)
   }, [flush, persist])
 
   return {
@@ -174,13 +179,12 @@ export function useAccountStudyPreferences(userId: string, remote: StudyPreferen
 
 const scrollViews: Record<string, string> = { '/': 'practice', '/questions': 'questions', '/wrong': 'wrong', '/favorites': 'favorites', '/exam': 'exam' }
 
-export function useAccountStudyScroll(pathname: string, preferences: ReturnType<typeof useAccountStudyPreferences>) {
-  const read = useEffectEvent((name: string) => preferences.values[name])
-  const { ready, save } = preferences
+export function useAccountStudyScroll(pathname: string, userId: string, ready: boolean) {
   useEffect(() => {
-    if (!ready || !scrollViews[pathname]) return
-    const name = `scroll:${scrollViews[pathname]}`
-    const saved = read(name)
+    const view = scrollViews[pathname]
+    if (!ready || !view) return
+    const storageKey = `cqu-study-scroll:${userId}:${view}`
+    const saved = readStudyPreference(storageKey)
     const target = typeof saved === 'number' && saved > 0 ? saved : 0
     let restoring = target > 0
     let debounce: ReturnType<typeof setTimeout> | undefined
@@ -203,7 +207,7 @@ export function useAccountStudyScroll(pathname: string, preferences: ReturnType<
       clearTimeout(debounce)
       debounce = setTimeout(() => {
         debounce = undefined
-        save({ [name]: last })
+        writeStudyPreference(storageKey, last)
       }, 180)
     }
     const timeout = restoring ? setTimeout(finish, 2000) : undefined
@@ -222,12 +226,12 @@ export function useAccountStudyScroll(pathname: string, preferences: ReturnType<
       if (timeout !== undefined) clearTimeout(timeout)
       if (debounce) {
         clearTimeout(debounce)
-        save({ [name]: last })
+        writeStudyPreference(storageKey, last)
       }
       observer?.disconnect()
       window.removeEventListener('scroll', persistPosition)
       window.removeEventListener('wheel', finish)
       window.removeEventListener('touchmove', finish)
     }
-  }, [pathname, ready, save])
+  }, [pathname, ready, userId])
 }

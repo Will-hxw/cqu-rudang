@@ -75,10 +75,10 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
     let lastCheckedAt = 0
 
     function idleDelay() {
-      if (Date.now() < activeUntil.current) return 2500
-      if (emptyPolls <= 2) return 5000
-      if (emptyPolls <= 5) return 8000
-      return 12_000
+      if (Date.now() < activeUntil.current) return 3000
+      if (emptyPolls <= 2) return 8000
+      if (emptyPolls <= 5) return 15_000
+      return 25_000
     }
 
     async function refresh() {
@@ -129,8 +129,8 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
           const hasUpdates = page.messages.length > 0 || ('nicknames' in page && page.nicknames.length > 0)
           if (hasUpdates) {
             emptyPolls = 0
-            activeUntil.current = Date.now() + 15_000
-            delay = 2500
+            activeUntil.current = Date.now() + 18_000
+            delay = 3000
           } else {
             emptyPolls += 1
             delay = idleDelay()
@@ -161,7 +161,7 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
     function wake() {
       if (document.hidden || !navigator.onLine) return
       emptyPolls = 0
-      if (Date.now() - lastCheckedAt < 1500) return
+      if (Date.now() - lastCheckedAt < 5000) return
       void refresh()
     }
 

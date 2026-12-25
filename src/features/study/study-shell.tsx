@@ -235,7 +235,6 @@ function useStudySession(
         ...prev,
         stats: prev.stats + 1,
         wrong: prev.wrong + 1,
-        undone: prev.undone + 1,
       }))
       return
     }
@@ -495,7 +494,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
   const { resolvedTheme, toggleTheme } = useTheme(preferences.values.theme, preferences.save)
   const [overviewOpen, setOverviewOpen] = useState(false)
   const [mobileSettingsOpen, setMobileSettingsOpen] = useState(false)
-  useAccountStudyScroll(footerPageOpen ? '' : pathname, preferences)
+  useAccountStudyScroll(footerPageOpen ? '' : pathname, userId, preferences.ready)
   const publicLibrary = libraryPath('all', readLibraryView(preferences.values['library:all']))
   const wrongLibrary = libraryPath('wrong', readLibraryView(preferences.values['library:wrong']))
   const favoriteLibrary = libraryPath('favorite', readLibraryView(preferences.values['library:favorite']))
@@ -566,6 +565,12 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
   }, [firstTopic, footerPageOpen, pathname, preferences.ready, publicLibrary])
 
   useEffect(() => {
+    if (overviewOpen || leaderboardOpen || pathname !== siteConfig.routes.practice) {
+      void session.attempts.flush()
+    }
+  }, [leaderboardOpen, overviewOpen, pathname, session.attempts])
+
+  useEffect(() => {
     if (warmedShell.current || !navigator.onLine) return
     const timer = setTimeout(() => {
       if (warmedShell.current || !navigator.onLine || document.hidden) return
@@ -573,13 +578,10 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
       void loadPracticeModule().catch(() => {})
       void loadExamModule().catch(() => {})
       void loadLibraryModule().catch(() => {})
-      if (pathname !== siteConfig.routes.exam) {
-        void personalReads.load(siteConfig.api.exams).catch(() => {})
-      }
       router.prefetch(siteConfig.routes.account)
     }, 450)
     return () => clearTimeout(timer)
-  }, [pathname, personalReads, router])
+  }, [router])
 
   useEffect(() => {
     if (warmedSecondary.current || !navigator.onLine || !preferences.ready) return
@@ -588,19 +590,12 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
       warmedSecondary.current = true
       void loadLeaderboard().catch(() => {})
       void loadChatPage().catch(() => {})
-      void warmSharedLeaderboard(userId).catch(() => {})
       if (pathname !== siteConfig.routes.questions && publicLibrary.startsWith(siteConfig.api.publicPrefix)) {
         void readPublic(publicLibrary).catch(() => {})
       }
-      if (pathname !== siteConfig.routes.wrong && (session.stats.data?.wrong ?? 0) > 0) {
-        void personalReads.load(wrongLibrary).catch(() => {})
-      }
-      if (pathname !== siteConfig.routes.favorites && (session.stats.data?.favorites ?? 0) > 0) {
-        void personalReads.load(favoriteLibrary).catch(() => {})
-      }
     }, 1100)
     return () => clearTimeout(timer)
-  }, [favoriteLibrary, pathname, personalReads, preferences.ready, publicLibrary, session.stats.data?.favorites, session.stats.data?.wrong, userId, wrongLibrary])
+  }, [pathname, preferences.ready, publicLibrary])
 
   function warmRoute(href: string) {
     if (pathname === href || !navigator.onLine) return

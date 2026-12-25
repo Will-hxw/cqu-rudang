@@ -178,17 +178,22 @@ export function useExamDraft(userId: string, exam: Exam) {
     if (!dirty.current && !closed.current) clearStored()
     const restore = () => { void flush().catch(() => {}) }
     const leaving = () => { void flush(true).catch(() => {}) }
+    const onVisibilityChange = () => {
+      if (document.hidden) void flush(true).catch(() => {})
+    }
     const timer = setTimeout(restore, 800)
     window.addEventListener('online', restore)
     window.addEventListener('pagehide', leaving)
+    document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
       clearTimeout(timer)
       if (storageTimer.current) {
         clearTimeout(storageTimer.current)
-        void flush().catch(() => {})
+        void flush(true).catch(() => {})
       }
       window.removeEventListener('online', restore)
       window.removeEventListener('pagehide', leaving)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
     }
   }, [clearStored, flush])
 
@@ -201,7 +206,7 @@ export function useExamDraft(userId: string, exam: Exam) {
     setDraft(next)
     setSyncStatus(persist() ? 'local' : 'pending')
     if (storageTimer.current) clearTimeout(storageTimer.current)
-    storageTimer.current = setTimeout(() => { void flush().catch(() => {}) }, 750)
+    storageTimer.current = setTimeout(() => { void flush().catch(() => {}) }, 12_000)
   }
 
   function resolve(choices: Record<string, 'local' | 'cloud'>) {

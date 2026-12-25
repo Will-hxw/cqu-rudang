@@ -49,15 +49,23 @@ function readQueue(prefix: string) {
 
 export type SyncedAttemptItem = { questionId: string; correct?: boolean }
 
+const attemptBatchFlushSize = 5
+const attemptBatchFlushDelayMs = 5_000
+
 export function useAttemptQueue(userId: string, onSynced: (synced?: SyncedAttemptItem[]) => void) {
   const prefix = queuePrefix(userId)
   const busy = useRef(false)
+  const flushTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const syncedQuestions = useRef(new Set<string>())
   const [status, setStatus] = useState<'idle' | 'pending' | 'synced' | 'error' | 'rejected'>('idle')
   const [rejections, setRejections] = useState<Record<string, string>>({})
   const [queueVersion, setQueueVersion] = useState(0)
 
-  const flush = useCallback(async () => {
+  const flush = useCallback(async (keepalive = false) => {
+    if (flushTimer.current) {
+      clearTimeout(flushTimer.current)
+      flushTimer.current = null
+    }
     if (busy.current) return
     busy.current = true
     try {
@@ -69,7 +77,7 @@ export function useAttemptQueue(userId: string, onSynced: (synced?: SyncedAttemp
       const syncedBatch: SyncedAttemptItem[] = []
       const sendBatch = async (batch: PendingAttempt[]) => {
         const events = batch.map(({ eventId, questionId, optionIds, mode, contentRevision }) => ({ eventId, questionId, optionIds, mode, contentRevision }))
-        const { results } = await writeJson<{ results: AttemptResult[] }>('/api/attempts/batch', userId, 'POST', { ownerId: userId, events })
+        const { results } = await writeJson<{ results: AttemptResult[] }>('/api/attempts/batch', userId, 'POST', { ownerId: userId, events }, keepalive)
         const byId = new Map(results.map((result) => [result.eventId, result]))
         const failed: Record<string, string> = {}
         for (const item of batch) {
@@ -128,13 +136,26 @@ export function useAttemptQueue(userId: string, onSynced: (synced?: SyncedAttemp
 
   useEffect(() => {
     const sync = () => { void flush() }
+    const leave = () => { void flush(true) }
+    const onVisibilityChange = () => {
+      if (document.hidden) void flush(true)
+    }
     const initialSync = setTimeout(sync, 0)
     window.addEventListener('online', sync)
     window.addEventListener('focus', sync)
+    window.addEventListener('pagehide', leave)
+    document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
       clearTimeout(initialSync)
+      if (flushTimer.current) {
+        clearTimeout(flushTimer.current)
+        flushTimer.current = null
+        void flush(true)
+      }
       window.removeEventListener('online', sync)
       window.removeEventListener('focus', sync)
+      window.removeEventListener('pagehide', leave)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
     }
   }, [flush])
 
@@ -148,7 +169,12 @@ export function useAttemptQueue(userId: string, onSynced: (synced?: SyncedAttemp
     }
     setStatus('pending')
     setQueueVersion((value) => value + 1)
-    void flush()
+    if (readQueue(prefix).length >= attemptBatchFlushSize) {
+      void flush()
+    } else {
+      if (flushTimer.current) clearTimeout(flushTimer.current)
+      flushTimer.current = setTimeout(() => { void flush() }, attemptBatchFlushDelayMs)
+    }
     return item.eventId
   }
 

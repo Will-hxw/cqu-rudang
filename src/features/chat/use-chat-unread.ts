@@ -5,9 +5,9 @@ import { withTimeoutSignal } from '@/browser-compat'
 import { requestJson } from '@/features/study/api'
 import { authorChatPath } from './types'
 
-const studyPollBackoffMs = [15_000, 30_000, 60_000, 90_000] as const
-const feedbackPollMs = 20_000
-const focusCooldownMs = 2500
+const studyPollBackoffMs = [60_000, 120_000, 180_000, 300_000] as const
+const feedbackPollMs = 45_000
+const focusCooldownMs = 45_000
 
 export function useChatUnread(userId: string, inFeedback: boolean, paused = false) {
   const [unread, setUnread] = useState(false)
