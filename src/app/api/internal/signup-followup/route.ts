@@ -2,6 +2,7 @@ import { createHash } from "node:crypto"
 import { isSignupFollowupRunner } from "@/features/auth/signup-followup-auth"
 import { deliverSignupFollowup } from "@/features/auth/signup-followup-delivery"
 import { signupFollowupSite } from "@/features/auth/signup-followup-template"
+import { readTencentSesConfig } from "@/features/auth/tencent-ses"
 import { query } from "@/server/db"
 import { HttpError, route } from "@/server/http"
 
@@ -41,10 +42,11 @@ export const POST = route(async (request: Request) => {
     throw new HttpError(400, "计划时间无效。")
   }
   const smtpAuthorizationCode = process.env.QQ_SMTP_AUTH_CODE
-  if (!smtpAuthorizationCode) throw new HttpError(503, "邮件服务暂时不可用。")
+  const ses = readTencentSesConfig()
+  if (!smtpAuthorizationCode && !ses) throw new HttpError(503, "邮件服务暂时不可用。")
   const batchHeader = request.headers.get("x-eqb-followup-batch")
   const enqueue = !(batchHeader !== null && /^[1-9]\d*$/.test(batchHeader))
-  const delivery = await deliverSignupFollowup(smtpAuthorizationCode, { enqueue })
+  const delivery = await deliverSignupFollowup({ smtpAuthorizationCode, ses }, { enqueue })
   const handled = delivery.result === "sent"
     || delivery.result === "idle"
     || (delivery.result === "retryable" && delivery.reason !== "smtp_auth")

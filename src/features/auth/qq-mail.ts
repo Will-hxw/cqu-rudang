@@ -6,9 +6,9 @@ import nodemailer, { type SendMailOptions } from "nodemailer"
 import type { OtpEvent } from "./neon-webhook"
 import { crestContentId, otpTemplate, practiceSiteName } from "./otp-template"
 import { shareQrContentId } from "./signup-followup-template"
-export { smtpFailure } from "./smtp-retry"
+import { smtpAccount } from "./smtp-retry"
+export { smtpAccount, smtpFailure } from "./smtp-retry"
 
-export const smtpAccount = "1176843521@qq.com"
 const smtpHost = "smtp.qq.com"
 
 type QqTransportTimeouts = {

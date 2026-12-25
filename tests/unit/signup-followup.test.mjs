@@ -4,6 +4,12 @@ import { generateKeyPair, SignJWT } from "jose"
 import { isSignupFollowupRunner } from "../../src/features/auth/signup-followup-auth.ts"
 import { signupFollowupMessageId, signupFollowupTemplate } from "../../src/features/auth/signup-followup-template.ts"
 import { signupFollowupRetryMinutes, smtpFailure } from "../../src/features/auth/smtp-retry.ts"
+import {
+  readTencentSesConfig,
+  signTencentCloudTc3Request,
+  TencentSesError,
+  tencentSesFailure,
+} from "../../src/features/auth/tencent-ses.ts"
 
 test("signup follow-up retains the approved notice, share module, and feedback prompt", () => {
   const message = signupFollowupTemplate("1176843521@qq.com", new Date("2026-11-25T17:00:00Z"))
@@ -88,4 +94,48 @@ test("QQ SMTP 5xx rejections are retryable with graduated backoff", () => {
   assert.equal(signupFollowupRetryMinutes("smtp_rejection", 6), 360)
   assert.equal(signupFollowupRetryMinutes("smtp_rejection", 12), 360)
   assert.equal(signupFollowupRetryMinutes("smtp_auth", 1), 60)
+})
+
+test("Tencent SES config parsing, TC3 signing, and fallback classification", () => {
+  assert.equal(readTencentSesConfig({}), null)
+  const cfg = readTencentSesConfig({
+    TENCENT_SES_SECRET_ID: "AKID_TEST",
+    TENCENT_SES_SECRET_KEY: "SECRET_TEST",
+    TENCENT_SES_VERIFY_TEMPLATE_ID: "246890",
+    TENCENT_SES_RESET_TEMPLATE_ID: "246891",
+    TENCENT_SES_FOLLOWUP_TEMPLATE_ID: "246892",
+  })
+  assert.deepEqual(cfg, {
+    secretId: "AKID_TEST",
+    secretKey: "SECRET_TEST",
+    region: "ap-hongkong",
+    fromEmail: "zju@mail.xiaoweihua.cn",
+    replyTo: "1176843521@qq.com",
+    verifyTemplateId: 246890,
+    resetTemplateId: 246891,
+    followupTemplateId: 246892,
+  })
+
+  const header = signTencentCloudTc3Request({
+    secretId: "AKID_TEST",
+    secretKey: "SECRET_TEST",
+    host: "ses.tencentcloudapi.com",
+    service: "ses",
+    action: "SendEmail",
+    body: '{"test":1}',
+    timestamp: 1700000000,
+  })
+  assert.match(header, /^TC3-HMAC-SHA256 Credential=AKID_TEST\/2023-11-14\/ses\/tc3_request, SignedHeaders=content-type;host;x-tc-action, Signature=[0-9a-f]{64}$/)
+
+  const pendingErr = new TencentSesError("FailedOperation.InvalidTemplateID", "template pending", 200)
+  assert.equal(pendingErr.fallbackToSmtp, true)
+  assert.deepEqual(tencentSesFailure(pendingErr), { state: "retryable", reason: "smtp_rejection" })
+
+  const authErr = new TencentSesError("AuthFailure.SecretIdNotFound", "bad secret", 200)
+  assert.equal(authErr.fallbackToSmtp, true)
+  assert.deepEqual(tencentSesFailure(authErr), { state: "failed", reason: "smtp_auth" })
+
+  const badEmailErr = new TencentSesError("FailedOperation.InvalidEmail", "bad email", 200)
+  assert.equal(badEmailErr.fallbackToSmtp, false)
+  assert.deepEqual(tencentSesFailure(badEmailErr), { state: "failed", reason: "smtp_rejection" })
 })

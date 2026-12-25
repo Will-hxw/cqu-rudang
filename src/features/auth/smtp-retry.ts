@@ -1,3 +1,5 @@
+export const smtpAccount = "1176843521@qq.com"
+
 export const followupRetryScheduleMinutes = [20, 40, 60, 120, 240, 360] as const
 
 export function signupFollowupRetryMinutes(reason: string, attempts: number) {

@@ -4,12 +4,48 @@ import { setTimeout as wait } from "node:timers/promises"
 import { query } from "@/server/db"
 import type { OtpEvent } from "./neon-webhook"
 import { sendOtpMail, smtpFailure } from "./qq-mail"
+import {
+  sendOtpViaTencentSes,
+  TencentSesError,
+  tencentSesFailure,
+  type TencentSesConfig,
+} from "./tencent-ses"
 
 type DeliveryState = "sending" | "sent" | "retryable" | "failed" | "uncertain"
+export type OtpDeliveryChannels = {
+  smtpAuthorizationCode?: string
+  ses?: TencentSesConfig | null
+}
+
 const maxOtpAttempts = 10
 const inlineRetryDelayMs = 2_500
 
-export async function deliverOtp(event: OtpEvent, smtpAuthorizationCode: string) {
+function classifyOtpFailure(error: unknown) {
+  if (error instanceof TencentSesError) return tencentSesFailure(error)
+  return smtpFailure(error)
+}
+
+async function sendOtpThroughChannels(event: OtpEvent, channels: OtpDeliveryChannels) {
+  const { ses, smtpAuthorizationCode } = channels
+  if (ses) {
+    try {
+      const sentBySes = await sendOtpViaTencentSes(event, ses)
+      if (sentBySes) return
+    } catch (error) {
+      if (!(error instanceof TencentSesError) || !error.fallbackToSmtp || !smtpAuthorizationCode) {
+        throw error
+      }
+      console.warn({ operation: "otp_mail", provider: "tencent_ses", fallback: "qq_smtp", code: error.code })
+    }
+  }
+  if (!smtpAuthorizationCode) {
+    throw new TencentSesError("FailedOperation.InvalidTemplateID", "No available OTP mail channel", 503)
+  }
+  await sendOtpMail(event, smtpAuthorizationCode)
+}
+
+export async function deliverOtp(event: OtpEvent, mail: string | OtpDeliveryChannels) {
+  const channels: OtpDeliveryChannels = typeof mail === "string" ? { smtpAuthorizationCode: mail } : mail
   const [claimed] = await query<{ event_id: string; attempts: number }>(
     `INSERT INTO auth_otp_deliveries (event_id, state, attempts, expires_at)
       VALUES ($1, 'sending', 1, $2)
@@ -35,12 +71,12 @@ export async function deliverOtp(event: OtpEvent, smtpAuthorizationCode: string)
   let sent = false
   for (let pass = 0; pass < 2; pass++) {
     try {
-      await sendOtpMail(event, smtpAuthorizationCode)
+      await sendOtpThroughChannels(event, channels)
       sent = true
       break
     } catch (error) {
       lastError = error
-      const { state } = smtpFailure(error)
+      const { state } = classifyOtpFailure(error)
       const canInlineRetry = pass === 0
         && claimed.attempts === 1
         && state === "retryable"
@@ -51,7 +87,7 @@ export async function deliverOtp(event: OtpEvent, smtpAuthorizationCode: string)
   }
 
   if (!sent) {
-    const { state, reason } = smtpFailure(lastError)
+    const { state, reason } = classifyOtpFailure(lastError)
     await query(
       `UPDATE auth_otp_deliveries
         SET state = $2, failure = $3, updated_at = statement_timestamp()
