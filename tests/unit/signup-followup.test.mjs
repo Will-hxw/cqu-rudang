@@ -3,6 +3,7 @@ import { test } from "node:test"
 import { generateKeyPair, SignJWT } from "jose"
 import { isSignupFollowupRunner } from "../../src/features/auth/signup-followup-auth.ts"
 import { signupFollowupMessageId, signupFollowupTemplate } from "../../src/features/auth/signup-followup-template.ts"
+import { signupFollowupRetryMinutes, smtpFailure } from "../../src/features/auth/smtp-retry.ts"
 
 test("signup follow-up retains the approved notice, share module, and feedback prompt", () => {
   const message = signupFollowupTemplate("1176843521@qq.com", new Date("2026-11-25T17:00:00Z"))
@@ -63,4 +64,21 @@ test("signup scheduled endpoint accepts only its signed production workflow iden
   assert.equal(await authorize({}, "https://another.example.test"), false)
   assert.equal(await authorize({}, audience, Math.floor(Date.now() / 1000) - 60), false)
   assert.equal(await isSignupFollowupRunner(null, resolveKey), false)
+})
+
+test("QQ SMTP 5xx rejections are retryable with graduated backoff", () => {
+  assert.deepEqual(smtpFailure({ responseCode: 550 }), { state: "retryable", reason: "smtp_rejection" })
+  assert.deepEqual(smtpFailure({ responseCode: 451 }), { state: "retryable", reason: "smtp_temporary_rejection" })
+  assert.deepEqual(smtpFailure({ code: "EAUTH", responseCode: 535 }), { state: "failed", reason: "smtp_auth" })
+  assert.deepEqual(smtpFailure({ code: "EDNS" }), { state: "retryable", reason: "smtp_connection" })
+  assert.deepEqual(smtpFailure(new Error("socket closed")), { state: "uncertain", reason: "smtp_unconfirmed" })
+
+  assert.equal(signupFollowupRetryMinutes("smtp_rejection", 1), 20)
+  assert.equal(signupFollowupRetryMinutes("smtp_rejection", 2), 40)
+  assert.equal(signupFollowupRetryMinutes("smtp_rejection", 3), 60)
+  assert.equal(signupFollowupRetryMinutes("smtp_rejection", 4), 120)
+  assert.equal(signupFollowupRetryMinutes("smtp_rejection", 5), 240)
+  assert.equal(signupFollowupRetryMinutes("smtp_rejection", 6), 360)
+  assert.equal(signupFollowupRetryMinutes("smtp_rejection", 12), 360)
+  assert.equal(signupFollowupRetryMinutes("smtp_auth", 1), 60)
 })

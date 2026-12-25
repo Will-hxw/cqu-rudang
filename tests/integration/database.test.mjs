@@ -669,3 +669,53 @@ test('migration 032 enforces normalized unique nicknames without stripping s and
     { code: '23514' },
   )
 })
+
+test('migration 034 retries SMTP rejections past 6 attempts, prioritizes fresh users, and yields to recent OTP rejections', async () => {
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    const [question] = questions
+    const addAnswers = (userId, count) => client.query(`
+      INSERT INTO attempts (user_id, event_id, question_id, selection, correct, mode)
+        SELECT $1, gen_random_uuid(), $2, ARRAY[$3::uuid], true, 'practice'
+        FROM generate_series(1, $4)
+    `, [userId, question.id, question.correct, count])
+
+    await client.query(`
+      TRUNCATE neon_auth."user", signup_followup_deliveries, auth_otp_deliveries;
+      ALTER TABLE neon_auth."user" ADD COLUMN IF NOT EXISTS "updatedAt" timestamptz NOT NULL DEFAULT now();
+      INSERT INTO neon_auth."user" (id, email, "emailVerified", "createdAt", "updatedAt") VALUES
+        ('retry-many', 'many@example.test', true, now() - interval '2 days', now() - interval '2 days'),
+        ('retry-fresh', 'fresh@example.test', true, now() - interval '1 hour', now() - interval '1 hour'),
+        ('retry-sent', 'sent@example.test', true, now() - interval '2 days', now() - interval '2 days');
+      INSERT INTO profiles (user_id) SELECT id FROM neon_auth."user";
+      INSERT INTO signup_followup_deliveries (user_id, state, attempts, failure, verified_at, retry_at) VALUES
+        ('retry-many', 'retryable', 8, 'smtp_rejection', now() - interval '2 days', now() - interval '10 minutes'),
+        ('retry-sent', 'sent', 1, NULL, now() - interval '2 days', NULL);
+    `)
+    await addAnswers('retry-many', 20)
+    await addAnswers('retry-fresh', 20)
+    await addAnswers('retry-sent', 25)
+
+    // OTP rejection within the last 5 minutes makes follow-up yield to protect verification mails.
+    await client.query(`
+      INSERT INTO auth_otp_deliveries (event_id, state, attempts, failure, expires_at, updated_at)
+      VALUES (gen_random_uuid(), 'retryable', 10, 'smtp_rejection', now() + interval '5 minutes', now() - interval '1 minute')
+    `)
+    assert.deepEqual((await client.query('SELECT * FROM claim_signup_followup(true)')).rows, [])
+
+    // Once the OTP rejection is older than 5 minutes, fresh user is claimed ahead of retrying user,
+    // and retrying user continues past the former 6-attempt ceiling.
+    await client.query("UPDATE auth_otp_deliveries SET updated_at = now() - interval '6 minutes'")
+    assert.deepEqual((await client.query('SELECT * FROM claim_signup_followup(false)')).rows, [
+      { user_id: 'retry-fresh', email: 'fresh@example.test', attempts: 1 },
+    ])
+    assert.deepEqual((await client.query('SELECT * FROM claim_signup_followup(false)')).rows, [
+      { user_id: 'retry-many', email: 'many@example.test', attempts: 9 },
+    ])
+    assert.deepEqual((await client.query('SELECT * FROM claim_signup_followup(false)')).rows, [])
+  } finally {
+    await client.query('ROLLBACK')
+    client.release()
+  }
+})

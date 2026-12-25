@@ -1,9 +1,9 @@
 import "server-only"
 
-import { setTimeout as wait } from "node:timers/promises"
 import { query } from "@/server/db"
 import { signupFollowupMailer, smtpAccount, smtpFailure } from "./qq-mail"
 import { signupFollowupMessageId, signupFollowupTemplate } from "./signup-followup-template"
+import { signupFollowupRetryMinutes } from "./smtp-retry"
 
 type Claim = { user_id: string; email: string; attempts: number }
 
@@ -20,18 +20,18 @@ async function deliverOne(
     })
   } catch (error) {
     const { state, reason } = smtpFailure(error)
-    const shouldRetry = claim.attempts < 6 && (state === "retryable" || reason === "smtp_auth")
-    const nextState = shouldRetry ? "retryable" : state === "retryable" ? "failed" : state
+    const shouldRetry = state === "retryable" || reason === "smtp_auth"
+    const nextState = shouldRetry ? "retryable" : state
+    const retryMinutes = shouldRetry ? signupFollowupRetryMinutes(reason, claim.attempts) : null
     await query(
       `UPDATE signup_followup_deliveries SET state = $2, failure = $3,
-        retry_at = CASE WHEN $2 = 'retryable' THEN statement_timestamp() +
-          CASE WHEN $3 = 'smtp_auth' THEN interval '1 hour' ELSE interval '15 minutes' END
+        retry_at = CASE WHEN $5::int IS NOT NULL THEN statement_timestamp() + ($5::int * interval '1 minute')
           ELSE NULL END,
         updated_at = statement_timestamp()
         WHERE user_id = $1 AND state = 'sending' AND attempts = $4`,
-      [claim.user_id, nextState, reason, claim.attempts],
+      [claim.user_id, nextState, reason, claim.attempts, retryMinutes],
     )
-    console.error({ operation: "signup_followup", state: nextState, reason })
+    console.error({ operation: "signup_followup", state: nextState, reason, retryMinutes })
     return { state: nextState, reason }
   }
 
@@ -49,27 +49,18 @@ export async function deliverSignupFollowup(
   options?: { enqueue?: boolean },
 ) {
   let mailer: Awaited<ReturnType<typeof signupFollowupMailer>> | null = null
-  let sent = 0
-  let processed = 0
   try {
     if (options?.enqueue !== false) {
       await query("SELECT enqueue_signup_followups()")
     }
-    while (processed < 3) {
-      const [claim] = await query<Claim>("SELECT * FROM claim_signup_followup(false)")
-      if (!claim) return { result: sent > 0 ? "sent" as const : "idle" as const, sent, more: false }
-      mailer ??= await signupFollowupMailer(smtpAuthorizationCode)
-      const outcome = await deliverOne(claim, mailer.send)
-      processed++
-      if (outcome.state === "sent") {
-        sent++
-      } else if (outcome.reason !== "smtp_rejection") {
-        // Stop immediately on auth, connection, throttling, or uncertain transport errors.
-        return { result: outcome.state, sent, more: false }
-      }
-      if (processed < 3) await wait(1_000)
+    const [claim] = await query<Claim>("SELECT * FROM claim_signup_followup(false)")
+    if (!claim) return { result: "idle" as const, sent: 0, more: false, reason: null }
+    mailer = await signupFollowupMailer(smtpAuthorizationCode)
+    const outcome = await deliverOne(claim, mailer.send)
+    if (outcome.state === "sent") {
+      return { result: "sent" as const, sent: 1, more: false, reason: null }
     }
-    return { result: "sent" as const, sent, more: true }
+    return { result: outcome.state, sent: 0, more: false, reason: outcome.reason }
   } finally {
     mailer?.close()
   }

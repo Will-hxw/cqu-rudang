@@ -17,7 +17,7 @@ export default defineConfig({
     'signup-followup-even-hours': {
       type: 'schedule',
       function: 'signupfollowup',
-      cron: '0 */2 * * *',
+      cron: '*/10 * * * *',
     },
   },
 })

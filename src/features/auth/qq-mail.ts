@@ -6,6 +6,7 @@ import nodemailer, { type SendMailOptions } from "nodemailer"
 import type { OtpEvent } from "./neon-webhook"
 import { crestContentId, otpTemplate, practiceSiteName } from "./otp-template"
 import { shareQrContentId } from "./signup-followup-template"
+export { smtpFailure } from "./smtp-retry"
 
 export const smtpAccount = "1176843521@qq.com"
 const smtpHost = "smtp.qq.com"
@@ -73,31 +74,10 @@ export async function signupFollowupMailer(smtpAuthorizationCode: string) {
     readFile(join(process.cwd(), "public/cqu-crest.png")).then(crestAttachment),
     readFile(join(process.cwd(), "public/cqu-share-qr.png")).then(shareQrAttachment),
   ])
-  const transport = qqTransport(smtpAuthorizationCode, true)
+  const transport = qqTransport(smtpAuthorizationCode, false)
   return {
     send: (message: Omit<SendMailOptions, "from" | "attachments">) =>
       sendFromQq(transport, { ...message, attachments: [crest, shareQr] }),
     close: () => transport.close(),
   }
-}
-
-export function smtpFailure(error: unknown) {
-  const issue = error as {
-    code?: string
-    command?: string
-    responseCode?: number
-  } | null
-  const response = issue?.responseCode
-
-  if (issue?.code === "EAUTH") return { state: "failed", reason: "smtp_auth" } as const
-  if (typeof response === "number" && response >= 400 && response < 500) {
-    return { state: "retryable", reason: "smtp_temporary_rejection" } as const
-  }
-  if (typeof response === "number" && response >= 500 && response < 600) {
-    return { state: "failed", reason: "smtp_rejection" } as const
-  }
-  if (issue?.code === "EDNS" || issue?.command === "CONN" || issue?.command === "EHLO") {
-    return { state: "retryable", reason: "smtp_connection" } as const
-  }
-  return { state: "uncertain", reason: "smtp_unconfirmed" } as const
 }

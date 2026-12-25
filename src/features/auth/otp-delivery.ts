@@ -1,23 +1,26 @@
 import "server-only"
 
+import { setTimeout as wait } from "node:timers/promises"
 import { query } from "@/server/db"
 import type { OtpEvent } from "./neon-webhook"
 import { sendOtpMail, smtpFailure } from "./qq-mail"
 
 type DeliveryState = "sending" | "sent" | "retryable" | "failed" | "uncertain"
+const maxOtpAttempts = 10
+const inlineRetryDelayMs = 2_500
 
 export async function deliverOtp(event: OtpEvent, smtpAuthorizationCode: string) {
-  const [claimed] = await query<{ event_id: string }>(
+  const [claimed] = await query<{ event_id: string; attempts: number }>(
     `INSERT INTO auth_otp_deliveries (event_id, state, attempts, expires_at)
       VALUES ($1, 'sending', 1, $2)
       ON CONFLICT (event_id) DO UPDATE SET
         state = 'sending', attempts = auth_otp_deliveries.attempts + 1,
         failure = NULL, updated_at = statement_timestamp()
       WHERE auth_otp_deliveries.state = 'retryable'
-        AND auth_otp_deliveries.attempts < 3
+        AND auth_otp_deliveries.attempts < $3
         AND auth_otp_deliveries.expires_at > statement_timestamp()
-      RETURNING event_id`,
-    [event.id, new Date(event.expiresAt).toISOString()],
+      RETURNING event_id, attempts`,
+    [event.id, new Date(event.expiresAt).toISOString(), maxOtpAttempts],
   )
 
   if (!claimed) {
@@ -28,10 +31,27 @@ export async function deliverOtp(event: OtpEvent, smtpAuthorizationCode: string)
     return existing?.state === "sent"
   }
 
-  try {
-    await sendOtpMail(event, smtpAuthorizationCode)
-  } catch (error) {
-    const { state, reason } = smtpFailure(error)
+  let lastError: unknown
+  let sent = false
+  for (let pass = 0; pass < 2; pass++) {
+    try {
+      await sendOtpMail(event, smtpAuthorizationCode)
+      sent = true
+      break
+    } catch (error) {
+      lastError = error
+      const { state } = smtpFailure(error)
+      const canInlineRetry = pass === 0
+        && claimed.attempts === 1
+        && state === "retryable"
+        && event.expiresAt - Date.now() > 15_000
+      if (!canInlineRetry) break
+      await wait(inlineRetryDelayMs)
+    }
+  }
+
+  if (!sent) {
+    const { state, reason } = smtpFailure(lastError)
     await query(
       `UPDATE auth_otp_deliveries
         SET state = $2, failure = $3, updated_at = statement_timestamp()
