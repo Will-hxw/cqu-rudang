@@ -89,3 +89,22 @@ export function updateSharedChatAvatar(userId: string, profile: Pick<ChatRoom['p
   }
   entry.pending = Promise.resolve(entry.data)
 }
+
+export function updateSharedChatNickname(userId: string, profile: ChatAuthor) {
+  const entry = sharedRoom
+  if (!entry?.data || entry.userId !== userId) return
+  const nextRevision = BigInt(profile.nicknameRevision)
+  const apply = <T extends ChatAuthor>(target: T): T => (
+    target.authorKey === profile.authorKey && nextRevision >= BigInt(target.nicknameRevision)
+      ? { ...target, nickname: profile.nickname, nicknameRevision: profile.nicknameRevision }
+      : target
+  )
+  const currentCursor = BigInt(entry.data.nicknameCursor || '0')
+  entry.data = {
+    ...entry.data,
+    profile: apply(entry.data.profile),
+    messages: entry.data.messages.map(apply),
+    nicknameCursor: nextRevision > currentCursor ? profile.nicknameRevision : entry.data.nicknameCursor,
+  }
+  entry.pending = Promise.resolve(entry.data)
+}

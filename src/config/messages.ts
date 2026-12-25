@@ -398,6 +398,10 @@ export const messages = {
   account: {
     signedInAs: '已验证邮箱',
     profileHeading: '社区形象',
+    changeNickname: '更换昵称',
+    nicknamePlaceholder: '输入新昵称',
+    savingNickname: '保存中…',
+    resetAvatar: '恢复默认头像',
     authorBadge: '作者专属形象',
     signOut: '退出登录',
     signingOut: '正在退出…',

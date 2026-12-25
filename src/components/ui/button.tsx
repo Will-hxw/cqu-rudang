@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react'
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, Ref } from 'react'
 
 export type ButtonVariant = 'cta' | 'surface' | 'ghost' | 'icon' | 'selected'
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'icon'
@@ -27,11 +27,12 @@ function resolveButtonClass(variant: ButtonVariant, size: ButtonSize, className?
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
   size?: ButtonSize
+  ref?: Ref<HTMLButtonElement>
 }
 
-export function Button({ variant = 'surface', size = 'sm', type = 'button', className, children, ...rest }: ButtonProps) {
+export function Button({ variant = 'surface', size = 'sm', type = 'button', className, ref, children, ...rest }: ButtonProps) {
   return (
-    <button type={type} className={resolveButtonClass(variant, size, className)} {...rest}>
+    <button ref={ref} type={type} className={resolveButtonClass(variant, size, className)} {...rest}>
       {children}
     </button>
   )

@@ -111,9 +111,9 @@ export function BackArrowIcon() {
   )
 }
 
-export function EditPencilIcon() {
+export function EditPencilIcon({ size = iconSizes.sm }: { size?: number }) {
   return (
-    <svg aria-hidden="true" width={iconSizes.sm} height={iconSizes.sm} viewBox={iconViewBox} fill="none" stroke="currentColor" strokeWidth={iconStrokes.chevron} strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" width={size} height={size} viewBox={iconViewBox} fill="none" stroke="currentColor" strokeWidth={iconStrokes.chevron} strokeLinecap="round" strokeLinejoin="round">
       <path d="m15 5 4 4M4 20l4-.8L20 7a2.8 2.8 0 0 0-4-4L4.8 15Z" />
     </svg>
   )

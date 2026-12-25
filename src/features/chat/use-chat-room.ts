@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { lastItem, withTimeoutSignal } from '@/browser-compat'
 import { requestJson, StudyRequestError, writeJson } from '@/features/study/api'
-import { currentSharedRoom, refreshSharedChatSnapshot, sharedChatPath as chatPath, updateSharedChatAvatar, warmSharedChat } from './shared-chat-cache'
+import { currentSharedRoom, refreshSharedChatSnapshot, sharedChatPath as chatPath, updateSharedChatAvatar, updateSharedChatNickname, warmSharedChat } from './shared-chat-cache'
 import { authorChatPath, type AuthorChatRoom, type AuthorChatPeer, type ChatAuthor, type ChatMessage, type ChatPage, type ChatProfile, type ChatUpdates } from './types'
 
 export function chatError(error: unknown, fallback: string) {
@@ -222,6 +222,7 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
   async function rename(nickname: string) {
     const updated = await writeJson<{ profile: ChatProfile }>(chatPath, userId, 'PUT', { nickname })
     mergeAuthors([updated.profile])
+    if (!privateRoom) updateSharedChatNickname(userId, updated.profile)
   }
 
   const updateAvatar = useCallback((updated: ChatProfile) => {

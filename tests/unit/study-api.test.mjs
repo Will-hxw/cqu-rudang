@@ -355,6 +355,7 @@ test('chat AI persona uses Claude Opus 5.6 Max, grounds CQU exam types strictly,
   assert.match(chatAiKnowledgeBase, /题库不含单独的重庆大学校史专题/)
   assert.match(chatAiKnowledgeBase, /模拟考试中留空未作答的题目/)
   assert.match(chatAiKnowledgeBase, /156 张可爱动物默认头像/)
+  assert.match(chatAiKnowledgeBase, /在聊天区和「账号管理」页均可随时修改/)
   assert.match(chatAiKnowledgeBase, /依据每次培训最新通知的考试范围/)
   assert.match(chatAiKnowledgeBase, /1,063 道题/)
   assert.match(chatAiKnowledgeBase, /单选题 891 道、多选题 172 道/)
