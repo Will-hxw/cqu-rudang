@@ -333,6 +333,7 @@ test('chat AI persona uses Claude Opus 5.6 Max, grounds CQU exam types strictly,
   assert.match(chatAiPersona, /收起玩笑认真帮他/)
   assert.match(chatAiPersona, /绝不人身攻击/)
   assert.match(chatAiKnowledgeBase, /正式考试题型只有单选题和多选题/)
+  assert.match(chatAiKnowledgeBase, /依据每次培训最新通知的考试范围/)
   assert.match(chatAiKnowledgeBase, /1,063 道题/)
   assert.match(chatAiKnowledgeBase, /单选题 891 道、多选题 172 道/)
   assert.match(chatAiKnowledgeBase, /友情赞助/)
