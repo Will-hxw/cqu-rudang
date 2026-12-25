@@ -67,7 +67,14 @@ test("signup scheduled endpoint accepts only its signed production workflow iden
 })
 
 test("QQ SMTP 5xx rejections are retryable with graduated backoff", () => {
-  assert.deepEqual(smtpFailure({ responseCode: 550 }), { state: "retryable", reason: "smtp_rejection" })
+  assert.deepEqual(smtpFailure({ responseCode: 550, response: "550 Connection frequency limited" }), {
+    state: "retryable",
+    reason: "smtp_rejection",
+  })
+  assert.deepEqual(
+    smtpFailure({ responseCode: 550, response: "550 The recipient may contain a non-existent account, please check the recipient address." }),
+    { state: "failed", reason: "smtp_rejection" },
+  )
   assert.deepEqual(smtpFailure({ responseCode: 451 }), { state: "retryable", reason: "smtp_temporary_rejection" })
   assert.deepEqual(smtpFailure({ code: "EAUTH", responseCode: 535 }), { state: "failed", reason: "smtp_auth" })
   assert.deepEqual(smtpFailure({ code: "EDNS" }), { state: "retryable", reason: "smtp_connection" })

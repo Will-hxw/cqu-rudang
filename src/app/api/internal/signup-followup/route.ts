@@ -35,7 +35,9 @@ export const POST = route(async (request: Request) => {
   const neon = await isNeonScheduler(authorization)
   if (!neon && !await isSignupFollowupRunner(authorization)) throw new HttpError(404, "接口不存在。")
   const scheduled = neon ? Date.parse(request.headers.get("x-eqb-scheduled-at") ?? "") : NaN
-  if (neon && (!Number.isFinite(scheduled) || scheduled % (10 * 60 * 1000) !== 0)) {
+  const validScheduled = Number.isFinite(scheduled)
+    && (scheduled % (3 * 60 * 1000) === 0 || scheduled % (10 * 60 * 1000) === 0)
+  if (neon && !validScheduled) {
     throw new HttpError(400, "计划时间无效。")
   }
   const smtpAuthorizationCode = process.env.QQ_SMTP_AUTH_CODE

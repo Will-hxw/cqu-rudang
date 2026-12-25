@@ -6,11 +6,14 @@ export function signupFollowupRetryMinutes(reason: string, attempts: number) {
   return followupRetryScheduleMinutes[index]
 }
 
+const nonExistentRecipientPattern = /non-existent account|mailbox not found|user not found|no such user|user does not exist|invalid recipient|bad destination mailbox/i
+
 export function smtpFailure(error: unknown) {
   const issue = error as {
     code?: string
     command?: string
     responseCode?: number
+    response?: string
   } | null
   const response = issue?.responseCode
 
@@ -19,6 +22,9 @@ export function smtpFailure(error: unknown) {
     return { state: "retryable", reason: "smtp_temporary_rejection" } as const
   }
   if (typeof response === "number" && response >= 500 && response < 600) {
+    if (typeof issue?.response === "string" && nonExistentRecipientPattern.test(issue.response)) {
+      return { state: "failed", reason: "smtp_rejection" } as const
+    }
     return { state: "retryable", reason: "smtp_rejection" } as const
   }
   if (issue?.code === "EDNS" || issue?.command === "CONN" || issue?.command === "EHLO") {
