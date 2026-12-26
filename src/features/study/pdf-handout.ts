@@ -64,9 +64,15 @@ function escapeCssString(text: string): string {
   return text.replace(/[\\"\r\n]/g, ' ').trim()
 }
 
+const beijingDateFormatter = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Shanghai',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
 export function formatExportDate(date: Date): string {
-  const pad = (value: number) => String(value).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+  return beijingDateFormatter.format(date)
 }
 
 function sanitizeFilenameSegment(text: string): string {
