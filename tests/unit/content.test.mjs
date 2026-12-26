@@ -134,6 +134,32 @@ test('content sync rejects reordering by default and shifts positions safely whe
   assert.ok(statements.some((sql) => sql.includes('SET position = position + 1000000')))
   assert.ok(statements.some((sql) => sql.includes('ON CONFLICT (question_id) DO UPDATE SET position = excluded.position')))
   assert.equal(statements.at(-1), 'ROLLBACK')
+
+  // Explicit allowRestoreIds and allowEditIds permit targeted original-ID restoration or explanation fixes.
+  const firstId = firstTwo[0]
+  const secondId = firstTwo[1]
+  const editClient = {
+    async query(sql) {
+      if (sql === 'SELECT id, status, content_revision FROM questions') {
+        return {
+          rows: [
+            { id: firstId, status: 'quarantined', content_revision: questionRevision(indexes.questionIndex.get(firstId)) },
+            { id: secondId, status: 'published', content_revision: '0'.repeat(64) },
+          ],
+        }
+      }
+      if (sql === 'SELECT question_id, position FROM question_bank_positions') {
+        return { rows: firstTwo.map((id, idx) => ({ question_id: id, position: idx + 1 })) }
+      }
+      return { rows: [] }
+    },
+  }
+  const targeted = await syncCatalog(editClient, catalog, indexes, {
+    dryRun: true,
+    allowRestoreIds: [firstId],
+    allowEditIds: [secondId],
+  })
+  assert.equal(targeted.dryRun, true)
 })
 
 test('single-answer position limits apply to reorderable choices while reporting locked choices', () => {

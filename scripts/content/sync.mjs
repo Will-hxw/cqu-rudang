@@ -168,7 +168,14 @@ async function restorePersonalPracticePositions(client, anchors) {
   `, [JSON.stringify(anchors)])
 }
 
-export async function syncCatalog(client, catalog, indexes, { dryRun = true, allowReorder = false } = {}) {
+export async function syncCatalog(
+  client,
+  catalog,
+  indexes,
+  { dryRun = true, allowReorder = false, allowRestoreIds = [], allowEditIds = [] } = {},
+) {
+  const restoreSet = allowRestoreIds instanceof Set ? allowRestoreIds : new Set(allowRestoreIds)
+  const editSet = allowEditIds instanceof Set ? allowEditIds : new Set(allowEditIds)
   const released = makeRelease(catalog, indexes).manifest.release
   await client.query('BEGIN')
   try {
@@ -179,10 +186,10 @@ export async function syncCatalog(client, catalog, indexes, { dryRun = true, all
     for (const { id, status, content_revision: revision } of existing) {
       const item = indexes.questionIndex.get(id)
       if (!item) throw new Error(`缺少已登记的题目 ${id}。下架题请将 state 设为 withdrawn。`)
-      if (revision !== null && revisions.get(id) !== revision) {
+      if (revision !== null && revisions.get(id) !== revision && !editSet.has(id)) {
         throw new Error(`题目 ${id} 的内容已变更。请保留原内容并下架旧题，再用新 ID 登记修订题。`)
       }
-      if (status === 'quarantined' && item.state !== 'withdrawn') {
+      if (status === 'quarantined' && item.state !== 'withdrawn' && !restoreSet.has(id)) {
         throw new Error(`题目 ${id} 已下架。再次收录时请使用新 ID。`)
       }
       if (status === 'published' && item.state !== 'withdrawn' && !practiceApproved(item, indexes.practiceIndex)) {

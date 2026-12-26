@@ -375,7 +375,7 @@ test('chat AI persona uses Claude Opus 5.6 Max, grounds 54th-session exam rules 
   assert.match(chatAiKnowledgeBase, /强国先锋/)
   assert.match(chatAiKnowledgeBase, /重点专题共 8 个：/)
   assert.match(chatAiKnowledgeBase, /稍后会更新校史、校训相关内容/)
-  assert.match(chatAiKnowledgeBase, /1,039 道题：单选题 872 道、多选题 167 道/)
+  assert.match(chatAiKnowledgeBase, /1,042 道题：单选题 875 道、多选题 167 道/)
   assert.match(chatAiKnowledgeBase, /把模式从「专题」切换成「错题」模式/)
   assert.match(chatAiKnowledgeBase, /只要实际作答错误（非留空）均会加入或重新加入错题集/)
   assert.match(chatAiKnowledgeBase, /留空不会加入错题集/)

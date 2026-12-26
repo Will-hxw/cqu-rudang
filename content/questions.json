@@ -67586,7 +67586,7 @@
   },
   {
     "id": "dd69791f-fdd4-42dc-9c8c-ff41d1a33cb6",
-    "state": "withdrawn",
+    "state": "ready",
     "topicId": "t08",
     "knowledgePointId": "3e1ec6e9-2186-4857-98ef-afa2e65f8d33",
     "relatedKnowledgePointIds": [],
@@ -79944,7 +79944,7 @@
   },
   {
     "id": "eafa93ef-6f47-43af-8a6d-c5d583052b85",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t11",
     "knowledgePointId": "18786977-5b12-4ca5-9b32-88bea0ba5dd2",
     "relatedKnowledgePointIds": [],
@@ -82303,7 +82303,7 @@
   },
   {
     "id": "fc2f1de6-feb2-47f9-a849-d47a68a88969",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t11",
     "knowledgePointId": "1c6bdf67-8c4a-4437-a4e8-437370915103",
     "relatedKnowledgePointIds": [],
@@ -102330,7 +102330,7 @@
   },
   {
     "id": "75c3c000-50e0-430b-99f7-1454c4fc3bff",
-    "state": "withdrawn",
+    "state": "ready",
     "topicId": "t08",
     "knowledgePointId": "e6b985a8-db82-41be-b077-d6c92f3d7402",
     "relatedKnowledgePointIds": [],
@@ -102432,7 +102432,7 @@
   },
   {
     "id": "41953757-90ea-46d4-b78b-9f75d98be7cf",
-    "state": "withdrawn",
+    "state": "ready",
     "topicId": "t08",
     "knowledgePointId": "0de3a40c-464e-47f0-a3c5-5bb521da90a4",
     "relatedKnowledgePointIds": [],
@@ -133863,13 +133863,13 @@
     "answerIds": [
       "a2c6e840-f97e-4256-9dfa-9092b497ce4b"
     ],
-    "explanation": "党章总纲明确将科学发展观列为党的行动指南。其他选项属于国家安全、价值观或党的建设的不同层面。",
+    "explanation": "党章总纲直接逐项列举马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想作为党的行动指南，科学发展观在列。",
     "distinction": "党章总纲明确将科学发展观列为党的行动指南。其他选项属于国家安全、价值观或党的建设的不同层面。",
     "evidence": [
       {
         "sourceId": "S18",
         "location": "总纲关于党的行动指南的段落",
-        "claim": "党章总纲明确将科学发展观列为党的行动指南。其他选项属于国家安全、价值观或党的建设的不同层面。"
+        "claim": "党章总纲直接逐项列举马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想作为党的行动指南，科学发展观在列。"
       }
     ],
     "reviews": {
@@ -133880,7 +133880,7 @@
         ],
         "decision": "approved",
         "emotionOnly": false,
-        "digest": "1d4c91244bb63e94430798c5a63dc60efa7b05f7a2f4b38ffa2b0d876493ecf4",
+        "digest": "6927e9bcc267520d28f91f7810550e72f729e7cab6386d102f33fd7f895fc829",
         "reviewer": "党章党规复审编审",
         "notes": "原三个错项分别是安全观、价值观、总要求，类别差异明显。改为真实存在的理论成果或思想层次。"
       },
@@ -133891,7 +133891,7 @@
         ],
         "decision": "approved",
         "emotionOnly": false,
-        "digest": "1d4c91244bb63e94430798c5a63dc60efa7b05f7a2f4b38ffa2b0d876493ecf4",
+        "digest": "6927e9bcc267520d28f91f7810550e72f729e7cab6386d102f33fd7f895fc829",
         "reviewer": "党章党规复审独立核对",
         "notes": "S18 总纲关于党的行动指南的段落核得科学发展观，选项与原文适用对象、边界条件或同类机关分别核对。"
       }
@@ -136049,7 +136049,7 @@
   },
   {
     "id": "7234da53-4e60-43ae-b5b0-52babb40b46e",
-    "state": "withdrawn",
+    "state": "ready",
     "topicId": "t08",
     "knowledgePointId": "ea95ebdc-fbb4-4710-97cb-e5b6652a5088",
     "relatedKnowledgePointIds": [],
@@ -136457,7 +136457,7 @@
   },
   {
     "id": "c25afb8e-063e-4674-8146-fdee4c2b797c",
-    "state": "withdrawn",
+    "state": "ready",
     "topicId": "t08",
     "knowledgePointId": "65dffdd8-b62c-4788-8eab-d54fbf673897",
     "relatedKnowledgePointIds": [],
