@@ -96,7 +96,7 @@ async function practiceOrder(client) {
   return groups
 }
 
-async function restorePracticePositions(client, previous, ranks) {
+async function restorePracticePositions(client, previous, ranks, { allowReorder = false } = {}) {
   const current = await practiceOrder(client)
   const moves = []
   for (const [scope, oldQuestions] of previous) {
@@ -105,8 +105,12 @@ async function restorePracticePositions(client, previous, ranks) {
     for (const [index, { id }] of oldQuestions.entries()) {
       let position = positions.get(id)
       if (position === undefined) {
-        const next = questions.findIndex(({ bank_position }) => bank_position > ranks.get(id))
-        position = next < 0 ? Math.max(0, questions.length - 1) : next
+        if (allowReorder) {
+          position = Math.min(index, Math.max(0, questions.length - 1))
+        } else {
+          const next = questions.findIndex(({ bank_position }) => bank_position > ranks.get(id))
+          position = next < 0 ? Math.max(0, questions.length - 1) : next
+        }
       }
       if (position !== index) moves.push({ name: `practice-position:${scope}`, old_position: index, new_position: position })
     }
@@ -164,7 +168,7 @@ async function restorePersonalPracticePositions(client, anchors) {
   `, [JSON.stringify(anchors)])
 }
 
-export async function syncCatalog(client, catalog, indexes, { dryRun = true } = {}) {
+export async function syncCatalog(client, catalog, indexes, { dryRun = true, allowReorder = false } = {}) {
   const released = makeRelease(catalog, indexes).manifest.release
   await client.query('BEGIN')
   try {
@@ -186,7 +190,7 @@ export async function syncCatalog(client, catalog, indexes, { dryRun = true } = 
       }
     }
     const order = (await client.query('SELECT question_id, position FROM question_bank_positions')).rows
-    if (order.some(({ question_id, position }) => indexes.orderIndex.get(question_id) !== position)) {
+    if (!allowReorder && order.some(({ question_id, position }) => indexes.orderIndex.get(question_id) !== position)) {
       throw new Error('已登记的题目位置不可调整。新题请追加到 question-order.json 末尾。')
     }
     const previousPositions = await practiceOrder(client)
@@ -220,11 +224,20 @@ export async function syncCatalog(client, catalog, indexes, { dryRun = true } = 
         emotion_only = excluded.emotion_only, emotion_reason = excluded.emotion_reason,
         order_locked = excluded.order_locked, content_revision = excluded.content_revision, updated_at = now()
     `, [data])
-    await client.query(`
-      INSERT INTO question_bank_positions (question_id, position)
-      SELECT id::uuid, position FROM jsonb_array_elements_text($1::jsonb) WITH ORDINALITY AS slots(id, position)
-      ON CONFLICT (question_id) DO NOTHING
-    `, [JSON.stringify(catalog.questionOrder)])
+    if (allowReorder) {
+      await client.query('UPDATE question_bank_positions SET position = position + 1000000')
+      await client.query(`
+        INSERT INTO question_bank_positions (question_id, position)
+        SELECT id::uuid, position FROM jsonb_array_elements_text($1::jsonb) WITH ORDINALITY AS slots(id, position)
+        ON CONFLICT (question_id) DO UPDATE SET position = excluded.position
+      `, [JSON.stringify(catalog.questionOrder)])
+    } else {
+      await client.query(`
+        INSERT INTO question_bank_positions (question_id, position)
+        SELECT id::uuid, position FROM jsonb_array_elements_text($1::jsonb) WITH ORDINALITY AS slots(id, position)
+        ON CONFLICT (question_id) DO NOTHING
+      `, [JSON.stringify(catalog.questionOrder)])
+    }
     await insertParts(client, JSON.parse(data))
     await client.query(`
       INSERT INTO duplicate_reviews (first_question_id, second_question_id, outcome, reviewer, reason)
@@ -240,7 +253,7 @@ export async function syncCatalog(client, catalog, indexes, { dryRun = true } = 
     await client.query("UPDATE questions SET status = 'quarantined' WHERE id = ANY($1::uuid[])", [withdrawn])
     await client.query("UPDATE questions SET status = 'approved' WHERE id = ANY($1::uuid[])", [approved])
     await client.query("UPDATE questions SET status = 'published' WHERE id = ANY($1::uuid[])", [published])
-    await restorePracticePositions(client, previousPositions, indexes.orderIndex)
+    await restorePracticePositions(client, previousPositions, indexes.orderIndex, { allowReorder })
     await restorePersonalPracticePositions(client, personalAnchors)
     await client.query(`
       INSERT INTO content_release (digest) VALUES ($1)
@@ -257,14 +270,15 @@ export async function syncCatalog(client, catalog, indexes, { dryRun = true } = 
 
 if (process.argv[1]?.replaceAll('\\', '/').endsWith('/scripts/content/sync.mjs')) {
   const args = process.argv.slice(2)
-  if (args.some(arg => !['--apply', '--release', '--preview'].includes(arg)) ||
+  if (args.some(arg => !['--apply', '--release', '--preview', '--reorder'].includes(arg)) ||
       (args.includes('--preview') && args.includes('--release'))) {
-    throw new Error('Use --apply with either --preview or --release.')
+    throw new Error('Use --apply with either --preview or --release (optional --reorder).')
   }
   const connectionString = process.env.CONTENT_DATABASE_URL || process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL
   if (!connectionString) throw new Error('Set CONTENT_DATABASE_URL in the authorized operator environment.')
   const dryRun = !args.includes('--apply')
   const production = args.includes('--release')
+  const allowReorder = args.includes('--reorder')
   if (!dryRun && !production && !args.includes('--preview') &&
       !['localhost', '127.0.0.1', '[::1]'].includes(new URL(connectionString).hostname)) {
     throw new Error('Use --preview for an isolated preview database or --release for production.')
@@ -276,7 +290,7 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('/scripts/content/sync.mjs')
   const client = new pg.Client({ connectionString })
   await client.connect()
   try {
-    console.log(JSON.stringify(await syncCatalog(client, catalog, indexes, { dryRun })))
+    console.log(JSON.stringify(await syncCatalog(client, catalog, indexes, { dryRun, allowReorder })))
   } finally {
     await client.end()
   }

@@ -19,7 +19,7 @@ export const siteConfig = {
   title: '重庆大学入党积极分子练习',
   shortTitle: '重庆大学',
   subTitle: '入党积极分子练习',
-  description: '重庆大学入党积极分子专题练习、模拟考试与复盘。',
+  description: '重庆大学入党积极分子专题练习、模拟与复盘。',
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://cqu.xiaoweihua.cn',
   visibleCredit: 'Hua Xiaowei — ZJU',
   authorName: 'Hua Xiaowei',
@@ -109,7 +109,7 @@ export const siteConfig = {
   },
   nav: [
     { href: routes.practice, label: '刷题' },
-    { href: routes.exam, label: '模拟考试' },
+    { href: routes.exam, label: '模拟' },
     { href: routes.questions, label: '总题库' },
     { href: routes.wrong, label: '错题集' },
     { href: routes.favorites, label: '收藏夹' },

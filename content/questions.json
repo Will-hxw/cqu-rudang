@@ -32354,7 +32354,7 @@
   },
   {
     "id": "71794a8c-804e-4532-8861-d5eb5ebf1fc2",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t08",
     "knowledgePointId": "c7d3e0e4-f9a3-4f38-a93e-9e83681c41c6",
     "relatedKnowledgePointIds": [],
@@ -67586,7 +67586,7 @@
   },
   {
     "id": "dd69791f-fdd4-42dc-9c8c-ff41d1a33cb6",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t08",
     "knowledgePointId": "3e1ec6e9-2186-4857-98ef-afa2e65f8d33",
     "relatedKnowledgePointIds": [],
@@ -79330,7 +79330,7 @@
   },
   {
     "id": "cfdb514a-c0ca-4c62-935b-9a6693389435",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t11",
     "knowledgePointId": "599e47bc-5948-4d7a-b11c-96c17d157c88",
     "relatedKnowledgePointIds": [
@@ -82405,7 +82405,7 @@
   },
   {
     "id": "860409d3-a848-4f5c-b042-123330a8c022",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t11",
     "knowledgePointId": "450189fb-6f6a-46e0-bd31-5aefaee12742",
     "relatedKnowledgePointIds": [],
@@ -83935,7 +83935,7 @@
   },
   {
     "id": "301a1409-d5ef-489e-90db-e516d094c523",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t05",
     "knowledgePointId": "7fb614ff-024b-4c64-8c48-498159aaa88d",
     "relatedKnowledgePointIds": [],
@@ -84655,7 +84655,7 @@
   },
   {
     "id": "db4f38c3-8705-46d1-8bbf-cffd6e8030d2",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t13",
     "knowledgePointId": "74f9fc75-9d43-4cba-9a44-539e2281535b",
     "relatedKnowledgePointIds": [],
@@ -102330,7 +102330,7 @@
   },
   {
     "id": "75c3c000-50e0-430b-99f7-1454c4fc3bff",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t08",
     "knowledgePointId": "e6b985a8-db82-41be-b077-d6c92f3d7402",
     "relatedKnowledgePointIds": [],
@@ -102432,7 +102432,7 @@
   },
   {
     "id": "41953757-90ea-46d4-b78b-9f75d98be7cf",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t08",
     "knowledgePointId": "0de3a40c-464e-47f0-a3c5-5bb521da90a4",
     "relatedKnowledgePointIds": [],
@@ -104805,7 +104805,7 @@
   },
   {
     "id": "c6afdb35-1b67-40e8-9a6d-bdd83ba50641",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t10",
     "knowledgePointId": "5ed4c648-913a-4cbf-a6d5-d5134f473937",
     "relatedKnowledgePointIds": [],
@@ -105944,7 +105944,7 @@
   },
   {
     "id": "31501303-ffdb-45ba-83aa-1f3071e60b7c",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t12",
     "knowledgePointId": "e18df04c-5cdb-4157-9310-4ef262907663",
     "relatedKnowledgePointIds": [],
@@ -117596,7 +117596,7 @@
   },
   {
     "id": "b59f4e7a-d875-48d3-af00-5c381e1e8224",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t05",
     "knowledgePointId": "5e45e957-1582-4e65-9dad-c5bd955c7298",
     "relatedKnowledgePointIds": [],
@@ -117698,7 +117698,7 @@
   },
   {
     "id": "63691ef5-5ed4-4a42-a4ce-5715c5381bda",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t05",
     "knowledgePointId": "ce69c76a-7a44-4642-b1c3-83b47b7c097a",
     "relatedKnowledgePointIds": [],
@@ -131535,7 +131535,7 @@
   },
   {
     "id": "d0011068-104b-4a45-ad64-676635ae6d81",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t11",
     "knowledgePointId": "aa5e30b0-4ac4-4e7e-b9f0-4c396bcc5f9d",
     "relatedKnowledgePointIds": [],
@@ -132165,7 +132165,7 @@
   },
   {
     "id": "625bc566-e817-45ee-868e-98a4415d5a34",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t11",
     "knowledgePointId": "8bfff379-2c55-4107-8c26-a41c78221e35",
     "relatedKnowledgePointIds": [],
@@ -132267,7 +132267,7 @@
   },
   {
     "id": "a11c5afa-a6d0-469a-af4d-033534aeff34",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t11",
     "knowledgePointId": "3a6feafc-9b14-4615-b8d9-0858eab36d02",
     "relatedKnowledgePointIds": [],
@@ -136049,7 +136049,7 @@
   },
   {
     "id": "7234da53-4e60-43ae-b5b0-52babb40b46e",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t08",
     "knowledgePointId": "ea95ebdc-fbb4-4710-97cb-e5b6652a5088",
     "relatedKnowledgePointIds": [],
@@ -136457,7 +136457,7 @@
   },
   {
     "id": "c25afb8e-063e-4674-8146-fdee4c2b797c",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t08",
     "knowledgePointId": "65dffdd8-b62c-4788-8eab-d54fbf673897",
     "relatedKnowledgePointIds": [],
@@ -136769,7 +136769,7 @@
   },
   {
     "id": "d95f43f2-3396-4818-a09f-459d469d98f4",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t08",
     "knowledgePointId": "a6637d98-bd57-4718-b626-64db621343e4",
     "relatedKnowledgePointIds": [],
@@ -136871,7 +136871,7 @@
   },
   {
     "id": "1ad9909a-1608-4864-9087-e077ac073163",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t08",
     "knowledgePointId": "8dc75727-0d5f-49bc-92e2-d288dec8297a",
     "relatedKnowledgePointIds": [],
@@ -139121,7 +139121,7 @@
   },
   {
     "id": "914c416f-48ac-4101-8f0e-4e2556f69d33",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t10",
     "knowledgePointId": "56366b32-bbc5-4180-9105-201a5fca5835",
     "relatedKnowledgePointIds": [],
@@ -144047,7 +144047,7 @@
   },
   {
     "id": "fa66e869-8f87-44df-bbf8-4df3cef668a0",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t05",
     "knowledgePointId": "70dc158d-a264-422e-bab8-4111e2b4def6",
     "relatedKnowledgePointIds": [],
@@ -144149,7 +144149,7 @@
   },
   {
     "id": "4492a72b-043e-4259-a085-bc2e906e2d17",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t05",
     "knowledgePointId": "2a3f1a8c-2f11-4053-a869-cbaba0bfc26e",
     "relatedKnowledgePointIds": [],
@@ -144464,7 +144464,7 @@
   },
   {
     "id": "c0ac1327-d467-4152-854c-b71994b0a647",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t05",
     "knowledgePointId": "1420c21b-022d-4b2e-ab7a-ecfdee18993f",
     "relatedKnowledgePointIds": [],
@@ -158179,7 +158179,7 @@
   },
   {
     "id": "a7c70007-1726-4c16-9c7c-f2b6ffce931c",
-    "state": "ready",
+    "state": "withdrawn",
     "topicId": "t10",
     "knowledgePointId": "8ecd2ff1-2ddf-4817-aeb6-b29a90f4b7d5",
     "relatedKnowledgePointIds": [],

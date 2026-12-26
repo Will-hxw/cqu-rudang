@@ -96,6 +96,46 @@ test('content sync rejects changing an existing revision or bypassing retirement
   assert.equal(statements.at(-1), 'ROLLBACK')
 })
 
+test('content sync rejects reordering by default and shifts positions safely when allowReorder is enabled', async () => {
+  const catalog = await readCatalog()
+  const indexes = validateCatalog(catalog)
+  const firstTwo = catalog.questionOrder.slice(0, 2)
+  const statements = []
+  const client = {
+    async query(sql) {
+      statements.push(sql)
+      if (sql === 'SELECT id, status, content_revision FROM questions') {
+        return {
+          rows: firstTwo.map((id) => ({
+            id,
+            status: 'published',
+            content_revision: questionRevision(indexes.questionIndex.get(id)),
+          })),
+        }
+      }
+      if (sql === 'SELECT question_id, position FROM question_bank_positions') {
+        return {
+          rows: [
+            { question_id: firstTwo[0], position: 2 },
+            { question_id: firstTwo[1], position: 1 },
+          ],
+        }
+      }
+      return { rows: [] }
+    },
+  }
+
+  await assert.rejects(syncCatalog(client, catalog, indexes), /不可调整/)
+  assert.equal(statements.at(-1), 'ROLLBACK')
+
+  statements.length = 0
+  const result = await syncCatalog(client, catalog, indexes, { dryRun: true, allowReorder: true })
+  assert.equal(result.dryRun, true)
+  assert.ok(statements.some((sql) => sql.includes('SET position = position + 1000000')))
+  assert.ok(statements.some((sql) => sql.includes('ON CONFLICT (question_id) DO UPDATE SET position = excluded.position')))
+  assert.equal(statements.at(-1), 'ROLLBACK')
+})
+
 test('single-answer position limits apply to reorderable choices while reporting locked choices', () => {
   const questions = Array.from({ length: 12 }, (_, index) => {
     const options = ['1', '2', '3', '4'].map(text => ({ id: `${index}-${text}`, text }))

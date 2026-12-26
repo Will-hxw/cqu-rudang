@@ -11,7 +11,7 @@
 ## 2. 路由体系与页面切换保活（Keep-Alive）
 
 ### 2.1 双层路由设计
-1. **五大学习主模块（Pathname 驱动）**：`/`（刷题）、`/exam`（模拟考试）、`/questions`（总题库）、`/wrong`（错题集）、`/favorites`（收藏夹）。
+1. **五大学习主模块（Pathname 驱动）**：`/`（刷题）、`/exam`（模拟）、`/questions`（总题库）、`/wrong`（错题集）、`/favorites`（收藏夹）。
    - 模块间切换由 [StudyShell](../src/features/study/study-shell.tsx) 通过 `history.pushState` + 自定义 `cqu-study-path-change` 事件完成**零重载客户端切页**，顶部导航胶囊通过 `ResizeObserver` + `translate3d` 丝滑滑行。
    - **已访问模块 Keep-Alive 保活**：`StudyShell` 维护 `visitedRoutes`（首屏仅挂载 `initialServerPath`，首次切换至其他模块时懒加载并保持挂载，非当前页通过 `hidden` + `inert` 隐藏）。
      - 切出再切回**刷题** → 当题已作答反馈、多选未提交勾选、解析展开态与滚动位置 **0ms 无损保留**；`cardKey` 绑定稳定的 `question.id`（不依赖列表序号 `index`），在其他页移出其他错题/收藏时也不会重置当前题卡状态；

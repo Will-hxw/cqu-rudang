@@ -971,38 +971,52 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
                   ))}
                 </div>
               </div>
-              {topicEntries.length > 0 && (
-                <div>
-                  <div className="text-xs font-medium text-ink-muted mb-2.5">{messages.shell.sectionTopics}</div>
-                  <div className="flex flex-col gap-2">
-                    {topicEntries.map((entry) => {
-                      const active = practiceUsesTopic && activeTopic?.id === entry.id
-                      return (
-                        <button
-                          key={entry.id}
-                          type="button"
-                          className={`tactile px-4 py-3.5 rounded-control flex items-center justify-between gap-3 text-left ${active ? 'bg-selected-fill text-selected-ink' : 'bg-surface text-ink-primary'}`}
-                          onClick={() => {
-                            // Keep 专题随机 when it is active; any other mode switches to ordered topic practice.
-                            preferences.save({ practice: { ...practicePref, mode: practiceMode === 'topic-random' ? 'topic-random' : 'topic', topic: entry.id } })
-                            setMobileSettingsOpen(false)
-                          }}
-                        >
-                          <span className="text-body font-medium leading-snug inline-flex items-center gap-1.5 flex-wrap">
-                            <span>{entry.name}</span>
-                            {isFocusTopic(entry.id) && (
-                              <span className={`px-1.5 py-0.5 rounded-tag text-nano font-semibold shrink-0 ${active ? 'bg-selected-badge text-white' : 'bg-missed-fill text-missed-ink'}`}>
-                                重点
-                              </span>
-                            )}
-                          </span>
-                          <span className={`tabular-nums text-xs shrink-0 ${active ? 'text-selected-ink' : 'text-ink-muted'}`}>{messages.common.questionCount(entry.count)}</span>
-                        </button>
-                      )
-                    })}
+              {topicEntries.length > 0 && (() => {
+                const focusTopicEntries = topicEntries.filter((entry) => isFocusTopic(entry.id))
+                const otherTopicEntries = topicEntries.filter((entry) => !isFocusTopic(entry.id))
+                const groups = focusTopicEntries.length > 0 && otherTopicEntries.length > 0
+                  ? [
+                    { title: messages.controls.focusTopicsGroup, items: focusTopicEntries },
+                    { title: messages.controls.otherTopicsGroup, items: otherTopicEntries },
+                  ]
+                  : [{ title: '', items: topicEntries }]
+                return (
+                  <div>
+                    <div className="text-xs font-medium text-ink-muted mb-2.5">{messages.shell.sectionTopics}</div>
+                    <div className="flex flex-col gap-3.5">
+                      {groups.map((group, groupIndex) => (
+                        <div key={group.title || 'all'} className="flex flex-col gap-2">
+                          {groupIndex > 0 && <div className="h-px bg-surface-hover mb-1" aria-hidden="true" />}
+                          {group.title && (
+                            <div className="text-micro font-medium text-ink-muted">{group.title}</div>
+                          )}
+                          {group.items.map((entry) => {
+                            const active = practiceUsesTopic && activeTopic?.id === entry.id
+                            return (
+                              <button
+                                key={entry.id}
+                                type="button"
+                                className={[
+                                  'tactile px-4 py-3.5 rounded-control flex items-center justify-between gap-3 text-left',
+                                  active ? 'bg-selected-fill text-selected-ink' : 'bg-surface text-ink-primary',
+                                ].join(' ')}
+                                onClick={() => {
+                                  // Keep 专题随机 when it is active; any other mode switches to ordered topic practice.
+                                  preferences.save({ practice: { ...practicePref, mode: practiceMode === 'topic-random' ? 'topic-random' : 'topic', topic: entry.id } })
+                                  setMobileSettingsOpen(false)
+                                }}
+                              >
+                                <span className="text-body font-medium leading-snug">{entry.name}</span>
+                                <span className={['tabular-nums text-xs shrink-0', active ? 'text-selected-ink' : 'text-ink-muted'].join(' ')}>{messages.common.questionCount(entry.count)}</span>
+                              </button>
+                            )
+                          })}
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
+                )
+              })()}
             </>
           )}
         </BottomDrawer>

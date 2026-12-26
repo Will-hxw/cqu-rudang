@@ -49,7 +49,7 @@ let reasoningEffortUnsupportedUntil = 0
 const persona = chatAiPersona
 
 const followUpInstruction = `
-对方正在接你刚回给他的那句话。直接简短接上这一句，不用重新打招呼，别说废话；如需分段，段间空一行。正文只写你要回的话。`
+对方正在接你刚回给他的那句话。1–2 句直答核心（控制在 20–90 字），不重新打招呼、不重复刚才说过的话、不说废话；如需分段，段间空一行。正文只写你要回的话。`
 
 const proactiveInstruction = `
 这轮群里没人明确 @ 你。**默认保持安静输出 {"reply":""}**，千万不要每条消息都插话刷屏！
@@ -64,7 +64,7 @@ const proactiveInstruction = `
 - 明确呼唤「大肥鱼 / 小鱼」求助。
 
 只输出 JSON 对象：
-- 需要回复时：{"reply":"极度精炼、直击要害的正文（分段用 \\n\\n，正文开头绝不自己写 @昵称）","mention":true/false}（针对某人提问/安慰时 mention 用 true，站点会自动只加一次 @）。
+- 需要回复时：{"reply":"极度精炼、直击要害的正文（通常 1–2 句、控制在 120 字内，分段用 \\n\\n，正文开头绝不自己写 @昵称）","mention":true/false}（针对某人提问/安慰时 mention 用 true，站点会自动只加一次 @）。
 - 不必插话时：{"reply":""}。头像只供理解语境。`
 
 const authorDirectiveInstruction = `

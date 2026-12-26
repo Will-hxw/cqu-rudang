@@ -47,7 +47,7 @@ def check_shell(browser, origin, cookie_name, width=440, height=956):
         expect(brand).to_be_visible()
         expect(brand).to_have_accessible_name('重庆大学入党积极分子练习')
         navigation = page.get_by_role('navigation', name='学习导航')
-        for name, route in [('错题集', '/wrong'), ('收藏夹', '/favorites'), ('模拟考试', '/exam'),
+        for name, route in [('错题集', '/wrong'), ('收藏夹', '/favorites'), ('模拟', '/exam'),
                             ('总题库', '/questions'), ('刷题', '/')]:
             tab = navigation.get_by_role('link', name=name, exact=True)
             tab.click()

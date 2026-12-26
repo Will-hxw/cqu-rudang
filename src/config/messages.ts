@@ -55,7 +55,7 @@ export const messages = {
     siteTitleSuffix: '学习平台',
     navLabels: {
       practice: '刷题',
-      exam: '模拟考试',
+      exam: '模拟',
       library: '总题库',
       wrong: '错题集',
       favorite: '收藏夹',
@@ -104,6 +104,8 @@ export const messages = {
 
   controls: {
     pickerAria: (label: string, selected: string) => `${label}，当前 ${selected}`,
+    focusTopicsGroup: '重点专题',
+    otherTopicsGroup: '其他专题',
   },
 
   explanation: {
@@ -178,7 +180,7 @@ export const messages = {
     mark: '标记',
     marked: '已标记',
     submitAndViewResult: '交卷查看结果',
-    timerLabel: '模拟考试计时',
+    timerLabel: '模拟计时',
     progressLabel: '答题进度',
     confirmSubmitTitle: '确认交卷',
     confirmSubmitUnanswered: (remaining: number) => `还有 ${remaining} 道题未作答。交卷后可查看成绩和解析。`,
@@ -202,7 +204,7 @@ export const messages = {
     durationLabel: (time: string) => `用时 ${time}`,
     scoreFraction: (score: number | null, total: number) => `${score ?? 0} / ${total} 分`,
     badges: ['全真模拟', '单选与多选', '不限时'] as const,
-    heroTitle: '模拟考试',
+    heroTitle: '模拟',
     heroSubtitle: '从已审核题库随机抽题组卷，交卷后可查看成绩与解析',
     existingDraftPrompt: '你有一份尚未交卷的模拟试卷',
     loadingPaper: '正在读取试卷…',

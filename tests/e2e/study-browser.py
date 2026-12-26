@@ -757,7 +757,7 @@ def run(browser):
     desktop.add_cookies(cookies)
     page = desktop.new_page()
     page.goto(ORIGIN + '/exam')
-    expect(page.get_by_role('heading', name='模拟考试')).to_be_visible()
+    expect(page.get_by_role('heading', name='模拟')).to_be_visible()
     check_study_footer(page)
     brand = page.get_by_role('link', name='重庆大学入党积极分子练习')
     expect(brand).to_be_visible()

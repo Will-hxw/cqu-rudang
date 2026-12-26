@@ -2,7 +2,7 @@ import { ActionLink, Badge, Button, type BadgeTone } from '@/components/ui'
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
 import { type Explanation } from './api'
-import { pickValuableDistractors } from './explanation-distractors'
+import { cleanExplanationText, pickValuableDistractors } from './explanation-distractors'
 
 export function AttemptCountBadge({
   attemptCount,
@@ -45,7 +45,7 @@ export function ExplanationPanel({
   hideHeading?: boolean
   className?: string
 }) {
-  const text = (content?.explanation ?? explanation)?.trim()
+  const text = cleanExplanationText(content?.explanation ?? explanation)
   const distractors = pickValuableDistractors(content?.options, content?.answerIds, text)
   const sources = content?.sources ?? []
   return (

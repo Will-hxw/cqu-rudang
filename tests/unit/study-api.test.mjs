@@ -39,7 +39,7 @@ import {
 import { messages } from '../../src/config/messages.ts'
 import { focusTopicIds, interleaveFocus, isFocusTopic, randomSlotIsFocus } from '../../src/features/study/practice-random.ts'
 import { readLibraryView, validLibraryEdits } from '../../src/features/study/library-view.ts'
-import { pickValuableDistractors } from '../../src/features/study/explanation-distractors.ts'
+import { cleanExplanationText, pickValuableDistractors } from '../../src/features/study/explanation-distractors.ts'
 import { addPracticeBookmark, findPracticeBookmark, practiceHistoryLimit, restorePracticeHistory } from '../../src/features/study/practice-history.ts'
 
 test('rolling practice history keeps 50 bookmarks and preserves skipped entries for unfiltered backtracking', () => {
@@ -373,7 +373,7 @@ test('chat AI persona uses Claude Opus 5.6 Max, grounds 54th-session exam rules 
   assert.match(chatAiKnowledgeBase, /强国先锋/)
   assert.match(chatAiKnowledgeBase, /重点专题共 8 个：/)
   assert.match(chatAiKnowledgeBase, /稍后会更新校史、校训相关内容/)
-  assert.match(chatAiKnowledgeBase, /1,063 道题：单选题 891 道、多选题 172 道/)
+  assert.match(chatAiKnowledgeBase, /1,039 道题：单选题 872 道、多选题 167 道/)
   assert.match(chatAiKnowledgeBase, /把模式从「专题」切换成「错题」模式/)
   assert.match(chatAiKnowledgeBase, /只要实际作答错误（非留空）均会加入或重新加入错题集/)
   assert.match(chatAiKnowledgeBase, /留空不会加入错题集/)
@@ -535,6 +535,12 @@ test('buildPracticeTrail replaces unvisited placeholders in topic+undone and wei
   )
 })
 
+test('cleanExplanationText trims redundant citation lead-ins while keeping self-contained sentences intact', () => {
+  assert.equal(cleanExplanationText('通知明确，坚持党中央集中统一领导是党的领导的最高原则。'), '坚持党中央集中统一领导是党的领导的最高原则。')
+  assert.equal(cleanExplanationText('按第十条，受警告处分后一年内不得提拔。'), '受警告处分后一年内不得提拔。')
+  assert.equal(cleanExplanationText('党章第三条规定，把学习放在首位。'), '党章第三条规定，把学习放在首位。')
+})
+
 test('pickValuableDistractors keeps high-signal exam distinctions and drops boilerplate filler', () => {
   const notes = pickValuableDistractors(
     [
@@ -543,11 +549,12 @@ test('pickValuableDistractors keeps high-signal exam distinctions and drops boil
       { id: 'c', text: '实事求是', rationale: '此处原文使用“改革创新”。' },
       { id: 'd', text: '2个月', rationale: '第七条规定一个月，两个月已超期。' },
       { id: 'e', text: '松潘', rationale: '松潘是相关历史地名，与题干无关。' },
+      { id: 'f', text: '国防建设', rationale: '全会条目把工作中心明确定位为经济建设。' },
     ],
     ['a'],
     '党章总纲把改革创新列为时代精神的核心。',
   )
   assert.deepEqual(notes, [
-    { id: 'b', text: '爱国主义', rationale: '这里的爱国主义是民族精神的核心。' },
+    { id: 'b', text: '爱国主义', rationale: '爱国主义是民族精神的核心。' },
   ])
 })
