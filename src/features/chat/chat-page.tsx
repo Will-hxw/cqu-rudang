@@ -101,15 +101,15 @@ function renderMessageBody(body: string, mine: boolean) {
   })
 }
 
-export function Avatar({ profile, size, authorAvatar, authorAvatarMime = 'image/webp', loading = 'eager' }: {
-  profile: ChatProfile; size: number; authorAvatar?: string; authorAvatarMime?: string; loading?: 'eager' | 'lazy'
+export function Avatar({ profile, size, authorAvatar, authorAvatarMime = 'image/webp', loading = 'eager', className = '' }: {
+  profile: ChatProfile; size: number; authorAvatar?: string; authorAvatarMime?: string; loading?: 'eager' | 'lazy'; className?: string
 }) {
   const fallback = siteConfig.api.chatAvatarFallback(profile.avatar)
   const src = profile.avatarUrl ?? (profile.author && authorAvatar ? `data:${authorAvatarMime};base64,${authorAvatar.replace(/\s/g, '')}`
     : profile.avatarImageId ? siteConfig.api.chatAvatar(profile.avatarImageId) : fallback)
   return (
     <Image
-      className="rounded-full object-cover shrink-0 bg-surface"
+      className={['rounded-full object-cover shrink-0 bg-surface', className].filter(Boolean).join(' ')}
       src={src}
       alt=""
       width={size}
@@ -473,10 +473,10 @@ export function ChatHeader({ title, backHref, backLabel, onBack, heading, leftSl
   children?: ReactNode
 }) {
   return (
-    <header className="flex shrink-0 items-center justify-between gap-2.5 flex-wrap pb-2">
-      <div className="flex items-center gap-2 min-w-0">
+    <header className="flex shrink-0 items-center justify-between gap-1.5 sm:gap-2.5 flex-nowrap pb-2">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <a
-          className="icon-btn no-underline"
+          className="btn-surface w-8 h-8 sm:w-9.5 sm:h-9.5 rounded-compact flex items-center justify-center shrink-0 no-underline"
           href={backHref}
           onClick={onBack}
           aria-label={backLabel}
@@ -484,7 +484,7 @@ export function ChatHeader({ title, backHref, backLabel, onBack, heading, leftSl
         >
           <BackArrowIcon />
         </a>
-        <h1 id="chat-title" ref={heading} tabIndex={-1} className="font-serif m-0 text-sub-title font-bold outline-none shrink-0">
+        <h1 id="chat-title" ref={heading} tabIndex={-1} className="font-serif m-0 text-base sm:text-sub-title font-bold outline-none shrink-0 whitespace-nowrap">
           {title}
         </h1>
         {leftSlot}
@@ -790,7 +790,7 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
   const announcementButton = !direct ? (
     <button
       type="button"
-      className={`tactile relative h-8.5 px-2.5 rounded-micro inline-flex items-center gap-1.5 text-xs font-medium shrink-0 ${
+      className={`tactile relative h-8 sm:h-8.5 px-2 sm:px-2.5 rounded-micro inline-flex items-center gap-1 sm:gap-1.5 text-xs font-medium shrink-0 whitespace-nowrap ${
         room.announcementUnread
           ? 'bg-missed-fill text-missed-ink'
           : 'bg-surface text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
@@ -799,7 +799,7 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
       title={room.latestAnnouncement?.title ?? messages.chat.announcementTitle}
       onClick={openAnnouncements}
     >
-      <MegaphoneIcon size={14} />
+      <MegaphoneIcon size={13} />
       <span>{messages.chat.announcementLabel}</span>
       {room.announcementUnread && <UnreadDot size="sm" />}
     </button>
@@ -816,25 +816,25 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
         leftSlot={announcementButton}
       >
         {direct && room.peer && (
-          <div role="group" aria-label="对话对象" className="flex max-w-full min-w-0 items-center gap-2.5 bg-surface px-3 py-1.5 rounded-control">
-            <Avatar profile={room.peer} size={28} authorAvatar={room.authorAvatar} authorAvatarMime={room.authorAvatarMime} />
+          <div role="group" aria-label="对话对象" className="flex max-w-full min-w-0 items-center gap-2 bg-surface px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-control">
+            <Avatar profile={room.peer} size={26} className="w-6 h-6 sm:w-7 sm:h-7" authorAvatar={room.authorAvatar} authorAvatarMime={room.authorAvatarMime} />
             <div className="min-w-0 flex flex-col leading-tight">
-              <span className="truncate text-meta font-medium" title={room.peer.nickname}>{room.peer.nickname}</span>
+              <span className="truncate text-xs sm:text-meta font-medium" title={room.peer.nickname}>{room.peer.nickname}</span>
               {room.peer.email && <small className="truncate text-micro text-ink-muted" title={room.peer.email}>{room.peer.email}</small>}
             </div>
           </div>
         )}
         {!direct && room.profile?.author && (
-          <div className="flex items-center gap-2 bg-surface px-3 py-1.5 rounded-control text-meta font-medium" title={room.profile.nickname}>
-            <Avatar profile={room.profile} size={28} authorAvatar={room.authorAvatar} authorAvatarMime={room.authorAvatarMime} />
-            <span>{room.profile.nickname}</span>
+          <div className="flex items-center gap-1.5 sm:gap-2 bg-surface h-8 sm:h-9.5 px-2 sm:px-3 rounded-compact text-xs sm:text-meta font-medium min-w-0" title={room.profile.nickname}>
+            <Avatar profile={room.profile} size={26} className="w-5.5 h-5.5 sm:w-6.5 sm:h-6.5" authorAvatar={room.authorAvatar} authorAvatarMime={room.authorAvatarMime} />
+            <span className="truncate">{room.profile.nickname}</span>
           </div>
         )}
         {!direct && room.profile && !room.profile.author && (
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
             <button
               type="button"
-              className="btn-surface h-9.5 px-3 rounded-compact inline-flex items-center gap-2 text-meta font-medium"
+              className="btn-surface h-8 sm:h-9.5 px-2 sm:px-3 rounded-compact inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-meta font-medium min-w-0"
               ref={nicknameButton}
               aria-label={messages.chat.editNicknameAria}
               aria-controls="chat-edit-name"
@@ -849,20 +849,20 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
                 setEditingName(true)
               }}
             >
-              <Avatar profile={room.profile} size={26} authorAvatar={room.authorAvatar} authorAvatarMime={room.authorAvatarMime} />
-              <span className="max-w-nickname truncate">{room.profile.nickname}</span>
-              <EditPencilIcon />
+              <Avatar profile={room.profile} size={26} className="w-5.5 h-5.5 sm:w-6.5 sm:h-6.5" authorAvatar={room.authorAvatar} authorAvatarMime={room.authorAvatarMime} />
+              <span className="min-w-0 sm:max-w-nickname truncate">{room.profile.nickname}</span>
+              <span className="shrink-0 inline-flex"><EditPencilIcon size={13} /></span>
             </button>
             {userId && (
               <button
                 type="button"
-                className="icon-btn"
+                className="btn-surface w-8 h-8 sm:w-9.5 sm:h-9.5 rounded-compact flex items-center justify-center shrink-0"
                 aria-label={messages.chat.changeAvatarAria}
                 title={messages.chat.changeAvatar}
                 disabled={avatarUpload.uploading || avatarUpload.resetting}
                 onClick={avatarUpload.openPicker}
               >
-                <CameraIcon size={16} />
+                <CameraIcon size={15} />
               </button>
             )}
           </div>
