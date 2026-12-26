@@ -324,8 +324,9 @@ export async function polishAnnouncementWithAi(draftTitle: string, draftBody: st
 你现在需要把站长提供的要点整理成一条发布在聊天区左上角「公告区」的正式群公告。
 要求：
 1. 控制长度，精炼干脆，把相同类型的事项归类放前面，有清晰的一、二、三层次，段间空一行；
-2. 严禁在任何地方提 PDF，严禁说“往期参考”“这并非真题”“官方没公布以通知为准”；
-3. 只输出 JSON：{"title":"简短标题（不超过40字）","body":"分段清晰的公告正文"}。`
+2. 关键时间、数字、核心规则和重点词请用 **关键词** 包裹（前端会渲染为黑色加粗强调）；
+3. 严禁在任何地方提 PDF，严禁说“往期参考”“这并非真题”“官方没公布以通知为准”；
+4. 只输出 JSON：{"title":"简短标题（不超过40字）","body":"分段清晰、带 **加粗关键词** 的公告正文"}。`
   const raw = await requestCompletion(
     apiKey,
     instruction,

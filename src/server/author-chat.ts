@@ -1,7 +1,8 @@
 import 'server-only'
 import { authorEmail, isSiteAuthor, type VerifiedUser } from '@/features/auth/server'
 import { detectAvatarImageType } from '@/features/chat/avatar-validation'
-import { chatPageSize, messageLimit, type AuthorChatRoom, type AuthorConversation, type AuthorInbox, type ChatMessage, type ChatPage } from '@/features/chat/types'
+import { chatPageSize, messageLimit, publicAuthorNickname, type AuthorChatRoom, type AuthorConversation, type AuthorInbox, type ChatMessage, type ChatPage } from '@/features/chat/types'
+import { publicAuthorAvatar } from '@/ui-images'
 import { authorIdSql, chatCursor, chatProfileDefaults, ensureChatProfile, presentChatProfile, readChatText, sharedAnnouncementUnreadSql, sharedChatMentionUnreadSql, sharedChatUnreadSql, validChatCursor } from './chat'
 import { query } from './db'
 import { HttpError, uuid } from './http'
@@ -36,8 +37,12 @@ function threadPage(row: StoredThread, author: boolean, forward: boolean): ChatP
   const page = row.messages.slice(0, chatPageSize)
   if (!forward) page.reverse()
   return { hasMore: row.messages.length > chatPageSize, messages: page.map(({ fromAuthor, aiReplyTo, clientId, ...message }) => ({
-    ...(fromAuthor ? authorProfile : userProfile), ...message,
-    sentAt: new Date(message.sentAt).toISOString(), mine: fromAuthor === author,
+    ...(fromAuthor
+      ? (aiReplyTo ? { ...authorProfile, nickname: publicAuthorNickname, avatarUrl: publicAuthorAvatar } : authorProfile)
+      : userProfile),
+    ...message,
+    sentAt: new Date(message.sentAt).toISOString(),
+    mine: fromAuthor === author && !aiReplyTo,
     ...(aiReplyTo ? { aiReplyTo } : {}),
     ...(clientId ? { clientId } : {}),
   })) }

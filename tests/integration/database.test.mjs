@@ -785,6 +785,7 @@ test('migration 035 adds mention_all, chat_message_mentions, announcements, and 
     const { rows: [ann] } = await client.query('SELECT id, title, body, published_by_ai FROM chat_announcements ORDER BY id DESC LIMIT 1')
     assert.ok(ann)
     assert.equal(ann.published_by_ai, true)
+    assert.match(ann.body, /\*\*第 54 期\*\*/)
     assert.doesNotMatch(ann.title + ann.body, /PDF/i)
     await client.query(
       'INSERT INTO chat_announcement_reads (user_id, last_read_announcement_id) VALUES ($1, $2)',

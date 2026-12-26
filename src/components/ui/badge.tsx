@@ -33,11 +33,12 @@ export function Badge({
   ariaLabel?: string
   children: ReactNode
 }) {
-  const classes = `badge-base ${toneClassMap[tone]} ${sizeClassMap[size]}${className ? ` ${className}` : ''}`
+  const classes = ['badge-base', toneClassMap[tone], sizeClassMap[size], className].filter(Boolean).join(' ')
   return <span className={classes} title={title} aria-label={ariaLabel}>{children}</span>
 }
 
 export function UnreadDot({ size = 'md', className }: { size?: 'sm' | 'md'; className?: string }) {
   const dimension = size === 'sm' ? 'unread-dot-sm' : 'unread-dot-md'
-  return <span className={`${dimension} rounded-full${className ? ` ${className}` : ''}`} aria-hidden="true" />
+  const classes = [dimension, 'rounded-full', className].filter(Boolean).join(' ')
+  return <span className={classes} aria-hidden="true" />
 }

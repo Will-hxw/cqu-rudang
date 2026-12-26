@@ -2,7 +2,7 @@
 
 import { type TouchEvent, useEffect, useRef, useState } from 'react'
 import { BookmarkIcon, CheckIcon, CrossIcon } from '@/components/icons'
-import { Badge, Button, OptionCard, type OptionCardState, ProgressBar } from '@/components/ui'
+import { Badge, Button, CollapsePanel, OptionCard, type OptionCardState, ProgressBar } from '@/components/ui'
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
 import { answerLetters, letter, type Question } from './api'
@@ -332,12 +332,12 @@ export function PracticeCard({
                     {expanded ? messages.common.collapseExplanation : messages.common.expandExplanation}
                   </button>
                 </div>
-                {expanded && (
-                  <div className="mt-2.5">
-                    {!answer && <p className="mb-2">{messages.common.correctAnswer}：{answerLetters(explanation.options, explanation.answerIds)}</p>}
+                <CollapsePanel open={expanded}>
+                  <div className="pt-2.5">
+                    {!answer && <p className="m-0 mb-2 text-control text-ink-secondary">{messages.common.correctAnswer}：<strong className="text-correct-ink tabular-nums">{answerLetters(explanation.options, explanation.answerIds)}</strong></p>}
                     <ExplanationPanel content={explanation} hideHeading />
                   </div>
-                )}
+                </CollapsePanel>
               </div>
             )}
           </section>

@@ -39,6 +39,7 @@ import {
 import { messages } from '../../src/config/messages.ts'
 import { focusTopicIds, interleaveFocus, isFocusTopic, randomSlotIsFocus } from '../../src/features/study/practice-random.ts'
 import { readLibraryView, validLibraryEdits } from '../../src/features/study/library-view.ts'
+import { pickValuableDistractors } from '../../src/features/study/explanation-distractors.ts'
 import { addPracticeBookmark, findPracticeBookmark, practiceHistoryLimit, restorePracticeHistory } from '../../src/features/study/practice-history.ts'
 
 test('rolling practice history keeps 50 bookmarks and preserves skipped entries for unfiltered backtracking', () => {
@@ -379,8 +380,9 @@ test('chat AI persona uses Claude Opus 5.6 Max, grounds 54th-session exam rules 
   assert.doesNotMatch(initialAiAnnouncementBody, /往期参考|官方没公布|这并非真题/)
   assert.match(initialAiAnnouncementBody, /不推荐直接死记选项字母/)
   assert.match(initialAiAnnouncementBody, /15:00–16:30/)
-  assert.match(initialAiAnnouncementBody, /第 54 期/)
-  assert.match(initialAiAnnouncementBody, /重点专题共 8 个：/)
+  assert.match(initialAiAnnouncementBody, /\*\*第 54 期\*\*/)
+  assert.match(initialAiAnnouncementBody, /重点专题共 \*\*8 个\*\*：/)
+  assert.doesNotMatch(initialAiAnnouncementBody, /`/)
   assert.equal(formatChatAiReply('第一段内容\n第二段内容\r\n\r\n\r\n第三段', 500), '第一段内容\n\n第二段内容\n\n第三段')
   assert.equal(formatChatAiReply('  单段精炼回复  ', 500), '单段精炼回复')
   assert.equal(formatChatAiReply('123456', 5), '1234…')
@@ -524,4 +526,21 @@ test('buildPracticeTrail replaces unvisited placeholders in topic+undone and wei
     weightedNextPool(available, q1, [{ position: 2, id: q2 }, { position: 1, id: q1 }]),
     available,
   )
+})
+
+test('pickValuableDistractors keeps high-signal exam distinctions and drops boilerplate filler', () => {
+  const notes = pickValuableDistractors(
+    [
+      { id: 'a', text: '改革创新', rationale: '党章总纲把改革创新列为时代精神的核心。' },
+      { id: 'b', text: '爱国主义', rationale: '这里的爱国主义是民族精神的核心。' },
+      { id: 'c', text: '实事求是', rationale: '此处原文使用“改革创新”。' },
+      { id: 'd', text: '2个月', rationale: '第七条规定一个月，两个月已超期。' },
+      { id: 'e', text: '松潘', rationale: '松潘是相关历史地名，与题干无关。' },
+    ],
+    ['a'],
+    '党章总纲把改革创新列为时代精神的核心。',
+  )
+  assert.deepEqual(notes, [
+    { id: 'b', text: '爱国主义', rationale: '这里的爱国主义是民族精神的核心。' },
+  ])
 })

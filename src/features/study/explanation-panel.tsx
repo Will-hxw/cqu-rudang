@@ -2,6 +2,7 @@ import { ActionLink, Badge, Button, type BadgeTone } from '@/components/ui'
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
 import { type Explanation } from './api'
+import { pickValuableDistractors } from './explanation-distractors'
 
 export function AttemptCountBadge({
   attemptCount,
@@ -45,11 +46,24 @@ export function ExplanationPanel({
   className?: string
 }) {
   const text = (content?.explanation ?? explanation)?.trim()
+  const distractors = pickValuableDistractors(content?.options, content?.answerIds, text)
   const sources = content?.sources ?? []
   return (
     <section className={className} aria-label={title}>
       {!hideHeading && <div className="text-xs font-medium text-ink-muted mb-1.5">{title}</div>}
       <p className="m-0 text-body text-ink-secondary leading-relaxed whitespace-pre-wrap">{text || empty}</p>
+      {distractors.length > 0 && (
+        <div className="mt-2.5 flex flex-col gap-1 text-xs leading-relaxed text-ink-secondary">
+          <div className="font-medium text-ink-muted">易混辨析</div>
+          {distractors.map((item) => (
+            <p key={item.id} className="m-0">
+              <strong className="font-semibold text-ink-primary">{item.text}</strong>
+              <span className="text-ink-muted">：</span>
+              {item.rationale}
+            </p>
+          ))}
+        </div>
+      )}
       {sources.length > 0 && (
         <ul className="m-0 mt-2.5 pl-4 text-xs text-ink-muted flex flex-col gap-1">
           {sources.map((source) => (

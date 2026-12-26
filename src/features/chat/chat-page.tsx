@@ -30,6 +30,48 @@ const emojis = siteConfig.chatEmojis
 const time = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const date = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric' })
 const mentionHighlightToken = /(@全体成员|@[^\s@]{1,48})/gu
+const announcementBoldToken = /(\*\*[^*\n]+\*\*)/gu
+const announcementSectionHeading = /^[一二三四五六七八九十]+、/u
+
+function renderAnnouncementInline(line: string) {
+  const parts = line.split(announcementBoldToken)
+  if (parts.length <= 1) return line
+  return parts.map((part, index) => {
+    if (index % 2 === 0) return part
+    return <strong key={index} className="font-bold text-ink-primary">{part.slice(2, -2)}</strong>
+  })
+}
+
+function renderAnnouncementBody(body: string) {
+  const blocks = body.split(/\n{2,}/)
+  return (
+    <div className="flex flex-col gap-2.5 text-body text-ink-body leading-relaxed">
+      {blocks.map((block, blockIndex) => {
+        const lines = block.split('\n')
+        return (
+          <div key={blockIndex} className="flex flex-col gap-1">
+            {lines.map((line, lineIndex) => {
+              const trimmed = line.trim()
+              const isHeading = announcementSectionHeading.test(trimmed)
+              if (isHeading) {
+                return (
+                  <p key={lineIndex} className="m-0 font-bold text-ink-primary">
+                    {trimmed.replaceAll('**', '')}
+                  </p>
+                )
+              }
+              return (
+                <p key={lineIndex} className="m-0">
+                  {renderAnnouncementInline(line)}
+                </p>
+              )
+            })}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
 
 export function messageTime(value: string) {
   const sent = new Date(value)
@@ -364,10 +406,14 @@ function AnnouncementDialog({
 
           {loading && items.length === 0 && !latest ? (
             <p className="py-8 text-center text-sm text-ink-muted" role="status">{messages.common.loading}</p>
-          ) : (items.length > 0 ? items : latest ? [latest] : []).length === 0 ? (
-            <p className="py-8 text-center text-sm text-ink-muted">{messages.chat.announcementEmpty}</p>
-          ) : (
-            (items.length > 0 ? items : latest ? [latest] : []).map((item, idx) => (
+          ) : (() => {
+            const visibleItems = items.length > 0
+              ? (latest && !items.some((entry) => entry.id === latest.id) ? [latest, ...items] : items)
+              : latest ? [latest] : []
+            if (visibleItems.length === 0) {
+              return <p className="py-8 text-center text-sm text-ink-muted">{messages.chat.announcementEmpty}</p>
+            }
+            return visibleItems.map((item, idx) => (
               <article
                 key={item.id}
                 className={`p-4 rounded-option flex flex-col gap-2.5 ${idx === 0 ? 'bg-surface' : 'bg-canvas border border-solid border-surface-hover'}`}
@@ -398,10 +444,10 @@ function AnnouncementDialog({
                     </Button>
                   )}
                 </div>
-                <p className="m-0 text-body text-ink-body leading-relaxed whitespace-pre-wrap">{item.body}</p>
+                {renderAnnouncementBody(item.body)}
               </article>
             ))
-          )}
+          })()}
         </div>
       </div>
     </dialog>

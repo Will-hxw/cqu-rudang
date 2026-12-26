@@ -289,7 +289,7 @@ function projectPublicMessage(raw: RawPublicMessage, viewerId: string): ChatMess
   return presentMessage({
     ...rest,
     sentAt: new Date(raw.sentAt).toISOString(),
-    mine: raw.authorUserId === viewerId,
+    mine,
     mentionedMe,
     clientId: mine ? raw.clientId : null,
   })
@@ -529,7 +529,7 @@ export async function saveChatNickname(user: string, value: unknown): Promise<Ch
 const messageFields = `m.id::text AS id, m.user_id AS "authorUserId", COALESCE(p.nickname, m.nickname) AS nickname,
   COALESCE(p.nickname_revision, 0)::text AS "nicknameRevision",
   COALESCE(p.default_avatar, m.avatar) AS avatar, a.id AS "avatarImageId", m.body,
-  m.sent_at AS "sentAt", (m.user_id = $1) AS mine, m.ai_reply_to::text AS "aiReplyTo",
+  m.sent_at AS "sentAt", (m.user_id = $1 AND m.ai_reply_to IS NULL) AS mine, m.ai_reply_to::text AS "aiReplyTo",
   m.mention_all AS "mentionAll",
   (
     NOT (m.user_id = $1 AND m.ai_reply_to IS NULL)

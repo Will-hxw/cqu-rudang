@@ -113,7 +113,7 @@ export default defineConfig({
       'rounded-sheet bg-canvas text-ink-primary p-6 max-w-sm w-11/12 shadow-desktop border-0 backdrop:bg-scrim',
     'collapse-grid':
       'grid transition-rows duration-collapse ease-silk motion-reduce:transition-none',
-    'collapse-inner': 'overflow-hidden',
+    'collapse-inner': 'overflow-hidden min-h-0',
   },
   rules: [
     ['shadow-desktop', { 'box-shadow': 'var(--desktop-shadow)' }],

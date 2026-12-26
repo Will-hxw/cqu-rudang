@@ -21,9 +21,15 @@ function mergePreferences(values: StudyPreferences, edits: StudyPreferences): St
 }
 
 export function libraryPath(list: LibraryList, view: LibraryView, q = view.search.trim()) {
+  const status = list === 'all' ? view.status : list
   return questionUrl({
-    topic: view.topic, type: view.type, q: list === 'all' ? q : '',
-    status: list === 'all' ? view.status : list, offset: view.page ? view.page * view.limit : undefined, limit: view.limit,
+    topic: view.topic,
+    type: view.type,
+    q: list === 'all' ? q : '',
+    status,
+    practice: list === 'all' && Boolean(status),
+    offset: view.page ? view.page * view.limit : undefined,
+    limit: view.limit,
   })
 }
 

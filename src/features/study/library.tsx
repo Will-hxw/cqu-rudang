@@ -30,10 +30,13 @@ function QuestionRow({ question, state, list, index = 0 }: { question: Question;
     correctCount: state?.correctCount ?? question.correctCount,
   })
   const [showAnswer, setShowAnswer] = useState(true)
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useState(list === 'all')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const cached = cachedQuestionExplanation(question)
+  const inlineExplanation: Explanation | null = question.explanation && question.answerIds
+    ? { answerIds: question.answerIds, explanation: question.explanation, options: question.options, sources: question.sources ?? [] }
+    : null
+  const cached = inlineExplanation ?? cachedQuestionExplanation(question)
   const needsFetch = (expanded || (showAnswer && !question.answerIds)) && !cached
   const explanation = useStudyData<Explanation>(needsFetch ? explanationPath(question.id) : null)
   const explanationData = cached ?? explanation.data ?? null
@@ -202,6 +205,7 @@ function QuestionList({ view, q, status, list, onPageChange, onLimitChange }: {
   }, [nextPage, personalReads, status])
 
   useEffect(() => {
+    if (list === 'all') return
     const buttons = rows.current?.querySelectorAll<HTMLElement>('[data-explanation-id]')
     if (!buttons?.length || !loaded) return
     const items = new Map(loaded.data.questions.map((question) => [question.id, question]))
@@ -225,7 +229,7 @@ function QuestionList({ view, q, status, list, onPageChange, onLimitChange }: {
       observer.disconnect()
       pending.forEach((timer) => clearTimeout(timer))
     }
-  }, [loaded])
+  }, [list, loaded])
 
   useLayoutEffect(() => {
     const target = scrollOnPage.current
@@ -256,7 +260,7 @@ function QuestionList({ view, q, status, list, onPageChange, onLimitChange }: {
       ) : (
         <div className="flex flex-col gap-3.5" aria-busy={page.loading} ref={rows}>
           {questions.map((question, index) => (
-            <QuestionRow key={question.id} question={question} state={states.data?.states[question.id]} list={list} index={index} />
+            <QuestionRow key={`${list}:${question.id}`} question={question} state={states.data?.states[question.id]} list={list} index={index} />
           ))}
         </div>
       )}

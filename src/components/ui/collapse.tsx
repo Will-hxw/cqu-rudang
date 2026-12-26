@@ -11,13 +11,15 @@ export function CollapsePanel({
   className?: string
   contentClassName?: string
 }) {
+  const outerClass = ['collapse-grid', open ? 'collapse-open' : 'grid-rows-collapsed', className].filter(Boolean).join(' ')
+  const innerClass = ['collapse-inner', contentClassName].filter(Boolean).join(' ')
   return (
     <div
-      className={`collapse-grid ${open ? 'collapse-open' : 'grid-rows-collapsed'}${className ? ` ${className}` : ''}`}
+      className={outerClass}
       aria-hidden={!open}
       inert={!open}
     >
-      <div className={`collapse-inner${contentClassName ? ` ${contentClassName}` : ''}`}>
+      <div className={innerClass}>
         {children}
       </div>
     </div>

@@ -7,7 +7,7 @@ import { Badge, BottomDrawer, Button, OptionCard, ProgressBar, StatTile, TextInp
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
 import { cssVarRef } from '@/config/theme'
-import { answerLetters, letter, type Question, requestJson, StudyRequestError, writeJson } from './api'
+import { answerLetters, letter, type Question, type QuestionState, requestJson, StudyRequestError, writeJson } from './api'
 import { AttemptCountBadge, LoadMessage } from './controls'
 import { ExamResultItem } from './exam-result-item'
 import { type Exam as ExamData, readLocalExamDraft, useExamDraft } from './exam-draft'
@@ -53,15 +53,13 @@ function ExamTimer({ exam }: { exam: ExamData }) {
   return <span className="tabular-nums px-3 py-1.5 rounded-micro bg-surface text-sm font-semibold text-ink-primary">{clock(elapsedSeconds(exam, now))}</span>
 }
 
-function ExamAttemptBadge({ questionId }: { questionId: string }) {
-  const states = useQuestionStates([questionId])
-  const { attemptCount, correctCount } = useQuestionAttemptCounts(questionId, states.data?.states[questionId])
+function ExamAttemptBadge({ questionId, state }: { questionId: string; state?: Partial<QuestionState> }) {
+  const { attemptCount, correctCount } = useQuestionAttemptCounts(questionId, state)
   return <AttemptCountBadge attemptCount={attemptCount} correctCount={correctCount} />
 }
 
-function ExamFavorite({ question }: { question: Question }) {
-  useQuestionStates([question.id])
-  const favoriteControl = useQuestionFavorite(question.id)
+function ExamFavorite({ question, state }: { question: Question; state?: Partial<QuestionState> }) {
+  const favoriteControl = useQuestionFavorite(question.id, state?.isFavorite)
 
   return (
     <>
@@ -130,6 +128,7 @@ function ExamTaking({ exam, onResult, onReload }: {
   exam: ExamData; onResult: (exam: ExamData, elsewhere: boolean) => void; onReload: () => void
 }) {
   const { userId, markExamActive } = useStudySessionContext()
+  const states = useQuestionStates(exam.items.map((question) => question.id))
   const { draft, update, flush, submit, syncStatus, pendingMerge, resolve, finished } = useExamDraft(userId, exam)
   const [submitting, setSubmitting] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -288,7 +287,7 @@ function ExamTaking({ exam, onResult, onReload }: {
                 <Badge>{item.type === 'single' ? messages.common.singleChoice : messages.common.multipleChoice}</Badge>
                 <span className="tabular-nums text-meta font-medium text-ink-secondary">{messages.exam.questionProgress(position + 1, count)}</span>
                 <ProgressBar percent={(done / count) * 100} ariaLabel={messages.exam.progressLabel} valueNow={done} valueMax={count} />
-                <ExamAttemptBadge questionId={item.id} />
+                <ExamAttemptBadge questionId={item.id} state={states.data?.states[item.id]} />
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -302,7 +301,7 @@ function ExamTaking({ exam, onResult, onReload }: {
                 >
                   {isMarked ? messages.exam.marked : messages.exam.mark}
                 </button>
-                <ExamFavorite key={item.id} question={item} />
+                <ExamFavorite key={item.id} question={item} state={states.data?.states[item.id]} />
               </div>
             </div>
 
