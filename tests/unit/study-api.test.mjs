@@ -711,7 +711,8 @@ test('study PDF handout formats clean filenames, two-column color print CSS, esc
   assert.equal(sanitizePdfFilename('重庆大学-错题集.pdf'), '重庆大学-错题集.pdf')
   assert.equal(sanitizePdfFilename('../bad/name?<>'), 'badname.pdf')
   assert.match(buildPdfDownloadUrl('a'.repeat(32), '错题集.pdf'), /^\/api\/public\/pdf\/a{32}\/%E9%94%99%E9%A2%98%E9%9B%86\.pdf$/)
-  assert.match(buildPdfContentDisposition('attachment', '错题集.pdf'), /^attachment; filename="cqu-study-handout\.pdf"; filename\*=UTF-8''%E9%94%99%E9%A2%98%E9%9B%86\.pdf$/)
+  assert.equal(buildPdfContentDisposition('attachment', '错题集.pdf'), "attachment; filename*=UTF-8''%E9%94%99%E9%A2%98%E9%9B%86.pdf")
+  assert.doesNotMatch(buildPdfContentDisposition('attachment', '错题集.pdf'), /cqu-study-handout/)
 
   // Topic grouping enforces canonical topic order while strictly preserving priority order within each topic.
   const interleaved = [

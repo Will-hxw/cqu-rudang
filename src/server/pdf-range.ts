@@ -47,7 +47,11 @@ export function buildPdfDownloadUrl(token: string, filename: string): string {
 }
 
 export function buildPdfContentDisposition(disposition: 'attachment' | 'inline', filename: string): string {
-  return `${disposition}; filename="cqu-study-handout.pdf"; filename*=UTF-8''${encodeURIComponent(filename)}`
+  // Omit an English fallback `filename="..."` because Android DownloadManager / Quark's
+  // classic URLUtil parser picks `filename=` over RFC 5987 `filename*=`. Without an ASCII
+  // placeholder, RFC 5987 clients decode `filename*=` and legacy Android clients decode
+  // the URL's final UTF-8 `.pdf` path segment — both yielding the exact Chinese filename.
+  return `${disposition}; filename*=UTF-8''${encodeURIComponent(filename)}`
 }
 
 export type ByteRangeResult =
