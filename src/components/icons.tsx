@@ -193,3 +193,11 @@ export function MegaphoneIcon({ size = 16 }: { size?: number }) {
     </svg>
   )
 }
+
+export function StarIcon({ size = 12 }: { size?: number }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox={iconViewBox} fill="currentColor" className="shrink-0">
+      <path d="M12 2.4c.42 0 .8.24.98.62l2.24 4.74 5.2.69c.42.06.77.35.9.75.13.4.02.84-.29 1.13l-3.8 3.62.95 5.16c.08.42-.09.84-.44 1.09a1.08 1.08 0 0 1-1.15.08L12 17.78l-4.59 2.5c-.37.2-.82.17-1.15-.08a1.08 1.08 0 0 1-.44-1.09l.95-5.16-3.8-3.62a1.08 1.08 0 0 1-.29-1.13c.13-.4.48-.69.9-.75l5.2-.69 2.24-4.74c.18-.38.56-.62.98-.62Z" />
+    </svg>
+  )
+}

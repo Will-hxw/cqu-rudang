@@ -1,14 +1,14 @@
 'use client'
 
 import { Fragment, useEffect, useId, useRef, useState } from 'react'
-import { ChevronDownIcon } from '@/components/icons'
+import { ChevronDownIcon, StarIcon } from '@/components/icons'
 import { messages } from '@/config/messages'
 import { type Topic } from './api'
 import { isFocusTopic } from './practice-random'
 export { AttemptCountBadge, ExplanationPanel, LoadMessage } from './explanation-panel'
 
 export function ChoicePicker<Value extends string | number>({ entries, value, fallback, label, alignEnd, onChange }: {
-  entries: { value: Value; label: string; group?: string }[]
+  entries: { value: Value; label: string; group?: string; groupAccent?: boolean }[]
   value: Value
   fallback: string
   label?: string
@@ -69,8 +69,14 @@ export function ChoicePicker<Value extends string | number>({ entries, value, fa
                 {showGroup && (
                   <>
                     {index > 0 && <div className="my-1.5 mx-2 h-px bg-surface-hover" aria-hidden="true" />}
-                    <div className="px-3 pt-1 pb-1 text-micro font-medium text-ink-muted select-none" role="presentation">
-                      {entry.group}
+                    <div
+                      className={entry.groupAccent
+                        ? 'px-3 pt-1.5 pb-1 inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-selected-ink select-none'
+                        : 'px-3 pt-1 pb-1 text-micro font-medium text-ink-muted select-none'}
+                      role="presentation"
+                    >
+                      {entry.groupAccent && <StarIcon size={12} />}
+                      <span>{entry.group}</span>
                     </div>
                   </>
                 )}
@@ -107,12 +113,12 @@ export function TopicPicker({ topics, value, allowAll = false, onChange }: {
   const focusTopics = topics.filter(({ id }) => isFocusTopic(id))
   const otherTopics = topics.filter(({ id }) => !isFocusTopic(id))
   const hasGroups = focusTopics.length > 0 && otherTopics.length > 0
-  const entries: { value: string; label: string; group?: string }[] = [
+  const entries: { value: string; label: string; group?: string; groupAccent?: boolean }[] = [
     ...(allowAll ? [{ value: '', label: messages.common.all }] : []),
     ...focusTopics.map(({ id, name }) => ({
       value: id,
       label: name,
-      ...(hasGroups ? { group: messages.controls.focusTopicsGroup } : {}),
+      ...(hasGroups ? { group: messages.controls.focusTopicsGroup, groupAccent: true } : {}),
     })),
     ...otherTopics.map(({ id, name }) => ({
       value: id,

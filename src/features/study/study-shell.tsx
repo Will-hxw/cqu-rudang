@@ -8,7 +8,7 @@ import { createContext, Fragment, type MouseEvent, type ReactNode, useCallback, 
 import { createUuid } from '@/browser-compat'
 import { siteConfig } from '@/config/site'
 import { messages } from '@/config/messages'
-import { ChatBubbleIcon, ChevronDownIcon, MailboxIcon, MoonIcon, OverviewIcon, SponsorIcon, SunIcon, TrophyIcon, UserIcon } from '@/components/icons'
+import { ChatBubbleIcon, ChevronDownIcon, MailboxIcon, MoonIcon, OverviewIcon, SponsorIcon, StarIcon, SunIcon, TrophyIcon, UserIcon } from '@/components/icons'
 import { ActionLink, BottomDrawer, Button, StatTile, UnreadDot } from '@/components/ui'
 import { invalidateSharedChat, warmSharedChat } from '../chat/shared-chat-cache'
 import { warmSharedLeaderboard } from './shared-leaderboard-cache'
@@ -976,10 +976,10 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
                 const otherTopicEntries = topicEntries.filter((entry) => !isFocusTopic(entry.id))
                 const groups = focusTopicEntries.length > 0 && otherTopicEntries.length > 0
                   ? [
-                    { title: messages.controls.focusTopicsGroup, items: focusTopicEntries },
-                    { title: messages.controls.otherTopicsGroup, items: otherTopicEntries },
+                    { title: messages.controls.focusTopicsGroup, accent: true, items: focusTopicEntries },
+                    { title: messages.controls.otherTopicsGroup, accent: false, items: otherTopicEntries },
                   ]
-                  : [{ title: '', items: topicEntries }]
+                  : [{ title: '', accent: false, items: topicEntries }]
                 return (
                   <div>
                     <div className="text-xs font-medium text-ink-muted mb-2.5">{messages.shell.sectionTopics}</div>
@@ -988,7 +988,12 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
                         <div key={group.title || 'all'} className="flex flex-col gap-2">
                           {groupIndex > 0 && <div className="h-px bg-surface-hover mb-1" aria-hidden="true" />}
                           {group.title && (
-                            <div className="text-micro font-medium text-ink-muted">{group.title}</div>
+                            <div className={group.accent
+                              ? 'inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-selected-ink'
+                              : 'text-micro font-medium text-ink-muted'}>
+                              {group.accent && <StarIcon size={12} />}
+                              <span>{group.title}</span>
+                            </div>
                           )}
                           {group.items.map((entry) => {
                             const active = practiceUsesTopic && activeTopic?.id === entry.id

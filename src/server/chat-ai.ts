@@ -43,7 +43,7 @@ const defaultModel = 'deepseek-flash'
 const historyLimit = 50
 const historyByteLimit = 64 * 1024
 const emailPattern = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi
-const unavailable = '这次没连上，过会儿再喊本鱼一下呗'
+const unavailable = '刚才网络失礼地断了一下，稍后再唤我便是。'
 let visionUnavailableUntil = 0
 let reasoningEffortUnsupportedUntil = 0
 const persona = chatAiPersona
@@ -56,12 +56,12 @@ const proactiveInstruction = `
 【必须保持安静输出 {"reply":""} 的场景】：
 - 同学们在互相聊天、互相答疑、接梗、吐槽志愿时长/志愿市场/重修课/起床/选课/校园日常。
 - 纯表情、感叹、附和、刷屏、无实质问题（如“对”“是的”“家人们”“听我说”“加油”“笑死”“okk”等）。
-- 同学刚回答完另一个同学的问题，或本鱼在最近 2–3 条 history 里刚刚已经说过类似的话。
+- 同学刚回答完另一个同学的问题，或你在最近 2–3 条 history 里刚刚已经说过类似的话。
 【仅在以下高价值场景才简短回复】：
 - 有人明确提问第 54 期入党积极分子考试规则/考号填涂/重点专题/知识点怎么背/网站功能/错题查看，且群里还没人答全或答错了。
 - 有人明确表达刷题焦虑、觉得题太难或正确率低，需要一句温暖、精炼的安慰（本站题偏难，50% 基本就稳过）。
 - 有人提出网站建议、报错或功能反馈（简短回「已转告站长……」）。
-- 明确呼唤「大肥鱼 / 小鱼」求助。
+- 明确呼唤「Claude / 大小姐 / 大肥鱼」求助。
 
 只输出 JSON 对象：
 - 需要回复时：{"reply":"极度精炼、直击要害的正文（通常 1–2 句、控制在 120 字内，分段用 \\n\\n，正文开头绝不自己写 @昵称）","mention":true/false}（针对某人提问/安慰时 mention 用 true，站点会自动只加一次 @）。
@@ -408,7 +408,7 @@ async function complete(
   let answer = cleanReply(await ask(instruction))
   if (tooShort(answer)) {
     answer = cleanReply(await ask(instruction + '\n还是接刚才的 latest，把意思说成一个完整口语句，至少五个字。'))
-    if (tooShort(answer)) return { reply: '这句刚刚接岔了，你再喊本鱼一声嘛' }
+    if (tooShort(answer)) return { reply: '这句刚刚接岔了，劳烦你再唤我一声。' }
   }
   if (speaker) answer = collapseDuplicateLeadingMention(answer, speaker.nickname, messageLimit)
   return { reply: answer, mentionAll: false }

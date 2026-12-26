@@ -66,7 +66,7 @@ npm run db:migrate        # 执行未应用的数据库迁移（需 DATABASE_URL
 2. **绝不修改已上线的数据库迁移文件**：`scripts/database/migrate.mjs` 会校验 `schema_migrations.sha256`。所有表结构或种子数据调整必须新增编号递增的 `db/migrations/0XX_*.sql`，且保证向后兼容（先扩列/建表，再上线新代码）。
 3. **绝不原地篡改已发布题目内容或 UUID**：`content/questions.json` 中已发布题目的 `content_revision` 被数据库触发器锁定；修改或更正题目必须下架旧题（`state: "withdrawn"`）并用新 UUID 新增题目，否则同步会被拒绝或误触发 `forget_retired_question()` 清空用户记录。
 4. **UnoCSS 静态扫描器红线**：在 `.tsx` 中组合类名时，**严禁**将工具类/shortcut 直接紧贴模板字符串插值（例如 `` `collapse-inner${extra}` `` 会导致 UnoCSS 提取成 `collapse-inner$` 从而丢失整条 CSS 规则！）。务必使用空格分隔或数组拼接：`['collapse-inner', extra].filter(Boolean).join(' ')`。
-5. **AI 机器人「大肥鱼」业务红线**（详阅 [docs/PRODUCT_AND_REQUIREMENTS.md](docs/PRODUCT_AND_REQUIREMENTS.md)）：
+5. **AI 助教「Claude 大小姐」业务红线**（详阅 [docs/PRODUCT_AND_REQUIREMENTS.md](docs/PRODUCT_AND_REQUIREMENTS.md)）：
    - 任何地方（群聊、公告、提示词）**严禁提及 `PDF`**；
    - **严禁**说「往期参考」「这并非真题」「不保证考到原题」「官方没公布，以学校/学院通知为准」；
    - 统一口径：本次是**第 54 期**结业考试（2026 年 12 月 27 日 15:00–16:30），闭卷机读卡，只考单选+多选（多选漏选/错选不给分），卷面总分 60% 过线，无名额限制；

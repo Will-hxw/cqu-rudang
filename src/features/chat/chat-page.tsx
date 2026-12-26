@@ -32,6 +32,7 @@ const date = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric' })
 const mentionHighlightToken = /(@全体成员|@[^\s@]{1,48})/gu
 const announcementBoldToken = /(\*\*[^*\n]+\*\*)/gu
 const announcementSectionHeading = /^[一二三四五六七八九十]+、/u
+const announcementBulletLine = /^[-•·]\s+/u
 
 function renderAnnouncementInline(line: string) {
   const parts = line.split(announcementBoldToken)
@@ -45,11 +46,11 @@ function renderAnnouncementInline(line: string) {
 function renderAnnouncementBody(body: string) {
   const blocks = body.split(/\n{2,}/)
   return (
-    <div className="flex flex-col gap-2.5 text-body text-ink-body leading-relaxed">
+    <div className="flex flex-col gap-3 text-body text-ink-body leading-relaxed">
       {blocks.map((block, blockIndex) => {
         const lines = block.split('\n')
         return (
-          <div key={blockIndex} className="flex flex-col gap-1">
+          <div key={blockIndex} className="flex flex-col gap-1.5">
             {lines.map((line, lineIndex) => {
               const trimmed = line.trim()
               const isHeading = announcementSectionHeading.test(trimmed)
@@ -58,6 +59,15 @@ function renderAnnouncementBody(body: string) {
                   <p key={lineIndex} className="m-0 font-bold text-ink-primary">
                     {trimmed.replaceAll('**', '')}
                   </p>
+                )
+              }
+              if (announcementBulletLine.test(trimmed)) {
+                const content = trimmed.replace(announcementBulletLine, '')
+                return (
+                  <div key={lineIndex} className="flex items-start gap-2 pl-1">
+                    <span className="text-ink-muted shrink-0 select-none" aria-hidden="true">•</span>
+                    <p className="m-0 min-w-0 flex-1">{renderAnnouncementInline(content)}</p>
+                  </div>
                 )
               }
               return (
