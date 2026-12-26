@@ -12774,5 +12774,325 @@
     "decision": "keep",
     "reason": "S10（729360c6068d.txt）正文第4段（L6）核实五项工作安排不含“阶段验收”，题干已删去“不分批次、不划阶段”泄题提示，干扰合理且无重复。",
     "proposal": ""
+  },
+  {
+    "questionId": "47f1a29e-4865-47c6-86c9-012ed4a711c4",
+    "digest": "94d9a80290ea722b34ee0e9aac5497deda8b9517723c41a97bbe052d0728ae47",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "校情概况标注1929年10月12日，另三项年份或月日不符。",
+    "proposal": ""
+  },
+  {
+    "questionId": "90bfc36c-b3d0-496d-ad14-12bfe346f234",
+    "digest": "3c4ad2aa3cc9a4a54abb391cf0990276152a08f3f42388ee9b792daae8d50d62",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "章程第七条载明校训，另三项改动了“耐劳苦”“勤学业”或“爱国家”。",
+    "proposal": ""
+  },
+  {
+    "questionId": "e968177b-6607-4fd4-af8a-a2ec5a8e0039",
+    "digest": "4944c92152cb4f9ed5b432fc35f3f89a3dc96f21b05103941971d116c846f75a",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "章程第七条宗旨后两项为佑启乡邦、振导社会，振兴实业和服务民众均非原文。",
+    "proposal": ""
+  },
+  {
+    "questionId": "6c2994cb-8edf-4fae-9ebe-0b2aad389d3a",
+    "digest": "1b920396d26dbe1f7683b95f21c81254b7ec31f17c026fac90bcd977335b8e65",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "学校简介列校风为团结、勤奋、求实、创新，其余三项混入了严谨或求精、求新。",
+    "proposal": ""
+  },
+  {
+    "questionId": "d3602378-eb6e-46db-abab-0abc42c06919",
+    "digest": "eeb1f73e0d6a4daa612c65dae9de6e2484a2ea2a8d7ce789571a268d3d9a4d73",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "学风为求知、求精、求实、求新，求索不在其中。解析补全了选项以外的求实。",
+    "proposal": ""
+  },
+  {
+    "questionId": "5a2ff47f-eeaf-4c31-ae95-7effdd62eba7",
+    "digest": "bc779dd6e8b17e28080aea5065b3261e34cd8b38fb8c82aad5936cd95fa3115f",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "官网校歌收句为复兴民族兮，誓作前锋，另三项均不接此句。",
+    "proposal": ""
+  },
+  {
+    "questionId": "c32e6b1b-1233-4858-a35b-00c4bc6266ec",
+    "digest": "547aa709a82c159a401b5234ff8c4aff69545c89f2fdbfff633433606bc29dd4",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "章程第一百二十七条载1936年胡庶华作词、许可经作曲，词曲次序明确。",
+    "proposal": ""
+  },
+  {
+    "questionId": "65689fcc-be6f-46bc-9194-dddbf6a317e5",
+    "digest": "452afc1578fa7f2a96d7f1dd0c23831cf5b8c173caf475076ec9517165030a2c",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "校情概况和章程序言均载建校愿景为完备弘深之大学，其余三项均非原文。",
+    "proposal": ""
+  },
+  {
+    "questionId": "20830005-8ad9-4546-993a-9366eeaa4861",
+    "digest": "dc11946c27d8c193d3d868ee370fdac766f9b0fd7945713f5e42104935ffa38d",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "三校合并的另两校为重庆建筑大学、重庆建筑高等专科学校，交通学院和邮电学院均不在列。",
+    "proposal": ""
+  },
+  {
+    "questionId": "af9dd128-6ecc-4c04-b6eb-af4fb2d5f2d6",
+    "digest": "052cb5efd3d6b1b8282820de644e3b8b8ec5f0af789ba48a198721aba2e83165",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "历任领导载刘湘为首任，胡庶华、何鲁、郑思群分列第二、五、六任。",
+    "proposal": ""
+  },
+  {
+    "questionId": "01eeb356-dab5-4803-8239-e63e9a3fc8df",
+    "digest": "bc3110442b9a3ba0413063578f3ac74581b7c0ee6ded5f5ccec815f2f4bcbb61",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "官网将吴芳吉、沈懋德列为创始人和宣言主要起草人，李四光与马寅初为后来受聘学者。",
+    "proposal": ""
+  },
+  {
+    "questionId": "56bdc264-6f59-4dd9-8776-95c67288753e",
+    "digest": "fe2bd63c4fdbdfe8bfb788f0ac696f0668cd008a1593864eda823b78f47c5864",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "1952年调整后成为以工科为主的多科性大学，理、文、商均非所指主干。",
+    "proposal": ""
+  },
+  {
+    "questionId": "d9b1c26d-0bdc-457a-b2d3-d63dfb8eac54",
+    "digest": "5cd1d5776e212a6cc5bfe1ca58058b239fb211764796c7ae9393d003f9c02b45",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "限定首次认定，1960年与校情概况一致，1978年不会被理解为同一时间节点。",
+    "proposal": ""
+  },
+  {
+    "questionId": "98622a72-9072-40be-95ac-952dfacae284",
+    "digest": "0ed3ab23d840d6fde6f42717023a0571a418579c8e3e2a29a7a5dd58ceda03c3",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "题干限定2024年修订章程序言，明确按1998年获批的口径，消除了旧版章程差异。",
+    "proposal": ""
+  },
+  {
+    "questionId": "f6ffaa33-731f-43d3-b3f6-0460b72aa66a",
+    "digest": "aca3784fc8c82073856e86e8b717c874a4f0d5c31dc26eef1bf0c19aeef84640",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "校情概况载2001年成为“985工程”重点建设高校，1998年获批“211工程”，2000年合校。",
+    "proposal": ""
+  },
+  {
+    "questionId": "9712e904-6429-4cc4-8d6a-240758d969ea",
+    "digest": "92d1a4ddf9e02ef100ffd24557487181320154d01ad08a9574da7a7ec388e674",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "2017年入选世界一流大学建设高校A类，2022年为第二轮“双一流”，另两年均不符。",
+    "proposal": ""
+  },
+  {
+    "questionId": "ddc3230c-da4c-4f16-8f72-d2355b45be02",
+    "digest": "fcd83281b89d5c65c5b59e463ff6fb33a2c9d0fb2dc852d5e616151e2a82d17c",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "学校公布的第二轮学科是机械工程、电气工程、土木工程，建筑学未入列。",
+    "proposal": ""
+  },
+  {
+    "questionId": "02f325ac-f234-452a-9b30-a3bab515a421",
+    "digest": "4de53ac893380c7c0afc28f18eeec2efe1b92d78011363569d49966e4f2186f3",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "章程第二条明确英文译名为 Chongqing University，缩写为CQU，其他缩写均不符。",
+    "proposal": ""
+  },
+  {
+    "questionId": "03451908-789c-4076-be40-396bfb711dc2",
+    "digest": "66ab4c9204575bec9dd2db67d419a15adfd41dce93875f34eceaf662db4787da",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "章程第六条办学理念的下句为创世界一流，其余三项均非原文。",
+    "proposal": ""
+  },
+  {
+    "questionId": "f9460a83-48f0-4efe-8e86-c5a5ef3e1be3",
+    "digest": "652ed9a939fd9935ce63516c0311016b0901b3e03e62618a35ee69a04b85fef3",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "校地合作报道载1933年起迁往沙坪坝，非北碚、南岸或江北。",
+    "proposal": ""
+  },
+  {
+    "questionId": "82704967-dad1-437d-b92e-297d7756bae3",
+    "digest": "8be74806a90a2b15014b3a1b6eb9c4eee2d842114e509131956cb80c0c9cd08a",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "学校微党课记载1938年5月党支部秘密成立，另三年均不符，支部与党委有别。",
+    "proposal": ""
+  },
+  {
+    "questionId": "c78a0cb1-db85-442c-9279-4db68b73a79e",
+    "digest": "52be1ff3b053f0a810948f0f75293c03922e1848e79024dbce68aa7964d4bfe0",
+    "reviewer": "Codex 校史独立复审",
+    "decision": "keep",
+    "reason": "1938年和1946年两次受邀演讲，校史照片及报道均支持周恩来，解析正确区分抗战期间与胜利后。",
+    "proposal": ""
+  },
+  {
+    "questionId": "be3c0f47-6b5b-4be5-bd4a-0222ae138eb8",
+    "digest": "d2d6c59d5a303140d5eaec9749a2bbf73e22bd596dacd6ad7abd9efa3ab7fab9",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "何鲁是新中国成立后首任、全校第五任。刘湘、胡庶华、郑思群分别为第一、二、六任，时间限定明确。",
+    "proposal": ""
+  },
+  {
+    "questionId": "6897fbcd-c0a3-4306-ab73-2f977cdc26b1",
+    "digest": "e55d1b66cbc898d3932a5782ce8c83b705b7dd83c69b762866cf655078b41dfe",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "学校《历史名人》载李四光任地质系教授并首创地质力学。徐僖研究高分子，杨廷宝研究建筑，孙才新研究高电压。",
+    "proposal": ""
+  },
+  {
+    "questionId": "e1838d2e-f72c-4b8a-995e-22332e229ffb",
+    "digest": "5ede03534ab0d9ead6172e06397080a59213906615c75fab07ded36e949ed0fe",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "历任领导表明确郑思群1953年任首任党委书记，1956年兼任校长。其余三位均不满足首任党委书记这一条件。",
+    "proposal": ""
+  },
+  {
+    "questionId": "4586b6c6-041c-4a67-b898-f0e403481037",
+    "digest": "6bbbfb68e4d455b55e1f261a708d1e59d588876e42e9664bcdd28b3e4938f409",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "马寅初任商学院院长，师生倡建寅初亭声援他。首任理学院院长为何鲁，历任校长无马寅初，两项干扰清楚。",
+    "proposal": ""
+  },
+  {
+    "questionId": "8cd7518e-923b-41eb-b11e-3ab69c69cebe",
+    "digest": "b91a2e13fb337b8397d54f5bf4f889de03bd020c79e9d0d7da187dac13c80f5c",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "华为履历载任正非1963年就读重庆建筑工程学院、1987年创立华为。柳传志、张瑞敏、王传福均不匹配，原校名准确。",
+    "proposal": ""
+  },
+  {
+    "questionId": "9d260b99-128c-43d5-b3f4-c4846b94427b",
+    "digest": "bbe950caf6782a92ed3e9bf10971b372dea6575f8f17baf38f7da89d550da10c",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "学校报道明确《红梅赞》词作者为校友阎肃。乔羽、田汉、贺敬之均未署该曲作词，角色区分妥当。",
+    "proposal": ""
+  },
+  {
+    "questionId": "375deaa3-f5ca-4ff9-bf42-7455412e1b83",
+    "digest": "f3f4280667b1bf10b4ec1744e0e6e1af75e425ef67f0c531fb82d6264c7e7a7a",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "学校与工程院均证实刘日平研究亚稳材料。油气勘探、卫星测控、高电压绝缘分别对应邱中建、杨士中、孙才新。",
+    "proposal": ""
+  },
+  {
+    "questionId": "f08e8663-012a-42a8-9775-e5a37bf81479",
+    "digest": "3a10e4856b06f31e54440a2aae1360607e4b87539415f0350f23b00e6a95845c",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "学校列黄汲清为教授，中科院明确记载20世纪50年代部署全国石油普查。水力、土壤、森林调查均不符。",
+    "proposal": ""
+  },
+  {
+    "questionId": "e0e5d760-fdf4-402b-a3eb-eab4a2d85b1a",
+    "digest": "631a92e30b455718c7d9ce5086a17ae84b3a8768b378c930565a4ea1b89b090a",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "学校确认杨廷宝曾执教，建筑作品年表可核其实践领域。地质、高分子化学、电气工程均非其代表领域。",
+    "proposal": ""
+  },
+  {
+    "questionId": "cad83e02-3dba-4ccc-afa1-2327f8a882a4",
+    "digest": "8d9d0f9655cf7aa475233e5e885da2b5a28ee32453b9e03ffbf93144a086e42b",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "学校报道徐僖在校任教期间研制棓酸塑料，属高分子材料研究。矿山安全、工程力学、精密仪器均非主攻领域。",
+    "proposal": ""
+  },
+  {
+    "questionId": "4671df82-24d0-46ec-9c15-2a0a75edf528",
+    "digest": "5adef8d3f452a13f7a86a3dbb46aaeca25e37369862014265164bdcb61e9b707",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "工程院载孙才新1969年毕业于重大，专长高电压绝缘与故障诊断。其余方向分别对应杨士中、黄尚廉、李晓红。",
+    "proposal": ""
+  },
+  {
+    "questionId": "c535e3d2-ad0c-42b5-9925-d42543aec29d",
+    "digest": "50ea5277e35bc93eaf4721303fe4b7bc49ca00fd4054ad054a115a1a59442421",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "工程院载黄尚廉长期研究精密仪器和光电技术。石油地质、高电压绝缘分别为其他院士专长，复选范围清楚。",
+    "proposal": ""
+  },
+  {
+    "questionId": "c2b9b9a8-ce29-48cf-82c3-e564d2e078c8",
+    "digest": "e8e1b604e83ee9b5a3168d9d81e6c2f4c07a4f2ff9e008b52e59ac3b24f445c6",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "李晓红获重庆大学工学博士学位，2003年2月至2010年12月任校长。其余三人均未担任该职。",
+    "proposal": ""
+  },
+  {
+    "questionId": "aa9d8981-c937-449f-9c8d-7f970de2b4b4",
+    "digest": "9a7bab7fceb9a707760d415ac7f51557dbe771a8bd0b57930b8ee5402e6d7a3a",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "学校报道邱中建主持塔里木油气会战，克拉2大气田助力西气东输。其余工程分别输电、调水、调配算力。",
+    "proposal": ""
+  },
+  {
+    "questionId": "9f237a52-fb29-4aa9-9239-aeed85d6fa36",
+    "digest": "d11fccd0f21f71963b5816810cff4d8b7253e84dbab23d1e3e2fd04cadaa7b99",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "杨士中从事卫星跟踪和数据传输。题干限定早期卫星研发经历，解析另述首颗卫星地面站的跟踪定位成果。",
+    "proposal": ""
+  },
+  {
+    "questionId": "5c8f99d6-1441-4bb7-bc42-9b79a2aa96be",
+    "digest": "693273219b10653968e6cdd8b3fc416b5dad41028cfaa3f306a63e37a0af9669",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "学校转载《新华每日电讯》记载，工学院院长冯简主持修建中国人自行建设的第一座短波电台。天文台、水电站、电视台均不符。",
+    "proposal": ""
+  },
+  {
+    "questionId": "da33da27-e481-495b-b286-0841e2b9d9c6",
+    "digest": "1dda410b0cfbd6b11173572c87668559c1a3d1104b1c395bdaea032d8369512f",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "学校简介列文、理、工、商、法、医，法学、医学、商科均符合，农学未列。题干将范围限定在简介。",
+    "proposal": ""
+  },
+  {
+    "questionId": "7acb5a6e-40ee-4bac-8f06-e9f0e441441b",
+    "digest": "ea798c9c6e01975ea786b02c26492fb6551ae7fc18905604ad52b5ebdd239648",
+    "reviewer": "Codex 人物与事迹独立复审",
+    "decision": "keep",
+    "reason": "校史记载松林坡土地供西迁的国立中央大学建校舍，未涉及浙大、武大、西南联大。地点和事件均能锁定答案。",
+    "proposal": ""
   }
 ]

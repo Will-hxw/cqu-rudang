@@ -7,7 +7,7 @@ test('topics.json places the 8 focus topics first while preserving relative orde
   const catalog = await readCatalog()
   assert.deepEqual(catalog.topics.map((topic) => topic.id), [
     't01', 't06', 't07', 't08', 't02', 't03', 't04', 't10',
-    't13', 't14', 't05', 't11', 't09', 't12',
+    't13', 't14', 't05', 't11', 't09', 't12', 't15',
   ])
   assert.deepEqual(catalog.topics.slice(0, 8).map((topic) => topic.id), [...EXAM_FOCUS_TOPIC_IDS])
 })

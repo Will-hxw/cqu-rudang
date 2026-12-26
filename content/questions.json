@@ -164364,5 +164364,4208 @@
         "digest": "73a7b41d2946d788e5e7449f91ca60f72f71e77d54adf046a52e8c01e460b9da"
       }
     }
+  },
+  {
+    "id": "47f1a29e-4865-47c6-86c9-012ed4a711c4",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "01d8bcdb-2990-47b8-9847-bad6c27561ba",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "重庆大学的建校日期是（ ）。",
+    "scopeNote": "重庆大学建校与办学传统",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学建校与办学传统中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据建校日期图示与首段判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "8a1d5c8f-7dda-4317-ad1f-0da47b20bcbb",
+        "text": "1927年10月12日",
+        "rationale": "月日相符，建校年份应为1929年。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "建校日期图示与首段",
+            "claim": "月日相符，建校年份应为1929年。"
+          }
+        ]
+      },
+      {
+        "id": "e65787c1-a00f-4ba8-8ed0-59f49c3919f4",
+        "text": "1929年9月1日",
+        "rationale": "年份相符，校庆日在10月12日。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "建校日期图示与首段",
+            "claim": "年份相符，校庆日在10月12日。"
+          }
+        ]
+      },
+      {
+        "id": "c89b41aa-825a-48f7-99b8-8eb87d757dae",
+        "text": "1927年9月1日",
+        "rationale": "建校年份和月日均与校情概况不符。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "建校日期图示与首段",
+            "claim": "建校年份和月日均与校情概况不符。"
+          }
+        ]
+      },
+      {
+        "id": "ccbf4e32-0d04-43c5-97d7-1cb473815639",
+        "text": "1929年10月12日",
+        "rationale": "校情概况标明的建校日期为1929年10月12日。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "建校日期图示与首段",
+            "claim": "校情概况标明的建校日期为1929年10月12日。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "ccbf4e32-0d04-43c5-97d7-1cb473815639"
+    ],
+    "explanation": "重庆大学创办于1929年10月12日。每年的10月12日是学校的校庆日。",
+    "distinction": "建校日与每年校庆日的月日相同。",
+    "evidence": [
+      {
+        "sourceId": "CQU-OV",
+        "location": "建校日期图示与首段",
+        "claim": "重庆大学创办于1929年10月12日。"
+      },
+      {
+        "sourceId": "CQU-INTRO",
+        "location": "《重庆大学章程》第一百二十八条",
+        "claim": "章程将每年10月12日定为校庆日。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "94d9a80290ea722b34ee0e9aac5497deda8b9517723c41a97bbe052d0728ae47",
+        "choice": [
+          "ccbf4e32-0d04-43c5-97d7-1cb473815639"
+        ],
+        "notes": "重庆大学创办于1929年10月12日。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "94d9a80290ea722b34ee0e9aac5497deda8b9517723c41a97bbe052d0728ae47",
+        "choice": [
+          "ccbf4e32-0d04-43c5-97d7-1cb473815639"
+        ],
+        "notes": "校情概况标注1929年10月12日，另三项年份或月日不符。"
+      }
+    }
+  },
+  {
+    "id": "90bfc36c-b3d0-496d-ad14-12bfe346f234",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "cc71d0a3-f8dc-43c0-b2bc-791a63f292bd",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "重庆大学的校训是（ ）。",
+    "scopeNote": "重庆大学建校与办学传统",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学建校与办学传统中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据《重庆大学章程》第七条判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "5b14d5ed-c28e-4d75-a27d-983d0cc0baf7",
+        "text": "耐劳苦、尚俭朴、勤学业、爱国家",
+        "rationale": "四句的用字和顺序均与章程第七条一致。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第七条",
+            "claim": "四句的用字和顺序均与章程第七条一致。"
+          }
+        ]
+      },
+      {
+        "id": "b9e13e01-d150-4d56-a546-e818475d0c69",
+        "text": "耐劳苦、尚俭朴、求真知、爱国家",
+        "rationale": "第三句是“勤学业”。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第七条",
+            "claim": "第三句是“勤学业”。"
+          }
+        ]
+      },
+      {
+        "id": "4ace9879-643c-49f0-9359-b0b903f9e344",
+        "text": "重实践、尚俭朴、勤学业、报国家",
+        "rationale": "首句和末句分别是“耐劳苦”和“爱国家”。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第七条",
+            "claim": "首句和末句分别是“耐劳苦”和“爱国家”。"
+          }
+        ]
+      },
+      {
+        "id": "5aa01b8e-045f-4eb2-abe6-27f12ab13253",
+        "text": "重实践、尚俭朴、求真知、报国家",
+        "rationale": "校训用“耐劳苦”“勤学业”“爱国家”。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第七条",
+            "claim": "校训用“耐劳苦”“勤学业”“爱国家”。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "5b14d5ed-c28e-4d75-a27d-983d0cc0baf7"
+    ],
+    "explanation": "校训的前两句“耐劳苦、尚俭朴”讲生活作风，后两句“勤学业、爱国家”讲求学与爱国。",
+    "distinction": "四句依次以“耐、尚、勤、爱”开头。",
+    "evidence": [
+      {
+        "sourceId": "CQU-INTRO",
+        "location": "《重庆大学章程》第七条",
+        "claim": "重庆大学的校训是“耐劳苦、尚俭朴、勤学业、爱国家”。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "3c4ad2aa3cc9a4a54abb391cf0990276152a08f3f42388ee9b792daae8d50d62",
+        "choice": [
+          "5b14d5ed-c28e-4d75-a27d-983d0cc0baf7"
+        ],
+        "notes": "重庆大学的校训是“耐劳苦、尚俭朴、勤学业、爱国家”。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "3c4ad2aa3cc9a4a54abb391cf0990276152a08f3f42388ee9b792daae8d50d62",
+        "choice": [
+          "5b14d5ed-c28e-4d75-a27d-983d0cc0baf7"
+        ],
+        "notes": "章程第七条载明校训，另三项改动了“耐劳苦”“勤学业”或“爱国家”。"
+      }
+    }
+  },
+  {
+    "id": "e968177b-6607-4fd4-af8a-a2ec5a8e0039",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "66ce3413-10af-4cd4-ab76-022ee83f3bc9",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "重庆大学的办学宗旨中，除“研究学术、造就人才”外，还有（ ）。",
+    "scopeNote": "重庆大学建校与办学传统",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "按校方公开资料逐项辨认同一考点的不同表述。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据《重庆大学章程》第七条判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "0fb2ae21-f304-4d43-ad9d-6cd7c64d19f5",
+        "text": "振兴实业",
+        "rationale": "章程第七条没有“振兴实业”一项。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第七条",
+            "claim": "章程第七条没有“振兴实业”一项。"
+          }
+        ]
+      },
+      {
+        "id": "0fc2a5ca-c48c-41d9-ac6f-9d116e96da5a",
+        "text": "佑启乡邦",
+        "rationale": "“佑启乡邦”紧接“造就人才”。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第七条",
+            "claim": "“佑启乡邦”紧接“造就人才”。"
+          }
+        ]
+      },
+      {
+        "id": "0fc2df53-f134-4c11-b3dd-c95e1b56f36e",
+        "text": "振导社会",
+        "rationale": "“振导社会”是办学宗旨的末句。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第七条",
+            "claim": "“振导社会”是办学宗旨的末句。"
+          }
+        ]
+      },
+      {
+        "id": "c3167b2e-a0c4-4a68-b3e8-a63023890390",
+        "text": "服务民众",
+        "rationale": "第四句的原文是“振导社会”。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第七条",
+            "claim": "第四句的原文是“振导社会”。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "0fc2a5ca-c48c-41d9-ac6f-9d116e96da5a",
+      "0fc2df53-f134-4c11-b3dd-c95e1b56f36e"
+    ],
+    "explanation": "办学宗旨是“研究学术、造就人才、佑启乡邦、振导社会”。后两句强调服务家乡、引领社会。",
+    "distinction": "按章程原词区分宗旨与一般办学主张。",
+    "evidence": [
+      {
+        "sourceId": "CQU-INTRO",
+        "location": "《重庆大学章程》第七条",
+        "claim": "办学宗旨为“研究学术、造就人才、佑启乡邦、振导社会”。"
+      },
+      {
+        "sourceId": "CQU-ROOTS",
+        "location": "建校宣言与创校先贤",
+        "claim": "建校宣言提出了研究学术、造就人才、佑启乡邦、振导社会的主张。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "4944c92152cb4f9ed5b432fc35f3f89a3dc96f21b05103941971d116c846f75a",
+        "choice": [
+          "0fc2a5ca-c48c-41d9-ac6f-9d116e96da5a",
+          "0fc2df53-f134-4c11-b3dd-c95e1b56f36e"
+        ],
+        "notes": "办学宗旨为“研究学术、造就人才、佑启乡邦、振导社会”。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "4944c92152cb4f9ed5b432fc35f3f89a3dc96f21b05103941971d116c846f75a",
+        "choice": [
+          "0fc2a5ca-c48c-41d9-ac6f-9d116e96da5a",
+          "0fc2df53-f134-4c11-b3dd-c95e1b56f36e"
+        ],
+        "notes": "章程第七条宗旨后两项为佑启乡邦、振导社会，振兴实业和服务民众均非原文。"
+      }
+    }
+  },
+  {
+    "id": "6c2994cb-8edf-4fae-9ebe-0b2aad389d3a",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "8d46d9fe-5341-437a-8a45-3d4c05bd881b",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "重庆大学的校风是（ ）。",
+    "scopeNote": "重庆大学建校与办学传统",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学建校与办学传统中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据校风、学风判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "f7cb2cfa-c123-421d-8be5-ffff2ebe1afb",
+        "text": "严谨、勤奋、求实、创新",
+        "rationale": "校风的第一个词是“团结”。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "校风、学风",
+            "claim": "校风的第一个词是“团结”。"
+          }
+        ]
+      },
+      {
+        "id": "1f577a17-9ef9-4ece-913d-54e6a73038a0",
+        "text": "团结、勤奋、求精、求新",
+        "rationale": "“求精”“求新”属于重庆大学的学风。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "校风、学风",
+            "claim": "“求精”“求新”属于重庆大学的学风。"
+          }
+        ]
+      },
+      {
+        "id": "51976cb2-2b27-4f5e-862e-ec3f8fe7b01f",
+        "text": "团结、勤奋、求实、创新",
+        "rationale": "四个词与学校公布的校风一致。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "校风、学风",
+            "claim": "四个词与学校公布的校风一致。"
+          }
+        ]
+      },
+      {
+        "id": "9f517729-d307-4127-b59a-f0a57b2787e9",
+        "text": "严谨、勤奋、求精、求新",
+        "rationale": "首词应为“团结”，末两词应为“求实、创新”。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "校风、学风",
+            "claim": "首词应为“团结”，末两词应为“求实、创新”。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "51976cb2-2b27-4f5e-862e-ec3f8fe7b01f"
+    ],
+    "explanation": "校风是“团结、勤奋、求实、创新”。校风、学风都讲“求实”，校风以“团结”开头，以“创新”结尾。",
+    "distinction": "校风用“创新”，学风用“求新”。",
+    "evidence": [
+      {
+        "sourceId": "CQU-INTRO",
+        "location": "校风、学风",
+        "claim": "重庆大学校风是“团结、勤奋、求实、创新”。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "1b920396d26dbe1f7683b95f21c81254b7ec31f17c026fac90bcd977335b8e65",
+        "choice": [
+          "51976cb2-2b27-4f5e-862e-ec3f8fe7b01f"
+        ],
+        "notes": "重庆大学校风是“团结、勤奋、求实、创新”。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "1b920396d26dbe1f7683b95f21c81254b7ec31f17c026fac90bcd977335b8e65",
+        "choice": [
+          "51976cb2-2b27-4f5e-862e-ec3f8fe7b01f"
+        ],
+        "notes": "学校简介列校风为团结、勤奋、求实、创新，其余三项混入了严谨或求精、求新。"
+      }
+    }
+  },
+  {
+    "id": "d3602378-eb6e-46db-abab-0abc42c06919",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "10f2fd9e-136a-4a51-8aa2-2038f441f8e4",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "下列哪些词属于重庆大学学风的原文？（ ）",
+    "scopeNote": "重庆大学建校与办学传统",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "按校方公开资料逐项辨认同一考点的不同表述。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据校风、学风判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "25db0083-11dd-4d62-8e34-1d729dcc8b7a",
+        "text": "求知",
+        "rationale": "“求知”是学风的第一个词。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "校风、学风",
+            "claim": "“求知”是学风的第一个词。"
+          }
+        ]
+      },
+      {
+        "id": "fba5b4ac-ee84-40bc-b1a8-14aa2d8f82b1",
+        "text": "求精",
+        "rationale": "“求精”紧接“求知”。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "校风、学风",
+            "claim": "“求精”紧接“求知”。"
+          }
+        ]
+      },
+      {
+        "id": "f562278f-e846-4c03-8414-48ff0b95f5d5",
+        "text": "求索",
+        "rationale": "学风的第三个词是“求实”，没有“求索”。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "校风、学风",
+            "claim": "学风的第三个词是“求实”，没有“求索”。"
+          }
+        ]
+      },
+      {
+        "id": "11921301-f40b-476c-8884-d7bd9adcf2cf",
+        "text": "求新",
+        "rationale": "“求新”是学风的最后一个词。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "校风、学风",
+            "claim": "“求新”是学风的最后一个词。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "25db0083-11dd-4d62-8e34-1d729dcc8b7a",
+      "fba5b4ac-ee84-40bc-b1a8-14aa2d8f82b1",
+      "11921301-f40b-476c-8884-d7bd9adcf2cf"
+    ],
+    "explanation": "学风的四个词都是“求”字开头，依次是求知、求精、求实、求新。",
+    "distinction": "“求索”和“求实”字面相近，学风采用“求实”。",
+    "evidence": [
+      {
+        "sourceId": "CQU-INTRO",
+        "location": "校风、学风",
+        "claim": "重庆大学学风是“求知、求精、求实、求新”。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "eeb1f73e0d6a4daa612c65dae9de6e2484a2ea2a8d7ce789571a268d3d9a4d73",
+        "choice": [
+          "25db0083-11dd-4d62-8e34-1d729dcc8b7a",
+          "fba5b4ac-ee84-40bc-b1a8-14aa2d8f82b1",
+          "11921301-f40b-476c-8884-d7bd9adcf2cf"
+        ],
+        "notes": "重庆大学学风是“求知、求精、求实、求新”。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "eeb1f73e0d6a4daa612c65dae9de6e2484a2ea2a8d7ce789571a268d3d9a4d73",
+        "choice": [
+          "25db0083-11dd-4d62-8e34-1d729dcc8b7a",
+          "fba5b4ac-ee84-40bc-b1a8-14aa2d8f82b1",
+          "11921301-f40b-476c-8884-d7bd9adcf2cf"
+        ],
+        "notes": "学风为求知、求精、求实、求新，求索不在其中。解析补全了选项以外的求实。"
+      }
+    }
+  },
+  {
+    "id": "5a2ff47f-eeaf-4c31-ae95-7effdd62eba7",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "b76a5ba6-d237-4fbb-a966-c49a1e7128c3",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "《重庆大学校歌》最后一句是“复兴民族兮，（ ）”。",
+    "scopeNote": "重庆大学建校与办学传统",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学建校与办学传统中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据校歌歌词末句判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "bec6f1b5-fd65-4331-a40b-34a12bd4be71",
+        "text": "振兴中华",
+        "rationale": "歌中“复兴民族兮”后接“誓作前锋”。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "校歌歌词末句",
+            "claim": "歌中“复兴民族兮”后接“誓作前锋”。"
+          }
+        ]
+      },
+      {
+        "id": "401cfb2c-b342-47e5-b130-8877e9bfb482",
+        "text": "誓作前锋",
+        "rationale": "“誓作前锋”点出了重大人勇担使命的志向。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "校歌歌词末句",
+            "claim": "“誓作前锋”点出了重大人勇担使命的志向。"
+          }
+        ]
+      },
+      {
+        "id": "0b7cafd9-00dc-4f89-95b7-9ac09ae9e695",
+        "text": "自强不息",
+        "rationale": "校歌末句写的是“誓作前锋”。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "校歌歌词末句",
+            "claim": "校歌末句写的是“誓作前锋”。"
+          }
+        ]
+      },
+      {
+        "id": "4086830e-fd53-44e6-8e9c-f05bbd3313b1",
+        "text": "实业报国",
+        "rationale": "“实业报国”不是校歌的结尾。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "校歌歌词末句",
+            "claim": "“实业报国”不是校歌的结尾。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "401cfb2c-b342-47e5-b130-8877e9bfb482"
+    ],
+    "explanation": "校歌以“誓作前锋”收尾。校史馆也以“复兴民族，誓作前锋”为主题，展现一代代重大人的报国志向。",
+    "distinction": "校歌末句与校史馆的主题相呼应。",
+    "evidence": [
+      {
+        "sourceId": "CQU-INTRO",
+        "location": "校歌歌词末句",
+        "claim": "《重庆大学校歌》以“复兴民族兮，誓作前锋”收束。"
+      },
+      {
+        "sourceId": "CQU-MUSEUM",
+        "location": "展览主题",
+        "claim": "校史馆以“复兴民族，誓作前锋”为展览主题。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "bc779dd6e8b17e28080aea5065b3261e34cd8b38fb8c82aad5936cd95fa3115f",
+        "choice": [
+          "401cfb2c-b342-47e5-b130-8877e9bfb482"
+        ],
+        "notes": "《重庆大学校歌》以“复兴民族兮，誓作前锋”收束。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "bc779dd6e8b17e28080aea5065b3261e34cd8b38fb8c82aad5936cd95fa3115f",
+        "choice": [
+          "401cfb2c-b342-47e5-b130-8877e9bfb482"
+        ],
+        "notes": "官网校歌收句为复兴民族兮，誓作前锋，另三项均不接此句。"
+      }
+    }
+  },
+  {
+    "id": "c32e6b1b-1233-4858-a35b-00c4bc6266ec",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "330cfbca-219f-4e20-88ba-51eb3c9daf84",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "1936年创作的《重庆大学校歌》，词作者和曲作者依次是（ ）。",
+    "scopeNote": "重庆大学建校与办学传统",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学建校与办学传统中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据《重庆大学章程》第一百二十七条及校歌词曲作者简介判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "5b4b9a20-1516-4424-811a-36b43daf2021",
+        "text": "吴芳吉、许可经",
+        "rationale": "作曲者是许可经，作词者是胡庶华。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第一百二十七条及校歌词曲作者简介",
+            "claim": "作曲者是许可经，作词者是胡庶华。"
+          }
+        ]
+      },
+      {
+        "id": "e98c9fbe-65fd-4b21-a167-d5e8c8113199",
+        "text": "胡庶华、吴芳吉",
+        "rationale": "胡庶华作词，作曲者是许可经。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第一百二十七条及校歌词曲作者简介",
+            "claim": "胡庶华作词，作曲者是许可经。"
+          }
+        ]
+      },
+      {
+        "id": "2fcb6233-1bbb-46b0-9d39-94f62eb657cc",
+        "text": "许可经、胡庶华",
+        "rationale": "把词作者和曲作者的次序颠倒了。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第一百二十七条及校歌词曲作者简介",
+            "claim": "把词作者和曲作者的次序颠倒了。"
+          }
+        ]
+      },
+      {
+        "id": "06734e60-6a2e-4421-bbba-f916bcbfdc0e",
+        "text": "胡庶华、许可经",
+        "rationale": "章程和校歌署名均为胡庶华作词、许可经作曲。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第一百二十七条及校歌词曲作者简介",
+            "claim": "章程和校歌署名均为胡庶华作词、许可经作曲。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "06734e60-6a2e-4421-bbba-f916bcbfdc0e"
+    ],
+    "explanation": "1936年，时任重庆大学第二任校长的胡庶华作词，音乐教育家许可经作曲。",
+    "distinction": "胡庶华写词，许可经谱曲。",
+    "evidence": [
+      {
+        "sourceId": "CQU-INTRO",
+        "location": "《重庆大学章程》第一百二十七条及校歌词曲作者简介",
+        "claim": "1936年胡庶华作词、许可经作曲，创作《重庆大学校歌》。"
+      },
+      {
+        "sourceId": "CQU-PEOPLE",
+        "location": "刘湘、胡庶华条目",
+        "claim": "胡庶华是重庆大学第二任校长。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "547aa709a82c159a401b5234ff8c4aff69545c89f2fdbfff633433606bc29dd4",
+        "choice": [
+          "06734e60-6a2e-4421-bbba-f916bcbfdc0e"
+        ],
+        "notes": "1936年胡庶华作词、许可经作曲，创作《重庆大学校歌》。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "547aa709a82c159a401b5234ff8c4aff69545c89f2fdbfff633433606bc29dd4",
+        "choice": [
+          "06734e60-6a2e-4421-bbba-f916bcbfdc0e"
+        ],
+        "notes": "章程第一百二十七条载1936年胡庶华作词、许可经作曲，词曲次序明确。"
+      }
+    }
+  },
+  {
+    "id": "65689fcc-be6f-46bc-9194-dddbf6a317e5",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "f8294081-cf75-4bf6-87ad-735ddb209531",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "重庆大学创办之初提出的建校愿景是建设一所（ ）。",
+    "scopeNote": "重庆大学建校与办学传统",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学建校与办学传统中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据校情概况首段判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "164f0d77-d322-4d9a-9438-08cc613a567c",
+        "text": "完备弘深之大学",
+        "rationale": "“完备弘深”是创校时提出的愿景。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "“完备弘深”是创校时提出的愿景。"
+          }
+        ]
+      },
+      {
+        "id": "905569b8-2ba9-41a2-a5b0-dd388607df8f",
+        "text": "文理并重之大学",
+        "rationale": "“文理并重”不是建校愿景的原文。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "“文理并重”不是建校愿景的原文。"
+          }
+        ]
+      },
+      {
+        "id": "f55d260b-b934-4793-8285-6aea46ff7ba0",
+        "text": "工学为本之大学",
+        "rationale": "以工科为主是1952年院系调整后学校的办学特点。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "以工科为主是1952年院系调整后学校的办学特点。"
+          }
+        ]
+      },
+      {
+        "id": "84578f23-44f0-472e-bd1f-e1f65369a9ec",
+        "text": "中西兼通之大学",
+        "rationale": "愿景中的用语是“完备弘深”。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "愿景中的用语是“完备弘深”。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "164f0d77-d322-4d9a-9438-08cc613a567c"
+    ],
+    "explanation": "建校宣言提出要办一所“完备弘深之大学”，并说明了研究学术、造就人才等办学目的。",
+    "distinction": "创校愿景与后来院系调整形成的学科布局分属不同阶段。",
+    "evidence": [
+      {
+        "sourceId": "CQU-OV",
+        "location": "校情概况首段",
+        "claim": "重庆大学创校时提出建设“完备弘深之大学”的愿景。"
+      },
+      {
+        "sourceId": "CQU-ROOTS",
+        "location": "建校宣言与创校先贤",
+        "claim": "建校宣言将建设完备弘深的大学与研究学术、造就人才相联系。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "452afc1578fa7f2a96d7f1dd0c23831cf5b8c173caf475076ec9517165030a2c",
+        "choice": [
+          "164f0d77-d322-4d9a-9438-08cc613a567c"
+        ],
+        "notes": "重庆大学创校时提出建设“完备弘深之大学”的愿景。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "452afc1578fa7f2a96d7f1dd0c23831cf5b8c173caf475076ec9517165030a2c",
+        "choice": [
+          "164f0d77-d322-4d9a-9438-08cc613a567c"
+        ],
+        "notes": "校情概况和章程序言均载建校愿景为完备弘深之大学，其余三项均非原文。"
+      }
+    }
+  },
+  {
+    "id": "20830005-8ad9-4546-993a-9366eeaa4861",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "16c9e2c6-dbc4-4d64-bc2f-077737832ea0",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "2000年，与原重庆大学合并组建新重庆大学的学校有（ ）。",
+    "scopeNote": "重庆大学办学历程与学校章程",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "按校方公开资料逐项辨认同一考点的不同表述。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据校情概况首段判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "291a49fb-25e1-48a9-b7fe-60031df3c3e0",
+        "text": "重庆建筑大学",
+        "rationale": "重庆建筑大学是三所合并院校之一。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "重庆建筑大学是三所合并院校之一。"
+          }
+        ]
+      },
+      {
+        "id": "460e5327-972a-4dd5-b247-90665b4f994a",
+        "text": "重庆交通学院",
+        "rationale": "重庆交通学院不在此次合并的三校之列。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "重庆交通学院不在此次合并的三校之列。"
+          }
+        ]
+      },
+      {
+        "id": "f9dd9d49-cf10-4428-9335-65075169b0a3",
+        "text": "重庆邮电学院",
+        "rationale": "重庆邮电学院未参加此次三校合并。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "重庆邮电学院未参加此次三校合并。"
+          }
+        ]
+      },
+      {
+        "id": "abd810f8-887f-4460-af45-0b3ad2a22ce1",
+        "text": "重庆建筑高等专科学校",
+        "rationale": "重庆建筑高等专科学校参与组建新的重庆大学。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "重庆建筑高等专科学校参与组建新的重庆大学。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "291a49fb-25e1-48a9-b7fe-60031df3c3e0",
+      "abd810f8-887f-4460-af45-0b3ad2a22ce1"
+    ],
+    "explanation": "2000年三校合并。除原重庆大学外，另两校是重庆建筑大学和重庆建筑高等专科学校。",
+    "distinction": "辨认两所名称中都带“建筑”的学校。",
+    "evidence": [
+      {
+        "sourceId": "CQU-OV",
+        "location": "校情概况首段",
+        "claim": "2000年，重庆大学、重庆建筑大学、重庆建筑高等专科学校合并组建新的重庆大学。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "dc11946c27d8c193d3d868ee370fdac766f9b0fd7945713f5e42104935ffa38d",
+        "choice": [
+          "291a49fb-25e1-48a9-b7fe-60031df3c3e0",
+          "abd810f8-887f-4460-af45-0b3ad2a22ce1"
+        ],
+        "notes": "2000年，重庆大学、重庆建筑大学、重庆建筑高等专科学校合并组建新的重庆大学。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "dc11946c27d8c193d3d868ee370fdac766f9b0fd7945713f5e42104935ffa38d",
+        "choice": [
+          "291a49fb-25e1-48a9-b7fe-60031df3c3e0",
+          "abd810f8-887f-4460-af45-0b3ad2a22ce1"
+        ],
+        "notes": "三校合并的另两校为重庆建筑大学、重庆建筑高等专科学校，交通学院和邮电学院均不在列。"
+      }
+    }
+  },
+  {
+    "id": "af9dd128-6ecc-4c04-b6eb-af4fb2d5f2d6",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "d543de8b-449f-45dd-a031-3e6a79cb1562",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "重庆大学的第一任校长是（ ）。",
+    "scopeNote": "重庆大学创校人物",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学创校人物中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据刘湘、胡庶华条目判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "d2c3e538-d3c4-49f8-909f-533c3d7cdcd8",
+        "text": "何鲁",
+        "rationale": "何鲁是重庆大学第五任校长。",
+        "evidence": [
+          {
+            "sourceId": "CQU-LEADERS",
+            "location": "重庆大学历任校长",
+            "claim": "何鲁是重庆大学第五任校长。"
+          }
+        ]
+      },
+      {
+        "id": "497c6b52-dcc9-4f08-ae49-5e2583a65f77",
+        "text": "刘湘",
+        "rationale": "刘湘在1929年出任首任校长。",
+        "evidence": [
+          {
+            "sourceId": "CQU-PEOPLE",
+            "location": "刘湘、胡庶华条目",
+            "claim": "刘湘在1929年出任首任校长。"
+          }
+        ]
+      },
+      {
+        "id": "2aa84d23-9aa8-4375-8e68-30cfa7326d97",
+        "text": "胡庶华",
+        "rationale": "胡庶华于1935年出任第二任校长。",
+        "evidence": [
+          {
+            "sourceId": "CQU-PEOPLE",
+            "location": "刘湘、胡庶华条目",
+            "claim": "胡庶华于1935年出任第二任校长。"
+          }
+        ]
+      },
+      {
+        "id": "bb73624f-8adf-4d02-8041-7a466910ace1",
+        "text": "郑思群",
+        "rationale": "郑思群是重庆大学第六任校长。",
+        "evidence": [
+          {
+            "sourceId": "CQU-LEADERS",
+            "location": "重庆大学历任校长",
+            "claim": "郑思群是重庆大学第六任校长。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "497c6b52-dcc9-4f08-ae49-5e2583a65f77"
+    ],
+    "explanation": "1929年建校时的首任校长是刘湘。胡庶华于1935年接任，是第二任校长。",
+    "distinction": "区分建校时的首任校长和新中国成立后的首任校长。",
+    "evidence": [
+      {
+        "sourceId": "CQU-PEOPLE",
+        "location": "刘湘、胡庶华条目",
+        "claim": "1929年刘湘任重庆大学第一任校长。"
+      },
+      {
+        "sourceId": "CQU-LEADERS",
+        "location": "重庆大学历任校长",
+        "claim": "刘湘、胡庶华、何鲁、郑思群分别是第一、二、五、六任校长。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "052cb5efd3d6b1b8282820de644e3b8b8ec5f0af789ba48a198721aba2e83165",
+        "choice": [
+          "497c6b52-dcc9-4f08-ae49-5e2583a65f77"
+        ],
+        "notes": "1929年刘湘任重庆大学第一任校长。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "052cb5efd3d6b1b8282820de644e3b8b8ec5f0af789ba48a198721aba2e83165",
+        "choice": [
+          "497c6b52-dcc9-4f08-ae49-5e2583a65f77"
+        ],
+        "notes": "历任领导载刘湘为首任，胡庶华、何鲁、郑思群分列第二、五、六任。"
+      }
+    }
+  },
+  {
+    "id": "01eeb356-dab5-4803-8239-e63e9a3fc8df",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "ad276811-a379-40bb-8664-c9cef9d486a2",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "下列人物中，既是重庆大学创始人之一，又参与起草《重庆大学筹备会成立宣言》的有（ ）。",
+    "scopeNote": "重庆大学创校人物",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "按校方公开资料逐项辨认同一考点的不同表述。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据吴芳吉、沈懋德条目判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "3f3d78d0-c5f8-4098-9c4e-e64a210fef66",
+        "text": "李四光",
+        "rationale": "李四光于1944年至1946年任重庆大学地质系教授。",
+        "evidence": [
+          {
+            "sourceId": "CQU-PEOPLE",
+            "location": "马寅初、李四光条目",
+            "claim": "李四光于1944年至1946年任重庆大学地质系教授。"
+          }
+        ]
+      },
+      {
+        "id": "e79d726a-8796-4b9e-a2d0-2ebae45d8b42",
+        "text": "吴芳吉",
+        "rationale": "吴芳吉是学校创始人和宣言主要起草人之一。",
+        "evidence": [
+          {
+            "sourceId": "CQU-PEOPLE",
+            "location": "吴芳吉、沈懋德条目",
+            "claim": "吴芳吉是学校创始人和宣言主要起草人之一。"
+          }
+        ]
+      },
+      {
+        "id": "2c1bd54f-1d37-4280-85e4-5d8164650b5b",
+        "text": "马寅初",
+        "rationale": "马寅初于1938年出任重庆大学商学院院长。",
+        "evidence": [
+          {
+            "sourceId": "CQU-PEOPLE",
+            "location": "马寅初、李四光条目",
+            "claim": "马寅初于1938年出任重庆大学商学院院长。"
+          }
+        ]
+      },
+      {
+        "id": "fccad27b-23e0-4136-8837-5707860162c4",
+        "text": "沈懋德",
+        "rationale": "沈懋德参与创校，也是宣言的主要起草人之一。",
+        "evidence": [
+          {
+            "sourceId": "CQU-PEOPLE",
+            "location": "吴芳吉、沈懋德条目",
+            "claim": "沈懋德参与创校，也是宣言的主要起草人之一。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "e79d726a-8796-4b9e-a2d0-2ebae45d8b42",
+      "fccad27b-23e0-4136-8837-5707860162c4"
+    ],
+    "explanation": "吴芳吉和沈懋德都参与创办重庆大学，并参与起草筹备会成立宣言。吴芳吉还以“白屋诗人”闻名。",
+    "distinction": "限定选项内同时符合创校与参与起草两项条件的人物。",
+    "evidence": [
+      {
+        "sourceId": "CQU-PEOPLE",
+        "location": "吴芳吉、沈懋德条目",
+        "claim": "吴芳吉、沈懋德均为重庆大学创始人，也是筹备会成立宣言的主要起草人。"
+      },
+      {
+        "sourceId": "CQU-PEOPLE",
+        "location": "马寅初、李四光条目",
+        "claim": "马寅初曾任商学院院长，李四光曾任地质系教授。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "bc3110442b9a3ba0413063578f3ac74581b7c0ee6ded5f5ccec815f2f4bcbb61",
+        "choice": [
+          "e79d726a-8796-4b9e-a2d0-2ebae45d8b42",
+          "fccad27b-23e0-4136-8837-5707860162c4"
+        ],
+        "notes": "吴芳吉、沈懋德均为重庆大学创始人，也是筹备会成立宣言的主要起草人。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "bc3110442b9a3ba0413063578f3ac74581b7c0ee6ded5f5ccec815f2f4bcbb61",
+        "choice": [
+          "e79d726a-8796-4b9e-a2d0-2ebae45d8b42",
+          "fccad27b-23e0-4136-8837-5707860162c4"
+        ],
+        "notes": "官网将吴芳吉、沈懋德列为创始人和宣言主要起草人，李四光与马寅初为后来受聘学者。"
+      }
+    }
+  },
+  {
+    "id": "56bdc264-6f59-4dd9-8776-95c67288753e",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "0aba05d6-f292-4b7f-b3ac-a3bda259d2b9",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "1952年全国院系调整后，重庆大学成为以（ ）为主的多科性大学。",
+    "scopeNote": "重庆大学办学历程与学校章程",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学办学历程与学校章程中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据校情概况首段判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "ded4a942-9594-49d6-a24a-70b65095932f",
+        "text": "理科",
+        "rationale": "调整后的主干学科是工科。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "调整后的主干学科是工科。"
+          }
+        ]
+      },
+      {
+        "id": "d8b91758-3a1a-4a1e-a667-3af342d81cfa",
+        "text": "文科",
+        "rationale": "文科是调整前学校已有的学科之一。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "文科是调整前学校已有的学科之一。"
+          }
+        ]
+      },
+      {
+        "id": "9b50c11f-c3c6-4efb-b526-4d4e0dcb8e8b",
+        "text": "工科",
+        "rationale": "院系调整后，学校形成以工科为主的格局。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "院系调整后，学校形成以工科为主的格局。"
+          }
+        ]
+      },
+      {
+        "id": "8e13e67b-490e-4a79-9e70-c54508609de0",
+        "text": "商科",
+        "rationale": "商科在20世纪40年代已设，调整后以工科为主。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "商科在20世纪40年代已设，调整后以工科为主。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "9b50c11f-c3c6-4efb-b526-4d4e0dcb8e8b"
+    ],
+    "explanation": "20世纪40年代的重庆大学已是综合性大学。1952年院系调整后，学校以工科为主，仍保留多个学科。",
+    "distinction": "“以工科为主”与“多科性”同时成立。",
+    "evidence": [
+      {
+        "sourceId": "CQU-OV",
+        "location": "校情概况首段",
+        "claim": "1952年全国院系调整后，重庆大学成为以工科为主的多科性大学。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "fe2bd63c4fdbdfe8bfb788f0ac696f0668cd008a1593864eda823b78f47c5864",
+        "choice": [
+          "9b50c11f-c3c6-4efb-b526-4d4e0dcb8e8b"
+        ],
+        "notes": "1952年全国院系调整后，重庆大学成为以工科为主的多科性大学。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "fe2bd63c4fdbdfe8bfb788f0ac696f0668cd008a1593864eda823b78f47c5864",
+        "choice": [
+          "9b50c11f-c3c6-4efb-b526-4d4e0dcb8e8b"
+        ],
+        "notes": "1952年调整后成为以工科为主的多科性大学，理、文、商均非所指主干。"
+      }
+    }
+  },
+  {
+    "id": "d9b1c26d-0bdc-457a-b2d3-d63dfb8eac54",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "2f3001e3-8ad5-4b02-a98d-dbfe61b2828e",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "重庆大学首次被确定为全国重点大学是在（ ）。",
+    "scopeNote": "重庆大学办学历程与学校章程",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学办学历程与学校章程中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据校情概况首段判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "89404932-f94f-43a0-9f55-5ec270e1074b",
+        "text": "1960年",
+        "rationale": "学校在1960年被确定为全国重点大学。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "学校在1960年被确定为全国重点大学。"
+          }
+        ]
+      },
+      {
+        "id": "d9b53899-de06-4218-9d2d-1e1a41924f99",
+        "text": "1952年",
+        "rationale": "1952年对应全国院系调整。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "1952年对应全国院系调整。"
+          }
+        ]
+      },
+      {
+        "id": "eec8dd3e-e5de-4583-9403-7ac2783fc6d9",
+        "text": "1978年",
+        "rationale": "1978年晚于学校被确定为全国重点大学的年份。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "1978年晚于学校被确定为全国重点大学的年份。"
+          }
+        ]
+      },
+      {
+        "id": "cccd749c-e4e6-4dcf-b2b4-065a7b0748d7",
+        "text": "1998年",
+        "rationale": "1998年对应“211工程”获批。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "1998年对应“211工程”获批。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "89404932-f94f-43a0-9f55-5ec270e1074b"
+    ],
+    "explanation": "1952年的院系调整确立了学校以工科为主的办学格局。1960年，重庆大学被确定为全国重点大学。",
+    "distinction": "分清全国重点大学与“211工程”重点建设高校。",
+    "evidence": [
+      {
+        "sourceId": "CQU-OV",
+        "location": "校情概况首段",
+        "claim": "重庆大学于1960年被确定为全国重点大学。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "5cd1d5776e212a6cc5bfe1ca58058b239fb211764796c7ae9393d003f9c02b45",
+        "choice": [
+          "89404932-f94f-43a0-9f55-5ec270e1074b"
+        ],
+        "notes": "重庆大学于1960年被确定为全国重点大学。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "5cd1d5776e212a6cc5bfe1ca58058b239fb211764796c7ae9393d003f9c02b45",
+        "choice": [
+          "89404932-f94f-43a0-9f55-5ec270e1074b"
+        ],
+        "notes": "限定首次认定，1960年与校情概况一致，1978年不会被理解为同一时间节点。"
+      }
+    }
+  },
+  {
+    "id": "98622a72-9072-40be-95ac-952dfacae284",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "09e62a06-46ff-40e3-b27b-d95f113b28e2",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "按2024年修订的《重庆大学章程》，重庆大学获批成为国家“211工程”重点建设高校是在（ ）。",
+    "scopeNote": "重庆大学办学历程与学校章程",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学办学历程与学校章程中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据《重庆大学章程》序言判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "2f9f03a9-befc-4643-9e8a-073eb073b499",
+        "text": "1995年",
+        "rationale": "章程序言明确记载的获批年份为1998年。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》序言",
+            "claim": "章程序言明确记载的获批年份为1998年。"
+          }
+        ]
+      },
+      {
+        "id": "19b322db-fec9-44fa-871e-307e75eeb952",
+        "text": "2000年",
+        "rationale": "2000年对应三校合并。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》序言",
+            "claim": "2000年对应三校合并。"
+          }
+        ]
+      },
+      {
+        "id": "6ebd3e62-d140-46f1-950b-2897bc4372e8",
+        "text": "2001年",
+        "rationale": "2001年对应“985工程”。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》序言",
+            "claim": "2001年对应“985工程”。"
+          }
+        ]
+      },
+      {
+        "id": "e3f36a91-4f51-40bc-b28d-3124ccf219b0",
+        "text": "1998年",
+        "rationale": "学校于1998年获批“211工程”重点建设高校。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》序言",
+            "claim": "学校于1998年获批“211工程”重点建设高校。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "e3f36a91-4f51-40bc-b28d-3124ccf219b0"
+    ],
+    "explanation": "章程序言把“211工程”获批时间记为1998年。两年后，原重庆大学与另外两所学校合并。",
+    "distinction": "采用2024年修订章程序言的获批口径。",
+    "evidence": [
+      {
+        "sourceId": "CQU-INTRO",
+        "location": "《重庆大学章程》序言",
+        "claim": "重庆大学于1998年获批国家“211工程”重点建设高校。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "0ed3ab23d840d6fde6f42717023a0571a418579c8e3e2a29a7a5dd58ceda03c3",
+        "choice": [
+          "e3f36a91-4f51-40bc-b28d-3124ccf219b0"
+        ],
+        "notes": "重庆大学于1998年获批国家“211工程”重点建设高校。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "0ed3ab23d840d6fde6f42717023a0571a418579c8e3e2a29a7a5dd58ceda03c3",
+        "choice": [
+          "e3f36a91-4f51-40bc-b28d-3124ccf219b0"
+        ],
+        "notes": "题干限定2024年修订章程序言，明确按1998年获批的口径，消除了旧版章程差异。"
+      }
+    }
+  },
+  {
+    "id": "f6ffaa33-731f-43d3-b3f6-0460b72aa66a",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "90734adf-c8cc-4934-832b-e89b6e3445a1",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "重庆大学成为“985工程”重点建设高校是在（ ）。",
+    "scopeNote": "重庆大学办学历程与学校章程",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学办学历程与学校章程中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据校情概况首段判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "016c977d-4841-4906-8cd8-90f34e93df38",
+        "text": "1998年",
+        "rationale": "1998年获批的是“211工程”。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "1998年获批的是“211工程”。"
+          }
+        ]
+      },
+      {
+        "id": "3b264001-ab08-47fc-9b0b-47cad822c49b",
+        "text": "2000年",
+        "rationale": "2000年是三校合并的年份。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "2000年是三校合并的年份。"
+          }
+        ]
+      },
+      {
+        "id": "90e31663-65d6-415e-b899-2cdf6dcd53c9",
+        "text": "2001年",
+        "rationale": "三校合并次年即2001年，学校成为“985工程”重点建设高校。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "三校合并次年即2001年，学校成为“985工程”重点建设高校。"
+          }
+        ]
+      },
+      {
+        "id": "410e798f-6cd9-4f55-b837-e966c445ba54",
+        "text": "2005年",
+        "rationale": "2005年比学校成为“985工程”重点建设高校晚4年。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "2005年比学校成为“985工程”重点建设高校晚4年。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "90e31663-65d6-415e-b899-2cdf6dcd53c9"
+    ],
+    "explanation": "2000年三校合并，次年新组建的重庆大学成为“985工程”重点建设高校。",
+    "distinction": "先合校，再进入“985工程”。",
+    "evidence": [
+      {
+        "sourceId": "CQU-OV",
+        "location": "校情概况首段",
+        "claim": "重庆大学于2001年成为“985工程”重点建设高校。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "aca3784fc8c82073856e86e8b717c874a4f0d5c31dc26eef1bf0c19aeef84640",
+        "choice": [
+          "90e31663-65d6-415e-b899-2cdf6dcd53c9"
+        ],
+        "notes": "重庆大学于2001年成为“985工程”重点建设高校。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "aca3784fc8c82073856e86e8b717c874a4f0d5c31dc26eef1bf0c19aeef84640",
+        "choice": [
+          "90e31663-65d6-415e-b899-2cdf6dcd53c9"
+        ],
+        "notes": "校情概况载2001年成为“985工程”重点建设高校，1998年获批“211工程”，2000年合校。"
+      }
+    }
+  },
+  {
+    "id": "9712e904-6429-4cc4-8d6a-240758d969ea",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "9132b780-978d-496f-ad0f-2cee9f84605b",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "重庆大学入选国家“世界一流大学建设高校（A类）”是在（ ）。",
+    "scopeNote": "重庆大学办学历程与学校章程",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学办学历程与学校章程中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据校情概况首段判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "ad86b27d-ffe8-4867-b467-6ab1d9ca2342",
+        "text": "2017年",
+        "rationale": "2017年对应世界一流大学建设高校（A类）。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "2017年对应世界一流大学建设高校（A类）。"
+          }
+        ]
+      },
+      {
+        "id": "08d5eacd-40df-4acc-8045-402aee37d39b",
+        "text": "2015年",
+        "rationale": "2015年早于学校入选的年份。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "2015年早于学校入选的年份。"
+          }
+        ]
+      },
+      {
+        "id": "9839b7f2-1dba-483e-821e-dfcab1ac1d28",
+        "text": "2020年",
+        "rationale": "校情概况记载的入选年份为2017年。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "校情概况记载的入选年份为2017年。"
+          }
+        ]
+      },
+      {
+        "id": "b341c1d2-4b3c-4b87-b8f3-6c27bbb40998",
+        "text": "2022年",
+        "rationale": "2022年对应第二轮“双一流”建设。",
+        "evidence": [
+          {
+            "sourceId": "CQU-OV",
+            "location": "校情概况首段",
+            "claim": "2022年对应第二轮“双一流”建设。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "ad86b27d-ffe8-4867-b467-6ab1d9ca2342"
+    ],
+    "explanation": "2017年，重庆大学入选世界一流大学建设高校（A类）。2022年，学校又入选第二轮“双一流”建设高校。",
+    "distinction": "区分2017年入选A类与2022年入选第二轮。",
+    "evidence": [
+      {
+        "sourceId": "CQU-OV",
+        "location": "校情概况首段",
+        "claim": "2017年重庆大学入选国家“世界一流大学建设高校（A类）”。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "92d1a4ddf9e02ef100ffd24557487181320154d01ad08a9574da7a7ec388e674",
+        "choice": [
+          "ad86b27d-ffe8-4867-b467-6ab1d9ca2342"
+        ],
+        "notes": "2017年重庆大学入选国家“世界一流大学建设高校（A类）”。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "92d1a4ddf9e02ef100ffd24557487181320154d01ad08a9574da7a7ec388e674",
+        "choice": [
+          "ad86b27d-ffe8-4867-b467-6ab1d9ca2342"
+        ],
+        "notes": "2017年入选世界一流大学建设高校A类，2022年为第二轮“双一流”，另两年均不符。"
+      }
+    }
+  },
+  {
+    "id": "ddc3230c-da4c-4f16-8f72-d2355b45be02",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "5ebbe54c-956f-4bf4-80c3-331837ba758a",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "2022年，重庆大学哪些学科入选第二轮“双一流”建设学科名单？（ ）",
+    "scopeNote": "重庆大学办学历程与学校章程",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "按校方公开资料逐项辨认同一考点的不同表述。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据首段公布的入选名单判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "86c4d1b0-9eac-48c2-aaeb-750d1d2141fe",
+        "text": "机械工程",
+        "rationale": "机械工程列入第二轮建设学科名单。",
+        "evidence": [
+          {
+            "sourceId": "CQU-DISCIPLINES",
+            "location": "首段公布的入选名单",
+            "claim": "机械工程列入第二轮建设学科名单。"
+          }
+        ]
+      },
+      {
+        "id": "fef3acf8-a9c0-4861-9130-91242c45ed6b",
+        "text": "建筑学",
+        "rationale": "学校公布的名单中有土木工程，没有建筑学。",
+        "evidence": [
+          {
+            "sourceId": "CQU-DISCIPLINES",
+            "location": "首段公布的入选名单",
+            "claim": "学校公布的名单中有土木工程，没有建筑学。"
+          }
+        ]
+      },
+      {
+        "id": "57701b86-548a-474b-8990-d6c928e5de3f",
+        "text": "电气工程",
+        "rationale": "电气工程是三个入选学科之一。",
+        "evidence": [
+          {
+            "sourceId": "CQU-DISCIPLINES",
+            "location": "首段公布的入选名单",
+            "claim": "电气工程是三个入选学科之一。"
+          }
+        ]
+      },
+      {
+        "id": "654c737c-66c9-4cbb-8bdc-8485e4aee3b7",
+        "text": "土木工程",
+        "rationale": "土木工程是三个入选学科之一。",
+        "evidence": [
+          {
+            "sourceId": "CQU-DISCIPLINES",
+            "location": "首段公布的入选名单",
+            "claim": "土木工程是三个入选学科之一。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "86c4d1b0-9eac-48c2-aaeb-750d1d2141fe",
+      "57701b86-548a-474b-8990-d6c928e5de3f",
+      "654c737c-66c9-4cbb-8bdc-8485e4aee3b7"
+    ],
+    "explanation": "重庆大学入选第二轮的三个学科是机械工程、电气工程和土木工程。建筑学与土木工程是两个不同的学科。",
+    "distinction": "依据第二轮学科名单判答，区分土木工程和建筑学。",
+    "evidence": [
+      {
+        "sourceId": "CQU-DISCIPLINES",
+        "location": "首段公布的入选名单",
+        "claim": "重庆大学入选第二轮“双一流”的建设学科为机械工程、电气工程、土木工程。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "fcd83281b89d5c65c5b59e463ff6fb33a2c9d0fb2dc852d5e616151e2a82d17c",
+        "choice": [
+          "86c4d1b0-9eac-48c2-aaeb-750d1d2141fe",
+          "57701b86-548a-474b-8990-d6c928e5de3f",
+          "654c737c-66c9-4cbb-8bdc-8485e4aee3b7"
+        ],
+        "notes": "重庆大学入选第二轮“双一流”的建设学科为机械工程、电气工程、土木工程。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "fcd83281b89d5c65c5b59e463ff6fb33a2c9d0fb2dc852d5e616151e2a82d17c",
+        "choice": [
+          "86c4d1b0-9eac-48c2-aaeb-750d1d2141fe",
+          "57701b86-548a-474b-8990-d6c928e5de3f",
+          "654c737c-66c9-4cbb-8bdc-8485e4aee3b7"
+        ],
+        "notes": "学校公布的第二轮学科是机械工程、电气工程、土木工程，建筑学未入列。"
+      }
+    }
+  },
+  {
+    "id": "02f325ac-f234-452a-9b30-a3bab515a421",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "75216bf4-3950-44d6-b16d-2e257fa4713a",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "按《重庆大学章程》，重庆大学的英文缩写是（ ）。",
+    "scopeNote": "重庆大学办学历程与学校章程",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学办学历程与学校章程中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据《重庆大学章程》第二条判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "e2b05281-5c04-4e31-aa74-cfd3b91831f4",
+        "text": "CQUT",
+        "rationale": "章程规定的缩写没有末尾的T。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第二条",
+            "claim": "章程规定的缩写没有末尾的T。"
+          }
+        ]
+      },
+      {
+        "id": "4637f5b0-8881-48e5-a9d9-73717111e094",
+        "text": "CQU",
+        "rationale": "CQU是章程第二条明确的英文缩写。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第二条",
+            "claim": "CQU是章程第二条明确的英文缩写。"
+          }
+        ]
+      },
+      {
+        "id": "5c975691-4c20-4568-835d-1c976e850b80",
+        "text": "CQUPT",
+        "rationale": "CQUPT比章程规定的缩写多了PT。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第二条",
+            "claim": "CQUPT比章程规定的缩写多了PT。"
+          }
+        ]
+      },
+      {
+        "id": "e7d303de-f7f5-4c19-b19e-8d7c025562bb",
+        "text": "CQNU",
+        "rationale": "章程使用CQU，字母Q后直接接U。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第二条",
+            "claim": "章程使用CQU，字母Q后直接接U。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "4637f5b0-8881-48e5-a9d9-73717111e094"
+    ],
+    "explanation": "学校中文简称为“重大”，英文译名为 Chongqing University，英文缩写为CQU。",
+    "distinction": "中文简称为重大，英文缩写为CQU。",
+    "evidence": [
+      {
+        "sourceId": "CQU-INTRO",
+        "location": "《重庆大学章程》第二条",
+        "claim": "重庆大学的英文译名是 Chongqing University，英文缩写为CQU。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "4de53ac893380c7c0afc28f18eeec2efe1b92d78011363569d49966e4f2186f3",
+        "choice": [
+          "4637f5b0-8881-48e5-a9d9-73717111e094"
+        ],
+        "notes": "重庆大学的英文译名是 Chongqing University，英文缩写为CQU。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "4de53ac893380c7c0afc28f18eeec2efe1b92d78011363569d49966e4f2186f3",
+        "choice": [
+          "4637f5b0-8881-48e5-a9d9-73717111e094"
+        ],
+        "notes": "章程第二条明确英文译名为 Chongqing University，缩写为CQU，其他缩写均不符。"
+      }
+    }
+  },
+  {
+    "id": "03451908-789c-4076-be40-396bfb711dc2",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "b1a2f4b1-98f6-48c2-a72c-ab01b143a7ec",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "《重庆大学章程》规定的办学理念是“树西南风声，（ ）”。",
+    "scopeNote": "重庆大学办学历程与学校章程",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学办学历程与学校章程中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据《重庆大学章程》第六条判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "f5846d1c-aea2-4cb1-aeb7-34b801c5ecb2",
+        "text": "兴实业教育",
+        "rationale": "章程第六条下句是“创世界一流”。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第六条",
+            "claim": "章程第六条下句是“创世界一流”。"
+          }
+        ]
+      },
+      {
+        "id": "70a25276-9a57-44d3-9299-bcd9dae0281e",
+        "text": "育时代英才",
+        "rationale": "“育时代英才”不是办学理念的下句。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第六条",
+            "claim": "“育时代英才”不是办学理念的下句。"
+          }
+        ]
+      },
+      {
+        "id": "2c75d866-06ac-46ea-b926-8fd8fb18afad",
+        "text": "扬求实精神",
+        "rationale": "“扬求实精神”不是章程所载下句。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第六条",
+            "claim": "“扬求实精神”不是章程所载下句。"
+          }
+        ]
+      },
+      {
+        "id": "a8696e76-cb3c-4d6a-a963-ac3df5452668",
+        "text": "创世界一流",
+        "rationale": "“创世界一流”与“树西南风声”相呼应。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "《重庆大学章程》第六条",
+            "claim": "“创世界一流”与“树西南风声”相呼应。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "a8696e76-cb3c-4d6a-a963-ac3df5452668"
+    ],
+    "explanation": "“树西南风声，创世界一流”概括了学校立足西南、追求世界一流的办学理念。",
+    "distinction": "章程第六条写办学理念，第七条写办学宗旨和校训。",
+    "evidence": [
+      {
+        "sourceId": "CQU-INTRO",
+        "location": "《重庆大学章程》第六条",
+        "claim": "重庆大学的办学理念是“树西南风声，创世界一流”。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "66ab4c9204575bec9dd2db67d419a15adfd41dce93875f34eceaf662db4787da",
+        "choice": [
+          "a8696e76-cb3c-4d6a-a963-ac3df5452668"
+        ],
+        "notes": "重庆大学的办学理念是“树西南风声，创世界一流”。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "66ab4c9204575bec9dd2db67d419a15adfd41dce93875f34eceaf662db4787da",
+        "choice": [
+          "a8696e76-cb3c-4d6a-a963-ac3df5452668"
+        ],
+        "notes": "章程第六条办学理念的下句为创世界一流，其余三项均非原文。"
+      }
+    }
+  },
+  {
+    "id": "f9460a83-48f0-4efe-8e86-c5a5ef3e1be3",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "6df0e0e8-6cfb-4878-8101-a4a154bc9cb3",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "1933年起，重庆大学从菜园坝迁往（ ）。",
+    "scopeNote": "重庆大学迁址与红色校史",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学迁址与红色校史中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据舒立春回顾学校迁址的段落判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "c6ccaab3-f25b-4f33-9d0b-ee1906b37721",
+        "text": "沙坪坝",
+        "rationale": "学校自1933年起搬迁至沙坪坝。",
+        "evidence": [
+          {
+            "sourceId": "CQU-MOVE",
+            "location": "舒立春回顾学校迁址的段落",
+            "claim": "学校自1933年起搬迁至沙坪坝。"
+          }
+        ]
+      },
+      {
+        "id": "78728e8e-fcc5-4023-b4ce-cec2326b2f84",
+        "text": "北碚",
+        "rationale": "校方回顾的迁入地点是沙坪坝。",
+        "evidence": [
+          {
+            "sourceId": "CQU-MOVE",
+            "location": "舒立春回顾学校迁址的段落",
+            "claim": "校方回顾的迁入地点是沙坪坝。"
+          }
+        ]
+      },
+      {
+        "id": "0e8e245a-cb95-45fb-adc8-991296480b4a",
+        "text": "南岸",
+        "rationale": "校方记载的迁入地点为沙坪坝。",
+        "evidence": [
+          {
+            "sourceId": "CQU-MOVE",
+            "location": "舒立春回顾学校迁址的段落",
+            "claim": "校方记载的迁入地点为沙坪坝。"
+          }
+        ]
+      },
+      {
+        "id": "b8477531-4486-4ff5-8e39-c57a214ee112",
+        "text": "江北",
+        "rationale": "学校迁往沙坪坝，未迁往江北。",
+        "evidence": [
+          {
+            "sourceId": "CQU-MOVE",
+            "location": "舒立春回顾学校迁址的段落",
+            "claim": "学校迁往沙坪坝，未迁往江北。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "c6ccaab3-f25b-4f33-9d0b-ee1906b37721"
+    ],
+    "explanation": "重庆大学在菜园坝杨家花园创办。1933年起，学校迁往沙坪坝，此后在这里长期办学。",
+    "distinction": "菜园坝是创校地点，沙坪坝是1933年起迁入的地方。",
+    "evidence": [
+      {
+        "sourceId": "CQU-MOVE",
+        "location": "舒立春回顾学校迁址的段落",
+        "claim": "重庆大学从1933年起搬迁至沙坪坝。"
+      },
+      {
+        "sourceId": "CQU-ROOTS",
+        "location": "菜园坝杨家花园创校记载",
+        "claim": "重庆大学在菜园坝杨家花园创办。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "652ed9a939fd9935ce63516c0311016b0901b3e03e62618a35ee69a04b85fef3",
+        "choice": [
+          "c6ccaab3-f25b-4f33-9d0b-ee1906b37721"
+        ],
+        "notes": "重庆大学从1933年起搬迁至沙坪坝。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "652ed9a939fd9935ce63516c0311016b0901b3e03e62618a35ee69a04b85fef3",
+        "choice": [
+          "c6ccaab3-f25b-4f33-9d0b-ee1906b37721"
+        ],
+        "notes": "校地合作报道载1933年起迁往沙坪坝，非北碚、南岸或江北。"
+      }
+    }
+  },
+  {
+    "id": "82704967-dad1-437d-b92e-297d7756bae3",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "bd2a532b-47e3-494e-a457-7d083dcd3b6e",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "抗日战争时期，中共重庆大学党支部于哪一年秘密成立？",
+    "scopeNote": "重庆大学迁址与红色校史",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学迁址与红色校史中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据第四讲“革命精神”中的重庆大学党支部判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "94da4714-698c-4fb5-b671-5550b1d0ed45",
+        "text": "1931年",
+        "rationale": "1931年早于校党支部成立时间。",
+        "evidence": [
+          {
+            "sourceId": "CQU-BRANCH",
+            "location": "第四讲“革命精神”中的重庆大学党支部",
+            "claim": "1931年早于校党支部成立时间。"
+          }
+        ]
+      },
+      {
+        "id": "9342fdab-50b5-43e5-8c21-461009eeff35",
+        "text": "1935年",
+        "rationale": "1935年早于校党支部成立时间。",
+        "evidence": [
+          {
+            "sourceId": "CQU-BRANCH",
+            "location": "第四讲“革命精神”中的重庆大学党支部",
+            "claim": "1935年早于校党支部成立时间。"
+          }
+        ]
+      },
+      {
+        "id": "b3b4d5f2-4d32-40cc-acfb-5c82b1a10a60",
+        "text": "1938年",
+        "rationale": "学校记载的成立时间是1938年5月。",
+        "evidence": [
+          {
+            "sourceId": "CQU-BRANCH",
+            "location": "第四讲“革命精神”中的重庆大学党支部",
+            "claim": "学校记载的成立时间是1938年5月。"
+          }
+        ]
+      },
+      {
+        "id": "418b1182-a56b-4085-b331-4b6195f5c6fb",
+        "text": "1945年",
+        "rationale": "1945年晚于校党支部成立时间。",
+        "evidence": [
+          {
+            "sourceId": "CQU-BRANCH",
+            "location": "第四讲“革命精神”中的重庆大学党支部",
+            "claim": "1945年晚于校党支部成立时间。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "b3b4d5f2-4d32-40cc-acfb-5c82b1a10a60"
+    ],
+    "explanation": "1938年5月，重庆大学党支部秘密成立，在重庆开展反对投降、支援抗战的活动。",
+    "distinction": "区分抗战时期秘密成立的党支部与后来成立的党委。",
+    "evidence": [
+      {
+        "sourceId": "CQU-BRANCH",
+        "location": "第四讲“革命精神”中的重庆大学党支部",
+        "claim": "1938年5月，重庆大学党支部秘密成立。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "8be74806a90a2b15014b3a1b6eb9c4eee2d842114e509131956cb80c0c9cd08a",
+        "choice": [
+          "b3b4d5f2-4d32-40cc-acfb-5c82b1a10a60"
+        ],
+        "notes": "1938年5月，重庆大学党支部秘密成立。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "8be74806a90a2b15014b3a1b6eb9c4eee2d842114e509131956cb80c0c9cd08a",
+        "choice": [
+          "b3b4d5f2-4d32-40cc-acfb-5c82b1a10a60"
+        ],
+        "notes": "学校微党课记载1938年5月党支部秘密成立，另三年均不符，支部与党委有别。"
+      }
+    }
+  },
+  {
+    "id": "c78a0cb1-db85-442c-9279-4db68b73a79e",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "d311e170-1864-4d5a-9442-af5143dc15ac",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "1938年和1946年，先后两次受邀到重庆大学演讲的是（ ）。",
+    "scopeNote": "重庆大学迁址与红色校史",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学迁址与红色校史中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据周恩来塑像与两次演讲判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "9adbbf85-4300-4863-98e9-e03911f75db1",
+        "text": "朱德",
+        "rationale": "校方记载的两次受邀演讲者为周恩来。",
+        "evidence": [
+          {
+            "sourceId": "CQU-RED",
+            "location": "周恩来塑像与两次演讲",
+            "claim": "校方记载的两次受邀演讲者为周恩来。"
+          }
+        ]
+      },
+      {
+        "id": "73052d06-7e42-46b8-ba16-4d5c3bfb2cbb",
+        "text": "周恩来",
+        "rationale": "周恩来在1938年、1946年两次受邀到校演讲。",
+        "evidence": [
+          {
+            "sourceId": "CQU-RED",
+            "location": "周恩来塑像与两次演讲",
+            "claim": "周恩来在1938年、1946年两次受邀到校演讲。"
+          }
+        ]
+      },
+      {
+        "id": "43409429-ba1c-47d6-b57f-9cef642b8f49",
+        "text": "刘少奇",
+        "rationale": "报道中两次受邀的演讲者为周恩来。",
+        "evidence": [
+          {
+            "sourceId": "CQU-RED",
+            "location": "周恩来塑像与两次演讲",
+            "claim": "报道中两次受邀的演讲者为周恩来。"
+          }
+        ]
+      },
+      {
+        "id": "85178b60-25ce-4ae4-9f27-841cb4cffc3f",
+        "text": "任弼时",
+        "rationale": "两次到校演讲的记录均指向周恩来。",
+        "evidence": [
+          {
+            "sourceId": "CQU-RED",
+            "location": "周恩来塑像与两次演讲",
+            "claim": "两次到校演讲的记录均指向周恩来。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "73052d06-7e42-46b8-ba16-4d5c3bfb2cbb"
+    ],
+    "explanation": "周恩来第一次到校演讲是在抗战期间，第二次在抗战胜利后。校史馆保存着他1946年前往演讲地点的照片。",
+    "distinction": "两次演讲分处抗战胜利前后。",
+    "evidence": [
+      {
+        "sourceId": "CQU-RED",
+        "location": "周恩来塑像与两次演讲",
+        "claim": "周恩来于1938年和1946年两次受邀到重庆大学演讲。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "52be1ff3b053f0a810948f0f75293c03922e1848e79024dbce68aa7964d4bfe0",
+        "choice": [
+          "73052d06-7e42-46b8-ba16-4d5c3bfb2cbb"
+        ],
+        "notes": "周恩来于1938年和1946年两次受邀到重庆大学演讲。"
+      },
+      "independent": {
+        "reviewer": "Codex 校史独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "52be1ff3b053f0a810948f0f75293c03922e1848e79024dbce68aa7964d4bfe0",
+        "choice": [
+          "73052d06-7e42-46b8-ba16-4d5c3bfb2cbb"
+        ],
+        "notes": "1938年和1946年两次受邀演讲，校史照片及报道均支持周恩来，解析正确区分抗战期间与胜利后。"
+      }
+    }
+  },
+  {
+    "id": "be3c0f47-6b5b-4be5-bd4a-0222ae138eb8",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "0a4fa862-141a-4bf5-8b33-2799bb904458",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "新中国成立后，重庆大学的第一任校长是（ ）。",
+    "scopeNote": "重庆大学历任领导与名师",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学历任领导与名师中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据话剧原型何鲁的生平与任职判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "066d7953-3a62-4820-af80-eb3cf3326bae",
+        "text": "刘湘",
+        "rationale": "刘湘是1929年建校时的首任校长。",
+        "evidence": [
+          {
+            "sourceId": "CQU-LEADERS",
+            "location": "重庆大学历任校长",
+            "claim": "刘湘是1929年建校时的首任校长。"
+          }
+        ]
+      },
+      {
+        "id": "c503f0fb-08d0-42b0-8ad0-0f4f1feebe42",
+        "text": "胡庶华",
+        "rationale": "胡庶华是重庆大学第二任校长。",
+        "evidence": [
+          {
+            "sourceId": "CQU-LEADERS",
+            "location": "重庆大学历任校长",
+            "claim": "胡庶华是重庆大学第二任校长。"
+          }
+        ]
+      },
+      {
+        "id": "db27fd0f-3cdb-41ac-a2b2-f79153f738f4",
+        "text": "郑思群",
+        "rationale": "郑思群于1956年出任第六任校长。",
+        "evidence": [
+          {
+            "sourceId": "CQU-LEADERS",
+            "location": "重庆大学历任校长",
+            "claim": "郑思群于1956年出任第六任校长。"
+          }
+        ]
+      },
+      {
+        "id": "4fb181dc-ba77-4aeb-91a1-9362f64cd2ee",
+        "text": "何鲁",
+        "rationale": "何鲁是新中国成立后学校的首任校长。",
+        "evidence": [
+          {
+            "sourceId": "CQU-HE",
+            "location": "话剧原型何鲁的生平与任职",
+            "claim": "何鲁是新中国成立后学校的首任校长。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "4fb181dc-ba77-4aeb-91a1-9362f64cd2ee"
+    ],
+    "explanation": "数学家何鲁是重庆大学首任理学院院长，也是将现代数学引入中国的先驱之一。他在1950年出任学校第五任校长。",
+    "distinction": "分清建校时的首任与新中国成立后的首任。",
+    "evidence": [
+      {
+        "sourceId": "CQU-HE",
+        "location": "话剧原型何鲁的生平与任职",
+        "claim": "何鲁是重庆大学首任理学院院长、第五任校长，也是新中国成立后学校的首任校长。"
+      },
+      {
+        "sourceId": "CQU-LEADERS",
+        "location": "重庆大学历任校长",
+        "claim": "何鲁于1950年出任校长，任次在郑思群之前。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "d2d6c59d5a303140d5eaec9749a2bbf73e22bd596dacd6ad7abd9efa3ab7fab9",
+        "choice": [
+          "4fb181dc-ba77-4aeb-91a1-9362f64cd2ee"
+        ],
+        "notes": "何鲁是重庆大学首任理学院院长、第五任校长，也是新中国成立后学校的首任校长。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "d2d6c59d5a303140d5eaec9749a2bbf73e22bd596dacd6ad7abd9efa3ab7fab9",
+        "choice": [
+          "4fb181dc-ba77-4aeb-91a1-9362f64cd2ee"
+        ],
+        "notes": "何鲁是新中国成立后首任、全校第五任。刘湘、胡庶华、郑思群分别为第一、二、六任，时间限定明确。"
+      }
+    }
+  },
+  {
+    "id": "6897fbcd-c0a3-4306-ab73-2f977cdc26b1",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "1fcf923d-919e-494e-bbc5-0e76935995a9",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "曾任重庆大学地质系教授、首创地质力学的科学家是（ ）。",
+    "scopeNote": "重庆大学历任领导与名师",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学历任领导与名师中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据李四光条目判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "7f501d27-e7a9-4fff-be32-997ae675da23",
+        "text": "李四光",
+        "rationale": "地质力学由李四光首创。",
+        "evidence": [
+          {
+            "sourceId": "CQU-PEOPLE",
+            "location": "李四光条目",
+            "claim": "地质力学由李四光首创。"
+          }
+        ]
+      },
+      {
+        "id": "d7b755fd-a83e-4f77-95ac-e0c420ce0a19",
+        "text": "徐僖",
+        "rationale": "徐僖从事高分子材料研究。",
+        "evidence": [
+          {
+            "sourceId": "CQU-SCIENCE",
+            "location": "徐僖研制塑料与建厂的段落",
+            "claim": "徐僖从事高分子材料研究。"
+          }
+        ]
+      },
+      {
+        "id": "cad2a57c-815e-42b3-9537-436807d7a9bc",
+        "text": "杨廷宝",
+        "rationale": "杨廷宝以建筑设计见长。",
+        "evidence": [
+          {
+            "sourceId": "CQU-YANG-TB",
+            "location": "建筑作品年表1930、1931年",
+            "claim": "杨廷宝以建筑设计见长。"
+          }
+        ]
+      },
+      {
+        "id": "6a1cd552-51ad-4cc8-bc26-f10040d2b782",
+        "text": "孙才新",
+        "rationale": "孙才新从事高电压与绝缘技术研究。",
+        "evidence": [
+          {
+            "sourceId": "CQU-SUN",
+            "location": "求学任职与高电压工程研究",
+            "claim": "孙才新从事高电压与绝缘技术研究。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "7f501d27-e7a9-4fff-be32-997ae675da23"
+    ],
+    "explanation": "地质学家李四光首创地质力学，是我国现代地球科学的奠基人之一。1944年至1946年，他在重庆大学地质系任教。",
+    "distinction": "结合任教院系和学科贡献识别李四光。",
+    "evidence": [
+      {
+        "sourceId": "CQU-PEOPLE",
+        "location": "李四光条目",
+        "claim": "李四光首创地质力学，1944年至1946年任重庆大学地质系教授。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "e55d1b66cbc898d3932a5782ce8c83b705b7dd83c69b762866cf655078b41dfe",
+        "choice": [
+          "7f501d27-e7a9-4fff-be32-997ae675da23"
+        ],
+        "notes": "李四光首创地质力学，1944年至1946年任重庆大学地质系教授。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "e55d1b66cbc898d3932a5782ce8c83b705b7dd83c69b762866cf655078b41dfe",
+        "choice": [
+          "7f501d27-e7a9-4fff-be32-997ae675da23"
+        ],
+        "notes": "学校《历史名人》载李四光任地质系教授并首创地质力学。徐僖研究高分子，杨廷宝研究建筑，孙才新研究高电压。"
+      }
+    }
+  },
+  {
+    "id": "e1838d2e-f72c-4b8a-995e-22332e229ffb",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "e3bba041-b605-40d2-b309-ed4984536988",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "重庆大学首任党委书记、后来又担任校长的是（ ）。",
+    "scopeNote": "重庆大学历任领导与名师",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学历任领导与名师中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据首任党委书记及第六任校长郑思群判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "242484fd-85cf-4fe4-80e0-bfbb77b73e1d",
+        "text": "胡庶华",
+        "rationale": "胡庶华于1935年出任校长。",
+        "evidence": [
+          {
+            "sourceId": "CQU-LEADERS",
+            "location": "重庆大学历任校长",
+            "claim": "胡庶华于1935年出任校长。"
+          }
+        ]
+      },
+      {
+        "id": "9ac42c8d-482c-40cf-a8c8-83d374ec5d3a",
+        "text": "何鲁",
+        "rationale": "何鲁是学校第五任校长。",
+        "evidence": [
+          {
+            "sourceId": "CQU-LEADERS",
+            "location": "重庆大学历任校长",
+            "claim": "何鲁是学校第五任校长。"
+          }
+        ]
+      },
+      {
+        "id": "0fb20dfd-13b7-4b44-98a6-575fba93b6ec",
+        "text": "郑思群",
+        "rationale": "郑思群先任党委书记，后兼任校长。",
+        "evidence": [
+          {
+            "sourceId": "CQU-LEADERS",
+            "location": "首任党委书记及第六任校长郑思群",
+            "claim": "郑思群先任党委书记，后兼任校长。"
+          }
+        ]
+      },
+      {
+        "id": "e557cbd6-2425-422a-900d-a035479fb69b",
+        "text": "李晓红",
+        "rationale": "李晓红于2003年出任校长。",
+        "evidence": [
+          {
+            "sourceId": "CQU-LEADERS",
+            "location": "重庆大学历任校长",
+            "claim": "李晓红于2003年出任校长。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "0fb20dfd-13b7-4b44-98a6-575fba93b6ec"
+    ],
+    "explanation": "郑思群1953年任学校首任党委书记，1956年又任校长。他带领师生平整的场地，后来以他的名字命名为思群广场。",
+    "distinction": "首任党委书记与首任校长由不同的人担任。",
+    "evidence": [
+      {
+        "sourceId": "CQU-LEADERS",
+        "location": "首任党委书记及第六任校长郑思群",
+        "claim": "郑思群是重庆大学首任党委书记、第六任校长。"
+      },
+      {
+        "sourceId": "CQU-SQUARE",
+        "location": "广场的修建及命名",
+        "claim": "郑思群曾带领师生平整场地，思群广场以他命名。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "5ede03534ab0d9ead6172e06397080a59213906615c75fab07ded36e949ed0fe",
+        "choice": [
+          "0fb20dfd-13b7-4b44-98a6-575fba93b6ec"
+        ],
+        "notes": "郑思群是重庆大学首任党委书记、第六任校长。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "5ede03534ab0d9ead6172e06397080a59213906615c75fab07ded36e949ed0fe",
+        "choice": [
+          "0fb20dfd-13b7-4b44-98a6-575fba93b6ec"
+        ],
+        "notes": "历任领导表明确郑思群1953年任首任党委书记，1956年兼任校长。其余三位均不满足首任党委书记这一条件。"
+      }
+    }
+  },
+  {
+    "id": "4586b6c6-041c-4a67-b898-f0e403481037",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "2a3f9daf-bf77-4345-b622-c768e1eb4bf6",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "关于马寅初与重庆大学的渊源，下列说法正确的有（ ）。",
+    "scopeNote": "重庆大学历任领导与名师",
+    "difficulty": "basic",
+    "taskType": "distinction",
+    "difficultyReason": "按校方公开资料逐项辨认同一考点的不同表述。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据马寅初条目判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "a4b2b67b-38dc-4efd-a621-ce3dfe8e689a",
+        "text": "他曾任重庆大学商学院院长",
+        "rationale": "马寅初于1938年出任商学院院长兼教授。",
+        "evidence": [
+          {
+            "sourceId": "CQU-PEOPLE",
+            "location": "马寅初条目",
+            "claim": "马寅初于1938年出任商学院院长兼教授。"
+          }
+        ]
+      },
+      {
+        "id": "1a660448-5c7c-4547-b73e-a7b8c16c5c98",
+        "text": "他曾任重庆大学理学院首任院长",
+        "rationale": "重庆大学首任理学院院长是何鲁。",
+        "evidence": [
+          {
+            "sourceId": "CQU-HE",
+            "location": "话剧原型何鲁的生平与任职",
+            "claim": "重庆大学首任理学院院长是何鲁。"
+          }
+        ]
+      },
+      {
+        "id": "304d74d1-28b4-4764-9110-d9f2ad5a2dcf",
+        "text": "师生为声援他而倡建寅初亭",
+        "rationale": "寅初亭的修建源于师生对马寅初的声援。",
+        "evidence": [
+          {
+            "sourceId": "CQU-ROOTS",
+            "location": "沙坪坝校区寅初亭的来历",
+            "claim": "寅初亭的修建源于师生对马寅初的声援。"
+          }
+        ]
+      },
+      {
+        "id": "16d389d9-f420-4088-a348-d4f9f4398b9c",
+        "text": "他曾任重庆大学校长",
+        "rationale": "重庆大学历任校长名录中没有马寅初。",
+        "evidence": [
+          {
+            "sourceId": "CQU-LEADERS",
+            "location": "重庆大学历任校长",
+            "claim": "重庆大学历任校长名录中没有马寅初。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "a4b2b67b-38dc-4efd-a621-ce3dfe8e689a",
+      "304d74d1-28b4-4764-9110-d9f2ad5a2dcf"
+    ],
+    "explanation": "马寅初曾任重庆大学商学院院长。1940年他因爱国行为被捕，师生发起声援，提议集资修建寅初亭。",
+    "distinction": "马寅初曾任重庆大学商学院院长，后来出任北京大学校长。",
+    "evidence": [
+      {
+        "sourceId": "CQU-PEOPLE",
+        "location": "马寅初条目",
+        "claim": "经济学家马寅初曾任重庆大学商学院院长兼教授。"
+      },
+      {
+        "sourceId": "CQU-ROOTS",
+        "location": "沙坪坝校区寅初亭的来历",
+        "claim": "马寅初因爱国行为被捕后，师生发起声援并倡建寅初亭。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "6bbbfb68e4d455b55e1f261a708d1e59d588876e42e9664bcdd28b3e4938f409",
+        "choice": [
+          "a4b2b67b-38dc-4efd-a621-ce3dfe8e689a",
+          "304d74d1-28b4-4764-9110-d9f2ad5a2dcf"
+        ],
+        "notes": "经济学家马寅初曾任重庆大学商学院院长兼教授。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "6bbbfb68e4d455b55e1f261a708d1e59d588876e42e9664bcdd28b3e4938f409",
+        "choice": [
+          "a4b2b67b-38dc-4efd-a621-ce3dfe8e689a",
+          "304d74d1-28b4-4764-9110-d9f2ad5a2dcf"
+        ],
+        "notes": "马寅初任商学院院长，师生倡建寅初亭声援他。首任理学院院长为何鲁，历任校长无马寅初，两项干扰清楚。"
+      }
+    }
+  },
+  {
+    "id": "8cd7518e-923b-41eb-b11e-3ab69c69cebe",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "c6068938-e8e1-4bb0-8ec5-33a3d6822771",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "曾就读于重庆建筑工程学院、后来创立华为的校友是（ ）。",
+    "scopeNote": "重庆大学校友事迹",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学校友事迹中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据求学及创立华为的经历判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "9f8dabcb-2b44-4146-9ddf-675931538fe0",
+        "text": "柳传志",
+        "rationale": "华为的创办人是任正非。",
+        "evidence": [
+          {
+            "sourceId": "CQU-REN",
+            "location": "求学及创立华为的经历",
+            "claim": "华为的创办人是任正非。"
+          }
+        ]
+      },
+      {
+        "id": "763f6461-4952-4307-b9ce-ca116d824188",
+        "text": "张瑞敏",
+        "rationale": "华为公开履历记载的创办人为任正非。",
+        "evidence": [
+          {
+            "sourceId": "CQU-REN",
+            "location": "求学及创立华为的经历",
+            "claim": "华为公开履历记载的创办人为任正非。"
+          }
+        ]
+      },
+      {
+        "id": "cd188a32-8394-43a2-94d0-cc4489f737b6",
+        "text": "王传福",
+        "rationale": "1987年创办华为的是任正非。",
+        "evidence": [
+          {
+            "sourceId": "CQU-REN",
+            "location": "求学及创立华为的经历",
+            "claim": "1987年创办华为的是任正非。"
+          }
+        ]
+      },
+      {
+        "id": "adce6df1-91f5-4ecd-b50f-4449aee18697",
+        "text": "任正非",
+        "rationale": "任正非的求学经历和创业经历都与题意相符。",
+        "evidence": [
+          {
+            "sourceId": "CQU-REN",
+            "location": "求学及创立华为的经历",
+            "claim": "任正非的求学经历和创业经历都与题意相符。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "adce6df1-91f5-4ecd-b50f-4449aee18697"
+    ],
+    "explanation": "1963年，重庆大学校友任正非进入当时的重庆建筑工程学院学习。1987年，他创立了华为。",
+    "distinction": "求学经历采用当时的校名“重庆建筑工程学院”。",
+    "evidence": [
+      {
+        "sourceId": "CQU-REN",
+        "location": "求学及创立华为的经历",
+        "claim": "任正非于1963年就读重庆建筑工程学院，1987年创立华为。"
+      },
+      {
+        "sourceId": "CQU-REN-CQU",
+        "location": "参会校友介绍",
+        "claim": "重庆大学将任正非列为校友。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "b91a2e13fb337b8397d54f5bf4f889de03bd020c79e9d0d7da187dac13c80f5c",
+        "choice": [
+          "adce6df1-91f5-4ecd-b50f-4449aee18697"
+        ],
+        "notes": "任正非于1963年就读重庆建筑工程学院，1987年创立华为。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "b91a2e13fb337b8397d54f5bf4f889de03bd020c79e9d0d7da187dac13c80f5c",
+        "choice": [
+          "adce6df1-91f5-4ecd-b50f-4449aee18697"
+        ],
+        "notes": "华为履历载任正非1963年就读重庆建筑工程学院、1987年创立华为。柳传志、张瑞敏、王传福均不匹配，原校名准确。"
+      }
+    }
+  },
+  {
+    "id": "9d260b99-128c-43d5-b3f4-c4846b94427b",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "32624f06-c74e-43d9-89ad-485ec1197d82",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "为《红梅赞》作词的重庆大学校友是（ ）。",
+    "scopeNote": "重庆大学校友事迹",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学校友事迹中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据《红梅赞》与江姐的故事判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "e49ca09b-790e-483f-8d6c-b5b0f3bc3185",
+        "text": "阎肃",
+        "rationale": "校方报道明确《红梅赞》由阎肃作词。",
+        "evidence": [
+          {
+            "sourceId": "CQU-RED",
+            "location": "《红梅赞》与江姐的故事",
+            "claim": "校方报道明确《红梅赞》由阎肃作词。"
+          }
+        ]
+      },
+      {
+        "id": "6f064e74-9ac8-49d9-b7df-c34b3c3aa1fd",
+        "text": "乔羽",
+        "rationale": "《红梅赞》的词作者为阎肃。",
+        "evidence": [
+          {
+            "sourceId": "CQU-RED",
+            "location": "《红梅赞》与江姐的故事",
+            "claim": "《红梅赞》的词作者为阎肃。"
+          }
+        ]
+      },
+      {
+        "id": "3fbfb219-01f1-4cb3-b848-4c82c6bcd896",
+        "text": "田汉",
+        "rationale": "该曲作词署名是阎肃。",
+        "evidence": [
+          {
+            "sourceId": "CQU-RED",
+            "location": "《红梅赞》与江姐的故事",
+            "claim": "该曲作词署名是阎肃。"
+          }
+        ]
+      },
+      {
+        "id": "b4712b06-a2c0-45e8-a58f-99e64b1de898",
+        "text": "贺敬之",
+        "rationale": "校方记载的词作者是阎肃。",
+        "evidence": [
+          {
+            "sourceId": "CQU-RED",
+            "location": "《红梅赞》与江姐的故事",
+            "claim": "校方记载的词作者是阎肃。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "e49ca09b-790e-483f-8d6c-b5b0f3bc3185"
+    ],
+    "explanation": "校友阎肃为《红梅赞》作词，借红梅形象赞颂江姐等革命先辈坚贞不屈的品格。",
+    "distinction": "按词作者署名判断，不混淆作词与作曲。",
+    "evidence": [
+      {
+        "sourceId": "CQU-RED",
+        "location": "《红梅赞》与江姐的故事",
+        "claim": "重庆大学校友阎肃是《红梅赞》的词作者。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "bbe950caf6782a92ed3e9bf10971b372dea6575f8f17baf38f7da89d550da10c",
+        "choice": [
+          "e49ca09b-790e-483f-8d6c-b5b0f3bc3185"
+        ],
+        "notes": "重庆大学校友阎肃是《红梅赞》的词作者。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "bbe950caf6782a92ed3e9bf10971b372dea6575f8f17baf38f7da89d550da10c",
+        "choice": [
+          "e49ca09b-790e-483f-8d6c-b5b0f3bc3185"
+        ],
+        "notes": "学校报道明确《红梅赞》词作者为校友阎肃。乔羽、田汉、贺敬之均未署该曲作词，角色区分妥当。"
+      }
+    }
+  },
+  {
+    "id": "375deaa3-f5ca-4ff9-bf42-7455412e1b83",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "f5723dfc-4ac1-4c03-a07e-3add0bc7cf95",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "重庆大学铸造专业毕业生刘日平院士长期从事哪一领域的研究？",
+    "scopeNote": "重庆大学校友事迹",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学校友事迹中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据院士增选结果及刘日平学习、科研经历判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "1ebf9bcf-2e21-495f-9353-4d19dcd2d6a5",
+        "text": "油气勘探",
+        "rationale": "油气勘探是邱中建院士长期从事的工作。",
+        "evidence": [
+          {
+            "sourceId": "CQU-QIU",
+            "location": "邱中建的求学经历与塔里木油气勘探",
+            "claim": "油气勘探是邱中建院士长期从事的工作。"
+          }
+        ]
+      },
+      {
+        "id": "a9658c6b-8b54-4465-960b-8831a947b22c",
+        "text": "卫星测控",
+        "rationale": "杨士中院士主要研究测控与遥感信息传输。",
+        "evidence": [
+          {
+            "sourceId": "CQU-YANG-CAE",
+            "location": "毕业院校及测控与遥感研究",
+            "claim": "杨士中院士主要研究测控与遥感信息传输。"
+          }
+        ]
+      },
+      {
+        "id": "5bcd6f32-9ff4-4c53-a150-c4c3f40ab2a0",
+        "text": "高电压绝缘",
+        "rationale": "高电压绝缘是孙才新院士的研究方向。",
+        "evidence": [
+          {
+            "sourceId": "CQU-SUN",
+            "location": "求学任职与高电压工程研究",
+            "claim": "高电压绝缘是孙才新院士的研究方向。"
+          }
+        ]
+      },
+      {
+        "id": "8bfcb5bc-73a0-4a4f-a3cf-2d121a8066cf",
+        "text": "亚稳材料",
+        "rationale": "刘日平长期研究亚稳材料的制备和应用。",
+        "evidence": [
+          {
+            "sourceId": "CQU-LIU",
+            "location": "院士增选结果及刘日平学习、科研经历",
+            "claim": "刘日平长期研究亚稳材料的制备和应用。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "8bfcb5bc-73a0-4a4f-a3cf-2d121a8066cf"
+    ],
+    "explanation": "刘日平1981年入读重庆大学铸造专业，1985年毕业。他研究的亚稳材料用于航天等领域，2023年当选中国工程院院士。",
+    "distinction": "铸造是本科专业，亚稳材料是其后长期研究的方向。",
+    "evidence": [
+      {
+        "sourceId": "CQU-LIU",
+        "location": "院士增选结果及刘日平学习、科研经历",
+        "claim": "刘日平是重庆大学1981级铸造专业本科生，研究亚稳材料及其工程应用，2023年当选中国工程院院士。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "f3f4280667b1bf10b4ec1744e0e6e1af75e425ef67f0c531fb82d6264c7e7a7a",
+        "choice": [
+          "8bfcb5bc-73a0-4a4f-a3cf-2d121a8066cf"
+        ],
+        "notes": "刘日平是重庆大学1981级铸造专业本科生，研究亚稳材料及其工程应用，2023年当选中国工程院院士。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "f3f4280667b1bf10b4ec1744e0e6e1af75e425ef67f0c531fb82d6264c7e7a7a",
+        "choice": [
+          "8bfcb5bc-73a0-4a4f-a3cf-2d121a8066cf"
+        ],
+        "notes": "学校与工程院均证实刘日平研究亚稳材料。油气勘探、卫星测控、高电压绝缘分别对应邱中建、杨士中、孙才新。"
+      }
+    }
+  },
+  {
+    "id": "f08e8663-012a-42a8-9775-e5a37bf81479",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "63812c2e-4716-4eee-ae06-eb818e731948",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "曾任重庆大学教授的黄汲清在20世纪50年代部署了（ ）。",
+    "scopeNote": "重庆大学名师与校友的科研贡献",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学名师与校友的科研贡献中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据20世纪50年代全国石油普查判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "9a5ad65e-f00c-4b27-9c2b-9dfe1edd0be3",
+        "text": "全国石油普查",
+        "rationale": "中科院将部署全国石油普查列入黄汲清的主要贡献。",
+        "evidence": [
+          {
+            "sourceId": "CQU-HUANG-JQ",
+            "location": "20世纪50年代全国石油普查",
+            "claim": "中科院将部署全国石油普查列入黄汲清的主要贡献。"
+          }
+        ]
+      },
+      {
+        "id": "25198df8-f2c8-4f80-8df4-58de285ecb60",
+        "text": "全国水力资源普查",
+        "rationale": "其普查工作面向石油资源。",
+        "evidence": [
+          {
+            "sourceId": "CQU-HUANG-JQ",
+            "location": "20世纪50年代全国石油普查",
+            "claim": "其普查工作面向石油资源。"
+          }
+        ]
+      },
+      {
+        "id": "5816662e-b897-4b59-86b3-70d0e513d381",
+        "text": "全国土壤普查",
+        "rationale": "院士传记记载的是石油普查。",
+        "evidence": [
+          {
+            "sourceId": "CQU-HUANG-JQ",
+            "location": "20世纪50年代全国石油普查",
+            "claim": "院士传记记载的是石油普查。"
+          }
+        ]
+      },
+      {
+        "id": "0ce51fd3-0e56-49ea-803f-6529333bdbb3",
+        "text": "全国森林资源清查",
+        "rationale": "黄汲清部署的普查对象是石油资源。",
+        "evidence": [
+          {
+            "sourceId": "CQU-HUANG-JQ",
+            "location": "20世纪50年代全国石油普查",
+            "claim": "黄汲清部署的普查对象是石油资源。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "9a5ad65e-f00c-4b27-9c2b-9dfe1edd0be3"
+    ],
+    "explanation": "黄汲清是曾在重庆大学任教的地质学家。20世纪50年代，他部署全国石油普查，为发现大庆油田作出重要贡献。",
+    "distinction": "石油普查为后来的油田发现提供了地质依据。",
+    "evidence": [
+      {
+        "sourceId": "CQU-HUANG-JQ",
+        "location": "20世纪50年代全国石油普查",
+        "claim": "黄汲清于20世纪50年代部署全国石油普查，为大庆油田的发现作出重要贡献。"
+      },
+      {
+        "sourceId": "CQU-PEOPLE",
+        "location": "黄汲清条目",
+        "claim": "地质学家黄汲清曾任重庆大学教授。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "3a10e4856b06f31e54440a2aae1360607e4b87539415f0350f23b00e6a95845c",
+        "choice": [
+          "9a5ad65e-f00c-4b27-9c2b-9dfe1edd0be3"
+        ],
+        "notes": "黄汲清于20世纪50年代部署全国石油普查，为大庆油田的发现作出重要贡献。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "3a10e4856b06f31e54440a2aae1360607e4b87539415f0350f23b00e6a95845c",
+        "choice": [
+          "9a5ad65e-f00c-4b27-9c2b-9dfe1edd0be3"
+        ],
+        "notes": "学校列黄汲清为教授，中科院明确记载20世纪50年代部署全国石油普查。水力、土壤、森林调查均不符。"
+      }
+    }
+  },
+  {
+    "id": "e0e5d760-fdf4-402b-a3eb-eab4a2d85b1a",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "435d6809-b613-481d-9bf0-f9a4cfb1914a",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "曾在重庆大学执教的杨廷宝以哪个领域的成就著称？",
+    "scopeNote": "重庆大学名师与校友的科研贡献",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学名师与校友的科研贡献中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据建筑作品年表1930、1931年判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "52867a8a-40f4-4282-a987-70f130d75c75",
+        "text": "地质学",
+        "rationale": "黄汲清是曾在重庆大学任教的地质学家。",
+        "evidence": [
+          {
+            "sourceId": "CQU-PEOPLE",
+            "location": "黄汲清条目",
+            "claim": "黄汲清是曾在重庆大学任教的地质学家。"
+          }
+        ]
+      },
+      {
+        "id": "26cc8d32-960b-4519-b7ab-fbc6c4d99358",
+        "text": "高分子化学",
+        "rationale": "杨廷宝的代表作品以建筑设计为主。",
+        "evidence": [
+          {
+            "sourceId": "CQU-YANG-TB",
+            "location": "建筑作品年表1930、1931年",
+            "claim": "杨廷宝的代表作品以建筑设计为主。"
+          }
+        ]
+      },
+      {
+        "id": "b0ed9477-d007-4261-8cc0-2484b532a9f0",
+        "text": "建筑学",
+        "rationale": "杨廷宝的工作包括大学图书馆扩建和体育场设计。",
+        "evidence": [
+          {
+            "sourceId": "CQU-YANG-TB",
+            "location": "建筑作品年表1930、1931年",
+            "claim": "杨廷宝的工作包括大学图书馆扩建和体育场设计。"
+          }
+        ]
+      },
+      {
+        "id": "dd0480ad-1931-498f-a08e-bda8f7996634",
+        "text": "电气工程",
+        "rationale": "其专业成就集中在建筑设计领域。",
+        "evidence": [
+          {
+            "sourceId": "CQU-YANG-TB",
+            "location": "建筑作品年表1930、1931年",
+            "claim": "其专业成就集中在建筑设计领域。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "b0ed9477-d007-4261-8cc0-2484b532a9f0"
+    ],
+    "explanation": "杨廷宝是曾在重庆大学执教的建筑学家。清华大学图书馆扩建工程、南京中央体育场都是他的代表作品。",
+    "distinction": "从代表建筑理解杨廷宝的学科贡献。",
+    "evidence": [
+      {
+        "sourceId": "CQU-YANG-TB",
+        "location": "建筑作品年表1930、1931年",
+        "claim": "建筑学家杨廷宝的设计作品包括清华大学图书馆扩建工程和南京中央体育场。"
+      },
+      {
+        "sourceId": "CQU-EXHIBIT",
+        "location": "与重庆大学渊源深厚的六位院士",
+        "claim": "杨廷宝曾在重庆大学执教。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "631a92e30b455718c7d9ce5086a17ae84b3a8768b378c930565a4ea1b89b090a",
+        "choice": [
+          "b0ed9477-d007-4261-8cc0-2484b532a9f0"
+        ],
+        "notes": "建筑学家杨廷宝的设计作品包括清华大学图书馆扩建工程和南京中央体育场。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "631a92e30b455718c7d9ce5086a17ae84b3a8768b378c930565a4ea1b89b090a",
+        "choice": [
+          "b0ed9477-d007-4261-8cc0-2484b532a9f0"
+        ],
+        "notes": "学校确认杨廷宝曾执教，建筑作品年表可核其实践领域。地质、高分子化学、电气工程均非其代表领域。"
+      }
+    }
+  },
+  {
+    "id": "cad83e02-3dba-4ccc-afa1-2327f8a882a4",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "3e809ffc-9e61-4186-95b9-fb18fb402066",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "曾在重庆大学任教并推动我国塑料工业发展的徐僖，主要研究（ ）。",
+    "scopeNote": "重庆大学名师与校友的科研贡献",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学名师与校友的科研贡献中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据徐僖研制塑料与建厂的段落判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "0ec1ac11-c33f-493b-a8c5-4a1a0d856b85",
+        "text": "矿山安全",
+        "rationale": "矿山安全是李晓红院士的研究方向。",
+        "evidence": [
+          {
+            "sourceId": "CQU-LI",
+            "location": "博士学位及矿山安全技术研究",
+            "claim": "矿山安全是李晓红院士的研究方向。"
+          }
+        ]
+      },
+      {
+        "id": "8cca4151-d9bd-42dd-b6d2-3f83859de10a",
+        "text": "高分子材料",
+        "rationale": "徐僖的塑料研制工作属于高分子材料研究。",
+        "evidence": [
+          {
+            "sourceId": "CQU-SCIENCE",
+            "location": "徐僖研制塑料与建厂的段落",
+            "claim": "徐僖的塑料研制工作属于高分子材料研究。"
+          }
+        ]
+      },
+      {
+        "id": "4d1dd20e-d573-4911-a500-5498e5c5b74c",
+        "text": "工程力学",
+        "rationale": "徐僖的代表成果是塑料的研制与生产。",
+        "evidence": [
+          {
+            "sourceId": "CQU-SCIENCE",
+            "location": "徐僖研制塑料与建厂的段落",
+            "claim": "徐僖的代表成果是塑料的研制与生产。"
+          }
+        ]
+      },
+      {
+        "id": "7c2cc166-a575-4e13-a597-2876ad78f455",
+        "text": "精密仪器",
+        "rationale": "黄尚廉院士长期从事精密仪器研究。",
+        "evidence": [
+          {
+            "sourceId": "CQU-HUANG-SL",
+            "location": "精密仪器、光电技术及结构监测研究",
+            "claim": "黄尚廉院士长期从事精密仪器研究。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "8cca4151-d9bd-42dd-b6d2-3f83859de10a"
+    ],
+    "explanation": "塑料是一类高分子材料。徐僖在重庆大学任教时研制出我国首批棓酸塑料，后来又主持建设重庆棓酸塑料厂。",
+    "distinction": "把高分子材料研究与我国早期塑料生产联系起来。",
+    "evidence": [
+      {
+        "sourceId": "CQU-SCIENCE",
+        "location": "徐僖研制塑料与建厂的段落",
+        "claim": "高分子材料科学家徐僖在重庆大学任教期间研制出我国首批棓酸塑料。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "8d9d0f9655cf7aa475233e5e885da2b5a28ee32453b9e03ffbf93144a086e42b",
+        "choice": [
+          "8cca4151-d9bd-42dd-b6d2-3f83859de10a"
+        ],
+        "notes": "高分子材料科学家徐僖在重庆大学任教期间研制出我国首批棓酸塑料。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "8d9d0f9655cf7aa475233e5e885da2b5a28ee32453b9e03ffbf93144a086e42b",
+        "choice": [
+          "8cca4151-d9bd-42dd-b6d2-3f83859de10a"
+        ],
+        "notes": "学校报道徐僖在校任教期间研制棓酸塑料，属高分子材料研究。矿山安全、工程力学、精密仪器均非主攻领域。"
+      }
+    }
+  },
+  {
+    "id": "4671df82-24d0-46ec-9c15-2a0a75edf528",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "80d5f557-58b8-4bbf-b2bd-3c2293f2086d",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "重庆大学培养的孙才新院士主要研究（ ）。",
+    "scopeNote": "重庆大学名师与校友的科研贡献",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学名师与校友的科研贡献中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据求学任职与高电压工程研究判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "be88d968-db04-404c-b836-a2bc0a8a5d3a",
+        "text": "高电压绝缘与故障诊断",
+        "rationale": "孙才新研究高电压绝缘和电气设备故障诊断。",
+        "evidence": [
+          {
+            "sourceId": "CQU-SUN",
+            "location": "求学任职与高电压工程研究",
+            "claim": "孙才新研究高电压绝缘和电气设备故障诊断。"
+          }
+        ]
+      },
+      {
+        "id": "a5acafb8-254b-4cdf-bf91-9b335bfd9059",
+        "text": "卫星通信与遥感",
+        "rationale": "杨士中从事通信、测控和遥感信息传输研究。",
+        "evidence": [
+          {
+            "sourceId": "CQU-YANG-CAE",
+            "location": "毕业院校及测控与遥感研究",
+            "claim": "杨士中从事通信、测控和遥感信息传输研究。"
+          }
+        ]
+      },
+      {
+        "id": "c18fcb6b-49ae-4354-91dd-9a00d8c7c342",
+        "text": "光电测量与精密仪器",
+        "rationale": "精密仪器与光电技术是黄尚廉的研究方向。",
+        "evidence": [
+          {
+            "sourceId": "CQU-HUANG-SL",
+            "location": "精密仪器、光电技术及结构监测研究",
+            "claim": "精密仪器与光电技术是黄尚廉的研究方向。"
+          }
+        ]
+      },
+      {
+        "id": "25e97c1c-e494-4f1f-a169-f47afc04010d",
+        "text": "矿山安全与水射流技术",
+        "rationale": "李晓红研究水射流技术在煤矿安全中的应用。",
+        "evidence": [
+          {
+            "sourceId": "CQU-LI",
+            "location": "博士学位及矿山安全技术研究",
+            "claim": "李晓红研究水射流技术在煤矿安全中的应用。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "be88d968-db04-404c-b836-a2bc0a8a5d3a"
+    ],
+    "explanation": "孙才新毕业于重庆大学，后来担任副校长。他研究覆冰等环境下输电线路的绝缘问题，成果用于西电东送等工程。",
+    "distinction": "输电线路绝缘和电气设备故障诊断同属孙才新的研究领域。",
+    "evidence": [
+      {
+        "sourceId": "CQU-SUN",
+        "location": "求学任职与高电压工程研究",
+        "claim": "孙才新1969年毕业于重庆大学，在高电压绝缘和故障诊断领域作出突出贡献。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "5adef8d3f452a13f7a86a3dbb46aaeca25e37369862014265164bdcb61e9b707",
+        "choice": [
+          "be88d968-db04-404c-b836-a2bc0a8a5d3a"
+        ],
+        "notes": "孙才新1969年毕业于重庆大学，在高电压绝缘和故障诊断领域作出突出贡献。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "5adef8d3f452a13f7a86a3dbb46aaeca25e37369862014265164bdcb61e9b707",
+        "choice": [
+          "be88d968-db04-404c-b836-a2bc0a8a5d3a"
+        ],
+        "notes": "工程院载孙才新1969年毕业于重大，专长高电压绝缘与故障诊断。其余方向分别对应杨士中、黄尚廉、李晓红。"
+      }
+    }
+  },
+  {
+    "id": "c535e3d2-ad0c-42b5-9925-d42543aec29d",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "73aec72a-a05c-41a7-8618-91010261c81c",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "重庆大学培养的黄尚廉院士长期从事的研究包括（ ）。",
+    "scopeNote": "重庆大学名师与校友的科研贡献",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "按校方公开资料逐项辨认同一考点的不同表述。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据精密仪器、光电技术及结构监测研究判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "d48ef864-3b73-4bfe-99f8-b2210c4285d1",
+        "text": "石油地质",
+        "rationale": "黄汲清是石油地质学家。",
+        "evidence": [
+          {
+            "sourceId": "CQU-HUANG-JQ",
+            "location": "20世纪50年代全国石油普查",
+            "claim": "黄汲清是石油地质学家。"
+          }
+        ]
+      },
+      {
+        "id": "4ee305aa-810d-4920-b0d5-f1948c85dc78",
+        "text": "精密仪器",
+        "rationale": "黄尚廉在精密测角方面取得成果。",
+        "evidence": [
+          {
+            "sourceId": "CQU-HUANG-SL",
+            "location": "精密仪器、光电技术及结构监测研究",
+            "claim": "黄尚廉在精密测角方面取得成果。"
+          }
+        ]
+      },
+      {
+        "id": "b7d2b70b-fec5-40ef-bab0-18a505fcbf99",
+        "text": "光电技术",
+        "rationale": "黄尚廉研制过高精度光电圆刻线机。",
+        "evidence": [
+          {
+            "sourceId": "CQU-HUANG-SL",
+            "location": "精密仪器、光电技术及结构监测研究",
+            "claim": "黄尚廉研制过高精度光电圆刻线机。"
+          }
+        ]
+      },
+      {
+        "id": "0b475b9a-33be-4d3f-b5a1-6dea3ceb5397",
+        "text": "高电压绝缘",
+        "rationale": "高电压绝缘是孙才新的研究领域。",
+        "evidence": [
+          {
+            "sourceId": "CQU-SUN",
+            "location": "求学任职与高电压工程研究",
+            "claim": "高电压绝缘是孙才新的研究领域。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "4ee305aa-810d-4920-b0d5-f1948c85dc78",
+      "b7d2b70b-fec5-40ef-bab0-18a505fcbf99"
+    ],
+    "explanation": "重庆大学教授黄尚廉研究精密仪器和光电技术，改进了光栅测角方法。他还将结构健康监测技术用于桥梁。",
+    "distinction": "区分黄尚廉的光电测量与孙才新的高电压绝缘研究。",
+    "evidence": [
+      {
+        "sourceId": "CQU-HUANG-SL",
+        "location": "精密仪器、光电技术及结构监测研究",
+        "claim": "黄尚廉长期研究精密仪器及机械、光电技术与系统。"
+      },
+      {
+        "sourceId": "CQU-EXHIBIT",
+        "location": "与重庆大学渊源深厚的六位院士",
+        "claim": "黄尚廉由重庆大学培养并长期在校工作。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "50ea5277e35bc93eaf4721303fe4b7bc49ca00fd4054ad054a115a1a59442421",
+        "choice": [
+          "4ee305aa-810d-4920-b0d5-f1948c85dc78",
+          "b7d2b70b-fec5-40ef-bab0-18a505fcbf99"
+        ],
+        "notes": "黄尚廉长期研究精密仪器及机械、光电技术与系统。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "50ea5277e35bc93eaf4721303fe4b7bc49ca00fd4054ad054a115a1a59442421",
+        "choice": [
+          "4ee305aa-810d-4920-b0d5-f1948c85dc78",
+          "b7d2b70b-fec5-40ef-bab0-18a505fcbf99"
+        ],
+        "notes": "工程院载黄尚廉长期研究精密仪器和光电技术。石油地质、高电压绝缘分别为其他院士专长，复选范围清楚。"
+      }
+    }
+  },
+  {
+    "id": "c2b9b9a8-ce29-48cf-82c3-e564d2e078c8",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "41ffc29a-2d9f-4a9f-b85c-077abde503cf",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "在重庆大学获得工学博士学位、2003年至2010年担任该校校长的是（ ）。",
+    "scopeNote": "重庆大学名师与校友的科研贡献",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学名师与校友的科研贡献中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据第十四任校长李晓红判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "48e3aba5-2037-4711-a5c1-ba8ab44afedc",
+        "text": "孙才新",
+        "rationale": "孙才新曾任重庆大学副校长。",
+        "evidence": [
+          {
+            "sourceId": "CQU-SUN",
+            "location": "求学任职与高电压工程研究",
+            "claim": "孙才新曾任重庆大学副校长。"
+          }
+        ]
+      },
+      {
+        "id": "c3a0f569-c963-42dc-9088-0e932917520c",
+        "text": "李晓红",
+        "rationale": "李晓红在2003年至2010年担任校长。",
+        "evidence": [
+          {
+            "sourceId": "CQU-LEADERS",
+            "location": "第十四任校长李晓红",
+            "claim": "李晓红在2003年至2010年担任校长。"
+          }
+        ]
+      },
+      {
+        "id": "8b6bd7e2-e074-488b-99db-e19a7200e785",
+        "text": "黄尚廉",
+        "rationale": "历任校长名录中这一时期的校长是李晓红。",
+        "evidence": [
+          {
+            "sourceId": "CQU-LEADERS",
+            "location": "第十四任校长李晓红",
+            "claim": "历任校长名录中这一时期的校长是李晓红。"
+          }
+        ]
+      },
+      {
+        "id": "d739a993-bc6d-44d1-aea7-dae01923f97e",
+        "text": "刘日平",
+        "rationale": "刘日平未列入重庆大学历任校长名录。",
+        "evidence": [
+          {
+            "sourceId": "CQU-LEADERS",
+            "location": "第十四任校长李晓红",
+            "claim": "刘日平未列入重庆大学历任校长名录。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "c3a0f569-c963-42dc-9088-0e932917520c"
+    ],
+    "explanation": "李晓红在重庆大学获得工学博士学位，后任学校第十四任校长。他研究如何把水射流技术用于煤矿安全。",
+    "distinction": "李晓红是学校第十四任校长，孙才新曾任副校长。",
+    "evidence": [
+      {
+        "sourceId": "CQU-LEADERS",
+        "location": "第十四任校长李晓红",
+        "claim": "李晓红于2003年2月至2010年12月任重庆大学第十四任校长。"
+      },
+      {
+        "sourceId": "CQU-LI",
+        "location": "博士学位及矿山安全技术研究",
+        "claim": "李晓红1993年获重庆大学工学博士学位，主要研究水射流技术在煤矿安全工程中的应用。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "e8e1b604e83ee9b5a3168d9d81e6c2f4c07a4f2ff9e008b52e59ac3b24f445c6",
+        "choice": [
+          "c3a0f569-c963-42dc-9088-0e932917520c"
+        ],
+        "notes": "李晓红于2003年2月至2010年12月任重庆大学第十四任校长。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "e8e1b604e83ee9b5a3168d9d81e6c2f4c07a4f2ff9e008b52e59ac3b24f445c6",
+        "choice": [
+          "c3a0f569-c963-42dc-9088-0e932917520c"
+        ],
+        "notes": "李晓红获重庆大学工学博士学位，2003年2月至2010年12月任校长。其余三人均未担任该职。"
+      }
+    }
+  },
+  {
+    "id": "aa9d8981-c937-449f-9c8d-7f970de2b4b4",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "38a76248-36bc-4594-8300-c6ef33b82a46",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "重庆大学地质系校友邱中建院士在塔里木主持油气勘探，发现克拉2大气田，为哪项工程提供了气源保障？",
+    "scopeNote": "重庆大学名师与校友的科研贡献",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学名师与校友的科研贡献中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据邱中建的求学经历与塔里木油气勘探判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "67a7c90c-330d-483c-a590-3133decb33a3",
+        "text": "西电东送",
+        "rationale": "西电东送采用了孙才新团队的输电绝缘研究成果。",
+        "evidence": [
+          {
+            "sourceId": "CQU-SUN",
+            "location": "求学任职与高电压工程研究",
+            "claim": "西电东送采用了孙才新团队的输电绝缘研究成果。"
+          }
+        ]
+      },
+      {
+        "id": "c1b9cf8a-d8e7-4164-a38f-9a811d29c83f",
+        "text": "南水北调",
+        "rationale": "克拉2大气田提供的是天然气资源。",
+        "evidence": [
+          {
+            "sourceId": "CQU-QIU",
+            "location": "邱中建的求学经历与塔里木油气勘探",
+            "claim": "克拉2大气田提供的是天然气资源。"
+          }
+        ]
+      },
+      {
+        "id": "b0bcf416-0090-431c-906c-6b573ffdc6cd",
+        "text": "东数西算",
+        "rationale": "校方记载的受益工程是西气东输。",
+        "evidence": [
+          {
+            "sourceId": "CQU-QIU",
+            "location": "邱中建的求学经历与塔里木油气勘探",
+            "claim": "校方记载的受益工程是西气东输。"
+          }
+        ]
+      },
+      {
+        "id": "4b10ba3e-1199-4368-99f8-a246f215c23a",
+        "text": "西气东输",
+        "rationale": "克拉2大气田是西气东输的重要气源。",
+        "evidence": [
+          {
+            "sourceId": "CQU-QIU",
+            "location": "邱中建的求学经历与塔里木油气勘探",
+            "claim": "克拉2大气田是西气东输的重要气源。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "4b10ba3e-1199-4368-99f8-a246f215c23a"
+    ],
+    "explanation": "邱中建1953年毕业于重庆大学地质系。他主持塔里木油气勘探，团队发现的克拉2大气田为西气东输提供了天然气。",
+    "distinction": "从天然气资源辨认西气东输工程。",
+    "evidence": [
+      {
+        "sourceId": "CQU-QIU",
+        "location": "邱中建的求学经历与塔里木油气勘探",
+        "claim": "邱中建主持塔里木油气勘探，克拉2大气田的发现为西气东输提供资源保障。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "9a7bab7fceb9a707760d415ac7f51557dbe771a8bd0b57930b8ee5402e6d7a3a",
+        "choice": [
+          "4b10ba3e-1199-4368-99f8-a246f215c23a"
+        ],
+        "notes": "邱中建主持塔里木油气勘探，克拉2大气田的发现为西气东输提供资源保障。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "9a7bab7fceb9a707760d415ac7f51557dbe771a8bd0b57930b8ee5402e6d7a3a",
+        "choice": [
+          "4b10ba3e-1199-4368-99f8-a246f215c23a"
+        ],
+        "notes": "学校报道邱中建主持塔里木油气会战，克拉2大气田助力西气东输。其余工程分别输电、调水、调配算力。"
+      }
+    }
+  },
+  {
+    "id": "9f237a52-fb29-4aa9-9239-aeed85d6fa36",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "8138d44f-7e0a-4848-be71-b9867c56d5fd",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "重庆大学校友杨士中参与我国早期人造卫星研制，主要负责（ ）等技术的研发。",
+    "scopeNote": "重庆大学名师与校友的科研贡献",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学名师与校友的科研贡献中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据人造卫星研制与回校任教经历判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "1da06751-f9f5-416b-a57b-22c744bef5a3",
+        "text": "卫星供电与电池研制",
+        "rationale": "杨士中承担的是卫星测控与传输工作。",
+        "evidence": [
+          {
+            "sourceId": "CQU-YANG-SZ",
+            "location": "人造卫星研制与回校任教经历",
+            "claim": "杨士中承担的是卫星测控与传输工作。"
+          }
+        ]
+      },
+      {
+        "id": "5287a568-c295-4352-8ff7-ec4383d12402",
+        "text": "卫星跟踪与数据传输",
+        "rationale": "卫星跟踪、数据传输均属杨士中承担的研发任务。",
+        "evidence": [
+          {
+            "sourceId": "CQU-YANG-SZ",
+            "location": "人造卫星研制与回校任教经历",
+            "claim": "卫星跟踪、数据传输均属杨士中承担的研发任务。"
+          }
+        ]
+      },
+      {
+        "id": "08f7e09f-d3da-467c-b756-a4f8bd9667cb",
+        "text": "运载火箭发动机研制",
+        "rationale": "报道记载其工作集中于卫星测控。",
+        "evidence": [
+          {
+            "sourceId": "CQU-YANG-SZ",
+            "location": "人造卫星研制与回校任教经历",
+            "claim": "报道记载其工作集中于卫星测控。"
+          }
+        ]
+      },
+      {
+        "id": "ba4fc9d5-01a6-4ee0-9b18-9af1804e5780",
+        "text": "发射场土建工程",
+        "rationale": "杨士中的研发任务是卫星测控与数据传输。",
+        "evidence": [
+          {
+            "sourceId": "CQU-YANG-SZ",
+            "location": "人造卫星研制与回校任教经历",
+            "claim": "杨士中的研发任务是卫星测控与数据传输。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "5287a568-c295-4352-8ff7-ec4383d12402"
+    ],
+    "explanation": "杨士中1960年毕业于重庆大学，后来从事卫星跟踪和数据传输研究。他的成果帮助地面站迅速捕获我国第一颗人造卫星的信号并跟踪定位。",
+    "distinction": "区分早期卫星研制任务与首颗卫星地面站的具体成果。",
+    "evidence": [
+      {
+        "sourceId": "CQU-YANG-SZ",
+        "location": "人造卫星研制与回校任教经历",
+        "claim": "杨士中参与我国早期人造卫星研制，主要负责卫星跟踪、数据传输和实时遥测遥控。"
+      },
+      {
+        "sourceId": "CQU-YANG-CAE",
+        "location": "毕业院校及测控与遥感研究",
+        "claim": "杨士中1960年毕业于重庆大学。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "d11fccd0f21f71963b5816810cff4d8b7253e84dbab23d1e3e2fd04cadaa7b99",
+        "choice": [
+          "5287a568-c295-4352-8ff7-ec4383d12402"
+        ],
+        "notes": "杨士中参与我国早期人造卫星研制，主要负责卫星跟踪、数据传输和实时遥测遥控。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "d11fccd0f21f71963b5816810cff4d8b7253e84dbab23d1e3e2fd04cadaa7b99",
+        "choice": [
+          "5287a568-c295-4352-8ff7-ec4383d12402"
+        ],
+        "notes": "杨士中从事卫星跟踪和数据传输。题干限定早期卫星研发经历，解析另述首颗卫星地面站的跟踪定位成果。"
+      }
+    }
+  },
+  {
+    "id": "5c8f99d6-1441-4bb7-bc42-9b79a2aa96be",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "b63d781f-6870-43dc-86ec-3bd85611e3ce",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "曾任重庆大学工学院院长的冯简主持修建了我国自行建设的第一座（ ）。",
+    "scopeNote": "重庆大学名师与校友的科研贡献",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学名师与校友的科研贡献中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据冯简主持修建短波电台的段落判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "17f0905d-ad49-47ec-935b-e2869fa040a0",
+        "text": "天文台",
+        "rationale": "冯简主持修建的是无线电广播设施。",
+        "evidence": [
+          {
+            "sourceId": "CQU-SCIENCE",
+            "location": "冯简主持修建短波电台的段落",
+            "claim": "冯简主持修建的是无线电广播设施。"
+          }
+        ]
+      },
+      {
+        "id": "40b6d98e-30c7-4f66-83f7-9e88fabc5de0",
+        "text": "水电站",
+        "rationale": "报道记载的是短波电台建设。",
+        "evidence": [
+          {
+            "sourceId": "CQU-SCIENCE",
+            "location": "冯简主持修建短波电台的段落",
+            "claim": "报道记载的是短波电台建设。"
+          }
+        ]
+      },
+      {
+        "id": "3548a581-da1c-4122-ba8f-42355f0b06e5",
+        "text": "电视台",
+        "rationale": "冯简主持修建的是短波广播电台。",
+        "evidence": [
+          {
+            "sourceId": "CQU-SCIENCE",
+            "location": "冯简主持修建短波电台的段落",
+            "claim": "冯简主持修建的是短波广播电台。"
+          }
+        ]
+      },
+      {
+        "id": "19a0bb89-721a-423a-8adb-f33770cc7874",
+        "text": "短波电台",
+        "rationale": "冯简主持了这座短波电台的建设。",
+        "evidence": [
+          {
+            "sourceId": "CQU-SCIENCE",
+            "location": "冯简主持修建短波电台的段落",
+            "claim": "冯简主持了这座短波电台的建设。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "19a0bb89-721a-423a-8adb-f33770cc7874"
+    ],
+    "explanation": "冯简是我国无线电研究的先驱之一。他主持修建的短波电台在抗战期间发挥了重要的广播宣传作用。",
+    "distinction": "区分无线电广播与电视传播。",
+    "evidence": [
+      {
+        "sourceId": "CQU-SCIENCE",
+        "location": "冯简主持修建短波电台的段落",
+        "claim": "曾任重庆大学工学院院长的冯简主持修建中国人自行建设的第一座短波电台。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "693273219b10653968e6cdd8b3fc416b5dad41028cfaa3f306a63e37a0af9669",
+        "choice": [
+          "19a0bb89-721a-423a-8adb-f33770cc7874"
+        ],
+        "notes": "曾任重庆大学工学院院长的冯简主持修建中国人自行建设的第一座短波电台。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "693273219b10653968e6cdd8b3fc416b5dad41028cfaa3f306a63e37a0af9669",
+        "choice": [
+          "19a0bb89-721a-423a-8adb-f33770cc7874"
+        ],
+        "notes": "学校转载《新华每日电讯》记载，工学院院长冯简主持修建中国人自行建设的第一座短波电台。天文台、水电站、电视台均不符。"
+      }
+    }
+  },
+  {
+    "id": "da33da27-e481-495b-b286-0841e2b9d9c6",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "5ec9664e-4ae3-4872-9460-c13aa459bc8e",
+    "relatedKnowledgePointIds": [],
+    "type": "multiple",
+    "stem": "学校简介列举的20世纪40年代重庆大学已有的学科包括（ ）。",
+    "scopeNote": "重庆大学学科发展与抗战办学",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "按校方公开资料逐项辨认同一考点的不同表述。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据重大概况首段判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "925ae424-7ad5-49da-89ed-4fc37efaf9a0",
+        "text": "法学",
+        "rationale": "“法”指法学。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "重大概况首段",
+            "claim": "“法”指法学。"
+          }
+        ]
+      },
+      {
+        "id": "48009d35-cfae-42e2-877a-740eafe282ec",
+        "text": "医学",
+        "rationale": "“医”指医学。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "重大概况首段",
+            "claim": "“医”指医学。"
+          }
+        ]
+      },
+      {
+        "id": "4a0b5b22-cb4d-4d88-9da5-714924ac8931",
+        "text": "商科",
+        "rationale": "“商”指商科。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "重大概况首段",
+            "claim": "“商”指商科。"
+          }
+        ]
+      },
+      {
+        "id": "bc4c1eda-7157-416c-9ca5-fc7e03a4fab6",
+        "text": "农学",
+        "rationale": "学校简介对这一时期的列举中没有农学。",
+        "evidence": [
+          {
+            "sourceId": "CQU-INTRO",
+            "location": "重大概况首段",
+            "claim": "学校简介对这一时期的列举中没有农学。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "925ae424-7ad5-49da-89ed-4fc37efaf9a0",
+      "48009d35-cfae-42e2-877a-740eafe282ec",
+      "4a0b5b22-cb4d-4d88-9da5-714924ac8931"
+    ],
+    "explanation": "20世纪40年代，学校已发展成综合性大学。校方简介列出的六类学科是文、理、工、商、法、医。",
+    "distinction": "只依据简介列举的学科作答，不据此推断其他专业的设置历史。",
+    "evidence": [
+      {
+        "sourceId": "CQU-INTRO",
+        "location": "重大概况首段",
+        "claim": "到20世纪40年代，重庆大学已发展为涵盖文、理、工、商、法、医等学科的综合性大学。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "1dda410b0cfbd6b11173572c87668559c1a3d1104b1c395bdaea032d8369512f",
+        "choice": [
+          "925ae424-7ad5-49da-89ed-4fc37efaf9a0",
+          "48009d35-cfae-42e2-877a-740eafe282ec",
+          "4a0b5b22-cb4d-4d88-9da5-714924ac8931"
+        ],
+        "notes": "到20世纪40年代，重庆大学已发展为涵盖文、理、工、商、法、医等学科的综合性大学。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "1dda410b0cfbd6b11173572c87668559c1a3d1104b1c395bdaea032d8369512f",
+        "choice": [
+          "925ae424-7ad5-49da-89ed-4fc37efaf9a0",
+          "48009d35-cfae-42e2-877a-740eafe282ec",
+          "4a0b5b22-cb4d-4d88-9da5-714924ac8931"
+        ],
+        "notes": "学校简介列文、理、工、商、法、医，法学、医学、商科均符合，农学未列。题干将范围限定在简介。"
+      }
+    }
+  },
+  {
+    "id": "7acb5a6e-40ee-4bac-8f06-e9f0e441441b",
+    "state": "ready",
+    "topicId": "t15",
+    "knowledgePointId": "efb79c82-3363-478c-bc95-4f6ba62cde88",
+    "relatedKnowledgePointIds": [],
+    "type": "single",
+    "stem": "抗战时期，重庆大学提供松林坡的土地，支持哪所西迁高校修建校舍？",
+    "scopeNote": "重庆大学学科发展与抗战办学",
+    "difficulty": "basic",
+    "taskType": "recall",
+    "difficultyReason": "直接考查重庆大学学科发展与抗战办学中的基本事实。",
+    "emotionOnly": false,
+    "emotionReason": "各项均以中性措辞呈现，需据松林坡“七七抗战大礼堂”的由来判断。",
+    "orderLocked": false,
+    "options": [
+      {
+        "id": "4d4a27e5-563b-46ac-bf77-923f1741f095",
+        "text": "国立浙江大学",
+        "rationale": "在松林坡修建校舍的是国立中央大学。",
+        "evidence": [
+          {
+            "sourceId": "CQU-HALL",
+            "location": "松林坡“七七抗战大礼堂”的由来",
+            "claim": "在松林坡修建校舍的是国立中央大学。"
+          }
+        ]
+      },
+      {
+        "id": "72d45715-3f69-401c-901b-48668fd906d0",
+        "text": "国立武汉大学",
+        "rationale": "松林坡借地办学的记载指向国立中央大学。",
+        "evidence": [
+          {
+            "sourceId": "CQU-HALL",
+            "location": "松林坡“七七抗战大礼堂”的由来",
+            "claim": "松林坡借地办学的记载指向国立中央大学。"
+          }
+        ]
+      },
+      {
+        "id": "840b7fdd-340b-49a8-9865-4664aa19833c",
+        "text": "国立中央大学",
+        "rationale": "国立中央大学在重庆大学提供的土地上修建了大礼堂。",
+        "evidence": [
+          {
+            "sourceId": "CQU-HALL",
+            "location": "松林坡“七七抗战大礼堂”的由来",
+            "claim": "国立中央大学在重庆大学提供的土地上修建了大礼堂。"
+          }
+        ]
+      },
+      {
+        "id": "526b5d10-2879-440c-aad0-42f2d90461b4",
+        "text": "国立西南联合大学",
+        "rationale": "校方记载的借地办学对象为国立中央大学。",
+        "evidence": [
+          {
+            "sourceId": "CQU-HALL",
+            "location": "松林坡“七七抗战大礼堂”的由来",
+            "claim": "校方记载的借地办学对象为国立中央大学。"
+          }
+        ]
+      }
+    ],
+    "answerIds": [
+      "840b7fdd-340b-49a8-9865-4664aa19833c"
+    ],
+    "explanation": "国立中央大学西迁重庆后，重庆大学提供松林坡的土地支持办学。今天的“七七抗战大礼堂”见证了这段历史。",
+    "distinction": "以松林坡和七七抗战大礼堂定位两校合作办学的历史。",
+    "evidence": [
+      {
+        "sourceId": "CQU-HALL",
+        "location": "松林坡“七七抗战大礼堂”的由来",
+        "claim": "国立中央大学西迁重庆后，在重庆大学提供的松林坡土地上修建了七七抗战大礼堂。"
+      },
+      {
+        "sourceId": "CQU-ROOTS",
+        "location": "校史馆记载的中央大学借地办学经历",
+        "claim": "重庆大学提供松林坡土地供国立中央大学修建校舍。"
+      }
+    ],
+    "reviews": {
+      "initial": {
+        "reviewer": "Codex 校史编审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "ea798c9c6e01975ea786b02c26492fb6551ae7fc18905604ad52b5ebdd239648",
+        "choice": [
+          "840b7fdd-340b-49a8-9865-4664aa19833c"
+        ],
+        "notes": "国立中央大学西迁重庆后，在重庆大学提供的松林坡土地上修建了七七抗战大礼堂。"
+      },
+      "independent": {
+        "reviewer": "Codex 人物与事迹独立复审",
+        "date": "2026-12-27",
+        "decision": "approved",
+        "emotionOnly": false,
+        "digest": "ea798c9c6e01975ea786b02c26492fb6551ae7fc18905604ad52b5ebdd239648",
+        "choice": [
+          "840b7fdd-340b-49a8-9865-4664aa19833c"
+        ],
+        "notes": "校史记载松林坡土地供西迁的国立中央大学建校舍，未涉及浙大、武大、西南联大。地点和事件均能锁定答案。"
+      }
+    }
   }
 ]

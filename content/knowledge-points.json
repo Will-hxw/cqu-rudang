@@ -11338,5 +11338,405 @@
     "sourceId": "S10",
     "location": "正文第四段“认真落实……等工作安排”",
     "scopeNote": "2026年《关于在全党开展树立和践行正确政绩观学习教育的通知》公开报道"
+  },
+  {
+    "id": "01d8bcdb-2990-47b8-9847-bad6c27561ba",
+    "topicId": "t15",
+    "factKey": "t15-founding",
+    "fact": "重庆大学创办于1929年10月12日。",
+    "importance": "core",
+    "sourceId": "CQU-OV",
+    "location": "建校日期图示与首段",
+    "scopeNote": "重庆大学建校与办学传统"
+  },
+  {
+    "id": "cc71d0a3-f8dc-43c0-b2bc-791a63f292bd",
+    "topicId": "t15",
+    "factKey": "t15-motto",
+    "fact": "重庆大学的校训是“耐劳苦、尚俭朴、勤学业、爱国家”。",
+    "importance": "core",
+    "sourceId": "CQU-INTRO",
+    "location": "《重庆大学章程》第七条",
+    "scopeNote": "重庆大学建校与办学传统"
+  },
+  {
+    "id": "66ce3413-10af-4cd4-ab76-022ee83f3bc9",
+    "topicId": "t15",
+    "factKey": "t15-mission",
+    "fact": "办学宗旨为“研究学术、造就人才、佑启乡邦、振导社会”。",
+    "importance": "core",
+    "sourceId": "CQU-INTRO",
+    "location": "《重庆大学章程》第七条",
+    "scopeNote": "重庆大学建校与办学传统"
+  },
+  {
+    "id": "8d46d9fe-5341-437a-8a45-3d4c05bd881b",
+    "topicId": "t15",
+    "factKey": "t15-campus-ethos",
+    "fact": "重庆大学校风是“团结、勤奋、求实、创新”。",
+    "importance": "core",
+    "sourceId": "CQU-INTRO",
+    "location": "校风、学风",
+    "scopeNote": "重庆大学建校与办学传统"
+  },
+  {
+    "id": "10f2fd9e-136a-4a51-8aa2-2038f441f8e4",
+    "topicId": "t15",
+    "factKey": "t15-study-ethos",
+    "fact": "重庆大学学风是“求知、求精、求实、求新”。",
+    "importance": "core",
+    "sourceId": "CQU-INTRO",
+    "location": "校风、学风",
+    "scopeNote": "重庆大学建校与办学传统"
+  },
+  {
+    "id": "b76a5ba6-d237-4fbb-a966-c49a1e7128c3",
+    "topicId": "t15",
+    "factKey": "t15-spirit",
+    "fact": "《重庆大学校歌》以“复兴民族兮，誓作前锋”收束。",
+    "importance": "core",
+    "sourceId": "CQU-INTRO",
+    "location": "校歌歌词末句",
+    "scopeNote": "重庆大学建校与办学传统"
+  },
+  {
+    "id": "330cfbca-219f-4e20-88ba-51eb3c9daf84",
+    "topicId": "t15",
+    "factKey": "t15-song",
+    "fact": "1936年胡庶华作词、许可经作曲，创作《重庆大学校歌》。",
+    "importance": "core",
+    "sourceId": "CQU-INTRO",
+    "location": "《重庆大学章程》第一百二十七条及校歌词曲作者简介",
+    "scopeNote": "重庆大学建校与办学传统"
+  },
+  {
+    "id": "f8294081-cf75-4bf6-87ad-735ddb209531",
+    "topicId": "t15",
+    "factKey": "t15-vision",
+    "fact": "重庆大学创校时提出建设“完备弘深之大学”的愿景。",
+    "importance": "core",
+    "sourceId": "CQU-OV",
+    "location": "校情概况首段",
+    "scopeNote": "重庆大学建校与办学传统"
+  },
+  {
+    "id": "16c9e2c6-dbc4-4d64-bc2f-077737832ea0",
+    "topicId": "t15",
+    "factKey": "t15-merger",
+    "fact": "2000年，重庆大学、重庆建筑大学、重庆建筑高等专科学校合并组建新的重庆大学。",
+    "importance": "core",
+    "sourceId": "CQU-OV",
+    "location": "校情概况首段",
+    "scopeNote": "重庆大学办学历程与学校章程"
+  },
+  {
+    "id": "d543de8b-449f-45dd-a031-3e6a79cb1562",
+    "topicId": "t15",
+    "factKey": "t15-first-president",
+    "fact": "1929年刘湘任重庆大学第一任校长。",
+    "importance": "core",
+    "sourceId": "CQU-PEOPLE",
+    "location": "刘湘、胡庶华条目",
+    "scopeNote": "重庆大学创校人物"
+  },
+  {
+    "id": "ad276811-a379-40bb-8664-c9cef9d486a2",
+    "topicId": "t15",
+    "factKey": "t15-founders",
+    "fact": "吴芳吉、沈懋德均为重庆大学创始人，也是筹备会成立宣言的主要起草人。",
+    "importance": "core",
+    "sourceId": "CQU-PEOPLE",
+    "location": "吴芳吉、沈懋德条目",
+    "scopeNote": "重庆大学创校人物"
+  },
+  {
+    "id": "0aba05d6-f292-4b7f-b3ac-a3bda259d2b9",
+    "topicId": "t15",
+    "factKey": "t15-adjustment",
+    "fact": "1952年全国院系调整后，重庆大学成为以工科为主的多科性大学。",
+    "importance": "core",
+    "sourceId": "CQU-OV",
+    "location": "校情概况首段",
+    "scopeNote": "重庆大学办学历程与学校章程"
+  },
+  {
+    "id": "2f3001e3-8ad5-4b02-a98d-dbfe61b2828e",
+    "topicId": "t15",
+    "factKey": "t15-key-university",
+    "fact": "重庆大学于1960年被确定为全国重点大学。",
+    "importance": "core",
+    "sourceId": "CQU-OV",
+    "location": "校情概况首段",
+    "scopeNote": "重庆大学办学历程与学校章程"
+  },
+  {
+    "id": "09e62a06-46ff-40e3-b27b-d95f113b28e2",
+    "topicId": "t15",
+    "factKey": "t15-project-211",
+    "fact": "重庆大学于1998年获批国家“211工程”重点建设高校。",
+    "importance": "core",
+    "sourceId": "CQU-INTRO",
+    "location": "《重庆大学章程》序言",
+    "scopeNote": "重庆大学办学历程与学校章程"
+  },
+  {
+    "id": "90734adf-c8cc-4934-832b-e89b6e3445a1",
+    "topicId": "t15",
+    "factKey": "t15-project-985",
+    "fact": "重庆大学于2001年成为“985工程”重点建设高校。",
+    "importance": "core",
+    "sourceId": "CQU-OV",
+    "location": "校情概况首段",
+    "scopeNote": "重庆大学办学历程与学校章程"
+  },
+  {
+    "id": "9132b780-978d-496f-ad0f-2cee9f84605b",
+    "topicId": "t15",
+    "factKey": "t15-first-class",
+    "fact": "2017年重庆大学入选国家“世界一流大学建设高校（A类）”。",
+    "importance": "core",
+    "sourceId": "CQU-OV",
+    "location": "校情概况首段",
+    "scopeNote": "重庆大学办学历程与学校章程"
+  },
+  {
+    "id": "5ebbe54c-956f-4bf4-80c3-331837ba758a",
+    "topicId": "t15",
+    "factKey": "t15-disciplines",
+    "fact": "重庆大学入选第二轮“双一流”的建设学科为机械工程、电气工程、土木工程。",
+    "importance": "core",
+    "sourceId": "CQU-DISCIPLINES",
+    "location": "首段公布的入选名单",
+    "scopeNote": "重庆大学办学历程与学校章程"
+  },
+  {
+    "id": "75216bf4-3950-44d6-b16d-2e257fa4713a",
+    "topicId": "t15",
+    "factKey": "t15-english",
+    "fact": "重庆大学的英文译名是 Chongqing University，英文缩写为CQU。",
+    "importance": "general",
+    "sourceId": "CQU-INTRO",
+    "location": "《重庆大学章程》第二条",
+    "scopeNote": "重庆大学办学历程与学校章程"
+  },
+  {
+    "id": "b1a2f4b1-98f6-48c2-a72c-ab01b143a7ec",
+    "topicId": "t15",
+    "factKey": "t15-philosophy",
+    "fact": "重庆大学的办学理念是“树西南风声，创世界一流”。",
+    "importance": "general",
+    "sourceId": "CQU-INTRO",
+    "location": "《重庆大学章程》第六条",
+    "scopeNote": "重庆大学办学历程与学校章程"
+  },
+  {
+    "id": "6df0e0e8-6cfb-4878-8101-a4a154bc9cb3",
+    "topicId": "t15",
+    "factKey": "t15-relocation",
+    "fact": "重庆大学从1933年起搬迁至沙坪坝。",
+    "importance": "general",
+    "sourceId": "CQU-MOVE",
+    "location": "舒立春回顾学校迁址的段落",
+    "scopeNote": "重庆大学迁址与红色校史"
+  },
+  {
+    "id": "bd2a532b-47e3-494e-a457-7d083dcd3b6e",
+    "topicId": "t15",
+    "factKey": "t15-branch",
+    "fact": "1938年5月，重庆大学党支部秘密成立。",
+    "importance": "core",
+    "sourceId": "CQU-BRANCH",
+    "location": "第四讲“革命精神”中的重庆大学党支部",
+    "scopeNote": "重庆大学迁址与红色校史"
+  },
+  {
+    "id": "d311e170-1864-4d5a-9442-af5143dc15ac",
+    "topicId": "t15",
+    "factKey": "t15-zhou",
+    "fact": "周恩来于1938年和1946年两次受邀到重庆大学演讲。",
+    "importance": "core",
+    "sourceId": "CQU-RED",
+    "location": "周恩来塑像与两次演讲",
+    "scopeNote": "重庆大学迁址与红色校史"
+  },
+  {
+    "id": "0a4fa862-141a-4bf5-8b33-2799bb904458",
+    "topicId": "t15",
+    "factKey": "t15-he-lu",
+    "fact": "何鲁是重庆大学首任理学院院长、第五任校长，也是新中国成立后学校的首任校长。",
+    "importance": "core",
+    "sourceId": "CQU-HE",
+    "location": "话剧原型何鲁的生平与任职",
+    "scopeNote": "重庆大学历任领导与名师"
+  },
+  {
+    "id": "1fcf923d-919e-494e-bbc5-0e76935995a9",
+    "topicId": "t15",
+    "factKey": "t15-li-siguang",
+    "fact": "李四光首创地质力学，1944年至1946年任重庆大学地质系教授。",
+    "importance": "core",
+    "sourceId": "CQU-PEOPLE",
+    "location": "李四光条目",
+    "scopeNote": "重庆大学历任领导与名师"
+  },
+  {
+    "id": "e3bba041-b605-40d2-b309-ed4984536988",
+    "topicId": "t15",
+    "factKey": "t15-zheng-siqun",
+    "fact": "郑思群是重庆大学首任党委书记、第六任校长。",
+    "importance": "general",
+    "sourceId": "CQU-LEADERS",
+    "location": "首任党委书记及第六任校长郑思群",
+    "scopeNote": "重庆大学历任领导与名师"
+  },
+  {
+    "id": "2a3f9daf-bf77-4345-b622-c768e1eb4bf6",
+    "topicId": "t15",
+    "factKey": "t15-ma-yinchu",
+    "fact": "经济学家马寅初曾任重庆大学商学院院长兼教授。",
+    "importance": "general",
+    "sourceId": "CQU-PEOPLE",
+    "location": "马寅初条目",
+    "scopeNote": "重庆大学历任领导与名师"
+  },
+  {
+    "id": "c6068938-e8e1-4bb0-8ec5-33a3d6822771",
+    "topicId": "t15",
+    "factKey": "t15-ren-zhengfei",
+    "fact": "任正非于1963年就读重庆建筑工程学院，1987年创立华为。",
+    "importance": "core",
+    "sourceId": "CQU-REN",
+    "location": "求学及创立华为的经历",
+    "scopeNote": "重庆大学校友事迹"
+  },
+  {
+    "id": "32624f06-c74e-43d9-89ad-485ec1197d82",
+    "topicId": "t15",
+    "factKey": "t15-yan-su",
+    "fact": "重庆大学校友阎肃是《红梅赞》的词作者。",
+    "importance": "core",
+    "sourceId": "CQU-RED",
+    "location": "《红梅赞》与江姐的故事",
+    "scopeNote": "重庆大学校友事迹"
+  },
+  {
+    "id": "f5723dfc-4ac1-4c03-a07e-3add0bc7cf95",
+    "topicId": "t15",
+    "factKey": "t15-liu-riping",
+    "fact": "刘日平是重庆大学1981级铸造专业本科生，研究亚稳材料及其工程应用，2023年当选中国工程院院士。",
+    "importance": "general",
+    "sourceId": "CQU-LIU",
+    "location": "院士增选结果及刘日平学习、科研经历",
+    "scopeNote": "重庆大学校友事迹"
+  },
+  {
+    "id": "63812c2e-4716-4eee-ae06-eb818e731948",
+    "topicId": "t15",
+    "factKey": "t15-huang-jiqing",
+    "fact": "黄汲清于20世纪50年代部署全国石油普查，为大庆油田的发现作出重要贡献。",
+    "importance": "general",
+    "sourceId": "CQU-HUANG-JQ",
+    "location": "20世纪50年代全国石油普查",
+    "scopeNote": "重庆大学名师与校友的科研贡献"
+  },
+  {
+    "id": "435d6809-b613-481d-9bf0-f9a4cfb1914a",
+    "topicId": "t15",
+    "factKey": "t15-yang-tingbao",
+    "fact": "建筑学家杨廷宝的设计作品包括清华大学图书馆扩建工程和南京中央体育场。",
+    "importance": "general",
+    "sourceId": "CQU-YANG-TB",
+    "location": "建筑作品年表1930、1931年",
+    "scopeNote": "重庆大学名师与校友的科研贡献"
+  },
+  {
+    "id": "3e809ffc-9e61-4186-95b9-fb18fb402066",
+    "topicId": "t15",
+    "factKey": "t15-xu-xi",
+    "fact": "高分子材料科学家徐僖在重庆大学任教期间研制出我国首批棓酸塑料。",
+    "importance": "general",
+    "sourceId": "CQU-SCIENCE",
+    "location": "徐僖研制塑料与建厂的段落",
+    "scopeNote": "重庆大学名师与校友的科研贡献"
+  },
+  {
+    "id": "80d5f557-58b8-4bbf-b2bd-3c2293f2086d",
+    "topicId": "t15",
+    "factKey": "t15-sun-caixin",
+    "fact": "孙才新1969年毕业于重庆大学，在高电压绝缘和故障诊断领域作出突出贡献。",
+    "importance": "general",
+    "sourceId": "CQU-SUN",
+    "location": "求学任职与高电压工程研究",
+    "scopeNote": "重庆大学名师与校友的科研贡献"
+  },
+  {
+    "id": "73aec72a-a05c-41a7-8618-91010261c81c",
+    "topicId": "t15",
+    "factKey": "t15-huang-shanglian",
+    "fact": "黄尚廉长期研究精密仪器及机械、光电技术与系统。",
+    "importance": "general",
+    "sourceId": "CQU-HUANG-SL",
+    "location": "精密仪器、光电技术及结构监测研究",
+    "scopeNote": "重庆大学名师与校友的科研贡献"
+  },
+  {
+    "id": "41ffc29a-2d9f-4a9f-b85c-077abde503cf",
+    "topicId": "t15",
+    "factKey": "t15-li-xiaohong",
+    "fact": "李晓红于2003年2月至2010年12月任重庆大学第十四任校长。",
+    "importance": "general",
+    "sourceId": "CQU-LEADERS",
+    "location": "第十四任校长李晓红",
+    "scopeNote": "重庆大学名师与校友的科研贡献"
+  },
+  {
+    "id": "38a76248-36bc-4594-8300-c6ef33b82a46",
+    "topicId": "t15",
+    "factKey": "t15-qiu-zhongjian",
+    "fact": "邱中建主持塔里木油气勘探，克拉2大气田的发现为西气东输提供资源保障。",
+    "importance": "general",
+    "sourceId": "CQU-QIU",
+    "location": "邱中建的求学经历与塔里木油气勘探",
+    "scopeNote": "重庆大学名师与校友的科研贡献"
+  },
+  {
+    "id": "8138d44f-7e0a-4848-be71-b9867c56d5fd",
+    "topicId": "t15",
+    "factKey": "t15-yang-shizhong",
+    "fact": "杨士中参与我国早期人造卫星研制，主要负责卫星跟踪、数据传输和实时遥测遥控。",
+    "importance": "general",
+    "sourceId": "CQU-YANG-SZ",
+    "location": "人造卫星研制与回校任教经历",
+    "scopeNote": "重庆大学名师与校友的科研贡献"
+  },
+  {
+    "id": "b63d781f-6870-43dc-86ec-3bd85611e3ce",
+    "topicId": "t15",
+    "factKey": "t15-feng-jian",
+    "fact": "曾任重庆大学工学院院长的冯简主持修建中国人自行建设的第一座短波电台。",
+    "importance": "general",
+    "sourceId": "CQU-SCIENCE",
+    "location": "冯简主持修建短波电台的段落",
+    "scopeNote": "重庆大学名师与校友的科研贡献"
+  },
+  {
+    "id": "5ec9664e-4ae3-4872-9460-c13aa459bc8e",
+    "topicId": "t15",
+    "factKey": "t15-comprehensive",
+    "fact": "到20世纪40年代，重庆大学已发展为涵盖文、理、工、商、法、医等学科的综合性大学。",
+    "importance": "general",
+    "sourceId": "CQU-INTRO",
+    "location": "重大概况首段",
+    "scopeNote": "重庆大学学科发展与抗战办学"
+  },
+  {
+    "id": "efb79c82-3363-478c-bc95-4f6ba62cde88",
+    "topicId": "t15",
+    "factKey": "t15-wartime",
+    "fact": "国立中央大学西迁重庆后，在重庆大学提供的松林坡土地上修建了七七抗战大礼堂。",
+    "importance": "general",
+    "sourceId": "CQU-HALL",
+    "location": "松林坡“七七抗战大礼堂”的由来",
+    "scopeNote": "重庆大学学科发展与抗战办学"
   }
 ]

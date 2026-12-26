@@ -85,6 +85,7 @@ test('focus-weighted random draws about 90% from the focus topics on both server
   assert.deepEqual([...focusTopicIds], ['t01', 't06', 't07', 't08', 't02', 't03', 't04', 't10'])
   assert.equal(isFocusTopic('t10'), true)
   assert.equal(isFocusTopic('t14'), false)
+  assert.equal(isFocusTopic('t15'), false)
   // Exactly one non-focus slot in every block of ten.
   for (let s = 0; s < 200; s++) {
     const seed = createUuid()
@@ -379,8 +380,8 @@ test('chat AI persona uses Claude Opus 5.6 Max, grounds 54th-session exam rules 
   assert.match(chatAiKnowledgeBase, /重处分（3 档）.*撤销党内职务、留党察看、开除党籍/)
   assert.match(chatAiKnowledgeBase, /强国先锋/)
   assert.match(chatAiKnowledgeBase, /重点专题共 8 个：/)
-  assert.match(chatAiKnowledgeBase, /稍后会更新校史、校训相关内容/)
-  assert.match(chatAiKnowledgeBase, /1,042 道题：单选题 875 道、多选题 167 道/)
+  assert.match(chatAiKnowledgeBase, /重庆大学校史（40 题）/)
+  assert.doesNotMatch(chatAiKnowledgeBase, /暂未收录单独的校史|稍后会更新校史/)
   assert.match(chatAiKnowledgeBase, /把模式从「专题」切换成「错题」模式/)
   assert.match(chatAiKnowledgeBase, /只要实际作答错误（非留空）均会加入或重新加入错题集/)
   assert.match(chatAiKnowledgeBase, /留空不会加入错题集/)
@@ -397,7 +398,8 @@ test('chat AI persona uses Claude Opus 5.6 Max, grounds 54th-session exam rules 
   assert.match(initialAiAnnouncementBody, /\*\*第 54 期\*\*/)
   assert.match(initialAiAnnouncementBody, /重点专题共 \*\*8 个\*\*：中国共产党章程/)
   assert.doesNotMatch(initialAiAnnouncementBody, /\*\*中国共产党章程\*\*/)
-  assert.match(initialAiAnnouncementBody, /四、更新与预告/)
+  assert.match(initialAiAnnouncementBody, /四、题库更新/)
+  assert.match(initialAiAnnouncementBody, /新增\*\*重庆大学校史\*\*专题/)
   assert.match(initialAiAnnouncementBody, /解析重构与下载 PDF/)
   assert.doesNotMatch(initialAiAnnouncementBody, /打印/)
   assert.doesNotMatch(initialAiAnnouncementBody, /`/)

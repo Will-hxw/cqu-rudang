@@ -47,6 +47,16 @@ test('the public manifest contains only fact and style approved content in hashe
     }
   }
   assert.equal(found.size, approved.size)
+
+  const history = manifest.topics.find(topic => topic.id === 't15')
+  assert.equal(history.name, '重庆大学校史')
+  const historyPages = manifest.groups.t15.pages.flatMap(path =>
+    JSON.parse(files.get(path.split('/').at(-1))).questions)
+  const searchable = JSON.parse(catalogBody).questions.filter(item => item.topicId === history.id)
+  assert.equal(historyPages.length, history.count)
+  assert.deepEqual(historyPages, searchable)
+  assert.deepEqual(new Set(historyPages.map(item => item.type)), new Set(['single', 'multiple']))
+  assert.ok(historyPages.every(item => item.explanation && item.sources.length > 0))
 })
 
 test('a style review applies only to the precise revision that was reviewed', async () => {

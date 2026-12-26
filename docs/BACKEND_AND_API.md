@@ -29,7 +29,7 @@
 | `/api/auth/[...path]` | `GET`/`POST` | Neon Auth 代理 | 登录、注册、验证码校验、改密、登出；附带限流、输入约束及登录成功本地签发会话缓存 Cookie |
 | `/api/me/session` | `GET` | Cookie 会话 | 查询当前已验证会话用户信息 |
 | `/api/public/bank-release` | `GET` | 公开 | 返回数据库当前 `content_release.digest`（`unstable_cache` 10s），供前端核对 `/bank/manifest.json` |
-| `/api/public/topics` | `GET` | 公开 | 14 个专题及已发布题量（按发布摘要隔离缓存） |
+| `/api/public/topics` | `GET` | 公开 | 启用的专题及已发布题量（按发布摘要隔离缓存） |
 | `/api/public/questions` | `GET` | 公开 | 题库浏览/搜索/随机/练习接口；列表页**默认返回 `answerIds`**，不返回 `explanation`/`rationale` 除非 `mode=practice` |
 | `/api/public/questions-export` | `GET` | 公开 | 按公开筛选条件一次性导出全部匹配题目（含答案、解析与选项辨析，供公开全量导出场景使用） |
 | `/api/public/questions/[id]/position` | `GET` | 公开 | 查询单题在全库或指定专题内的有序位置索引 |
@@ -105,7 +105,7 @@
 
 1. **字体资产与子集策略（`assets/pdf-fonts/`）**：
    - 内置 3 份由开源 SIL OFL 1.1 可变字体 `NotoSerifSC-VF.ttf` / `NotoSansSC-VF.ttf` 静态实例化并子集化的 TrueType（`glyf`）字体：`NotoSerifSC-Regular.ttf`（`wght=400`，~1.56 MB）、`NotoSerifSC-SemiBold.ttf`（`wght=650`，~1.56 MB）、`NotoSansSC-Bold.ttf`（`wght=700`，~1.13 MB）；
-   - 覆盖当前全部 1,042 题与 14 专题所用全部字符、GB2312 一级常用汉字（3,755 字）、完整 ASCII/中文标点与 `✓`（`U+2713`）；
+   - 覆盖题库讲义用字、GB2312 一级常用汉字（3,755 字）、ASCII 和中文标点与 `✓`（`U+2713`）。重庆大学校史专题补充了“僖、兮、弼、棓、碚”。
    - `next.config.ts` 配置 `serverExternalPackages: ['pdfkit']` 与 `outputFileTracingIncludes: { '/api/me/pdf-download': ['./assets/pdf-fonts/*.ttf'] }`，确保 EdgeOne Pages 完整打包字库且不经 Turbopack 二次破坏 `pdfkit`。
 2. **渲染性能与体积（`src/server/pdf-vector.ts`）**：
    - 运行时 `pdfkit` 按当次导出题目动态二次子集化字体，并启用 `FlateDecode` 压缩；通过 `TextMeasurer` 单字宽度缓存避免重复测量，实测 3 题 ~54 KB（32 ms）、40 题 ~251 KB（60 ms）、350 题 ~710 KB（190 ms）、全库 1,042 题 66 页仅 ~1.28 MB（~437 ms）。

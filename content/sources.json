@@ -2186,5 +2186,271 @@
     "format": "HTML",
     "status": "full",
     "rightsNote": "部委派出机构公开刊载准则正文。按原文第一至第四条和第五至第八条核对适用对象及条目。"
+  },
+  {
+    "id": "CQU-OV",
+    "title": "重庆大学校情概况",
+    "publisher": "重庆大学",
+    "url": "https://www.cqu.edu.cn/xqgk.htm",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对建校日、建校愿景、院系调整及历次重点建设节点。"
+  },
+  {
+    "id": "CQU-INTRO",
+    "title": "学校简介与《重庆大学章程》（2024年修订）",
+    "publisher": "重庆大学",
+    "url": "https://www.cqu.edu.cn/xqgk/xxjj.htm",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对章程序言、总则、校歌、校庆日及学校公布的校风和学风。"
+  },
+  {
+    "id": "CQU-MUSEUM",
+    "title": "校史馆",
+    "publisher": "重庆大学",
+    "url": "https://www.cqu.edu.cn/info/2961/1421.htm",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对校史馆展览主题与学校传统。"
+  },
+  {
+    "id": "CQU-PEOPLE",
+    "title": "历史名人",
+    "publisher": "重庆大学",
+    "url": "https://www.cqu.edu.cn/xqgk/lsmr.htm",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对创校人物、历任校长与在校任教的学者。"
+  },
+  {
+    "id": "CQU-LEADERS",
+    "title": "历任领导",
+    "publisher": "重庆大学",
+    "url": "https://www.cqu.edu.cn/xqgk/lrld.htm",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "按重庆大学党委书记、校长名录核对任次与任职时间。"
+  },
+  {
+    "id": "CQU-ROOTS",
+    "title": "重大，1929——一部高校原创文献话剧热演5年背后",
+    "publisher": "中国青年报（重庆大学转载）",
+    "url": "https://www.cqu.edu.cn/info/1111/56201.htm",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对创校地点、建校宣言、师生声援马寅初等校史记载。"
+  },
+  {
+    "id": "CQU-DISCIPLINES",
+    "title": "重庆大学入选第二轮“双一流”建设高校及建设学科名单",
+    "publisher": "重庆大学新闻网",
+    "url": "https://news.cqu.edu.cn/archives/news2/content/2022/02/14/e4e79e0fe754858ba592eec3ed154e4f294c2fea.html",
+    "webpageDate": "2022-02-14",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "按当轮名单核对三个入选学科。"
+  },
+  {
+    "id": "CQU-MOVE",
+    "title": "重庆大学与沙坪坝区深化校地合作",
+    "publisher": "重庆大学新闻网",
+    "url": "https://news.cqu.edu.cn/archives/news2/content/2022/06/15/726f361d3c41359f057aa2ff58741314d6479b59.html",
+    "webpageDate": "2022-06-15",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对迁往沙坪坝的起始年份。"
+  },
+  {
+    "id": "CQU-BRANCH",
+    "title": "学校师生参与录制的教育部庆祝建党百年高校示范微党课在全平台展播",
+    "publisher": "重庆大学新闻网",
+    "url": "https://news.cqu.edu.cn/archives/news2/content/2021/06/29/2acf504fc33c2ea793e6be04ff021383eb220966.html",
+    "webpageDate": "2021-06-29",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对重庆大学党支部成立时间与抗战活动。"
+  },
+  {
+    "id": "CQU-RED",
+    "title": "重庆大学用红岩精神打好青年学子人生底色",
+    "publisher": "中国教育报（重庆大学新闻网转载）",
+    "url": "https://news.cqu.edu.cn/archives/news2/content/2021/12/06/15475ba07d888ff1bd2223c7e3debb0a1f6ea26b.html",
+    "webpageDate": "2021-12-06",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对周恩来两次演讲的年份及阎肃校友的创作。"
+  },
+  {
+    "id": "CQU-HE",
+    "title": "重庆大学原创话剧《何鲁》入选“共和国的脊梁——科学大师宣传工程”",
+    "publisher": "重庆大学",
+    "url": "https://www.cqu.edu.cn/info/1101/56011.htm",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对何鲁的数学教育贡献及在校职务。"
+  },
+  {
+    "id": "CQU-SQUARE",
+    "title": "思群广场",
+    "publisher": "重庆大学",
+    "url": "https://www.cqu.edu.cn/info/2961/1301.htm",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对郑思群与思群广场的渊源。"
+  },
+  {
+    "id": "CQU-REN",
+    "title": "任正非先生",
+    "publisher": "华为",
+    "url": "https://www.huawei.com/cn/executives/board-of-directors/ren-zhengfei",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "按本人履历核对就读时的学校名称和创办华为的年份。"
+  },
+  {
+    "id": "CQU-REN-CQU",
+    "title": "民营企业座谈会在京召开 重庆大学校友任正非、彭凡参加",
+    "publisher": "重庆大学新闻网",
+    "url": "https://news.cqu.edu.cn/archives/news2/content/2025/02/17/6c24cd9dc71917f05391fc308e9981919a5aac4b.html",
+    "webpageDate": "2025-02-17",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "按学校报道确认任正非的校友身份。"
+  },
+  {
+    "id": "CQU-LIU",
+    "title": "重庆大学校友刘日平教授当选中国工程院院士",
+    "publisher": "重庆大学",
+    "url": "https://www.cqu.edu.cn/info/1111/43051.htm",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对铸造专业学习经历、院士增选年份与亚稳材料研究应用。"
+  },
+  {
+    "id": "CQU-HUANG-JQ",
+    "title": "中国科学院院士黄汲清",
+    "publisher": "中国科学院学部",
+    "url": "https://casad.cas.cn/ysxx2022/ygys/200906/t20090624_1810062.html",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对全国石油普查和大庆油田发现中的贡献。"
+  },
+  {
+    "id": "CQU-EXHIBIT",
+    "title": "“科技之星，光耀巴渝——重庆历史名人之院士科技报国展”在学校开展",
+    "publisher": "重庆大学",
+    "url": "https://www.cqu.edu.cn/info/1111/72461.htm",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "区分曾在重大执教的四位院士与由学校自主培养的两位院士。"
+  },
+  {
+    "id": "CQU-YANG-TB",
+    "title": "杨廷宝",
+    "publisher": "东南大学建筑学院",
+    "url": "https://arch.seu.edu.cn/2016/1010/c16704a171338/page.htm",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对建筑设计作品年表所列的清华大学图书馆扩建工程与南京中央体育场。"
+  },
+  {
+    "id": "CQU-SCIENCE",
+    "title": "重庆大学“复兴民族，誓作前锋”精神的坚守传承",
+    "publisher": "新华每日电讯（重庆大学转载）",
+    "url": "https://www.cqu.edu.cn/info/1101/54171.htm",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对冯简、徐僖在无线电与高分子材料领域的贡献。"
+  },
+  {
+    "id": "CQU-SUN",
+    "title": "孙才新院士简介",
+    "publisher": "中国工程院",
+    "url": "https://www.cae.cn/cae/html/main/colys/84484402.html",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对毕业、任职和高电压工程研究及应用。"
+  },
+  {
+    "id": "CQU-HUANG-SL",
+    "title": "黄尚廉院士简介",
+    "publisher": "中国工程院",
+    "url": "https://www.cae.cn/cae/html/main/colys/15197502.html",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对精密仪器与光电技术研究、测角和桥梁监测成果。"
+  },
+  {
+    "id": "CQU-LI",
+    "title": "李晓红院士简介",
+    "publisher": "中国工程院",
+    "url": "https://www.cae.cn/cae/html/main/colys/34184643.html",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对博士学位和矿山安全研究方向。"
+  },
+  {
+    "id": "CQU-QIU",
+    "title": "重庆大学杰出校友邱中建院士荣获光华工程科技成就奖",
+    "publisher": "重庆大学",
+    "url": "https://www.cqu.edu.cn/info/1111/68051.htm",
+    "webpageDate": "2026-07-09",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对地质系毕业经历、塔里木油气勘探和西气东输工程。"
+  },
+  {
+    "id": "CQU-YANG-SZ",
+    "title": "杨士中：“跨界”院士向太空“借电”",
+    "publisher": "重庆日报（重庆大学转载）",
+    "url": "https://www.cqu.edu.cn/info/1101/50511.htm",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对卫星跟踪、数据传输贡献及回校任教经历。"
+  },
+  {
+    "id": "CQU-YANG-CAE",
+    "title": "杨士中院士简介",
+    "publisher": "中国工程院",
+    "url": "https://www.cae.cn/cae/html/main/colys/40928797.html",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "按院士履历核对毕业学校、年份和研究领域。"
+  },
+  {
+    "id": "CQU-HALL",
+    "title": "烽火记忆 青春传承——探访重庆大学工学院楼与“七七抗战大礼堂”",
+    "publisher": "中国教育报（重庆大学转载）",
+    "url": "https://www.cqu.edu.cn/info/2421/63071.htm",
+    "retrievedOn": "2026-12-27",
+    "format": "HTML",
+    "status": "full",
+    "rightsNote": "核对国立中央大学西迁重庆、松林坡借地办学与大礼堂的来历。"
   }
 ]
