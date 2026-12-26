@@ -436,7 +436,7 @@ export async function studyLeaderboard(user: VerifiedUser): Promise<LeaderboardR
       attempts: ownAttempts,
       correct: ownCorrect,
       accuracy: ownAccuracy,
-      rank: realRank === null ? null : displayLeaderboardRank(realRank, leaderboardTopLimit),
+      rank: realRank === null ? null : displayLeaderboardRank(realRank),
     }
 
     boards[kind] = { entries, me }

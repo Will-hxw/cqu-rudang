@@ -1022,8 +1022,8 @@ async function runApiChecks(origin, db, items, secret) {
     ON CONFLICT (user_id, question_id) DO UPDATE SET attempt_count = EXCLUDED.attempt_count, correct_count = EXCLUDED.correct_count
   `, [chatBob.owner, sampleQuestionId])
   const bobOutsideTop = (await call('/api/me/leaderboard', chatBob)).data
-  assert.equal(bobOutsideTop.me.rank, 50)
-  assert.equal(bobOutsideTop.boards.correct.me.rank, 50)
+  assert.equal(bobOutsideTop.me.rank, 44)
+  assert.equal(bobOutsideTop.boards.correct.me.rank, 44)
   assert.equal(bobOutsideTop.boards.accuracy.me.rank, null)
   await db.query("DELETE FROM question_progress WHERE (user_id IN ($1, $2) OR user_id LIKE 'e2e-lb-%') AND question_id = $3", [chatAlice.owner, chatBob.owner, sampleQuestionId])
   await db.query("DELETE FROM profiles WHERE user_id LIKE 'e2e-lb-%'")

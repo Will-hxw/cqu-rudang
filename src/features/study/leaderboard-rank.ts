@@ -11,8 +11,8 @@ export type LeaderboardRawTotals = {
   author: boolean
 }
 
-export function displayLeaderboardRank(rank: number, topCount = leaderboardTopLimit) {
-  return rank > topCount ? 3 * rank - 2 * topCount - 2 : rank
+export function displayLeaderboardRank(rank: number) {
+  return rank
 }
 
 export function computeAccuracyPercent(correct: number, attempts: number): number | null {
