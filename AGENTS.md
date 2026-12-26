@@ -6,7 +6,7 @@
 
 - **项目名称**：`cqu-rudang`（重庆大学入党积极分子结业考试复习题库）
 - **正式站**：<https://cqu.xiaoweihua.cn/>（GitHub 仓库 `Will-hxw/cqu-rudang`，推送 `main` 后由 EdgeOne Pages / Makers 自动构建部署）
-- **技术栈**：Next.js `16.4.6`（App Router + Turbopack）· React `19.2.9` · TypeScript `5.9` · UnoCSS `66`（零 `globals.css`，全令牌驱动）· PostgreSQL 16（Neon 新加坡）· Neon Auth · DeepSeek API（群聊/私信 AI 助手）· QQ SMTP / Tencent SES
+- **技术栈**：Next.js `16.4.6`（App Router + Turbopack）· React `19.2.9` · TypeScript `5.9` · UnoCSS `66`（零 `globals.css`，全令牌驱动）· PostgreSQL 16（Neon 新加坡）· Neon Auth · `pdfkit`（服务端真矢量中文 PDF 引擎 + 思源宋体/黑体子集）· DeepSeek API（群聊/私信 AI 助手）· QQ SMTP / Tencent SES
 - **Node 版本**：`24.5.0`（见 `.nvmrc` 与 `edgeone.json`；最低要求 `>=22.18.0`）
 - **唯一站长/管理员邮箱**：`xiaoweihuacqu@gmail.com`（代码内通过 `isSiteAuthor(user)` 校验，仅接受已验证邮箱）
 
@@ -29,20 +29,22 @@ src/
   app/
     (auth)/         # /login, /account 登录注册与账号管理页
     (study)/        # /, /exam, /questions, /wrong, /favorites 五大学习页（共享 StudyShell）
-    api/            # 全部 16 个 REST / Webhook / Internal API Route Handlers
+    api/            # 全部 18 个 REST / PDF / Webhook / Internal API Route Handlers
     share/          # /share 二维码分享页
   components/       # 通用原子 UI（ui/badge, button, collapse, drawer, input, option-card, progress-bar, stat-tile）
   config/           # site.ts（配置中心）、messages.ts（文案中心）、theme.ts（视觉令牌与动效）
   features/
     auth/           # 登录流、会话缓存、OTP Webhook、QQ SMTP/SES、新用户跟进邮件
-    chat/           # 公共聊天区、作者私信、@ 跳转提醒、AI 公告栏、头像裁剪上传、未读轮询
-    study/          # 刷题、模考、总题库/错题集/收藏夹、高价值易混辨析、排行榜、意见反馈、偏好与离线队列
-  server/           # 服务端数据库查询与领域逻辑（严禁在客户端引入）
+    chat/           # 公共聊天区、作者私信、@ 跳转提醒、AI 公告栏（Markdown 列表+加粗）、头像裁剪上传、未读轮询
+    study/          # 刷题、模考、总题库/错题集/收藏夹、矢量 PDF 导出、高价值易混辨析、排行榜、意见反馈、偏好与离线队列
+  server/           # 服务端数据库查询、矢量 PDF 引擎与领域逻辑（严禁在客户端引入）
+assets/pdf-fonts/   # 服务端真矢量中文 PDF 字体子集（NotoSerifSC-Regular/SemiBold + NotoSansSC-Bold，随 /api/me/pdf-download 打包）
+public/sw.js        # Service Worker（静态资源/题库分片离线缓存；显式放行 /api/* 避免拦截 PDF 下载）
 content/            # 题库唯一数据源（topics.json, questions.json, question-order.json）
 db/migrations/      # PostgreSQL 顺序迁移脚本（001 ~ 039）
 scripts/            # database/migrate.mjs 与 content/release.mjs, sync.mjs
 functions/          # Neon Scheduled Function（signup-followup 定时触发器）
-tests/              # tests/unit/*.test.mjs（53+ 单元测试）与 tests/integration/database.test.mjs（PG16 集成测试）
+tests/              # tests/unit/*.test.mjs（57 个单元测试）与 tests/integration/database.test.mjs（PG16 集成测试）
 docs/               # 完整文档库与历史实录
 ```
 
@@ -58,7 +60,7 @@ npm run build             # 生成 CDN 题库分片 + Next.js 生产构建
 npm run db:migrate        # 执行未应用的数据库迁移（需 DATABASE_URL_UNPOOLED）
 ```
 
-> **提交前必须全部通过**：`npm run lint`、`npm run typecheck`、`npm test`、`npm run content:validate`、`npm run build`。推送 `main` 后 GitHub Actions CI（`.github/workflows/ci.yml`）还会自动拉起 PostgreSQL 16 容器跑完 `npm run test:integration`。
+> **提交前必须全部通过**：`TZ=UTC` 下 `npm run lint`、`npm run typecheck`、`npm test`、`npm run content:validate`、`REQUIRE_COMPLETE_BANK=1 npm run build`。推送 `main` 后 GitHub Actions CI（`.github/workflows/ci.yml`）会在 UTC 环境下自动拉起 PostgreSQL 16 容器跑完 `npm run test:integration`。
 
 ## 5. 不可触碰的工程与业务红线
 
@@ -76,9 +78,21 @@ npm run db:migrate        # 执行未应用的数据库迁移（需 DATABASE_URL
    - 开发库项目 ID：`sweet-dew-41013944`（`cqu-exam-question-bank-dev`）
    - 生产库项目 ID：`raspy-mud-91046199`（`cqu-exam-question-bank-prod`）
    - 任何写操作或迁移必须**先在开发库验证**，再上生产库；只读排查一律仅用 `SELECT` 并对邮箱脱敏。
+7. **真矢量 PDF 下载链路红线**：
+   - **严禁回退为 Canvas/图片光栅化 PDF**，必须维持 `src/server/pdf-vector.ts`（`pdfkit` + 嵌入式思源宋体/黑体子集）真矢量文字输出；
+   - **严禁**通过 `POST` 表单直接吐 `application/pdf` 流（夸克/微信跳转外置浏览器/安卓下载器均会用无 Cookie `GET` 重拉并报 `405`），必须经 `POST /api/me/pdf-download` 落库后返回无 Cookie 的 `GET`/`HEAD`/`Range 206` 临时链接 `/api/public/pdf/[token]/[filename]`；
+   - `Content-Disposition` 仅发送 `filename*=UTF-8''...`（**严禁**加英文 `filename="cqu-study-handout.pdf"` 占位名，否则安卓 `URLUtil`/夸克会覆盖中文文件名）；
+   - `public/sw.js` 必须继续在 `request.mode === 'navigate'` 之前放行 `/api/`；
+   - 移动端下载就绪弹窗保持极简三按钮：标题固定「**PDF 已生成**」（严禁括号题量页数与说明段），三按钮固定为「转发到微信 / QQ / 其他应用」「保存到手机」「关闭」，且全站统一使用「**下载 PDF**」（禁用「打印」字样）。
 
-## 6. Windows 开发环境常见坑位
+## 6. Windows 开发环境常见坑位与 Codex 交接基线
 
 - **Git 目录归属提示**：若遇到 `dubious ownership`，使用 `git -c safe.directory=D:/Desktop/cqu-rudang <cmd>`。
 - **PowerShell 5.1 语法**：不支持 `&&` / `||`，请用 `;` 与 `$LASTEXITCODE` 判断。
+- **CI 时区一致性**：GitHub Actions 运行在 `UTC`，所有涉及日期/倒计时的格式化必须显式指定 `timeZone: 'Asia/Shanghai'`，本地跑测试建议附加 `$env:TZ='UTC'`。
 - **Neon 5432 端口超时**：部分网络环境下直连 `pg.Client`（TCP 5432）会中断，可使用 `@neondatabase/serverless` 的 `Client`（走 443 WebSocket）直接传入 `scripts/database/migrate.mjs` 的 `migrate(client)`，详见 [docs/DATABASE_AND_ENVIRONMENTS.md](docs/DATABASE_AND_ENVIRONMENTS.md)。
+- **当前线上已验证基线（2026-12-27 交接状态）**：
+  - **题库**：14 个专题、**1,042 道就绪题**（单选 875 / 多选 167；重点 8 专题 701 题 + 其余 6 专题 341 题）+ 555 道历史已下架题；各专题内部已按考频重要度排序；
+  - **数据库**：开发库（`sweet-dew-41013944`）与生产库（`raspy-mud-91046199`）均已同步至 **`039_pdf_downloads.sql`**；
+  - **自动化测试**：57 个单元测试 + PostgreSQL 16 全量集成测试均在 GitHub Actions CI 全绿；
+  - **已确认的后续计划需求**：待站长提供素材后，补充「重庆大学校史、校训」相关专题（新增题目时同步检查 `assets/pdf-fonts/*.ttf` 覆盖率、更新 `content/topics.json` / `content/question-order.json` / `src/server/chat-ai-knowledge.ts` 并按 [docs/CONTENT_PIPELINE.md](docs/CONTENT_PIPELINE.md) 走完双轮审校与同步）。

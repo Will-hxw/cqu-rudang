@@ -23,7 +23,7 @@
 | `NEON_OTP_WEBHOOK_ENABLED` | 运行时 | 生产 `true` | 开启中文验证码邮件 Webhook 拦截 |
 | `NEON_OTP_WEBHOOK_ENDPOINT_ID` | 运行时 | 开启时必填 | 校验 Neon Webhook 签名的 Endpoint ID |
 | `QQ_SMTP_AUTH_CODE` | 运行时 | 生产必填 | `1176843521@qq.com`（`smtp.qq.com:465` TLS）SMTP 授权码 |
-| `DEEPSEEK_API_KEY` | 运行时 | 生产必填 | AI 助教「大肥鱼」调用密钥（不配则静默关闭 AI 自动回复） |
+| `DEEPSEEK_API_KEY` | 运行时 | 生产必填 | AI 助教「Claude 大小姐」调用密钥（不配则静默关闭 AI 自动回复） |
 | `DEEPSEEK_API_BASE_URL` | 运行时 | 否 | 默认 `https://api.deepseek.com/v1` |
 | `DEEPSEEK_MODEL` | 运行时 | 否 | 默认 `deepseek-flash` |
 
@@ -37,15 +37,17 @@
     1. `npm ci`
     2. `npm run lint`
     3. `npm run typecheck`
-    4. `npm test`（53+ 单元测试）
-    5. `npm run test:integration`（完整运行 `001`–最新迁移 + 数据库业务事务集成测试）
+    4. `npm test`（57 个单元测试，在 CI UTC 时区下执行）
+    5. `npm run test:integration`（完整运行 `001`–`039` 迁移 + 数据库业务事务集成测试）
     6. `npm run content:validate`
     7. `npm run build`
 - **`signup-followup.yml`**（手动触发）：使用 GitHub OIDC 令牌调用正式站 `POST /api/internal/signup-followup`；常规由 `functions/signup-followup` 下的 Neon Scheduled Trigger 每 2 小时自动执行。
 
-### 3.2 EdgeOne Pages / Makers（`edgeone.json`）
+### 3.2 EdgeOne Pages / Makers（`edgeone.json` 与 `next.config.ts`）
 - `nodeVersion`: `24.5.0`，`installCommand`: `npm ci --include=dev`，`buildCommand`: `npm run build`，`outputDirectory`: `.next`。
+- `next.config.ts` 关键打包配置：`serverExternalPackages: ['pdfkit']` 与 `outputFileTracingIncludes`（包含 `/api/me/pdf-download` 所需的 `./assets/pdf-fonts/*.ttf`，以及邮件/聊天图片资源）。
 - 缓存与安全头策略：
+  - `/api/public/pdf/*`：`Content-Security-Policy: default-src 'none'; object-src 'self'; frame-ancestors 'none'`（允许内联 PDF 查看器）；
   - `/sw.js`：`no-cache`；
   - `/bank/manifest.json`：`public, max-age=0, must-revalidate`；
   - `/bank/pages/*.json`、`/bank/search/*.json`、`/ui-images/*.webp`、`/chat-avatars/*.webp`：`public, max-age=31536000, immutable`。
@@ -53,8 +55,9 @@
 ## 4. 生产上线标准操作流程（Release SOP）
 
 1. **本地全量门禁**：
-   - 运行 `npm run lint`、`npm run typecheck`、`npm test`、`npm run content:validate`、`npm run build`，确保全部退出码为 `0`；
-   - 若修改了 UnoCSS shortcut/组件类名，建议顺手检查 `.next/static/chunks/*.css` 确认关键类已编译进产物。
+   - 在 `TZ=UTC` 与 `REQUIRE_COMPLETE_BANK=1` 下运行 `npm run lint`、`npm run typecheck`、`npm test`、`npm run content:validate`、`npm run build`，确保全部退出码为 `0`；
+   - 若修改了 UnoCSS shortcut/组件类名，建议顺手检查 `.next/static/chunks/*.css` 确认关键类已编译进产物；
+   - 若修改了 `pdfkit` 或字体资产，核对 `.next/server/app/api/me/pdf-download/route.js.nft.json` 已包含 3 份 `assets/pdf-fonts/*.ttf`。
 2. **数据库迁移先行（若有新 `db/migrations/0XX_*.sql`）**：
    - 先在开发库（`sweet-dew-41013944`）执行迁移并做事务回滚冒烟测试；
    - 再对生产库（`raspy-mud-91046199`）执行迁移（确保新 DDL 向后兼容当前线上旧代码），核对 `schema_migrations` 最新记录。
@@ -71,7 +74,7 @@
    - `GET https://cqu.xiaoweihua.cn/login` → `200`（且 HTML 引用的新 CSS chunk hash 已切换为最新构建产物）；
    - `GET https://cqu.xiaoweihua.cn/api/health` → `200 {"ok":true}`；
    - `GET https://cqu.xiaoweihua.cn/api/public/bank-release` 的 `release` 严格等于 `GET https://cqu.xiaoweihua.cn/bank/manifest.json`；
-   - 核对本次新增 API 路由（如 `/api/chat/announcements` 未登录返回 `401` 而非 `404`）与关键接口返回结构。
+   - 核对本次新增 API 路由（如 `/api/chat/announcements` 未登录返回 `401`、`/api/public/pdf/<32位假token>/test.pdf` 的 `GET`/`HEAD` 返回 `404` 及自定义中文过期提示且带 `object-src 'self'` CSP，`/sw.js` 含 `/api/` 放行）。
 
 ## 5. 回滚与常见故障排查
 
@@ -82,4 +85,5 @@
 | 题库页面走 DB 兜底而非 CDN | `/bank/manifest.json` 的 `release` 与数据库 `content_release.digest` 不一致 | 确认已对同一 Git 提交执行 `content:sync -- --release --apply` 并调用 `/api/internal/invalidate` |
 | 某个 Tailwind/UnoCSS 类在页面完全不生效 | 类名紧贴 `${` 导致静态扫描失败（如 `` `collapse-inner${cls}` ``） | 改为数组拼接 `['collapse-inner', cls].filter(Boolean).join(' ')` 后重新 `npm run build` 验证 |
 | AI 群聊无回复 | `DEEPSEEK_API_KEY` 未配置、网关超时、触发限流，或消息命中克制插话过滤 | 检查 Makers 服务端日志 `deepseek-chat` / `chat-ai-reply` 结构化字段（已自动脱敏密钥与邮箱） |
+| 移动端下载 PDF 报 `405`、文件名变英文或夸克分享无反应 | 误用 `POST` 直接吐流、`Content-Disposition` 附了英文 `filename=`、`public/sw.js` 拦截了 `/api/`，或对夸克调用了失效的 `navigator.share({ files })` | 确认走 `POST /api/me/pdf-download` → 无 Cookie `GET`/`HEAD`/`Range 206` 的 `/api/public/pdf/[token]/[filename]`、`Content-Disposition` 仅发 `filename*=UTF-8''...`、`/sw.js` 放行 `/api/`、且 `detectPrintEnvironment` 标记 `brokenWebShareFiles` |
 | 紧急代码回滚 | 新版本引入线上故障 | 执行 `git revert <commit>` 推送 `main` 或在 Makers 控制台一键回切上一已验证部署（数据库迁移坚持向前兼容，避免破坏性回滚） |

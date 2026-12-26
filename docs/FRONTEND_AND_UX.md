@@ -6,7 +6,7 @@
 - **样式引擎**：UnoCSS `66.13.0`（`@unocss/postcss` + `presetWind3`），**无传统 `globals.css`**；所有设计令牌、暗黑主题、动效关键帧与组件快捷键均集中定义在 [src/config/theme.ts](../src/config/theme.ts) 与 [uno.config.ts](../uno.config.ts)，通过 `src/app/uno.css` 注入。
 - **服务端首屏预取（Streaming Bootstrap）**：
   - [src/app/(study)/layout.tsx](../src/app/(study)/layout.tsx) 在服务端校验会话并将 `initialPreferences`、`initialStats`、`initialTopics` 以 Promise 形态下发给客户端 `<StudyShell>`，首页 `/` 同步下发首屏 15 题 `PracticeBootstrap`，避免客户端二次瀑布等待。
-  - [src/app/service-worker.tsx](../src/app/service-worker.tsx) 注册 `/sw.js` 处理离线静态资源与 CDN 分片缓存。
+  - [src/app/service-worker.tsx](../src/app/service-worker.tsx) 注册 `/sw.js` 处理离线静态资源（`eqb-assets-2` / `eqb-avatars-1`）与 CDN 分片缓存（`eqb-public-1`），并**显式放行全部 `/api/*` 请求**（绝不拦截 PDF 下载或动态接口导航）。
 
 ## 2. 路由体系与页面切换保活（Keep-Alive）
 
@@ -55,6 +55,9 @@
 - `CollapsePanel`：基于 CSS Grid `grid-template-rows: 0fr -> 1fr` + `.collapse-inner { overflow: hidden; min-height: 0 }` 实现无高度硬编码的丝滑折叠动画，折叠时同步设置 `aria-hidden` 与 `inert`（已用于总题库、错题集、收藏夹、刷题解析、模考结果）。
 - `BottomDrawer`：移动端底部手势抽屉（答题卡、刷题设置、学习概览、头像裁剪），自动适配安全区 `env(safe-area-inset-bottom)`。
 - `OptionCard`：6 态选项卡片矩阵（`idle` / `selected` / `correct` / `wrong` / `missed` / `muted`）。
+- `TopicPicker`（`src/features/study/controls.tsx`）：桌面端下拉与移动端专题抽屉均按「重点专题 / 其他专题」分组标题 + 极简分割线展示（避免重复行内胶囊标签造成视觉杂乱）。
+- 聊天区顶栏与公告弹窗（`src/features/chat/chat-page.tsx`、`announcement-format.ts`）：移动端顶栏使用 `flex-nowrap` 与紧凑尺寸，确保返回键、聊天区标题、公告按钮、头像、昵称、修改昵称与换照片按钮严格在一行内展示；公告正文经 `parseAnnouncementBlocks` 解析为语义化段落与 `<ul class="list-disc"><li>` 无序圆点列表，并支持 `**关键词**` 纯黑加粗。
+- 移动端 PDF 就绪弹窗（`src/features/study/print-pdf.ts`）：纯单色极简三按钮浮层（`PDF 已生成`：`转发到微信 / QQ / 其他应用`、`保存到手机`、`关闭`），无括号题量页数与冗余引导文；桌面端直接触发浏览器原生存档，不弹窗、不预览。
 
 ## 5. 前端开发避坑清单
 
@@ -70,3 +73,6 @@
    - `总题库` 附带状态筛选走 `/api/me/questions` 时在 `libraryPath` 自动附加 `practice: true` 一次带回解析，严禁让 20–50 个 `QuestionRow` 各自独立并发请求解析接口。
 5. **永久产品态文案规范**：
    - 界面固定文案应始终面向未来长期运行的站点本身编写，不写「本版本上线后」「本次更新」「提交即入库」等带版本号、上线时间或实现原理的临时括号备注，避免长期运行后给用户和管理员造成困惑。
+6. **Service Worker 静态资源缓存更新与 `/api/` 放行**：
+   - 若替换同名静态图标或头像文件（如 AI 头像），需同步递增 `public/sw.js` 中的 `assetCacheName`（当前为 `eqb-assets-2`）以清理客户端旧缓存；
+   - 严禁在 `public/sw.js` 的 `request.mode === 'navigate'` 分支中拦截 `/api/*`，否则会破坏移动端 PDF 下载与外部浏览器交接。
