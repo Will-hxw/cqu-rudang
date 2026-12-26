@@ -41,8 +41,10 @@ const anyUserMentionPattern = /(?<![A-Za-z0-9_.@])@[^\s@]+/u
 const followUpCue = /[?？]|^(?:你(?:还|也|真|又|咋|怎么|能|会|是不是)|真的假的|真能|还(?:能|会)|怎么|为啥|我不信|少来|就你)/u
 const defaultBaseUrl = 'https://api.deepseek.com/v1'
 const defaultModel = 'deepseek-flash'
-const historyLimit = 50
-const historyByteLimit = 64 * 1024
+const privateHistoryLimit = 80
+const publicHistoryLimit = 400
+const publicHistoryWindowHours = 20
+const historyByteLimit = 96 * 1024
 const emailPattern = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi
 const unavailable = '刚才网络失礼地断了一下，稍后再唤我便是。'
 let visionUnavailableUntil = 0
@@ -98,7 +100,7 @@ async function relevantHistory(viewer: string, sourceId: string, thread: string 
       SELECT m.body, m.from_author AS assistant
       FROM author_messages m JOIN author_conversations c ON c.id = m.conversation_id
       WHERE c.id = $1 AND c.user_id = $2 AND m.id < $3
-      ORDER BY m.id DESC LIMIT ${historyLimit}
+      ORDER BY m.id DESC LIMIT ${privateHistoryLimit}
     `, [thread, viewer, sourceId])
     : await query<HistoryRow>(`
       WITH author_account AS (${authorIdSql} $2)
@@ -113,7 +115,8 @@ async function relevantHistory(viewer: string, sourceId: string, thread: string 
       FROM chat_messages m
       LEFT JOIN chat_profiles p ON p.user_id = m.user_id
       WHERE m.id < $1
-      ORDER BY m.id DESC LIMIT ${historyLimit}
+        AND m.sent_at >= clock_timestamp() - interval '${publicHistoryWindowHours} hours'
+      ORDER BY m.id DESC LIMIT ${publicHistoryLimit}
     `, [sourceId, authorEmail, publicHumanAuthorNickname])
   const history: Turn[] = []
   let bytes = 2

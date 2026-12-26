@@ -78,6 +78,7 @@ export const siteConfig = {
     practiceHistory: (userId: string, scope: string) => `cqu-practice-history:${userId}:${scope}`,
     feedbackDraft: (userId: string) => `cqu-feedback-draft:${userId}`,
     chatDraft: (userId: string, scope: string) => `cqu-chat-draft:${userId}:${scope}`,
+    winterNoticeSeen: (userId: string) => `cqu-winter-notice-seen:${userId}`,
   },
   assets: {
     crest: crestImage,

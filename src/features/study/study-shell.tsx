@@ -21,6 +21,7 @@ import { practiceUndonePreference, supportsUndoneMode } from './practice-undone'
 import { libraryPath, readLibraryView, type StudyPreferences, useAccountStudyPreferences, useAccountStudyScroll } from './preferences'
 import { type SyncedAttemptItem, useAttemptQueue } from './use-attempt-queue'
 import { createPersonalStudyReads, useStudyData } from './use-study-data'
+import { useWinterNotice, WinterNoticeModal } from './winter-notice-modal'
 
 const loadPracticeModule = () => import('./practice')
 const loadExamModule = () => import('./exam')
@@ -205,7 +206,11 @@ function useStudySession(
   const [pendingFavorites, setPendingFavorites] = useState<Record<string, boolean>>({})
   const [favoriteErrors, setFavoriteErrors] = useState<Record<string, string>>({})
   const examActive = useRef(false)
-  const markExamActive = useCallback((active: boolean) => { examActive.current = active }, [])
+  const [examInProgress, setExamInProgress] = useState(false)
+  const markExamActive = useCallback((active: boolean) => {
+    examActive.current = active
+    setExamInProgress(active)
+  }, [])
   const refreshMe = useCallback((scope: StudyRefreshScope = 'all', synced?: SyncedAttemptItem[]) => {
     if (scope === 'practice') {
       if (synced?.length) {
@@ -308,11 +313,14 @@ function useStudySession(
   }, [personalReads])
   const stats = useStudyData<StudyStats>(siteConfig.api.stats, revisions.stats, { ...personalReads, initial: initialStats, keepPreviousData: true })
   const [bootstrapPreferences, setBootstrapPreferences] = useState<StudyPreferences>()
+  const [bootstrapPreferencesSettled, setBootstrapPreferencesSettled] = useState(false)
   useEffect(() => {
     let active = true
     void Promise.resolve(initialPreferences).then((value) => {
       if (active && value) setBootstrapPreferences(value)
-    }, () => {})
+    }, () => {}).finally(() => {
+      if (active) setBootstrapPreferencesSettled(true)
+    })
     return () => { active = false }
   }, [initialPreferences])
   const preferences = useAccountStudyPreferences(userId, stats.data?.preferences ?? bootstrapPreferences, stats.loading)
@@ -454,7 +462,9 @@ function useStudySession(
   return {
     userId, revision: revisions.stats, revisions, stats, topics, attempts, preferences, knownStates,
     readQuestionStates, peekQuestionStates, prefetchQuestionStates, personalReads,
-    pendingFavorites, favoriteErrors, toggleFavorite, removeWrong, flushPendingWrites, refreshMe, markExamActive, confirmLeaveExam,
+    pendingFavorites, favoriteErrors, toggleFavorite, removeWrong, flushPendingWrites, refreshMe,
+    markExamActive, confirmLeaveExam, examInProgress,
+    remotePreferencesSettled: bootstrapPreferencesSettled || stats.data !== undefined || !stats.loading,
   }
 }
 
@@ -558,6 +568,15 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
   const { resolvedTheme, toggleTheme } = useTheme(preferences.values.theme, preferences.save)
   const [overviewOpen, setOverviewOpen] = useState(false)
   const [mobileSettingsOpen, setMobileSettingsOpen] = useState(false)
+  const winterNotice = useWinterNotice({
+    userId,
+    author,
+    preferencesValues: preferences.values,
+    preferencesReady: preferences.ready,
+    remoteSettled: session.remotePreferencesSettled,
+    blocked: footerPageOpen || overviewOpen || mobileSettingsOpen || session.examInProgress,
+    savePreference: preferences.save,
+  })
   const studyScroll = useAccountStudyScroll(footerPageOpen ? '' : pathname, userId, preferences.ready)
   const publicLibrary = libraryPath('all', readLibraryView(preferences.values['library:all']))
   const wrongLibrary = libraryPath('wrong', readLibraryView(preferences.values['library:wrong']))
@@ -724,6 +743,17 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
       window.scrollTo(0, 0)
     }
     return true
+  }
+
+  function openSponsorFromNotice() {
+    winterNotice.dismiss()
+    const destination = new URL(siteConfig.hashes.sponsor, location.href)
+    if (destination.hash === hash) return
+    if (!footerPageOpen) studyScroll.capture()
+    const back = [destination.pathname + destination.search]
+    history.pushState({ ...history.state, studyFooterBack: back }, '', destination)
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+    if (window.scrollY > 0) window.scrollTo(0, 0)
   }
 
   const topicEntries = session.topics.data?.topics ?? []
@@ -1102,6 +1132,13 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
             <span className="font-credit text-base text-ink-secondary">{siteConfig.visibleCredit}</span>
           </div>
         </BottomDrawer>
+
+        <WinterNoticeModal
+          wave={winterNotice.wave}
+          resolvedTheme={resolvedTheme}
+          onDismiss={winterNotice.dismiss}
+          onOpenSponsor={openSponsorFromNotice}
+        />
       </div>
     </StudyContext.Provider>
   )

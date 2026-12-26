@@ -2,6 +2,7 @@ import 'server-only'
 import { requireStudyAccount } from '@/features/auth/server'
 import { validLibraryEdits } from '@/features/study/library-view'
 import { practiceUndonePreference } from '@/features/study/practice-undone'
+import { isValidWinterNoticePreferenceKey } from '@/features/study/winter-notice-schedule'
 import { query } from './db'
 import { HttpError, uuid } from './http'
 
@@ -45,6 +46,7 @@ export async function studyStats(user: string) {
 function validPreference(name: string, value: unknown) {
   if (name === 'theme') return value === 'light' || value === 'dark'
   if (name === practiceUndonePreference) return typeof value === 'boolean'
+  if (isValidWinterNoticePreferenceKey(name)) return value === true
   // `sequence` stays accepted so tabs still running the previous release can flush queued edits.
   if (/^practice-position:((?:topic|topic-random|topic-random-undone):[a-z0-9][a-z0-9-]{0,49}|random|random-undone|sequence|wrong|favorite)$/.test(name) || /^scroll:(practice|questions|wrong|favorites|exam)$/.test(name)) {
     return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 1000000

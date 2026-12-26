@@ -2,6 +2,7 @@ import { requireStudyAccount } from '@/features/auth/server'
 import { authorChatUnread, authorInbox, markAuthorChatRead, openAuthorChat, openAuthorContact, postAuthorChat, readAuthorChat, readOwnAuthorChat } from '@/server/author-chat'
 import { scheduleChatReply } from '@/server/chat-ai'
 import { parseBody, route, uuid } from '@/server/http'
+import { triggerDueScheduledBroadcastsSafely } from '@/server/scheduled-chat'
 
 export const GET = route(async (request: Request) => {
   const user = await requireStudyAccount(request)
@@ -9,7 +10,9 @@ export const GET = route(async (request: Request) => {
   if (params.has('thread')) return readAuthorChat(user, uuid(params.get('thread')), params)
   if (params.get('inbox') === '1') return authorInbox(user, params)
   if (params.get('mine') === '1') return readOwnAuthorChat(user)
-  return authorChatUnread(user, params.get('withShared') === '1')
+  const withShared = params.get('withShared') === '1'
+  if (withShared) await triggerDueScheduledBroadcastsSafely()
+  return authorChatUnread(user, withShared)
 })
 
 export const POST = route(async (request: Request) => {

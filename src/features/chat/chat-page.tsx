@@ -45,13 +45,13 @@ function renderAnnouncementInline(line: string) {
 function renderAnnouncementBody(body: string) {
   const blocks = parseAnnouncementBlocks(body)
   return (
-    <div className="flex flex-col gap-3 text-body text-ink-body leading-relaxed">
+    <div className="editorial-prose flex flex-col gap-3 text-body text-ink-body">
       {blocks.map((nodes, blockIndex) => (
         <div key={blockIndex} className="flex flex-col gap-1.5">
           {nodes.map((node, nodeIndex) => {
             if (node.kind === 'heading') {
               return (
-                <p key={nodeIndex} className="m-0 font-bold text-ink-primary">
+                <p key={nodeIndex} className="editorial-title m-0 font-bold text-ink-primary">
                   {node.text}
                 </p>
               )
@@ -87,9 +87,9 @@ export function messageTime(value: string) {
   return `${sent.toDateString() === new Date().toDateString() ? messages.chat.today : date.format(sent)} ${time.format(sent)}`
 }
 
-function renderMessageBody(body: string, mine: boolean) {
-  const parts = body.split(mentionHighlightToken)
-  if (parts.length <= 1) return body
+function renderMessageInline(text: string, mine: boolean, keyPrefix: string) {
+  const parts = text.split(mentionHighlightToken)
+  if (parts.length <= 1) return text
   return parts.map((part, index) => {
     if (index % 2 === 0) return part
     const isAll = part === allMembersMention
@@ -98,7 +98,21 @@ function renderMessageBody(body: string, mine: boolean) {
       : isAll
         ? 'font-semibold text-missed-ink'
         : 'font-semibold text-selected-ink'
-    return <span key={index} className={cls}>{part}</span>
+    return <span key={`${keyPrefix}-${index}`} className={cls}>{part}</span>
+  })
+}
+
+function renderMessageBody(body: string, mine: boolean) {
+  const segments = body.split(announcementBoldToken)
+  if (segments.length <= 1) return renderMessageInline(body, mine, 'm')
+  return segments.map((segment, index) => {
+    if (index % 2 === 0) return <span key={`t-${index}`}>{renderMessageInline(segment, mine, `t-${index}`)}</span>
+    const inner = segment.slice(2, -2)
+    return (
+      <strong key={`b-${index}`} className={mine ? 'font-bold' : 'font-semibold text-ink-primary'}>
+        {renderMessageInline(inner, mine, `b-${index}`)}
+      </strong>
+    )
   })
 }
 
@@ -437,7 +451,7 @@ function AnnouncementDialog({
                           最新
                         </span>
                       )}
-                      <h3 className="m-0 text-base font-bold text-ink-primary">{item.title}</h3>
+                      <h3 className="editorial-title m-0 text-base font-bold text-ink-primary">{item.title}</h3>
                     </div>
                     <time className="block mt-1 text-micro text-ink-muted" dateTime={item.createdAt}>
                       {messageTime(item.createdAt)} · {messages.chat.announcementByAi}

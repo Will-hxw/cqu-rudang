@@ -3,9 +3,11 @@ import { chatMessages, chatPollUpdates, chatRoom, postChatMessage, saveChatNickn
 import { scheduleChatReply } from '@/server/chat-ai'
 import { HttpError, parseBody, route } from '@/server/http'
 import { updateLeaderboardCachedIdentity } from '@/server/leaderboard'
+import { triggerDueScheduledBroadcastsSafely } from '@/server/scheduled-chat'
 
 export const GET = route(async (request: Request) => {
   const user = await requireStudyAccount(request)
+  await triggerDueScheduledBroadcastsSafely()
   const params = new URL(request.url).searchParams
   if (params.has('nicknamesAfter')) return chatPollUpdates(user.id, params)
   if (params.has('before') || params.has('after') || params.has('around')) return chatMessages(user.id, params)

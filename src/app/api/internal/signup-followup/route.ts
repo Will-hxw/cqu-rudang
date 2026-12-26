@@ -5,6 +5,7 @@ import { signupFollowupSite } from "@/features/auth/signup-followup-template"
 import { readTencentSesConfig } from "@/features/auth/tencent-ses"
 import { query } from "@/server/db"
 import { HttpError, route } from "@/server/http"
+import { triggerDueScheduledBroadcastsSafely } from "@/server/scheduled-chat"
 
 export const runtime = "nodejs"
 
@@ -46,6 +47,9 @@ export const POST = route(async (request: Request) => {
   if (!smtpAuthorizationCode && !ses) throw new HttpError(503, "邮件服务暂时不可用。")
   const batchHeader = request.headers.get("x-eqb-followup-batch")
   const enqueue = !(batchHeader !== null && /^[1-9]\d*$/.test(batchHeader))
+  if (enqueue) {
+    await triggerDueScheduledBroadcastsSafely({ force: true })
+  }
   const delivery = await deliverSignupFollowup({ smtpAuthorizationCode, ses }, { enqueue })
   const handled = delivery.result === "sent"
     || delivery.result === "idle"

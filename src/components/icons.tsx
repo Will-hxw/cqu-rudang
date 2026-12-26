@@ -210,3 +210,12 @@ export function DownloadIcon({ size = 15 }: { size?: number }) {
     </svg>
   )
 }
+
+export function ShareIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox={iconViewBox} fill="none" stroke="currentColor" strokeWidth={iconStrokes.nav} strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+      <path d="M12 15V4.5m0 0-3.8 3.8M12 4.5l3.8 3.8" />
+      <path d="M5 12.5v5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-5" />
+    </svg>
+  )
+}
