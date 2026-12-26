@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
 import { detectAvatarImageType } from '../../src/features/chat/avatar-validation.ts'
-import { parseAnnouncementBlocks } from '../../src/features/chat/announcement-format.ts'
+import { broadcastImage, parseAnnouncementBlocks } from '../../src/features/chat/announcement-format.ts'
 import {
   adjectives,
   allCharacterVariants,
@@ -313,6 +313,21 @@ test('public library browsing, search, and explanations resolve locally from the
   const explanation = await api.readPublic(`/api/public/questions/${q2.id}/explanation`)
   assert.equal(explanation.explanation, '第二题总解析')
   assert.deepEqual(paths, ['/bank/manifest.json', '/api/public/bank-release', shardPath, catalogPath])
+})
+
+test('only standalone AI broadcasts can preview a same-site handout image', () => {
+  const origin = 'https://example.test'
+  const path = '/chat-images/history-123456789a'
+  const message = { id: '7', author: true, aiReplyTo: '-7', body: `校史首页\n${origin}${path}.png` }
+  assert.deepEqual(broadcastImage(message, origin + '/'), {
+    caption: '校史首页', src: path + '.png', thumbnail: path + '.thumb.png',
+  })
+  for (const change of [
+    { author: false }, { aiReplyTo: undefined }, { aiReplyTo: '7' }, { aiReplyTo: '-8' },
+    { body: message.body.replace(origin, origin + '.invalid') },
+    { body: message.body.replace('/chat-images/', '/chat-images/../') },
+    { body: message.body + '?extra' }, { body: message.body + '\nextra' },
+  ]) assert.equal(broadcastImage({ ...message, ...change }, origin), null)
 })
 
 test('browser-compat helpers work without AbortSignal.timeout, randomUUID, findLast, or Object.hasOwn', async () => {

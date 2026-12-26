@@ -1,4 +1,20 @@
 export const announcementBoldToken = /(\*\*[^*\n]+\*\*)/gu
+
+// Only server-issued AI broadcasts can embed a locally hosted handout preview.
+export function broadcastImage(
+  message: { id: string; author?: boolean; aiReplyTo?: string; body: string },
+  siteUrl: string,
+) {
+  if (!message.author || message.aiReplyTo !== `-${message.id}`) return null
+  const [caption, url, extra] = message.body.split('\n')
+  if (!caption?.trim() || !url || extra !== undefined) return null
+  const origin = siteUrl.replace(/\/+$/, '')
+  if (!url.startsWith(origin)) return null
+  const src = url.slice(origin.length)
+  const match = /^(\/chat-images\/[a-z0-9-]+-[a-f0-9]{10})\.png$/.exec(src)
+  return match ? { caption, src, thumbnail: `${match[1]}.thumb.png` } : null
+}
+
 const announcementSectionHeading = /^[一二三四五六七八九十]+、/u
 const announcementBulletLine = /^[-*•·]\s+/u
 
