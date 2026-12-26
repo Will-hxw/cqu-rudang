@@ -1,12 +1,20 @@
 import { useState } from 'react'
 import { Badge, CollapsePanel } from '@/components/ui'
 import { messages } from '@/config/messages'
-import { answerLetters, letter, type Question } from './api'
-import { ExplanationPanel } from './controls'
+import { answerLetters, letter, type Question, type QuestionState } from './api'
+import { AttemptCountBadge, ExplanationPanel } from './controls'
 import type { Exam as ExamData } from './exam-draft'
+import { useQuestionAttemptCounts } from './study-shell'
 
-export function ExamResultItem({ exam, question, index, marked }: { exam: ExamData; question: Question; index: number; marked: boolean }) {
+export function ExamResultItem({ exam, question, index, marked, state }: {
+  exam: ExamData
+  question: Question
+  index: number
+  marked: boolean
+  state?: Partial<QuestionState>
+}) {
   const [expanded, setExpanded] = useState(false)
+  const { attemptCount, correctCount } = useQuestionAttemptCounts(question.id, state)
   const correct = Boolean(exam.correctness?.[question.id])
   const answerIds = question.answerIds ?? []
   const selected = exam.answers[question.id] ?? []
@@ -14,12 +22,13 @@ export function ExamResultItem({ exam, question, index, marked }: { exam: ExamDa
   return (
     <article className="p-4.5 lg:p-5 rounded-option bg-surface flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Badge tone={correct ? 'correct' : 'wrong'} className="font-semibold animate-badge-pop">
             {correct ? messages.common.correct : messages.common.wrong}
           </Badge>
           <span className="tabular-nums text-xs font-medium text-ink-muted">{messages.exam.questionNumber(index)}</span>
           <Badge tone="canvas">{question.type === 'single' ? messages.common.singleChoice : messages.common.multipleChoice}</Badge>
+          <AttemptCountBadge attemptCount={attemptCount} correctCount={correctCount} />
         </div>
         {marked && <Badge tone="missed" size="status">{messages.exam.marked}</Badge>}
       </div>
@@ -36,7 +45,7 @@ export function ExamResultItem({ exam, question, index, marked }: { exam: ExamDa
           else if (isChosen && !isAns) cls = 'bg-wrong-fill text-wrong-ink font-medium'
           else if (!isChosen && isAns) {
             cls = 'bg-missed-fill text-missed-ink font-medium'
-            tag = messages.common.missed
+            tag = question.type === 'multiple' && selected.length > 0 ? messages.common.missed : messages.common.correctAnswer
           }
           return (
             <div key={option.id} className={`px-3 py-2 rounded-micro text-sm flex items-center justify-between gap-2 ${cls}`}>

@@ -769,3 +769,29 @@ test('leaderboard attempts aggregation preserves retired question history while 
     client.release()
   }
 })
+
+test('migration 035 adds mention_all, chat_message_mentions, announcements, and seeds an initial AI announcement without PDF', async () => {
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    await client.query("INSERT INTO profiles (user_id) VALUES ('m35-sender'), ('m35-target') ON CONFLICT DO NOTHING")
+    const { rows: [sent] } = await client.query(
+      "SELECT id, mention_all FROM send_chat_message('m35-sender', gen_random_uuid(), '@同学 测试提醒', '测试者', 0::smallint)",
+    )
+    assert.ok(sent.id)
+    assert.equal(sent.mention_all, false)
+    await client.query('INSERT INTO chat_message_mentions (message_id, mentioned_user_id) VALUES ($1, $2)', [sent.id, 'm35-target'])
+    await client.query('UPDATE chat_messages SET mention_all = true WHERE id = $1', [sent.id])
+    const { rows: [ann] } = await client.query('SELECT id, title, body, published_by_ai FROM chat_announcements ORDER BY id DESC LIMIT 1')
+    assert.ok(ann)
+    assert.equal(ann.published_by_ai, true)
+    assert.doesNotMatch(ann.title + ann.body, /PDF/i)
+    await client.query(
+      'INSERT INTO chat_announcement_reads (user_id, last_read_announcement_id) VALUES ($1, $2)',
+      ['m35-target', ann.id],
+    )
+  } finally {
+    await client.query('ROLLBACK')
+    client.release()
+  }
+})

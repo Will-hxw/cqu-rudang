@@ -12,16 +12,27 @@ const focusCooldownMs = 45_000
 export function useChatUnread(userId: string, inFeedback: boolean, paused = false) {
   const [unread, setUnread] = useState(false)
   const [sharedUnread, setSharedUnread] = useState(false)
+  const [sharedMentionUnread, setSharedMentionUnread] = useState(false)
+  const [announcementUnread, setAnnouncementUnread] = useState(false)
   const version = useRef(0)
   const sharedVersion = useRef(0)
-  const allUnreadShown = unread && sharedUnread
+  const announcementVersion = useRef(0)
+  const allUnreadShown = unread && sharedUnread && sharedMentionUnread && announcementUnread
+
   const updateUnread = useCallback((next: boolean) => {
     version.current += 1
     setUnread(next)
   }, [])
+
   const updateSharedUnread = useCallback((next: boolean) => {
     sharedVersion.current += 1
     setSharedUnread(next)
+    if (!next) setSharedMentionUnread(false)
+  }, [])
+
+  const updateAnnouncementUnread = useCallback((next: boolean) => {
+    announcementVersion.current += 1
+    setAnnouncementUnread(next)
   }, [])
 
   useEffect(() => {
@@ -30,8 +41,7 @@ export function useChatUnread(userId: string, inFeedback: boolean, paused = fals
     let polling = false
     let quietPolls = 0
     let lastCheckedAt = 0
-    let lastUnread: boolean | undefined
-    let lastSharedUnread: boolean | undefined
+    let lastSignature: string | undefined
     let timer: ReturnType<typeof setTimeout>
     function nextDelay() {
       if (inFeedback) return feedbackPollMs
@@ -44,22 +54,39 @@ export function useChatUnread(userId: string, inFeedback: boolean, paused = fals
       lastCheckedAt = Date.now()
       const revision = version.current
       const sharedRevision = sharedVersion.current
+      const annRevision = announcementVersion.current
       let stopPolling = false
       const { signal, cleanup } = withTimeoutSignal(12_000, stop.signal)
       try {
-        const result = await requestJson<{ unread: boolean; sharedUnread: boolean }>(`${authorChatPath}?withShared=1`, {
+        const result = await requestJson<{
+          unread: boolean
+          sharedUnread: boolean
+          sharedMessageUnread?: boolean
+          sharedMentionUnread?: boolean
+          announcementUnread?: boolean
+        }>(`${authorChatPath}?withShared=1`, {
           headers: { 'X-Study-Account': userId },
           signal,
         })
         if (stop.signal.aborted) return
+        const messageUnread = result.sharedMessageUnread ?? result.sharedUnread
         if (version.current === revision) setUnread(result.unread)
-        if (sharedVersion.current === sharedRevision) setSharedUnread(result.sharedUnread)
-        const isFirst = lastUnread === undefined
-        const changed = !isFirst && (result.unread !== lastUnread || result.sharedUnread !== lastSharedUnread)
-        lastUnread = result.unread
-        lastSharedUnread = result.sharedUnread
-        if (!inFeedback && result.unread && result.sharedUnread) stopPolling = true
-        else quietPolls = isFirst || changed ? 0 : quietPolls + 1
+        if (sharedVersion.current === sharedRevision) {
+          setSharedUnread(messageUnread)
+          setSharedMentionUnread(Boolean(result.sharedMentionUnread))
+        }
+        if (announcementVersion.current === annRevision) {
+          setAnnouncementUnread(Boolean(result.announcementUnread))
+        }
+        const signature = `${result.unread}:${messageUnread}:${Boolean(result.sharedMentionUnread)}:${Boolean(result.announcementUnread)}`
+        const isFirst = lastSignature === undefined
+        const changed = !isFirst && signature !== lastSignature
+        lastSignature = signature
+        if (!inFeedback && result.unread && messageUnread && result.sharedMentionUnread && result.announcementUnread) {
+          stopPolling = true
+        } else {
+          quietPolls = isFirst || changed ? 0 : quietPolls + 1
+        }
       } catch {
         quietPolls += 1
       } finally {
@@ -90,5 +117,13 @@ export function useChatUnread(userId: string, inFeedback: boolean, paused = fals
     }
   }, [allUnreadShown, inFeedback, paused, userId])
 
-  return { unread, sharedUnread, updateUnread, updateSharedUnread }
+  return {
+    unread,
+    sharedUnread: sharedUnread || sharedMentionUnread || announcementUnread,
+    sharedMentionUnread,
+    announcementUnread,
+    updateUnread,
+    updateSharedUnread,
+    updateAnnouncementUnread,
+  }
 }

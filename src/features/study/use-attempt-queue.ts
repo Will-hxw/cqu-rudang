@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createUuid } from '@/browser-compat'
 import { type Attempt, StudyRequestError, writeJson } from './api'
 
-type PendingAttempt = Attempt & { createdAt: number }
+type PendingAttempt = Attempt & { createdAt: number; correct?: boolean }
 type AttemptResult = { eventId: string; status: 'saved' | 'unavailable' | 'invalid_options' | 'conflict'; correct?: boolean }
 
 function queuePrefix(userId: string) {
@@ -20,6 +20,7 @@ function isPendingAttempt(value: unknown): value is PendingAttempt {
     && candidate.mode === 'practice'
     && typeof candidate.createdAt === 'number' && Number.isFinite(candidate.createdAt)
     && (candidate.contentRevision === undefined || typeof candidate.contentRevision === 'string')
+    && (candidate.correct === undefined || typeof candidate.correct === 'boolean')
 }
 
 function readQueue(prefix: string) {
@@ -102,7 +103,6 @@ export function useAttemptQueue(userId: string, onSynced: (synced?: SyncedAttemp
           await sendBatch(batch)
         } catch (error) {
           if (!(error instanceof StudyRequestError) || error.status !== 400) throw error
-          // Isolate any poison item rejected with 400 so healthy queued attempts keep syncing.
           const failed: Record<string, string> = {}
           for (const item of batch) {
             try {
@@ -159,8 +159,16 @@ export function useAttemptQueue(userId: string, onSynced: (synced?: SyncedAttemp
     }
   }, [flush])
 
-  function enqueue(questionId: string, optionIds: string[], contentRevision?: string) {
-    const item: PendingAttempt = { eventId: createUuid(), mode: 'practice', questionId, optionIds, contentRevision, createdAt: Date.now() }
+  function enqueue(questionId: string, optionIds: string[], contentRevision?: string, correct?: boolean) {
+    const item: PendingAttempt = {
+      eventId: createUuid(),
+      mode: 'practice',
+      questionId,
+      optionIds,
+      contentRevision,
+      createdAt: Date.now(),
+      ...(correct !== undefined ? { correct } : {}),
+    }
     try {
       localStorage.setItem(`${prefix}${item.eventId}`, JSON.stringify(item))
     } catch {
@@ -187,5 +195,19 @@ export function useAttemptQueue(userId: string, onSynced: (synced?: SyncedAttemp
     return ids
   }, [prefix, queueVersion])
 
-  return { enqueue, flush, status, rejections, queueVersion, recentlyAttemptedIds }
+  const pendingCounts = useCallback(() => {
+    void queueVersion
+    const counts = new Map<string, { attempts: number; correct: number }>()
+    try {
+      for (const item of readQueue(prefix)) {
+        const current = counts.get(item.questionId) ?? { attempts: 0, correct: 0 }
+        current.attempts += 1
+        if (item.correct) current.correct += 1
+        counts.set(item.questionId, current)
+      }
+    } catch { /* Ignore storage access errors. */ }
+    return counts
+  }, [prefix, queueVersion])
+
+  return { enqueue, flush, status, rejections, queueVersion, recentlyAttemptedIds, pendingCounts }
 }

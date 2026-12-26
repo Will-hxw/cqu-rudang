@@ -6,9 +6,9 @@ import { Badge, Button, OptionCard, type OptionCardState, ProgressBar } from '@/
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
 import { answerLetters, letter, type Question } from './api'
-import { ExplanationPanel } from './explanation-panel'
+import { AttemptCountBadge, ExplanationPanel } from './explanation-panel'
 import { useQuestionShortcuts } from './use-question-shortcuts'
-import { useQuestionFavorite, useStudySessionContext } from './study-shell'
+import { useQuestionAttemptCounts, useQuestionFavorite, useStudySessionContext } from './study-shell'
 
 export type PracticeAnswer = { ids: string[]; correct: boolean; eventId: string | null }
 
@@ -24,6 +24,8 @@ export function PracticeCard({
   previous,
   next,
   attempted,
+  attemptCount: serverAttemptCount,
+  correctCount: serverCorrectCount,
   favorite,
   wrongMode,
   onRemoved,
@@ -41,6 +43,8 @@ export function PracticeCard({
   previous: (() => void) | null
   next: (() => void) | null
   attempted: boolean
+  attemptCount?: number
+  correctCount?: number
   favorite: boolean | undefined
   wrongMode: boolean
   onRemoved: () => void
@@ -49,6 +53,10 @@ export function PracticeCard({
 }) {
   const { attempts, removeWrong } = useStudySessionContext()
   const favoriteControl = useQuestionFavorite(question.id, favorite)
+  const { attemptCount, correctCount } = useQuestionAttemptCounts(question.id, {
+    attemptCount: serverAttemptCount,
+    correctCount: serverCorrectCount,
+  })
   const [selection, setSelection] = useState<string[]>([])
   const article = useRef<HTMLElement>(null)
   const swipe = useRef<{ id: number; x: number; y: number } | null>(null)
@@ -64,7 +72,7 @@ export function PracticeCard({
 
   function saveAnswer(ids: string[], correct: boolean) {
     if (submittedAnswer.current?.eventId) return true
-    const eventId = attempts.enqueue(question.id, ids, question.contentRevision)
+    const eventId = attempts.enqueue(question.id, ids, question.contentRevision, correct)
     const result = { ids, correct, eventId }
     submittedAnswer.current = result
     record(result)
@@ -186,7 +194,9 @@ export function PracticeCard({
               {ordered && total > 0 ? `${index + 1} / ${total}` : fallback}
             </span>
             {ordered && total > 0 && <ProgressBar percent={pct} />}
-            {(answer || attempted) && (
+            {attemptCount > 0 ? (
+              <AttemptCountBadge attemptCount={attemptCount} correctCount={correctCount} className="animate-badge-pop" />
+            ) : (answer || attempted) && (
               <Badge tone="correct" size="status" className="animate-badge-pop">{messages.common.answeredShort}</Badge>
             )}
           </div>
@@ -237,7 +247,7 @@ export function PracticeCard({
               state = 'missed'
               indicator = (
                 <span className="missed-tag animate-badge-pop">
-                  {messages.common.missed}
+                  {question.type === 'multiple' ? messages.common.missed : messages.common.correctAnswer}
                 </span>
               )
             } else {

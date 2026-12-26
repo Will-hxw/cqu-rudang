@@ -2,7 +2,7 @@ import 'server-only'
 import { authorEmail, isSiteAuthor, type VerifiedUser } from '@/features/auth/server'
 import { detectAvatarImageType } from '@/features/chat/avatar-validation'
 import { chatPageSize, messageLimit, type AuthorChatRoom, type AuthorConversation, type AuthorInbox, type ChatMessage, type ChatPage } from '@/features/chat/types'
-import { authorIdSql, chatCursor, chatProfileDefaults, ensureChatProfile, presentChatProfile, readChatText, sharedChatUnreadSql, validChatCursor } from './chat'
+import { authorIdSql, chatCursor, chatProfileDefaults, ensureChatProfile, presentChatProfile, readChatText, sharedAnnouncementUnreadSql, sharedChatMentionUnreadSql, sharedChatUnreadSql, validChatCursor } from './chat'
 import { query } from './db'
 import { HttpError, uuid } from './http'
 
@@ -45,10 +45,20 @@ function threadPage(row: StoredThread, author: boolean, forward: boolean): ChatP
 
 export async function authorChatUnread(user: VerifiedUser, withShared = false) {
   const author = isSiteAuthor(user)
-  const [result] = await query<{ unread: boolean; sharedUnread?: boolean }>(`
+  const [result] = await query<{
+    unread: boolean
+    sharedUnread?: boolean
+    sharedMessageUnread?: boolean
+    sharedMentionUnread?: boolean
+    announcementUnread?: boolean
+  }>(`
     SELECT EXISTS (SELECT 1 FROM author_conversations WHERE
       ${author ? 'last_user_id > author_read_id' : 'user_id = $1 AND last_author_id > user_read_id'}
-    ) AS unread ${withShared ? `, ${sharedChatUnreadSql} AS "sharedUnread"` : ''}
+    ) AS unread ${withShared ? `,
+      (${sharedChatUnreadSql} OR ${sharedChatMentionUnreadSql} OR ${sharedAnnouncementUnreadSql}) AS "sharedUnread",
+      ${sharedChatUnreadSql} AS "sharedMessageUnread",
+      ${sharedChatMentionUnreadSql} AS "sharedMentionUnread",
+      ${sharedAnnouncementUnreadSql} AS "announcementUnread"` : ''}
   `, !author || withShared ? [user.id] : [])
   return result
 }

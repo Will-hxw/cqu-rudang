@@ -89,7 +89,7 @@ export function normalizeNicknameKey(nickname: string): string {
 }
 
 export function isReservedNickname(nickname: string): boolean {
-  return /^(?:huaxiaowei|xiaoweihua|(?:肥鱼)?ai|作者|站长)(?:\(|$)/u.test(normalizeNicknameKey(nickname))
+  return /^(?:huaxiaowei|xiaoweihua|(?:肥鱼)?ai|作者|站长|全体成员)(?:\(|$)/u.test(normalizeNicknameKey(nickname))
 }
 
 export function characterNameForAvatar(avatar: number): string {

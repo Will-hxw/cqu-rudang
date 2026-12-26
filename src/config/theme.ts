@@ -178,6 +178,11 @@ export const onDemandAnimations: Record<string, AnimationSpec> = {
     keyframes: 'from{stroke-dashoffset:var(--ring-circumference)}to{stroke-dashoffset:var(--ring-target)}',
     declaration: 'ring-draw var(--motion-ring) var(--ease-silk) var(--motion-ring-delay) both',
   },
+  'mention-highlight': {
+    keyframeName: 'mention-highlight',
+    keyframes: '0%{box-shadow:0 0 0 0 var(--selected-ring)}25%{box-shadow:0 0 0 4px var(--selected-ring)}75%{box-shadow:0 0 0 4px var(--selected-ring)}100%{box-shadow:0 0 0 0 transparent}',
+    declaration: 'mention-highlight 2.2s var(--ease-silk) both',
+  },
 }
 
 export const typographyTheme = {

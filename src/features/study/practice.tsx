@@ -427,6 +427,8 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
               previous={behind ? () => navigate('previous') : null}
               next={canNext ? () => navigate('next') : null}
               attempted={Boolean(attempted.has(question.id) || (activeState?.attempted ?? question.attempted))}
+              attemptCount={activeState?.attemptCount ?? question.attemptCount}
+              correctCount={activeState?.correctCount ?? question.correctCount}
               favorite={activeState?.isFavorite ?? question.isFavorite}
               wrongMode={mode === 'wrong'}
               onRemoved={() => jump(Math.min(index, Math.max(0, total - 2)))}

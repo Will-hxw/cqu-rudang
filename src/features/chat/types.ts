@@ -2,6 +2,8 @@ import { siteConfig } from '@/config/site'
 
 export const nicknameLimit = 48
 export const messageLimit = 500
+export const announcementTitleLimit = 80
+export const announcementBodyLimit = 2000
 export const chatPageSize = 40
 export const authorNickname = siteConfig.authorName
 const publicAuthorName = 'AI'
@@ -9,6 +11,7 @@ export const publicAuthorNickname = `${publicAuthorName}（可@）`
 export const publicAuthorMention = `@${publicAuthorName}`
 export const publicHumanAuthorNickname = 'Xiaowei Hua（作者）'
 export const publicHumanAuthorMention = `@${publicHumanAuthorNickname}`
+export const allMembersMention = '@全体成员'
 export const authorMention = `@${authorNickname}`
 export const authorChatHash = siteConfig.hashes.authorChat
 export const authorChatPath = siteConfig.api.authorChat
@@ -28,10 +31,37 @@ export type ChatMessage = ChatProfile & {
   mine: boolean
   clientId?: string
   aiReplyTo?: string
+  mentionAll?: boolean
+  mentionedMe?: boolean
+}
+export type ChatMentionNotice = {
+  id: string
+  isAll: boolean
+  senderNickname: string
+}
+export type ChatAnnouncement = {
+  id: string
+  title: string
+  body: string
+  publishedByAi: boolean
+  createdAt: string
 }
 export type ChatPage = { messages: ChatMessage[]; hasMore: boolean }
-export type ChatRoom = ChatPage & { profile: ChatProfile; nicknameCursor: string; authorAvatar?: string; authorAvatarMime?: string }
-export type ChatUpdates = ChatPage & { nicknames: ChatAuthor[]; hasMoreNicknames: boolean }
+export type ChatRoom = ChatPage & {
+  profile: ChatProfile
+  nicknameCursor: string
+  authorAvatar?: string
+  authorAvatarMime?: string
+  unreadMentions?: ChatMentionNotice[]
+  latestAnnouncement?: ChatAnnouncement | null
+  announcementUnread?: boolean
+  lastReadAnnouncementId?: string
+}
+export type ChatUpdates = ChatPage & {
+  nicknames: ChatAuthor[]
+  hasMoreNicknames: boolean
+  latestAnnouncement?: ChatAnnouncement | null
+}
 
 export type AuthorChatPeer = ChatProfile & { email?: string }
 export type AuthorChatRoom = ChatRoom & { conversationId: string; peer: AuthorChatPeer }

@@ -1,7 +1,33 @@
-import { ActionLink, Button } from '@/components/ui'
+import { ActionLink, Badge, Button, type BadgeTone } from '@/components/ui'
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
-import { letter, type Explanation } from './api'
+import { type Explanation } from './api'
+
+export function AttemptCountBadge({
+  attemptCount,
+  correctCount,
+  className = '',
+}: {
+  attemptCount: number
+  correctCount: number
+  className?: string
+}) {
+  if (attemptCount <= 0) return null
+  const safeCorrect = Math.max(0, Math.min(correctCount, attemptCount))
+  const tone: BadgeTone = safeCorrect === attemptCount ? 'correct' : safeCorrect === 0 ? 'wrong' : 'missed'
+  const title = messages.common.attemptStatsTitle(safeCorrect, attemptCount)
+  return (
+    <Badge
+      tone={tone}
+      size="status"
+      className={`tabular-nums ${className}`.trim()}
+      title={title}
+      ariaLabel={title}
+    >
+      {messages.common.attemptStats(safeCorrect, attemptCount)}
+    </Badge>
+  )
+}
 
 export function ExplanationPanel({
   content,
@@ -24,16 +50,6 @@ export function ExplanationPanel({
     <section className={className} aria-label={title}>
       {!hideHeading && <div className="text-xs font-medium text-ink-muted mb-1.5">{title}</div>}
       <p className="m-0 text-body text-ink-secondary leading-relaxed whitespace-pre-wrap">{text || empty}</p>
-      {content?.options && content.answerIds && (
-        <ul className="list-none m-0 mt-3 p-0 flex flex-col gap-2.5" aria-label="选项解析">
-          {content.options.map((option, index) => (
-            <li key={option.id} className="text-sm leading-relaxed text-ink-body">
-              <strong>{letter(index)}. {option.text}</strong>（{content.answerIds?.includes(option.id) ? messages.common.correctShort : messages.common.wrongShort}）
-              {option.rationale && <p className="m-0 mt-0.5 text-ink-secondary">{option.rationale}</p>}
-            </li>
-          ))}
-        </ul>
-      )}
       {sources.length > 0 && (
         <ul className="m-0 mt-2.5 pl-4 text-xs text-ink-muted flex flex-col gap-1">
           {sources.map((source) => (

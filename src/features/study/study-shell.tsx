@@ -10,7 +10,7 @@ import { siteConfig } from '@/config/site'
 import { messages } from '@/config/messages'
 import { ChatBubbleIcon, ChevronDownIcon, MailboxIcon, MoonIcon, OverviewIcon, SponsorIcon, SunIcon, TrophyIcon, UserIcon } from '@/components/icons'
 import { ActionLink, BottomDrawer, Button, StatTile, UnreadDot } from '@/components/ui'
-import { warmSharedChat } from '../chat/shared-chat-cache'
+import { invalidateSharedChat, warmSharedChat } from '../chat/shared-chat-cache'
 import { warmSharedLeaderboard } from './shared-leaderboard-cache'
 import { authorChatHash, unreadDescriptionId } from '../chat/types'
 import { useChatUnread } from '../chat/use-chat-unread'
@@ -210,7 +210,16 @@ function useStudySession(
         setKnownStates((previous) => {
           const next = { ...previous }
           for (const item of synced) {
-            next[item.questionId] = { ...next[item.questionId], attempted: true }
+            const current = next[item.questionId]
+            const nextAttempts = current?.attemptCount !== undefined ? current.attemptCount + 1 : undefined
+            const nextCorrect = current?.attemptCount !== undefined
+              ? (current.correctCount ?? 0) + (item.correct ? 1 : 0)
+              : undefined
+            next[item.questionId] = {
+              ...current,
+              attempted: true,
+              ...(nextAttempts !== undefined ? { attemptCount: nextAttempts, correctCount: nextCorrect } : {}),
+            }
           }
           return next
         })
@@ -226,6 +235,7 @@ function useStudySession(
       personalReads.invalidateWhere(
         (path) => path === siteConfig.api.stats
           || path.includes('status=wrong')
+          || path.includes('status=favorite')
           || path.includes('status=done')
           || path.includes('status=undone')
           || path.startsWith('/api/me/practice-undone'),
@@ -235,6 +245,7 @@ function useStudySession(
         ...prev,
         stats: prev.stats + 1,
         wrong: prev.wrong + 1,
+        favorite: prev.favorite + 1,
       }))
       return
     }
@@ -455,6 +466,24 @@ export function useQuestionFavorite(id: string, serverFavorite?: boolean) {
   }
 }
 
+export function useQuestionAttemptCounts(
+  id: string,
+  fallback?: { attemptCount?: number; correctCount?: number },
+) {
+  const { knownStates, attempts } = useStudySessionContext()
+  const known = knownStates[id]
+  const knownAttempts = known?.attemptCount ?? 0
+  const fallbackAttempts = fallback?.attemptCount ?? 0
+  const useKnown = known?.attemptCount !== undefined && knownAttempts >= fallbackAttempts
+  const baseAttempts = useKnown ? knownAttempts : fallbackAttempts
+  const baseCorrect = useKnown ? (known?.correctCount ?? 0) : (fallback?.correctCount ?? 0)
+  const pending = attempts.pendingCounts().get(id)
+  return {
+    attemptCount: baseAttempts + (pending?.attempts ?? 0),
+    correctCount: baseCorrect + (pending?.correct ?? 0),
+  }
+}
+
 export function StudyShell({ userId, author, initialPreferences, initialStats, initialTopics, brandSlot, sponsorSlot, children }: {
   userId: string; author: boolean; initialPreferences: Promise<StudyPreferences | null>
   initialStats: Promise<StudyStats | null>
@@ -488,7 +517,15 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
   const chatPageOpen = chatOpen || authorChatOpen
   const viewportPageOpen = chatPageOpen || feedbackOpen || leaderboardOpen
   const viewportShell = useRef<HTMLDivElement>(null)
-  const { unread, sharedUnread, updateUnread, updateSharedUnread } = useChatUnread(userId, feedbackOpen || authorChatOpen, chatOpen)
+  const {
+    unread,
+    sharedUnread,
+    sharedMentionUnread,
+    announcementUnread,
+    updateUnread,
+    updateSharedUnread,
+    updateAnnouncementUnread,
+  } = useChatUnread(userId, feedbackOpen || authorChatOpen, chatOpen)
   const session = useStudySession(userId, initialPreferences, initialStats, initialTopics)
   const { personalReads, preferences } = session
   const { resolvedTheme, toggleTheme } = useTheme(preferences.values.theme, preferences.save)
@@ -545,6 +582,9 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
     return () => observer.disconnect()
   }, [footerPageOpen, pathname])
 
+  useEffect(() => {
+    if (sharedMentionUnread || announcementUnread) invalidateSharedChat()
+  }, [announcementUnread, sharedMentionUnread])
   useEffect(() => {
     if (chatOpen) warmChat(userId)
   }, [chatOpen, userId])
@@ -803,7 +843,15 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
               : pathname === siteConfig.routes.favorites ? <LibraryModule list="favorite" />
               : children}
           </div>
-          {chatOpen && <PublicChat backHref={pathname} userId={userId} onBack={closeFooterPage} onRead={updateSharedUnread} />}
+          {chatOpen && (
+            <PublicChat
+              backHref={pathname}
+              userId={userId}
+              onBack={closeFooterPage}
+              onRead={updateSharedUnread}
+              onAnnouncementRead={updateAnnouncementUnread}
+            />
+          )}
           {leaderboardOpen && <LeaderboardPage userId={userId} pathname={pathname} active={leaderboardOpen} onBack={closeFooterPage} />}
           {(feedbackOpen || authorChatOpen) && (
             <div hidden={!feedbackOpen} className={feedbackOpen ? 'flex flex-1 min-h-0 flex-col overflow-hidden' : undefined}>

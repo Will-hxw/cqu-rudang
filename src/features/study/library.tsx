@@ -5,9 +5,9 @@ import { Badge, Button, CollapsePanel, TextInput } from '@/components/ui'
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
 import { answerLetters, cachedQuestionExplanation, type Explanation, letter, type Question, type QuestionPage, type QuestionState, type QuestionType, readPublic, type Status } from './api'
-import { ChoicePicker, ExplanationPanel, LoadMessage, TopicPicker } from './controls'
+import { AttemptCountBadge, ChoicePicker, ExplanationPanel, LoadMessage, TopicPicker } from './controls'
 import { libraryPageSizes, libraryPath, readLibraryView, type LibraryList, type LibraryView } from './preferences'
-import { useQuestionFavorite, useQuestionStates, useStudySessionContext } from './study-shell'
+import { useQuestionAttemptCounts, useQuestionFavorite, useQuestionStates, useStudySessionContext } from './study-shell'
 import { useDebouncedSearch, useStudyData } from './use-study-data'
 
 const questionTypes: readonly { value: QuestionType | ''; label: string }[] = messages.library.typeOptions
@@ -25,15 +25,20 @@ function warmExplanation(question: Question) {
 function QuestionRow({ question, state, list, index = 0 }: { question: Question; state?: Partial<QuestionState>; list: 'all' | 'wrong' | 'favorite'; index?: number }) {
   const { removeWrong } = useStudySessionContext()
   const favoriteControl = useQuestionFavorite(question.id, state?.isFavorite ?? question.isFavorite)
-  const [showAnswer, setShowAnswer] = useState(false)
+  const { attemptCount, correctCount } = useQuestionAttemptCounts(question.id, {
+    attemptCount: state?.attemptCount ?? question.attemptCount,
+    correctCount: state?.correctCount ?? question.correctCount,
+  })
+  const [showAnswer, setShowAnswer] = useState(true)
   const [expanded, setExpanded] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const answerVisible = showAnswer || expanded
-  const cached = answerVisible ? cachedQuestionExplanation(question) : undefined
-  const explanation = useStudyData<Explanation>(answerVisible && !cached ? explanationPath(question.id) : null)
-  const explanationData = answerVisible ? cached ?? explanation.data : null
-  const attempted = state?.attempted ?? question.attempted ?? false
+  const cached = cachedQuestionExplanation(question)
+  const needsFetch = (expanded || (showAnswer && !question.answerIds)) && !cached
+  const explanation = useStudyData<Explanation>(needsFetch ? explanationPath(question.id) : null)
+  const explanationData = cached ?? explanation.data ?? null
+  const answerIds = question.answerIds ?? explanationData?.answerIds
+  const attempted = attemptCount > 0 || (state?.attempted ?? question.attempted ?? false)
 
   async function clearWrong() {
     setSaving(true)
@@ -50,9 +55,13 @@ function QuestionRow({ question, state, list, index = 0 }: { question: Question;
   return (
     <article className={`p-4.5 lg:p-5 rounded-option bg-surface flex flex-col gap-3 animate-option-in stagger-${Math.min(index, 6)}`}>
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Badge tone="canvas">{question.type === 'single' ? messages.common.singleChoice : messages.common.multipleChoice}</Badge>
-          {attempted && <Badge tone="correct" size="status">{messages.common.answered}</Badge>}
+          {attemptCount > 0 ? (
+            <AttemptCountBadge attemptCount={attemptCount} correctCount={correctCount} />
+          ) : attempted && (
+            <Badge tone="correct" size="status">{messages.common.answered}</Badge>
+          )}
         </div>
       </div>
 
@@ -60,7 +69,7 @@ function QuestionRow({ question, state, list, index = 0 }: { question: Question;
 
       <div className="flex flex-col gap-1.5">
         {question.options.map((option, index) => {
-          const hit = Boolean(explanationData?.answerIds.includes(option.id))
+          const hit = Boolean(showAnswer && answerIds?.includes(option.id))
           return (
             <div
               key={option.id}
@@ -77,14 +86,10 @@ function QuestionRow({ question, state, list, index = 0 }: { question: Question;
         <button
           type="button"
           className="tactile h-8.5 px-3.5 rounded-micro text-meta font-medium bg-canvas text-ink-primary hover:bg-surface-hover"
-          aria-expanded={answerVisible}
-          data-explanation-id={question.id}
-          onPointerEnter={(event) => { if (event.pointerType === 'mouse') warmExplanation(question) }}
-          onFocus={() => warmExplanation(question)}
-          onPointerDown={() => warmExplanation(question)}
-          onClick={() => { setShowAnswer(!answerVisible); setExpanded(false) }}
+          aria-pressed={showAnswer}
+          onClick={() => setShowAnswer((previous) => !previous)}
         >
-          {answerVisible ? messages.library.hideAnswer : messages.library.showAnswer}
+          {showAnswer ? messages.library.hideAnswer : messages.library.showAnswer}
         </button>
 
         <button
@@ -110,9 +115,13 @@ function QuestionRow({ question, state, list, index = 0 }: { question: Question;
 
         <button
           type="button"
-          className="tactile h-8.5 px-3.5 rounded-micro text-meta font-medium bg-canvas text-ink-secondary"
+          className="tactile h-8.5 px-3.5 rounded-micro text-meta font-medium bg-canvas text-ink-secondary hover:bg-surface-hover"
           aria-expanded={expanded}
-          onClick={() => setExpanded(!expanded)}
+          data-explanation-id={question.id}
+          onPointerEnter={(event) => { if (event.pointerType === 'mouse') warmExplanation(question) }}
+          onFocus={() => warmExplanation(question)}
+          onPointerDown={() => warmExplanation(question)}
+          onClick={() => setExpanded((previous) => !previous)}
         >
           {expanded ? messages.common.collapseExplanation : messages.common.expandExplanation}
         </button>
@@ -120,16 +129,18 @@ function QuestionRow({ question, state, list, index = 0 }: { question: Question;
 
       {favoriteControl.error && <p className="m-0 text-xs text-wrong-ink" role="alert">{favoriteControl.error}</p>}
       {error && <p className="m-0 text-xs text-wrong-ink" role="alert">{error}</p>}
-      {explanation.loading && <p className="m-0 text-xs text-ink-muted" role="status">{messages.common.loadingAnswer}</p>}
-      {explanation.error && (
+      {explanation.loading && (expanded || (showAnswer && !answerIds)) && (
+        <p className="m-0 text-xs text-ink-muted" role="status">{messages.common.loadingAnswer}</p>
+      )}
+      {explanation.error && (expanded || (showAnswer && !answerIds)) && (
         <div className="text-xs text-wrong-ink flex items-center gap-2" role="alert">
           <span>{explanation.error}</span>
           <Button variant="surface" size="xs" className="bg-canvas text-ink-primary" onClick={explanation.retry}>{messages.common.retry}</Button>
         </div>
       )}
-      {explanationData && (
+      {showAnswer && answerIds && (
         <p className="m-0 text-control text-ink-secondary">
-          {messages.common.correctAnswer} <span className="font-semibold tabular-nums text-correct-ink ml-1">{answerLetters(explanationData.options, explanationData.answerIds)}</span>
+          {messages.common.correctAnswer} <span className="font-semibold tabular-nums text-correct-ink ml-1">{answerLetters(question.options, answerIds)}</span>
         </p>
       )}
       {explanationData && (

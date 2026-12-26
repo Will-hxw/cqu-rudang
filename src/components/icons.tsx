@@ -183,3 +183,13 @@ export function TrophyIcon() {
     </svg>
   )
 }
+
+export function MegaphoneIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox={iconViewBox} fill="none" stroke="currentColor" strokeWidth={iconStrokes.nav} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 11v2a1 1 0 0 0 1 1h2.5l5.5 4V6L6.5 10H4a1 1 0 0 0-1 1Z" />
+      <path d="M15.5 8.5a4.5 4.5 0 0 1 0 7" />
+      <path d="M18.5 6a8 8 0 0 1 0 12" />
+    </svg>
+  )
+}

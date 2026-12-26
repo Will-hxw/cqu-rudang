@@ -15,7 +15,18 @@ import { createUuid, findLastItem, hasOwnKey, lastItem, withTimeoutSignal } from
 import { requestJson } from '../../src/features/study/api.ts'
 import { feedbackMail } from '../../src/features/auth/feedback-template.ts'
 import { detectFeedbackImageType } from '../../src/features/study/feedback.ts'
-import { chatAiIdentityName, chatAiKnowledgeBase, chatAiPersona, formatChatAiReply } from '../../src/server/chat-ai-knowledge.ts'
+import {
+  buildExamTimeContext,
+  chatAiIdentityName,
+  chatAiKnowledgeBase,
+  chatAiPersona,
+  collapseDuplicateLeadingMention,
+  formatChatAiReply,
+  initialAiAnnouncementBody,
+  initialAiAnnouncementTitle,
+  isLowSignalProactiveChat,
+  prefixMentionOnce,
+} from '../../src/server/chat-ai-knowledge.ts'
 import { buildPracticeTrail, initialUndonePosition, stepUndonePosition, supportsUndoneMode, weightedNextPool } from '../../src/features/study/practice-undone.ts'
 import {
   computeAccuracyPercent,
@@ -279,7 +290,7 @@ test('public library browsing, search, and explanations resolve locally from the
   const listPage = await api.readPublic('/api/public/questions?offset=0&limit=20')
   assert.equal(listPage.total, 2)
   assert.equal(listPage.questions.length, 2)
-  assert.equal(Object.hasOwn(listPage.questions[0], 'answerIds'), false)
+  assert.deepEqual(listPage.questions[0].answerIds, q1.answerIds)
   assert.equal(Object.hasOwn(listPage.questions[0].options[0], 'rationale'), false)
   assert.equal(api.cachedQuestionExplanation(listPage.questions[0])?.explanation, '第一题总解析')
 
@@ -337,7 +348,7 @@ test('feedback image magic bytes and multipart mail template validate images and
   assert.equal(mail.attachments[0].filename, 'feedback-1.jpg')
 })
 
-test('chat AI persona uses Claude Opus 5.6 Max, grounds CQU exam types strictly, enforces concise blank-line paragraphs, and includes playful sponsor token prompts', () => {
+test('chat AI persona uses Claude Opus 5.6 Max, grounds 54th-session exam rules strictly, forbids PDF/bureaucratic disclaimers, and includes topic memorization insights', () => {
   assert.equal(chatAiIdentityName, 'Claude Opus 5.6 Max')
   assert.match(chatAiPersona, /AI 对话身份是 Claude Opus 5\.6 Max/)
   assert.doesNotMatch(chatAiPersona, /6\.3 Astra/)
@@ -345,28 +356,52 @@ test('chat AI persona uses Claude Opus 5.6 Max, grounds CQU exam types strictly,
   assert.doesNotMatch(chatAiPersona, /你是 DeepSeek AI/)
   assert.match(chatAiPersona, /友情赞助/)
   assert.match(chatAiPersona, /token/)
-  assert.match(chatAiPersona, /段与段之间严格空一行/)
-  assert.match(chatAiPersona, /15–40 字/)
-  assert.match(chatAiPersona, /收起玩笑认真帮他/)
-  assert.match(chatAiPersona, /绝不人身攻击/)
-  assert.match(chatAiKnowledgeBase, /正式考试题型只有单选题和多选题/)
-  assert.match(chatAiKnowledgeBase, /达到总分的 60% 即通过/)
-  assert.match(chatAiKnowledgeBase, /没有固定通过率/)
-  assert.match(chatAiKnowledgeBase, /退出 7 天之后需要重新输入密码/)
-  assert.match(chatAiKnowledgeBase, /题库不含单独的重庆大学校史专题/)
-  assert.match(chatAiKnowledgeBase, /模拟考试中留空未作答的题目/)
-  assert.match(chatAiKnowledgeBase, /展示前 100 名/)
+  assert.match(chatAiPersona, /段间空一行/)
+  assert.match(chatAiKnowledgeBase, /本次是第 54 期结业考试/)
+  assert.match(chatAiKnowledgeBase, /2026 年 12 月 27 日（周日）下午 15:00–16:30/)
+  assert.match(chatAiKnowledgeBase, /正式考试只有单选题和多选题（多选漏选、错选均不给分）/)
+  assert.match(chatAiKnowledgeBase, /总分达到 60% 即通过/)
+  assert.match(chatAiKnowledgeBase, /题目都是学校党委老师出的/)
+  assert.match(chatAiKnowledgeBase, /30%–40%/)
+  assert.match(chatAiKnowledgeBase, /在本站刷到 50% 的正确率/)
+  assert.match(chatAiKnowledgeBase, /轻处分（2 档）.*警告、严重警告/)
+  assert.match(chatAiKnowledgeBase, /重处分（3 档）.*撤销党内职务、留党察看、开除党籍/)
+  assert.match(chatAiKnowledgeBase, /强国先锋/)
+  assert.match(chatAiKnowledgeBase, /重点专题共 8 个：/)
+  assert.match(chatAiKnowledgeBase, /稍后会更新校史、校训相关内容/)
+  assert.match(chatAiKnowledgeBase, /1,063 道题：单选题 891 道、多选题 172 道/)
+  assert.match(chatAiKnowledgeBase, /把模式从「专题」切换成「错题」模式/)
+  assert.match(chatAiKnowledgeBase, /各展示前 100 名/)
   assert.match(chatAiKnowledgeBase, /历史上已下架题目/)
   assert.doesNotMatch(chatAiKnowledgeBase, /前 40 名/)
-  assert.match(chatAiKnowledgeBase, /156 张可爱动物默认头像/)
-  assert.match(chatAiKnowledgeBase, /在聊天区和「账号管理」页均可随时修改/)
-  assert.match(chatAiKnowledgeBase, /依据每次培训最新通知的考试范围/)
-  assert.match(chatAiKnowledgeBase, /1,063 道题/)
-  assert.match(chatAiKnowledgeBase, /单选题 891 道、多选题 172 道/)
-  assert.match(chatAiKnowledgeBase, /友情赞助/)
+  assert.match(chatAiKnowledgeBase, /已转告站长/)
+  assert.doesNotMatch(initialAiAnnouncementTitle + initialAiAnnouncementBody, /PDF/i)
+  assert.doesNotMatch(initialAiAnnouncementBody, /往期参考|官方没公布|这并非真题/)
+  assert.match(initialAiAnnouncementBody, /不推荐直接死记选项字母/)
+  assert.match(initialAiAnnouncementBody, /15:00–16:30/)
+  assert.match(initialAiAnnouncementBody, /第 54 期/)
+  assert.match(initialAiAnnouncementBody, /重点专题共 8 个：/)
   assert.equal(formatChatAiReply('第一段内容\n第二段内容\r\n\r\n\r\n第三段', 500), '第一段内容\n\n第二段内容\n\n第三段')
   assert.equal(formatChatAiReply('  单段精炼回复  ', 500), '单段精炼回复')
   assert.equal(formatChatAiReply('123456', 5), '1234…')
+  assert.equal(prefixMentionOnce('@温温和和的噜噜 别慌', '温温和和的噜噜', 500), '@温温和和的噜噜 别慌')
+  assert.equal(prefixMentionOnce('@温温和和的噜噜 @温温和和的噜噜 别慌', '温温和和的噜噜', 500), '@温温和和的噜噜 别慌')
+  assert.equal(prefixMentionOnce('别慌', '温温和和的噜噜', 500), '@温温和和的噜噜 别慌')
+  assert.equal(collapseDuplicateLeadingMention('@奶龙 @奶龙 收到', '奶龙', 500), '@奶龙 收到')
+  assert.equal(isLowSignalProactiveChat('对'), true)
+  assert.equal(isLowSignalProactiveChat('okk'), true)
+  assert.equal(isLowSignalProactiveChat('😂😂'), true)
+  assert.equal(isLowSignalProactiveChat('大肥鱼救我'), false)
+  assert.equal(isLowSignalProactiveChat('多选漏选给分吗？'), false)
+  assert.equal(isLowSignalProactiveChat('太难了'), false)
+  const beforeExam = buildExamTimeContext(new Date('2026-12-27T01:30:00+08:00'))
+  assert.match(beforeExam.currentTime, /2026-12-27 01:30/)
+  assert.match(beforeExam.examCountdown, /13 小时 30 分钟/)
+  const duringExam = buildExamTimeContext(new Date('2026-12-27T15:30:00+08:00'))
+  assert.match(duringExam.examCountdown, /正在进行中/)
+  assert.equal(messages.common.attemptStats(1, 1), '正确 1/1')
+  assert.equal(messages.common.attemptStats(0, 10), '正确 0/10')
+  assert.equal(messages.common.attemptStatsTitle(0, 10), '本题已做 10 次，正确 0 次')
 })
 
 test('avatar magic-byte validation accepts WebP/JPEG/PNG and rejects non-images', () => {
@@ -455,6 +490,7 @@ test('profile defaults expand avatar pool to 156 and normalize nicknames without
   assert.equal(isReservedNickname('AI（可@）'), true)
   assert.equal(isReservedNickname('作者'), true)
   assert.equal(isReservedNickname('站长'), true)
+  assert.equal(isReservedNickname('全体成员'), true)
   assert.equal(isReservedNickname('爱晒太阳的小橘猫'), false)
 })
 

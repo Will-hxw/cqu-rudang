@@ -2,9 +2,29 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { lastItem, withTimeoutSignal } from '@/browser-compat'
+import { siteConfig } from '@/config/site'
 import { requestJson, StudyRequestError, writeJson } from '@/features/study/api'
-import { currentSharedRoom, refreshSharedChatSnapshot, sharedChatPath as chatPath, updateSharedChatAvatar, updateSharedChatNickname, warmSharedChat } from './shared-chat-cache'
-import { authorChatPath, type AuthorChatRoom, type AuthorChatPeer, type ChatAuthor, type ChatMessage, type ChatPage, type ChatProfile, type ChatUpdates } from './types'
+import {
+  currentSharedRoom,
+  refreshSharedChatSnapshot,
+  sharedChatPath as chatPath,
+  updateSharedChatAnnouncement,
+  updateSharedChatAvatar,
+  updateSharedChatNickname,
+  warmSharedChat,
+} from './shared-chat-cache'
+import {
+  authorChatPath,
+  type AuthorChatPeer,
+  type AuthorChatRoom,
+  type ChatAnnouncement,
+  type ChatAuthor,
+  type ChatMentionNotice,
+  type ChatMessage,
+  type ChatPage,
+  type ChatProfile,
+  type ChatUpdates,
+} from './types'
 
 export function chatError(error: unknown, fallback: string) {
   return error instanceof StudyRequestError ? error.message : fallback
@@ -22,6 +42,10 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
   const [authorAvatarMime, setAuthorAvatarMime] = useState(cached?.authorAvatarMime)
   const [authors, setAuthors] = useState(() => new Map<string, ChatAuthor>())
   const [messages, setMessages] = useState<ChatMessage[]>(cached?.messages ?? [])
+  const [pendingMentions, setPendingMentions] = useState<ChatMentionNotice[]>(() => cached?.unreadMentions ?? [])
+  const [latestAnnouncement, setLatestAnnouncement] = useState<ChatAnnouncement | null>(cached?.latestAnnouncement ?? null)
+  const [announcementUnread, setAnnouncementUnread] = useState<boolean>(Boolean(cached?.announcementUnread))
+  const lastReadAnnouncementId = useRef<string>(cached?.lastReadAnnouncementId ?? '0')
   const [hasOlder, setHasOlder] = useState(cached?.hasMore ?? false)
   const [loadingOlder, setLoadingOlder] = useState(false)
   const [readError, setReadError] = useState('')
@@ -66,6 +90,24 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
     })
   }, [mergeAuthors])
 
+  const enqueueMentions = useCallback((items: ChatMentionNotice[]) => {
+    if (!items.length) return
+    setPendingMentions((previous) => {
+      const seen = new Set(previous.map((item) => item.id))
+      const added = items.filter((item) => !seen.has(item.id))
+      if (!added.length) return previous
+      return [...previous, ...added].sort((a, b) => BigInt(a.id) < BigInt(b.id) ? -1 : 1)
+    })
+  }, [])
+
+  const dismissMention = useCallback((id: string) => {
+    setPendingMentions((previous) => previous.filter((item) => item.id !== id))
+  }, [])
+
+  const clearMentions = useCallback(() => {
+    setPendingMentions([])
+  }, [])
+
   useEffect(() => {
     const stop = new AbortController()
     let timer: ReturnType<typeof setTimeout>
@@ -109,6 +151,14 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
             threadRef.current = room.conversationId
             setThread(room.conversationId)
             setPeer(room.peer)
+          } else {
+            if (initial.unreadMentions?.length) enqueueMentions(initial.unreadMentions)
+            if (initial.latestAnnouncement !== undefined) {
+              setLatestAnnouncement(initial.latestAnnouncement ?? null)
+              const readId = initial.lastReadAnnouncementId ?? '0'
+              lastReadAnnouncementId.current = readId
+              setAnnouncementUnread(Boolean(initial.announcementUnread))
+            }
           }
           setAuthorAvatar(initial.authorAvatar)
           setAuthorAvatarMime(initial.authorAvatarMime)
@@ -126,6 +176,21 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
           if (stop.signal.aborted) return
           const nicknames = 'nicknames' in page ? page.nicknames : [page.profile, page.peer]
           merge(page.messages)
+          if (!privateRoom) {
+            const freshMentions = page.messages
+              .filter((item) => item.mentionedMe)
+              .map((item) => ({
+                id: item.id,
+                isAll: Boolean(item.mentionAll),
+                senderNickname: item.nickname,
+              }))
+            if (freshMentions.length) enqueueMentions(freshMentions)
+            if ('latestAnnouncement' in page && page.latestAnnouncement !== undefined) {
+              const nextAnn = page.latestAnnouncement ?? null
+              setLatestAnnouncement(nextAnn)
+              setAnnouncementUnread(Boolean(nextAnn && BigInt(nextAnn.id) > BigInt(lastReadAnnouncementId.current)))
+            }
+          }
           const hasUpdates = page.messages.length > 0 || ('nicknames' in page && page.nicknames.length > 0)
           if (hasUpdates) {
             emptyPolls = 0
@@ -189,7 +254,7 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
       window.removeEventListener('online', wake)
       window.removeEventListener('offline', offline)
     }
-  }, [userId, revision, merge, mergeAuthors, privateRoom, shouldOpen, openPath])
+  }, [userId, revision, merge, mergeAuthors, enqueueMentions, privateRoom, shouldOpen, openPath])
 
   const path = thread ? `${authorChatPath}?thread=${thread}` : chatPath
 
@@ -209,6 +274,21 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
     } finally {
       setLoadingOlder(false)
       historyPending.current = false
+    }
+  }
+
+  async function loadAround(targetId: string) {
+    if (privateRoom) return false
+    try {
+      const page = await requestJson<ChatPage>(`${chatPath}?around=${encodeURIComponent(targetId)}`, { headers })
+      if (page.messages.length) {
+        merge(page.messages)
+        setHasOlder(page.hasMore)
+        return true
+      }
+      return false
+    } catch {
+      return false
     }
   }
 
@@ -235,14 +315,58 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
     if (!privateRoom) updateSharedChatAvatar(userId, updated)
   }, [privateRoom, userId])
 
+  const markAnnouncementRead = useCallback(async (announcementId: string) => {
+    if (privateRoom) return { announcementUnread: false }
+    const result = await writeJson<{ announcementUnread: boolean; lastReadAnnouncementId: string }>(
+      siteConfig.api.chatAnnouncements, userId, 'PUT', { through: announcementId }, true,
+    )
+    lastReadAnnouncementId.current = result.lastReadAnnouncementId
+    setAnnouncementUnread(result.announcementUnread)
+    updateSharedChatAnnouncement(userId, undefined, result.lastReadAnnouncementId)
+    return result
+  }, [privateRoom, userId])
+
+  const applyAnnouncementUpdate = useCallback((nextLatest: ChatAnnouncement | null, readId?: string, broadcast?: ChatMessage | null) => {
+    setLatestAnnouncement(nextLatest)
+    if (readId !== undefined) lastReadAnnouncementId.current = readId
+    setAnnouncementUnread(Boolean(nextLatest && BigInt(nextLatest.id) > BigInt(lastReadAnnouncementId.current)))
+    updateSharedChatAnnouncement(userId, nextLatest, readId)
+    if (broadcast) {
+      merge([broadcast])
+      activeUntil.current = Date.now() + 12_000
+      refreshNow.current()
+    }
+  }, [merge, userId])
+
   const readPath = privateRoom ? path : `${chatPath}/read`
   const markRead = useCallback((through: string) => writeJson<{ unread: boolean }>(
     readPath, userId, 'PUT', { through }, true,
   ), [readPath, userId])
 
-  return { profile: profile && { ...profile, nickname: displayNickname(profile) },
-    peer: peer && { ...peer, nickname: displayNickname(peer) }, authorAvatar, authorAvatarMime, messages, displayNickname,
+  return {
+    profile: profile && { ...profile, nickname: displayNickname(profile) },
+    peer: peer && { ...peer, nickname: displayNickname(peer) },
+    authorAvatar,
+    authorAvatarMime,
+    messages,
+    pendingMentions,
+    dismissMention,
+    clearMentions,
+    latestAnnouncement,
+    announcementUnread,
+    markAnnouncementRead,
+    applyAnnouncementUpdate,
+    displayNickname,
     markRead: !privateRoom || thread ? markRead : undefined,
-    hasOlder, loadingOlder, readError, historyError, loadOlder, send, rename, updateAvatar,
-    retry: () => setRevision((key) => key + 1) }
+    hasOlder,
+    loadingOlder,
+    readError,
+    historyError,
+    loadOlder,
+    loadAround,
+    send,
+    rename,
+    updateAvatar,
+    retry: () => setRevision((key) => key + 1),
+  }
 }

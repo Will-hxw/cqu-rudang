@@ -8,12 +8,12 @@ import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
 import { cssVarRef } from '@/config/theme'
 import { answerLetters, letter, type Question, requestJson, StudyRequestError, writeJson } from './api'
-import { LoadMessage } from './controls'
+import { AttemptCountBadge, LoadMessage } from './controls'
 import { ExamResultItem } from './exam-result-item'
 import { type Exam as ExamData, readLocalExamDraft, useExamDraft } from './exam-draft'
 import { type ExamAnswerConflict, unsubmittedAnswerIds } from './exam-draft-merge'
 import { DEFAULT_EXAM_QUESTIONS, isExamQuestionCount, MAX_EXAM_QUESTIONS, MIN_EXAM_QUESTIONS } from './exam-size'
-import { useQuestionFavorite, useQuestionStates, useStudySessionContext } from './study-shell'
+import { useQuestionAttemptCounts, useQuestionFavorite, useQuestionStates, useStudySessionContext } from './study-shell'
 import { useQuestionShortcuts } from './use-question-shortcuts'
 import { useStudyData } from './use-study-data'
 
@@ -51,6 +51,12 @@ function ExamTimer({ exam }: { exam: ExamData }) {
     return () => clearInterval(interval)
   }, [])
   return <span className="tabular-nums px-3 py-1.5 rounded-micro bg-surface text-sm font-semibold text-ink-primary">{clock(elapsedSeconds(exam, now))}</span>
+}
+
+function ExamAttemptBadge({ questionId }: { questionId: string }) {
+  const states = useQuestionStates([questionId])
+  const { attemptCount, correctCount } = useQuestionAttemptCounts(questionId, states.data?.states[questionId])
+  return <AttemptCountBadge attemptCount={attemptCount} correctCount={correctCount} />
 }
 
 function ExamFavorite({ question }: { question: Question }) {
@@ -278,10 +284,11 @@ function ExamTaking({ exam, onResult, onReload }: {
             className={navDirection === 'forward' ? 'animate-slide-next' : navDirection === 'backward' ? 'animate-slide-prev' : 'animate-question-enter'}
           >
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2.5 flex-wrap">
                 <Badge>{item.type === 'single' ? messages.common.singleChoice : messages.common.multipleChoice}</Badge>
                 <span className="tabular-nums text-meta font-medium text-ink-secondary">{messages.exam.questionProgress(position + 1, count)}</span>
                 <ProgressBar percent={(done / count) * 100} ariaLabel={messages.exam.progressLabel} valueNow={done} valueMax={count} />
+                <ExamAttemptBadge questionId={item.id} />
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -410,6 +417,7 @@ function ExamResult({ exam, onBack, onRetry, filter, setFilter, busy }: {
   setFilter: (value: ExamFilter) => void; busy: boolean
 }) {
   const { userId } = useStudySessionContext()
+  const states = useQuestionStates(exam.items.map((item) => item.id))
   const [local] = useState(() => readLocalExamDraft(userId, exam.id))
   const unsubmitted = new Set(local ? unsubmittedAnswerIds(local, exam) : [])
   const score = exam.score ?? 0
@@ -500,7 +508,16 @@ function ExamResult({ exam, onBack, onRetry, filter, setFilter, busy }: {
         {exam.items.map((question, index) => {
           const isMarked = marked.has(question.id)
           if ((filter === 'wrong' && exam.correctness?.[question.id]) || (filter === 'marked' && !isMarked)) return null
-          return <ExamResultItem key={question.id} exam={exam} question={question} index={index} marked={isMarked} />
+          return (
+            <ExamResultItem
+              key={question.id}
+              exam={exam}
+              question={question}
+              index={index}
+              marked={isMarked}
+              state={states.data?.states[question.id]}
+            />
+          )
         })}
       </div>
       <div className="flex items-center justify-between gap-3">{backButton}{replayButton}</div>

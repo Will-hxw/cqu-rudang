@@ -2,24 +2,53 @@
 
 import Image from 'next/image'
 import { type FormEvent, type MouseEventHandler, type PointerEvent, type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { BackArrowIcon, CameraIcon, EditPencilIcon, EmojiIcon, MentionIcon } from '@/components/icons'
+import { BackArrowIcon, CameraIcon, EditPencilIcon, EmojiIcon, MegaphoneIcon, MentionIcon } from '@/components/icons'
 import { createUuid, findLastItem, lastItem } from '@/browser-compat'
-import { Button, TextInput } from '@/components/ui'
+import { Button, TextInput, UnreadDot } from '@/components/ui'
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
+import { requestJson, writeJson } from '@/features/study/api'
 import { invalidateSharedLeaderboard } from '@/features/study/shared-leaderboard-cache'
 import { useTabDraft } from '@/use-tab-draft'
 import { AvatarCropDrawer, useAvatarUploader } from './avatar-cropper'
-import { authorMention, messageLimit, nicknameLimit, publicAuthorMention, publicHumanAuthorMention, type ChatMessage, type ChatProfile } from './types'
+import {
+  allMembersMention,
+  announcementBodyLimit,
+  announcementTitleLimit,
+  authorMention,
+  messageLimit,
+  nicknameLimit,
+  publicAuthorMention,
+  publicHumanAuthorMention,
+  type ChatAnnouncement,
+  type ChatMessage,
+  type ChatProfile,
+} from './types'
 import { chatError, useChatRoom } from './use-chat-room'
 
 const emojis = siteConfig.chatEmojis
 const time = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const date = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric' })
+const mentionHighlightToken = /(@全体成员|@[^\s@]{1,48})/gu
 
 export function messageTime(value: string) {
   const sent = new Date(value)
   return `${sent.toDateString() === new Date().toDateString() ? messages.chat.today : date.format(sent)} ${time.format(sent)}`
+}
+
+function renderMessageBody(body: string, mine: boolean) {
+  const parts = body.split(mentionHighlightToken)
+  if (parts.length <= 1) return body
+  return parts.map((part, index) => {
+    if (index % 2 === 0) return part
+    const isAll = part === allMembersMention
+    const cls = mine
+      ? 'font-semibold underline decoration-current/50 underline-offset-2'
+      : isAll
+        ? 'font-semibold text-missed-ink'
+        : 'font-semibold text-selected-ink'
+    return <span key={index} className={cls}>{part}</span>
+  })
 }
 
 export function Avatar({ profile, size, authorAvatar, authorAvatarMime = 'image/webp', loading = 'eager' }: {
@@ -97,12 +126,13 @@ function MentionAvatar({ message, nickname, authorAvatar, authorAvatarMime, onMe
 
 type OutgoingMessage = { id: string; body: string; sentAt: string; error?: string }
 
-function Message({ message, nickname, previous, authorAvatar, authorAvatarMime, onMention, delivery }: {
+function Message({ message, nickname, previous, authorAvatar, authorAvatarMime, highlighted, onMention, delivery }: {
   message: ChatMessage
   nickname: string
   previous?: ChatMessage
   authorAvatar?: string
   authorAvatarMime?: string
+  highlighted?: boolean
   onMention: () => void
   delivery?: ReactNode
 }) {
@@ -128,13 +158,21 @@ function Message({ message, nickname, previous, authorAvatar, authorAvatarMime, 
         )}
         <div className={`flex min-w-0 flex-col gap-1 max-w-bubble ${message.mine ? 'items-end' : 'items-start'}`}>
           <span data-nickname="" className="max-w-full [overflow-wrap:anywhere] text-xs font-medium text-ink-secondary px-1">{nickname}</span>
-          <p className={`m-0 px-3.75 py-2.75 rounded-option text-body max-w-full [overflow-wrap:anywhere] whitespace-pre-wrap ${bubbleCls}`} dir="auto">
+          <p
+            className={`m-0 px-3.75 py-2.75 rounded-option text-body max-w-full [overflow-wrap:anywhere] whitespace-pre-wrap ${bubbleCls} ${highlighted ? 'animate-mention-highlight' : ''}`}
+            dir="auto"
+          >
             {message.aiReplyTo && (
               <span className="inline-flex mr-1.5 px-1.5 py-0.5 rounded-tag bg-selected-badge text-white text-nano font-semibold align-middle">
                 {messages.chat.aiAutoTag}
               </span>
             )}
-            {message.body}
+            {message.mentionAll && (
+              <span className="inline-flex mr-1.5 px-1.5 py-0.5 rounded-tag bg-missed-badge text-white text-nano font-semibold align-middle">
+                {messages.chat.mentionedAllTag}
+              </span>
+            )}
+            {renderMessageBody(message.body, message.mine)}
           </p>
           {delivery}
         </div>
@@ -143,17 +181,245 @@ function Message({ message, nickname, previous, authorAvatar, authorAvatarMime, 
   )
 }
 
-export function ChatHeader({ title, backHref, backLabel, onBack, heading, children }: {
+function AnnouncementDialog({
+  open,
+  userId,
+  isAuthor,
+  latest,
+  onClose,
+  onPublished,
+  onDeleted,
+}: {
+  open: boolean
+  userId: string
+  isAuthor: boolean
+  latest: ChatAnnouncement | null
+  onClose: () => void
+  onPublished: (announcement: ChatAnnouncement, broadcast?: ChatMessage | null) => void
+  onDeleted: (nextLatest: ChatAnnouncement | null) => void
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const [items, setItems] = useState<ChatAnnouncement[]>(() => latest ? [latest] : [])
+  const [fetchedOnce, setFetchedOnce] = useState(false)
+  const [loadError, setLoadError] = useState('')
+  const [composerOpen, setComposerOpen] = useState(false)
+  const [title, setTitle] = useState('')
+  const [body, setBody] = useState('')
+  const [useAi, setUseAi] = useState(true)
+  const [notifyAll, setNotifyAll] = useState(true)
+  const [publishing, setPublishing] = useState(false)
+  const [publishError, setPublishError] = useState('')
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const loading = open && !fetchedOnce && items.length === 0 && !latest
+
+  useEffect(() => {
+    const el = dialogRef.current
+    if (!el) return
+    if (open) {
+      if (!el.open) el.showModal()
+    } else if (el.open) {
+      el.close()
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open || !userId) return
+    let active = true
+    void requestJson<{ announcements: ChatAnnouncement[] }>(siteConfig.api.chatAnnouncements, {
+      headers: { 'X-Study-Account': userId },
+    }).then((res) => {
+      if (!active) return
+      setItems(res.announcements)
+      setLoadError('')
+      setFetchedOnce(true)
+    }, (error: unknown) => {
+      if (!active) return
+      setLoadError(chatError(error, messages.chat.announcementLoadError))
+      setFetchedOnce(true)
+    })
+    return () => { active = false }
+  }, [open, userId])
+
+  async function handlePublish(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (publishing || !body.trim() || (!useAi && !title.trim())) return
+    setPublishing(true)
+    setPublishError('')
+    try {
+      const result = await writeJson<{ announcement: ChatAnnouncement; broadcastMessage?: ChatMessage | null }>(
+        siteConfig.api.chatAnnouncements,
+        userId,
+        'POST',
+        { title: title.trim(), body: body.trim(), useAi, notifyAll },
+      )
+      setItems((previous) => [result.announcement, ...previous.filter((entry) => entry.id !== result.announcement.id)])
+      onPublished(result.announcement, result.broadcastMessage)
+      setTitle('')
+      setBody('')
+      setComposerOpen(false)
+    } catch (error) {
+      setPublishError(chatError(error, messages.chat.announcementPublishError))
+    } finally {
+      setPublishing(false)
+    }
+  }
+
+  async function handleDelete(id: string) {
+    if (deletingId) return
+    setDeletingId(id)
+    try {
+      await writeJson(`${siteConfig.api.chatAnnouncements}?id=${encodeURIComponent(id)}`, userId, 'DELETE')
+      const remaining = items.filter((entry) => entry.id !== id)
+      setItems(remaining)
+      onDeleted(remaining[0] ?? null)
+    } catch (error) {
+      setLoadError(chatError(error, '删除公告失败，请重试。'))
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="rounded-sheet bg-canvas text-ink-primary p-0 max-w-xl w-[min(92vw,560px)] max-h-[85dvh] shadow-desktop border-0 backdrop:bg-scrim overflow-hidden"
+      aria-labelledby="chat-announcement-heading"
+      onCancel={(event) => { event.preventDefault(); onClose() }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose() }}
+    >
+      <div className="flex flex-col max-h-[85dvh]">
+        <header className="px-5 pt-5 pb-3.5 flex items-center justify-between gap-3 border-b border-0 border-solid border-surface-hover shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Image
+              src={siteConfig.assets.aiAvatar}
+              alt=""
+              width={32}
+              height={32}
+              className="rounded-full object-cover shrink-0 bg-surface"
+              unoptimized
+            />
+            <div className="min-w-0">
+              <h2 id="chat-announcement-heading" className="font-serif m-0 text-drawer-title font-bold leading-tight">
+                {messages.chat.announcementTitle}
+              </h2>
+              <p className="m-0 mt-0.5 text-xs text-ink-muted">{messages.chat.announcementByAi}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {isAuthor && (
+              <Button
+                variant={composerOpen ? 'selected' : 'surface'}
+                size="xs"
+                onClick={() => setComposerOpen((prev) => !prev)}
+              >
+                {composerOpen ? messages.common.cancel : '发新公告'}
+              </Button>
+            )}
+            <Button variant="surface" size="sm" className="text-ink-secondary" onClick={onClose}>
+              {messages.common.close}
+            </Button>
+          </div>
+        </header>
+
+        <div className="min-h-0 overflow-y-auto overscroll-contain no-scrollbar px-5 py-4 flex flex-col gap-4">
+          {isAuthor && composerOpen && (
+            <form className="p-4 rounded-option bg-surface flex flex-col gap-3" onSubmit={handlePublish}>
+              <div className="text-xs font-semibold text-ink-primary">{messages.chat.announcementPublishHeading}</div>
+              <TextInput
+                className="h-10 bg-canvas text-sm"
+                placeholder={messages.chat.announcementTitlePlaceholder}
+                maxLength={announcementTitleLimit}
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                required={!useAi}
+              />
+              <textarea
+                className="textarea-flat bg-canvas min-h-28 text-sm"
+                placeholder={messages.chat.announcementBodyPlaceholder}
+                maxLength={announcementBodyLimit}
+                value={body}
+                onChange={(event) => setBody(event.target.value)}
+                required
+              />
+              <div className="flex flex-col gap-1.5 text-xs text-ink-secondary">
+                <label className="inline-flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={useAi} onChange={(event) => setUseAi(event.target.checked)} />
+                  <span>{messages.chat.announcementUseAiPolish}</span>
+                </label>
+                <label className="inline-flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={notifyAll} onChange={(event) => setNotifyAll(event.target.checked)} />
+                  <span>{messages.chat.announcementNotifyAll}</span>
+                </label>
+              </div>
+              {publishError && <p className="m-0 text-xs text-wrong-ink" role="alert">{publishError}</p>}
+              <div className="flex justify-end">
+                <Button variant="cta" size="sm" type="submit" disabled={publishing || !body.trim() || (!useAi && !title.trim())}>
+                  {publishing ? messages.chat.announcementPublishing : messages.chat.announcementPublishAction}
+                </Button>
+              </div>
+            </form>
+          )}
+
+          {loadError && <p className="m-0 text-xs text-wrong-ink" role="alert">{loadError}</p>}
+
+          {loading && items.length === 0 && !latest ? (
+            <p className="py-8 text-center text-sm text-ink-muted" role="status">{messages.common.loading}</p>
+          ) : (items.length > 0 ? items : latest ? [latest] : []).length === 0 ? (
+            <p className="py-8 text-center text-sm text-ink-muted">{messages.chat.announcementEmpty}</p>
+          ) : (
+            (items.length > 0 ? items : latest ? [latest] : []).map((item, idx) => (
+              <article
+                key={item.id}
+                className={`p-4 rounded-option flex flex-col gap-2.5 ${idx === 0 ? 'bg-surface' : 'bg-canvas border border-solid border-surface-hover'}`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {idx === 0 && (
+                        <span className="px-1.5 py-0.5 rounded-tag bg-selected-badge text-white text-nano font-semibold">
+                          最新
+                        </span>
+                      )}
+                      <h3 className="m-0 text-base font-bold text-ink-primary">{item.title}</h3>
+                    </div>
+                    <time className="block mt-1 text-micro text-ink-muted" dateTime={item.createdAt}>
+                      {messageTime(item.createdAt)} · {messages.chat.announcementByAi}
+                    </time>
+                  </div>
+                  {isAuthor && (
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      className="text-wrong-ink shrink-0"
+                      disabled={deletingId === item.id}
+                      onClick={() => void handleDelete(item.id)}
+                    >
+                      {messages.chat.announcementDelete}
+                    </Button>
+                  )}
+                </div>
+                <p className="m-0 text-body text-ink-body leading-relaxed whitespace-pre-wrap">{item.body}</p>
+              </article>
+            ))
+          )}
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
+export function ChatHeader({ title, backHref, backLabel, onBack, heading, leftSlot, children }: {
   title: string
   backHref: string
   backLabel: string
   onBack?: MouseEventHandler<HTMLAnchorElement>
   heading: RefObject<HTMLHeadingElement | null>
+  leftSlot?: ReactNode
   children?: ReactNode
 }) {
   return (
-    <header className="flex shrink-0 items-center justify-between gap-3 flex-wrap pb-2">
-      <div className="flex items-center gap-2.5">
+    <header className="flex shrink-0 items-center justify-between gap-2.5 flex-wrap pb-2">
+      <div className="flex items-center gap-2 min-w-0">
         <a
           className="icon-btn no-underline"
           href={backHref}
@@ -163,9 +429,10 @@ export function ChatHeader({ title, backHref, backLabel, onBack, heading, childr
         >
           <BackArrowIcon />
         </a>
-        <h1 id="chat-title" ref={heading} tabIndex={-1} className="font-serif m-0 text-sub-title font-bold outline-none">
+        <h1 id="chat-title" ref={heading} tabIndex={-1} className="font-serif m-0 text-sub-title font-bold outline-none shrink-0">
           {title}
         </h1>
+        {leftSlot}
       </div>
       {children}
     </header>
@@ -191,17 +458,28 @@ function readOutbox(value: unknown) {
     && (entry.error === undefined || typeof entry.error === 'string'))
 }
 
-export function PublicChat({ userId, backHref, onBack, onRead }: {
+export function PublicChat({ userId, backHref, onBack, onRead, onAnnouncementRead }: {
   userId: string
   backHref: string
   onBack: MouseEventHandler<HTMLAnchorElement>
   onRead: (unread: boolean) => void
+  onAnnouncementRead?: (unread: boolean) => void
 }) {
   const room = useChatRoom(userId)
-  return <ChatPage userId={userId} room={room} draftKey={siteConfig.storageKeys.chatDraft(userId, 'public')} backHref={backHref} onBack={onBack} onRead={onRead} />
+  return (
+    <ChatPage
+      userId={userId}
+      room={room}
+      draftKey={siteConfig.storageKeys.chatDraft(userId, 'public')}
+      backHref={backHref}
+      onBack={onBack}
+      onRead={onRead}
+      onAnnouncementRead={onAnnouncementRead}
+    />
+  )
 }
 
-export default function ChatPage({ userId, backHref, backLabel = messages.common.backToPracticeLabel, direct = false, room, draftKey, onBack, onRead }: {
+export default function ChatPage({ userId, backHref, backLabel = messages.common.backToPracticeLabel, direct = false, room, draftKey, onBack, onRead, onAnnouncementRead }: {
   userId?: string
   backHref: string
   backLabel?: string
@@ -210,6 +488,7 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
   draftKey: string
   onBack?: MouseEventHandler<HTMLAnchorElement>
   onRead?: (unread: boolean) => void
+  onAnnouncementRead?: (unread: boolean) => void
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
   const list = useRef<HTMLDivElement>(null)
@@ -223,7 +502,11 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
   const newestSeen = useRef<string | undefined>(undefined)
   const readThrough = useRef<string | undefined>(undefined)
   const sendingNow = useRef(false)
+  const highlightTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [newMessages, setNewMessages] = useState(false)
+  const [highlightedId, setHighlightedId] = useState<string | null>(null)
+  const [jumpingMention, setJumpingMention] = useState(false)
+  const [announcementOpen, setAnnouncementOpen] = useState(false)
   const [editingName, setEditingName] = useState(false)
   const [nickname, setNickname] = useState('')
   const [savingName, setSavingName] = useState(false)
@@ -240,6 +523,7 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
   useEffect(() => {
     heading.current?.focus({ preventScroll: true })
   }, [])
+  useEffect(() => () => { if (highlightTimer.current) clearTimeout(highlightTimer.current) }, [])
   useEffect(() => { if (editingName) nicknameInput.current?.focus() }, [editingName])
   useEffect(() => {
     if (!showEmoji) return
@@ -275,7 +559,7 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
     newestSeen.current = last
   }, [room.messages, outboxSnapshot])
 
-  const newestIncoming = findLastItem(room.messages, (message) => !message.mine)?.id
+  const newestIncoming = findLastItem(room.messages, (message) => !message.mine || Boolean(message.aiReplyTo))?.id
   const { markRead } = room
   useEffect(() => {
     if (!newestIncoming || !markRead || newMessages) return
@@ -307,6 +591,43 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
       window.removeEventListener('online', confirmRead)
     }
   }, [markRead, newestIncoming, newMessages, onRead])
+
+  async function jumpToNextMention() {
+    const next = room.pendingMentions[0]
+    if (!next || jumpingMention) return
+    setJumpingMention(true)
+    try {
+      const log = list.current
+      let target = log?.querySelector<HTMLElement>(`[data-message-id="${next.id}"]`) ?? null
+      if (!target) {
+        nearBottom.current = false
+        await room.loadAround(next.id)
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        target = list.current?.querySelector<HTMLElement>(`[data-message-id="${next.id}"]`) ?? null
+      }
+      if (target) {
+        nearBottom.current = false
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        setHighlightedId(null)
+        requestAnimationFrame(() => setHighlightedId(next.id))
+        if (highlightTimer.current) clearTimeout(highlightTimer.current)
+        highlightTimer.current = setTimeout(() => setHighlightedId(null), 2400)
+      }
+      room.dismissMention(next.id)
+    } finally {
+      setJumpingMention(false)
+    }
+  }
+
+  function openAnnouncements() {
+    setAnnouncementOpen(true)
+    const latest = room.latestAnnouncement
+    if (latest && room.announcementUnread) {
+      void room.markAnnouncementRead(latest.id).then((res) => {
+        onAnnouncementRead?.(res.announcementUnread)
+      }).catch(() => {})
+    }
+  }
 
   function rememberHistoryPosition() {
     const log = list.current
@@ -409,10 +730,36 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
 
   const profile = room.profile
   const unconfirmed = outgoing?.filter((item) => !room.messages.some((message) => message.clientId === item.id)) ?? []
+  const nextMention = room.pendingMentions[0]
+
+  const announcementButton = !direct ? (
+    <button
+      type="button"
+      className={`tactile relative h-8.5 px-2.5 rounded-micro inline-flex items-center gap-1.5 text-xs font-medium shrink-0 ${
+        room.announcementUnread
+          ? 'bg-missed-fill text-missed-ink'
+          : 'bg-surface text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
+      }`}
+      aria-label={room.announcementUnread ? `${messages.chat.announcementTitle}（${messages.chat.newAnnouncementNotice}）` : messages.chat.announcementTitle}
+      title={room.latestAnnouncement?.title ?? messages.chat.announcementTitle}
+      onClick={openAnnouncements}
+    >
+      <MegaphoneIcon size={14} />
+      <span>{messages.chat.announcementLabel}</span>
+      {room.announcementUnread && <UnreadDot size="sm" />}
+    </button>
+  ) : null
 
   return (
     <section className="chat-shell" aria-labelledby="chat-title">
-      <ChatHeader title={direct ? messages.chat.authorTitle : messages.chat.publicTitle} backHref={backHref} backLabel={backLabel} onBack={onBack} heading={heading}>
+      <ChatHeader
+        title={direct ? messages.chat.authorTitle : messages.chat.publicTitle}
+        backHref={backHref}
+        backLabel={backLabel}
+        onBack={onBack}
+        heading={heading}
+        leftSlot={announcementButton}
+      >
         {direct && room.peer && (
           <div role="group" aria-label="对话对象" className="flex max-w-full min-w-0 items-center gap-2.5 bg-surface px-3 py-1.5 rounded-control">
             <Avatar profile={room.peer} size={28} authorAvatar={room.authorAvatar} authorAvatarMime={room.authorAvatarMime} />
@@ -466,6 +813,23 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
           </div>
         )}
       </ChatHeader>
+
+      {!direct && room.announcementUnread && (
+        <button
+          type="button"
+          className="tactile shrink-0 w-full px-3.5 py-2 rounded-compact bg-missed-fill text-missed-ink text-xs font-medium flex items-center justify-between gap-2 text-left animate-badge-pop"
+          onClick={openAnnouncements}
+        >
+          <span className="inline-flex items-center gap-2 min-w-0">
+            <MegaphoneIcon size={14} />
+            <span className="font-semibold shrink-0">{messages.chat.newAnnouncementNotice}</span>
+            {room.latestAnnouncement?.title && (
+              <span className="truncate opacity-85">· {room.latestAnnouncement.title}</span>
+            )}
+          </span>
+          <span className="shrink-0 underline underline-offset-2">查看</span>
+        </button>
+      )}
 
       {!direct && userId && room.profile && !room.profile.author && (
         <input
@@ -551,6 +915,32 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
       )}
 
       <div className="relative flex-1 min-h-0 flex flex-col">
+        {!direct && nextMention && (
+          <div className="absolute top-2 right-2 z-20 flex items-center gap-1 animate-badge-pop">
+            <button
+              type="button"
+              disabled={jumpingMention}
+              className="tactile h-8.5 pl-3 pr-2.5 rounded-full bg-selected-badge text-white text-xs font-semibold shadow-desktop inline-flex items-center gap-1.5"
+              onClick={() => void jumpToNextMention()}
+            >
+              <span>
+                {messages.chat.mentionedYou}
+                {nextMention.isAll ? `（@${messages.chat.mentionedAllTag}）` : ''}
+                {room.pendingMentions.length > 1 ? ` · ${room.pendingMentions.length}` : ''}
+              </span>
+              <span aria-hidden="true">↗</span>
+            </button>
+            <button
+              type="button"
+              className="tactile w-7 h-7 rounded-full bg-surface text-ink-secondary hover:bg-surface-hover text-xs flex items-center justify-center shadow-desktop"
+              aria-label="关闭提醒"
+              onClick={room.clearMentions}
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
         <div
           className="chat-log-viewport"
           ref={list}
@@ -589,6 +979,7 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
                   previous={room.messages[index - 1]}
                   authorAvatar={room.authorAvatar}
                   authorAvatarMime={room.authorAvatarMime}
+                  highlighted={highlightedId === message.id}
                   onMention={() => mention(message)}
                 />
               ))}
@@ -684,6 +1075,18 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
             >
               <MentionIcon />
             </button>
+            {!direct && room.profile?.author && (
+              <button
+                type="button"
+                className="tactile h-9 px-2.5 rounded-micro bg-canvas text-missed-ink hover:bg-missed-fill text-xs font-semibold flex items-center justify-center"
+                aria-label={messages.chat.mentionAllAria}
+                title={messages.chat.mentionAllAria}
+                disabled={!room.profile}
+                onClick={() => insertText(`${allMembersMention} `, true)}
+              >
+                {messages.chat.mentionAllButton}
+              </button>
+            )}
             {draft.length >= messageLimit - 50 && (
               <span className="text-xs text-ink-muted tabular-nums ml-1">{draft.length}/{messageLimit}</span>
             )}
@@ -712,6 +1115,24 @@ export default function ChatPage({ userId, backHref, backLabel = messages.common
         onRepick={avatarUpload.openPicker}
         onConfirm={(zoom, x, y) => void avatarUpload.confirmCrop(zoom, x, y)}
       />
+      {!direct && userId && (
+        <AnnouncementDialog
+          open={announcementOpen}
+          userId={userId}
+          isAuthor={Boolean(room.profile?.author)}
+          latest={room.latestAnnouncement}
+          onClose={() => setAnnouncementOpen(false)}
+          onPublished={(announcement, broadcast) => {
+            room.applyAnnouncementUpdate(announcement, announcement.id, broadcast)
+            void room.markAnnouncementRead(announcement.id).catch(() => {})
+            onAnnouncementRead?.(false)
+          }}
+          onDeleted={(nextLatest) => {
+            room.applyAnnouncementUpdate(nextLatest)
+            if (!nextLatest) onAnnouncementRead?.(false)
+          }}
+        />
+      )}
     </section>
   )
 }

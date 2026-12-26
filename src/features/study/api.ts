@@ -5,7 +5,13 @@ export type QuestionType = 'single' | 'multiple'
 export type Option = { id: string; text: string; rationale?: string }
 export type Source = { title: string; url: string; location: string }
 export type Explanation = { answerIds: string[]; explanation: string; options: Option[]; sources: Source[] }
-export type QuestionState = { attempted: boolean; isFavorite: boolean; isWrong: boolean }
+export type QuestionState = {
+  attempted: boolean
+  attemptCount?: number
+  correctCount?: number
+  isFavorite: boolean
+  isWrong: boolean
+}
 export type Question = {
   id: string
   type: QuestionType
@@ -200,6 +206,7 @@ function stripLibraryQuestion(question: Question): Question {
     stem: question.stem,
     topicId: question.topicId,
     ...(question.contentRevision ? { contentRevision: question.contentRevision } : {}),
+    ...(question.answerIds ? { answerIds: question.answerIds } : {}),
     options: question.options.map(({ id, text }) => ({ id, text })),
   }
 }

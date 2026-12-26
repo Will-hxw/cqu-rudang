@@ -1,7 +1,7 @@
 import { lastItem } from '@/browser-compat'
 import { siteConfig } from '@/config/site'
 import { requestJson } from '@/features/study/api'
-import { chatPageSize, type ChatAuthor, type ChatRoom, type ChatUpdates } from './types'
+import { chatPageSize, type ChatAnnouncement, type ChatAuthor, type ChatRoom, type ChatUpdates } from './types'
 
 export const sharedChatPath = '/api/chat'
 const maxAge = 60_000
@@ -26,6 +26,10 @@ function warmChatAvatars(room: ChatRoom) {
     img.decoding = 'async'
     img.src = src
   }
+}
+
+export function invalidateSharedChat() {
+  sharedRoom = undefined
 }
 
 export function currentSharedRoom(userId: string) {
@@ -54,7 +58,9 @@ export function refreshSharedChatSnapshot(userId: string, page: ChatUpdates) {
   const entry = sharedRoom
   if (!entry?.data || entry.userId !== userId) return
   entry.expiresAt = Date.now() + maxAge
-  if (!page.messages.length && !page.nicknames.length) return
+  const announcementChanged = page.latestAnnouncement !== undefined
+    && page.latestAnnouncement?.id !== entry.data.latestAnnouncement?.id
+  if (!page.messages.length && !page.nicknames.length && !announcementChanged) return
   const recent = new Map(entry.data.messages.map((message) => [message.id, message]))
   for (const message of page.messages) recent.set(message.id, message)
   const nicknames = new Map(page.nicknames.map((author) => [author.authorKey, author]))
@@ -63,9 +69,34 @@ export function refreshSharedChatSnapshot(userId: string, page: ChatUpdates) {
     return latest && BigInt(latest.nicknameRevision) > BigInt(original.nicknameRevision) ? { ...original, ...latest } : original
   }
   const messages = [...recent.values()].sort((left, right) => BigInt(left.id) < BigInt(right.id) ? -1 : 1)
+  const nextLatest = page.latestAnnouncement !== undefined ? page.latestAnnouncement : entry.data.latestAnnouncement
+  const lastReadAnn = entry.data.lastReadAnnouncementId ?? '0'
   entry.data = {
-    ...entry.data, messages: messages.slice(-chatPageSize).map(update), hasMore: entry.data.hasMore || messages.length > chatPageSize,
-    profile: update(entry.data.profile), nicknameCursor: lastItem(page.nicknames)?.nicknameRevision ?? entry.data.nicknameCursor,
+    ...entry.data,
+    messages: messages.slice(-chatPageSize).map(update),
+    hasMore: entry.data.hasMore || messages.length > chatPageSize,
+    profile: update(entry.data.profile),
+    nicknameCursor: lastItem(page.nicknames)?.nicknameRevision ?? entry.data.nicknameCursor,
+    latestAnnouncement: nextLatest,
+    announcementUnread: Boolean(nextLatest && BigInt(nextLatest.id) > BigInt(lastReadAnn)),
+  }
+  entry.pending = Promise.resolve(entry.data)
+}
+
+export function updateSharedChatAnnouncement(
+  userId: string,
+  latest: ChatAnnouncement | null | undefined,
+  lastReadAnnouncementId?: string,
+) {
+  const entry = sharedRoom
+  if (!entry?.data || entry.userId !== userId) return
+  const nextLatest = latest === undefined ? entry.data.latestAnnouncement : latest
+  const nextRead = lastReadAnnouncementId ?? entry.data.lastReadAnnouncementId ?? '0'
+  entry.data = {
+    ...entry.data,
+    latestAnnouncement: nextLatest,
+    lastReadAnnouncementId: nextRead,
+    announcementUnread: Boolean(nextLatest && BigInt(nextLatest.id) > BigInt(nextRead)),
   }
   entry.pending = Promise.resolve(entry.data)
 }

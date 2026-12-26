@@ -21,7 +21,7 @@ export const GET = route(async (request: Request, context: RouteContext) => {
     case 'practice-undone': return practiceUndonePositions(user, url.searchParams)
     case 'question-state': {
       const ids = url.searchParams.get('ids')?.split(',') ?? []
-      if (ids.length < 1 || ids.length > 50) throw new HttpError(400, '每批应包含 1 至 50 道题。')
+      if (ids.length < 1 || ids.length > 100) throw new HttpError(400, '每批应包含 1 至 100 道题。')
       return questionStates(user, [...new Set(ids.map(uuid))])
     }
     default: throw new HttpError(404, '接口不存在。')

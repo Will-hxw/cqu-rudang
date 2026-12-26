@@ -74,10 +74,14 @@ export async function saveStudyPreferences(user: string, edits: Record<string, u
 }
 
 export async function questionStates(user: string, ids: string[]) {
-  type State = { attempted: boolean; isWrong: boolean; isFavorite: boolean }
+  type State = { attempted: boolean; attemptCount: number; correctCount: number; isWrong: boolean; isFavorite: boolean }
   const rows = await query<State & { id: string }>(`
-    SELECT i.id, COALESCE(p.attempt_count > 0, false) AS attempted,
-      COALESCE(p.is_wrong, false) AS "isWrong", f.question_id IS NOT NULL AS "isFavorite"
+    SELECT i.id,
+      COALESCE(p.attempt_count > 0, false) AS attempted,
+      COALESCE(p.attempt_count, 0)::int AS "attemptCount",
+      COALESCE(p.correct_count, 0)::int AS "correctCount",
+      COALESCE(p.is_wrong, false) AS "isWrong",
+      f.question_id IS NOT NULL AS "isFavorite"
     FROM unnest($2::uuid[]) i(id)
     JOIN active_bank_questions q ON q.id = i.id
     LEFT JOIN question_progress p ON p.user_id = $1 AND p.question_id = i.id

@@ -40,6 +40,7 @@ export const siteConfig = {
     feedback: '/api/feedback',
     explanation: (id: string) => `/api/public/questions/${id}/explanation`,
     authorChat: '/api/author-chat',
+    chatAnnouncements: '/api/chat/announcements',
     chatAvatarUpload: '/api/chat/avatar',
     chatAvatar: (id: string) => `/api/chat/avatar?id=${id}`,
     chatAvatarFallback: (avatar: string | number) => `/chat-avatars/${avatar}.webp`,

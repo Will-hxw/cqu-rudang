@@ -22,15 +22,19 @@ export function Badge({
   tone = 'neutral',
   size = 'sm',
   className,
+  title,
+  ariaLabel,
   children,
 }: {
   tone?: BadgeTone
   size?: BadgeSize
   className?: string
+  title?: string
+  ariaLabel?: string
   children: ReactNode
 }) {
   const classes = `badge-base ${toneClassMap[tone]} ${sizeClassMap[size]}${className ? ` ${className}` : ''}`
-  return <span className={classes}>{children}</span>
+  return <span className={classes} title={title} aria-label={ariaLabel}>{children}</span>
 }
 
 export function UnreadDot({ size = 'md', className }: { size?: 'sm' | 'md'; className?: string }) {

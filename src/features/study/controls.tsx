@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { ChevronDownIcon } from '@/components/icons'
 import { messages } from '@/config/messages'
 import { type Topic } from './api'
-export { ExplanationPanel, LoadMessage } from './explanation-panel'
+export { AttemptCountBadge, ExplanationPanel, LoadMessage } from './explanation-panel'
 
 export function ChoicePicker<Value extends string | number>({ entries, value, fallback, label, alignEnd, onChange }: {
   entries: { value: Value; label: string }[]

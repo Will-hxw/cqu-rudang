@@ -23,6 +23,8 @@ export type PracticeQuestion = {
   sources?: Array<{ title: string; url: string; location: string }>
   isFavorite?: boolean
   attempted?: boolean
+  attemptCount?: number
+  correctCount?: number
   isWrong?: boolean
 }
 
@@ -177,6 +179,8 @@ async function focusWeightedRandomPage(seed: string, limit: number, practice: bo
         CASE WHEN $3::text IS NOT NULL THEN jsonb_build_object(
           'isFavorite', f.question_id IS NOT NULL,
           'attempted', COALESCE(p.attempt_count, 0) > 0,
+          'attemptCount', COALESCE(p.attempt_count, 0),
+          'correctCount', COALESCE(p.correct_count, 0),
           'isWrong', COALESCE(p.is_wrong, false)
         ) ELSE '{}'::jsonb END AS data
       FROM unnest($1::uuid[]) WITH ORDINALITY AS i(id, ord)
@@ -199,6 +203,8 @@ export async function questionPage(filters: Filters, userId: string | null = nul
     WITH matched AS (
       SELECT q.id, COALESCE(q.bank_position, 2147483647) AS bank_position,
              p.question_id IS NOT NULL AND p.attempt_count > 0 AS attempted,
+             COALESCE(p.attempt_count, 0)::int AS attempt_count,
+             COALESCE(p.correct_count, 0)::int AS correct_count,
              COALESCE(p.is_wrong, false) AS is_wrong, f.question_id IS NOT NULL AS favorite
       FROM active_bank_questions q
       LEFT JOIN question_progress p ON p.user_id = $9 AND p.question_id = q.id
@@ -224,16 +230,18 @@ export async function questionPage(filters: Filters, userId: string | null = nul
     ), entries AS (
       SELECT m.id, m.wrap, m.sort_position,
         jsonb_build_object('id', q.id, 'type', q.type, 'stem', q.stem, 'topicId', q.topic_id,
-          'options', ${optionProjection}) ||
+          'options', ${optionProjection},
+          'answerIds', (SELECT jsonb_agg(a.option_id ORDER BY a.option_id) FROM question_answers a WHERE a.question_id = q.id)) ||
         CASE WHEN q.content_revision IS NOT NULL THEN jsonb_build_object('contentRevision', q.content_revision)
           ELSE '{}'::jsonb END ||
         CASE WHEN $7 THEN jsonb_build_object(
-          'answerIds', (SELECT jsonb_agg(a.option_id ORDER BY a.option_id) FROM question_answers a WHERE a.question_id = q.id),
           'explanation', (SELECT e.explanation FROM question_explanations e WHERE e.question_id = q.id),
           'sources', ${evidenceProjection}
         ) ELSE '{}'::jsonb END ||
         CASE WHEN $9::text IS NOT NULL THEN jsonb_build_object(
-          'isFavorite', m.favorite, 'attempted', m.attempted, 'isWrong', m.is_wrong
+          'isFavorite', m.favorite, 'attempted', m.attempted,
+          'attemptCount', m.attempt_count, 'correctCount', m.correct_count,
+          'isWrong', m.is_wrong
         ) ELSE '{}'::jsonb END AS data
       FROM page m JOIN questions q USING (id)
     )

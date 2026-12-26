@@ -8,7 +8,7 @@ export const GET = route(async (request: Request) => {
   const user = await requireStudyAccount(request)
   const params = new URL(request.url).searchParams
   if (params.has('nicknamesAfter')) return chatPollUpdates(user.id, params)
-  if (params.has('before') || params.has('after')) return chatMessages(user.id, params)
+  if (params.has('before') || params.has('after') || params.has('around')) return chatMessages(user.id, params)
   return chatRoom(user)
 })
 
