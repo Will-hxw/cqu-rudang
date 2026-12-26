@@ -655,17 +655,18 @@ def run(browser):
         return page.locator('main article').filter(has=page.get_by_text(text, exact=True))
 
     answered_stems = {practice_stem, '分层练习样例 50', wrong_exam_stem}
+    kept_stem = next(s for s in (practice_stem, '分层练习样例 50') if s != wrong_exam_stem)
     section(page, '/wrong')
     for text in original:
-        expect(wrong_row(text)).to_have_count(1)
         if text in answered_stems:
-            expect(wrong_row(text).get_by_text('已答', exact=False)).to_be_visible()
+            expect(wrong_row(text)).to_have_count(1)
+            expect(wrong_row(text).get_by_text('正确', exact=False)).to_be_visible()
         else:
-            expect(wrong_row(text).get_by_text('已答', exact=False)).to_have_count(0)
+            expect(wrong_row(text)).to_have_count(0)
     wrong_row(wrong_exam_stem).get_by_role('button', name='移出错题集').click()
     expect(wrong_row(wrong_exam_stem)).to_have_count(0)
     page.reload(wait_until='domcontentloaded')
-    expect(wrong_row(original[1])).to_have_count(1)
+    expect(wrong_row(kept_stem)).to_have_count(1)
     expect(wrong_row(wrong_exam_stem)).to_have_count(0)
 
     section(page, '/exam')
@@ -698,8 +699,9 @@ def run(browser):
     expect(page.locator('main article')).to_have_count(8)
     expect(page.locator('main article > p:first-of-type')).to_have_text(replay_order)
     section(page, '/wrong')
+    expect(wrong_row(wrong_exam_stem)).to_have_count(1)
     for text in original:
-        expect(wrong_row(text)).to_have_count(1)
+        expect(wrong_row(text)).to_have_count(1 if text in answered_stems else 0)
     section(page, '/exam')
     page.get_by_role('button', name=re.compile('返回$')).first.click()
     page.get_by_role('button', name='历史记录').click()

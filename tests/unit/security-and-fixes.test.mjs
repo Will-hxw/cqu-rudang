@@ -57,3 +57,9 @@ test('chat AI knowledge base question counts stay synchronized with content/ques
   assert.match(chatAiKnowledgeBase, new RegExp(`共 ${ready.length.toLocaleString('en-US')} 道题`))
   assert.match(chatAiKnowledgeBase, new RegExp(`单选题 ${single} 道、多选题 ${multiple} 道`))
 })
+
+test('author feedback inbox uses timeless product copy without transient rollout remarks', async () => {
+  const source = await readFile(new URL('../../src/features/study/feedback-page.tsx', import.meta.url), 'utf8')
+  assert.match(source, /暂无收到的站内反馈/)
+  assert.doesNotMatch(source, /本版本上线后|提交即入库|不依赖邮箱送达/)
+})

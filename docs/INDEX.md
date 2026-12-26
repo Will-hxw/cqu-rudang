@@ -10,7 +10,7 @@
 | [PRODUCT_AND_REQUIREMENTS.md](PRODUCT_AND_REQUIREMENTS.md) | 产品定位、用户角色、全站 9 大功能模块规格、第 54 期业务规则与 AI 话术红线 | 产品 / 全栈 / AI 调优 |
 | [FRONTEND_AND_UX.md](FRONTEND_AND_UX.md) | Next App Router 混合路由、页签 Keep-Alive 保活、滚动与离线状态管理、UnoCSS 视觉与动效令牌、无障碍与性能工程 | 前端 / UI/UX |
 | [BACKEND_AND_API.md](BACKEND_AND_API.md) | 全部 16 个 API Route 清单、认证与会话缓存、CDN/DB 双路径、排行榜快照、DeepSeek 思考模式 AI 引擎、OTP 与跟进邮件 | 后端 / AI / 运维 |
-| [DATABASE_AND_ENVIRONMENTS.md](DATABASE_AND_ENVIRONMENTS.md) | Neon 开发库与生产库信息、35 张表结构全景、核心 PL/pgSQL 存储过程、001–037 迁移台账、安全连接与只读排查脚本 | 数据库 / 后端 / 运维 |
+| [DATABASE_AND_ENVIRONMENTS.md](DATABASE_AND_ENVIRONMENTS.md) | Neon 开发库与生产库信息、35 张表结构全景、核心 PL/pgSQL 存储过程、001–038 迁移台账、安全连接与只读排查脚本 | 数据库 / 后端 / 运维 |
 | [CONTENT_PIPELINE.md](CONTENT_PIPELINE.md) | 题库 JSON Schema、14 个专题/8 个重点专题、双轮审校、不可变修订与下架机制、高价值易混辨析规则、CDN 分片发布 | 题库维护 / 内容工程 |
 | [DEPLOYMENT_AND_OPS.md](DEPLOYMENT_AND_OPS.md) | 本地环境、环境变量全表、GitHub CI、EdgeOne Pages（Makers）部署配置、生产上线 SOP、验收脚本与回滚预案 | 发布 / DevOps |
 

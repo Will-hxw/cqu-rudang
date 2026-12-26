@@ -121,6 +121,22 @@ export function updateSharedChatAvatar(userId: string, profile: Pick<ChatRoom['p
   entry.pending = Promise.resolve(entry.data)
 }
 
+export function dismissSharedChatMention(userId: string, id: string) {
+  const entry = sharedRoom
+  if (!entry?.data || entry.userId !== userId || !entry.data.unreadMentions?.length) return
+  const next = entry.data.unreadMentions.filter((item) => item.id !== id)
+  if (next.length === entry.data.unreadMentions.length) return
+  entry.data = { ...entry.data, unreadMentions: next }
+  entry.pending = Promise.resolve(entry.data)
+}
+
+export function clearSharedChatMentions(userId: string) {
+  const entry = sharedRoom
+  if (!entry?.data || entry.userId !== userId || !entry.data.unreadMentions?.length) return
+  entry.data = { ...entry.data, unreadMentions: [] }
+  entry.pending = Promise.resolve(entry.data)
+}
+
 export function updateSharedChatNickname(userId: string, profile: ChatAuthor) {
   const entry = sharedRoom
   if (!entry?.data || entry.userId !== userId) return

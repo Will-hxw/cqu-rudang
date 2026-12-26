@@ -171,7 +171,7 @@ function QuestionList({ view, q, status, list, onPageChange, onLimitChange }: {
     : status === 'favorite'
       ? revisions.favorite
       : status === 'done' || status === 'undone'
-        ? revisions.undone
+        ? revisions.progress
         : 0
   const page = useStudyData<QuestionPage>(
     libraryPath(list, view, q), statusRevision, status ? { ...personalReads, keepPreviousData: true } : undefined,

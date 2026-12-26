@@ -144,6 +144,7 @@ async function prepareFeedbackImage(file: File): Promise<FeedbackAttachment> {
 function AuthorFeedbackInbox({ userId }: { userId: string }) {
   const [items, setItems] = useState<StoredFeedbackItem[]>([])
   const [loaded, setLoaded] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState('')
   const [refreshTick, setRefreshTick] = useState(0)
 
@@ -156,10 +157,12 @@ function AuthorFeedbackInbox({ userId }: { userId: string }) {
       setItems(res.items)
       setError('')
       setLoaded(true)
+      setRefreshing(false)
     }, (failure: unknown) => {
       if (!active) return
       setError(failure instanceof StudyRequestError ? failure.message : '加载反馈列表失败，请重试。')
       setLoaded(true)
+      setRefreshing(false)
     })
     return () => { active = false }
   }, [refreshTick, userId])
@@ -171,12 +174,22 @@ function AuthorFeedbackInbox({ userId }: { userId: string }) {
   return (
     <div className="flex flex-col gap-3.5 pb-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs text-ink-muted">共保存 {items.length} 条站内反馈（提交即入库，不依赖邮箱送达）</span>
-        <Button variant="surface" size="xs" onClick={() => setRefreshTick((value) => value + 1)}>刷新</Button>
+        <span className="text-xs text-ink-muted">共 {items.length} 条站内反馈</span>
+        <Button
+          variant="surface"
+          size="xs"
+          disabled={refreshing}
+          onClick={() => {
+            setRefreshing(true)
+            setRefreshTick((value) => value + 1)
+          }}
+        >
+          {refreshing ? '刷新中…' : '刷新'}
+        </Button>
       </div>
       {error && <p className="m-0 text-xs text-wrong-ink" role="alert">{error}</p>}
       {items.length === 0 ? (
-        <p className="py-10 text-center text-sm text-ink-muted">暂无新收到的站内反馈（本版本上线后的所有反馈均会完整保存在此处）。</p>
+        <p className="py-10 text-center text-sm text-ink-muted">暂无收到的站内反馈</p>
       ) : (
         items.map((item) => (
           <article key={item.id} className="p-4 rounded-option bg-surface flex flex-col gap-2.5">
@@ -188,7 +201,7 @@ function AuthorFeedbackInbox({ userId }: { userId: string }) {
               </div>
               <div className="flex items-center gap-2">
                 <Badge tone={item.mailStatus === 'sent' ? 'correct' : 'missed'} size="status">
-                  {item.mailStatus === 'sent' ? '邮件已发' : '站内已存'}
+                  {item.mailStatus === 'sent' ? '邮件已发' : item.mailStatus === 'pending' ? '邮件发送中' : '邮件未发'}
                 </Badge>
                 <time className="text-micro text-ink-muted" dateTime={item.createdAt}>{messageTime(item.createdAt)}</time>
               </div>

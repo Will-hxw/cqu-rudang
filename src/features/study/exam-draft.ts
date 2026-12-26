@@ -181,9 +181,13 @@ export function useExamDraft(userId: string, exam: Exam) {
     const onVisibilityChange = () => {
       if (document.hidden) void flush(true).catch(() => {})
     }
+    const onStudyPathChange = () => {
+      if (window.location.pathname !== '/exam') void flush().catch(() => {})
+    }
     const timer = setTimeout(restore, 800)
     window.addEventListener('online', restore)
     window.addEventListener('pagehide', leaving)
+    window.addEventListener('cqu-study-path-change', onStudyPathChange)
     document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
       clearTimeout(timer)
@@ -193,6 +197,7 @@ export function useExamDraft(userId: string, exam: Exam) {
       }
       window.removeEventListener('online', restore)
       window.removeEventListener('pagehide', leaving)
+      window.removeEventListener('cqu-study-path-change', onStudyPathChange)
       document.removeEventListener('visibilitychange', onVisibilityChange)
     }
   }, [clearStored, flush])

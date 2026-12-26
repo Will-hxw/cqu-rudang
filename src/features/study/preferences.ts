@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { siteConfig } from '@/config/site'
 import { questionUrl, requestJson, StudyRequestError } from './api'
 import type { LibraryList, LibraryView } from './library-view'
@@ -188,32 +188,60 @@ export function useAccountStudyPreferences(userId: string, remote: StudyPreferen
 }
 
 const scrollViews: Record<string, string> = { '/': 'practice', '/questions': 'questions', '/wrong': 'wrong', '/favorites': 'favorites', '/exam': 'exam' }
+const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
 export function useAccountStudyScroll(pathname: string, userId: string, ready: boolean) {
-  useEffect(() => {
+  const positions = useRef(new Map<string, number>())
+  const activeView = useRef<{ view: string; storageKey: string } | null>(null)
+  const restoringRef = useRef(false)
+
+  const capture = useCallback(() => {
+    const current = activeView.current
+    if (!current || restoringRef.current || document.querySelector('[data-study-panel]')) return
+    const position = Math.min(1_000_000, Math.max(0, Math.round(window.scrollY)))
+    positions.current.set(current.view, position)
+    writeStudyPreference(current.storageKey, position)
+  }, [])
+
+  useIsoLayoutEffect(() => {
     const view = scrollViews[pathname]
-    if (!ready || !view) return
+    if (!ready || !view) {
+      activeView.current = null
+      restoringRef.current = false
+      return
+    }
     const storageKey = `cqu-study-scroll:${userId}:${view}`
-    const saved = readStudyPreference(storageKey)
+    activeView.current = { view, storageKey }
+    const memorized = positions.current.get(view)
+    const saved = memorized !== undefined ? memorized : readStudyPreference(storageKey)
     const target = typeof saved === 'number' && saved > 0 ? saved : 0
     let restoring = target > 0
+    restoringRef.current = restoring
     let debounce: ReturnType<typeof setTimeout> | undefined
     let last = target
+    positions.current.set(view, target)
     const observer = restoring && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => restore()) : null
     const finish = () => {
       restoring = false
+      restoringRef.current = false
       observer?.disconnect()
     }
     function restore() {
-      if (!restoring || document.documentElement.scrollHeight - innerHeight < target) return
+      if (!restoring || document.documentElement.scrollHeight - window.innerHeight < target) return
       window.scrollTo(0, target)
       finish()
     }
     function persistPosition() {
-      if (restoring || document.querySelector('[data-study-panel]')) return
-      const position = Math.min(1000000, Math.max(0, Math.round(scrollY)))
+      // Never let layout collapse during route switch or overlay opening clobber the previous view's scroll.
+      if (restoring
+        || activeView.current?.view !== view
+        || window.location.pathname !== pathname
+        || Boolean(window.location.hash)
+        || document.querySelector('[data-study-panel]')) return
+      const position = Math.min(1_000_000, Math.max(0, Math.round(window.scrollY)))
       if (position === last) return
       last = position
+      positions.current.set(view, position)
       clearTimeout(debounce)
       debounce = setTimeout(() => {
         debounce = undefined
@@ -224,7 +252,7 @@ export function useAccountStudyScroll(pathname: string, userId: string, ready: b
     if (restoring) {
       observer?.observe(document.body)
       restore()
-    } else if (scrollY > 0) {
+    } else if (window.scrollY > 0) {
       window.scrollTo(0, 0)
     }
     window.addEventListener('scroll', persistPosition, { passive: true })
@@ -244,4 +272,6 @@ export function useAccountStudyScroll(pathname: string, userId: string, ready: b
       window.removeEventListener('touchmove', finish)
     }
   }, [pathname, ready, userId])
+
+  return { capture }
 }

@@ -263,7 +263,7 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
   const index = inBatch >= 0 ? offset + inBatch : position.data?.position ?? fallbackIndex
   const question = relocating ? undefined : visiblePage?.questions[seededBatch ? index : index - offset]
   const questionId = question?.id
-  const cardKey = question ? `${round}:${active.seed ?? ''}:${index}:${question.id}:${question.contentRevision ?? ''}` : ''
+  const cardKey = question ? `${round}:${active.seed ?? ''}:${question.id}:${question.contentRevision ?? ''}` : ''
   const answer = answers[cardKey]
   const rejected = answer?.eventId && attempts.rejections[answer.eventId] ? answer.eventId : undefined
   const lastRejection = findLastItem(Object.entries(attempts.rejections), ([, id]) => id === questionId)?.[0] ?? ''

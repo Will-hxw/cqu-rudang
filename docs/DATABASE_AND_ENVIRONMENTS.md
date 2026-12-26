@@ -61,7 +61,7 @@
 - **聊天与 AI**：`send_chat_message()`（1 秒防刷 + `client_id` 幂等）、`claim_chat_ai_request()`（群聊/私信 AI 抢锁与按分钟限流）、`open_author_chat()`、`send_author_message()`、`normalize_chat_nickname()`（NFKC + 去空白与零宽字符 + 小写，保留 ASCII `s`）
 - **跟进发信**：`enqueue_signup_followups()`、`claim_signup_followup()`（满 20 次有效非空作答、避让 5 分钟内 OTP 拒收、已发账号永不重发）
 
-## 4. 迁移台账（`db/migrations/001` – `037`）
+## 4. 迁移台账（`db/migrations/001` – `038`）
 
 > **铁律**：已落库的历史迁移文件**绝不可修改任何一个字符**（`scripts/database/migrate.mjs` 会校验归一化换行后的 SHA-256，不一致直接报错回滚）。任何变更必须新增递增编号文件。
 
@@ -74,6 +74,7 @@
 - `035`：`chat_messages.mention_all`、`chat_message_mentions`、`chat_announcements`、`chat_announcement_reads` 与首条 AI 公告
 - `036`：更新首条 AI 公告为带 `**关键词**` 纯黑加粗与完整第 54 期考务规则版本
 - `037`：新增 `feedback_submissions` 与 `feedback_images` 意见反馈持久化表与索引
+- `038`：统一错题集规则——任何非空作答错误（含普通刷题首次答对后重做答错、手动移出后再次作答错误、模拟考试非空答错）均加入/重新加入错题集；留空（含模考留空）不触发加入或重新加入；答对或留空均不自动移出已有错题（不批量改动历史用户数据）
 
 ## 5. 开发库与生产库安全连接及迁移实操
 

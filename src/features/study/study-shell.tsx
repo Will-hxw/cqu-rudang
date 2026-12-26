@@ -71,6 +71,7 @@ export type StudyRevisions = {
   wrong: number
   favorite: number
   undone: number
+  progress: number
   state: number
 }
 
@@ -194,7 +195,7 @@ function useStudySession(
   initialStats: Promise<StudyStats | null>,
   initialTopics?: Promise<{ topics: Topic[] } | null>,
 ) {
-  const [revisions, setRevisions] = useState<StudyRevisions>({ stats: 0, exam: 0, wrong: 0, favorite: 0, undone: 0, state: 0 })
+  const [revisions, setRevisions] = useState<StudyRevisions>({ stats: 0, exam: 0, wrong: 0, favorite: 0, undone: 0, progress: 0, state: 0 })
   const [personalReads] = useState(() => createPersonalStudyReads(userId))
   const stateRevision = useRef(0)
   const stateReads = useRef(new Map<string, QuestionStateRead>())
@@ -219,6 +220,7 @@ function useStudySession(
             next[item.questionId] = {
               ...current,
               attempted: true,
+              ...(item.correct === false ? { isWrong: true } : {}),
               ...(nextAttempts !== undefined ? { attemptCount: nextAttempts, correctCount: nextCorrect } : {}),
             }
           }
@@ -247,6 +249,7 @@ function useStudySession(
         stats: prev.stats + 1,
         wrong: prev.wrong + 1,
         favorite: prev.favorite + 1,
+        progress: prev.progress + 1,
       }))
       return
     }
@@ -284,6 +287,7 @@ function useStudySession(
         exam: prev.exam + 1,
         wrong: prev.wrong + 1,
         undone: prev.undone + 1,
+        progress: prev.progress + 1,
         state: stateRevision.current,
       }))
       return
@@ -297,6 +301,7 @@ function useStudySession(
       wrong: prev.wrong + 1,
       favorite: prev.favorite + 1,
       undone: prev.undone + 1,
+      progress: prev.progress + 1,
       state: stateRevision.current,
     }))
   }, [personalReads])
@@ -535,7 +540,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
   const { resolvedTheme, toggleTheme } = useTheme(preferences.values.theme, preferences.save)
   const [overviewOpen, setOverviewOpen] = useState(false)
   const [mobileSettingsOpen, setMobileSettingsOpen] = useState(false)
-  useAccountStudyScroll(footerPageOpen ? '' : pathname, userId, preferences.ready)
+  const studyScroll = useAccountStudyScroll(footerPageOpen ? '' : pathname, userId, preferences.ready)
   const publicLibrary = libraryPath('all', readLibraryView(preferences.values['library:all']))
   const wrongLibrary = libraryPath('wrong', readLibraryView(preferences.values['library:wrong']))
   const favoriteLibrary = libraryPath('favorite', readLibraryView(preferences.values['library:favorite']))
@@ -675,6 +680,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
     setOverviewOpen(false)
     setMobileSettingsOpen(false)
     if (href === pathname && !footerPageOpen) return
+    if (!footerPageOpen) studyScroll.capture()
     const hadHash = Boolean(window.location.hash)
     history.pushState({ studyClientNav: true }, '', href)
     window.dispatchEvent(new Event(pathChangeEvent))
@@ -688,6 +694,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
     setOverviewOpen(false)
     setMobileSettingsOpen(false)
     if (destination.hash === hash || (!nested && !navigateFromExam(event))) return false
+    if (!footerPageOpen) studyScroll.capture()
     if (footerPageOpen && !nested) {
       returnToFooterPath(destination)
       return true
@@ -695,6 +702,9 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
     const back = nested ? [...footerHistory(), footerPath(location)] : [destination.pathname + destination.search]
     history.pushState({ ...history.state, studyFooterBack: back }, '', destination)
     window.dispatchEvent(new HashChangeEvent('hashchange'))
+    if (destination.hash === siteConfig.hashes.sponsor && window.scrollY > 0) {
+      window.scrollTo(0, 0)
+    }
     return true
   }
 

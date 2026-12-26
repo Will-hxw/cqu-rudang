@@ -5,7 +5,9 @@ import { lastItem, withTimeoutSignal } from '@/browser-compat'
 import { siteConfig } from '@/config/site'
 import { requestJson, StudyRequestError, writeJson } from '@/features/study/api'
 import {
+  clearSharedChatMentions,
   currentSharedRoom,
+  dismissSharedChatMention,
   refreshSharedChatSnapshot,
   sharedChatPath as chatPath,
   updateSharedChatAnnouncement,
@@ -102,11 +104,13 @@ export function useChatRoom(userId: string, direct?: { threadId?: string; contac
 
   const dismissMention = useCallback((id: string) => {
     setPendingMentions((previous) => previous.filter((item) => item.id !== id))
-  }, [])
+    if (!privateRoom) dismissSharedChatMention(userId, id)
+  }, [privateRoom, userId])
 
   const clearMentions = useCallback(() => {
     setPendingMentions([])
-  }, [])
+    if (!privateRoom) clearSharedChatMentions(userId)
+  }, [privateRoom, userId])
 
   useEffect(() => {
     const stop = new AbortController()
