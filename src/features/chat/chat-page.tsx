@@ -212,9 +212,9 @@ function Message({ message, nickname, previous, authorAvatar, authorAvatarMime, 
             className={`m-0 px-3.75 py-2.75 rounded-option text-body max-w-full [overflow-wrap:anywhere] whitespace-pre-wrap ${bubbleCls} ${highlighted ? 'animate-mention-highlight' : ''}`}
             dir="auto"
           >
-            {message.aiReplyTo && (
+            {(message.aiReplyTo || message.author) && (
               <span className="inline-flex mr-1.5 px-1.5 py-0.5 rounded-tag bg-selected-badge text-white text-nano font-semibold align-middle">
-                {messages.chat.aiAutoTag}
+                {message.aiReplyTo ? messages.chat.aiAutoTag : messages.chat.authorTag}
               </span>
             )}
             {message.mentionAll && (

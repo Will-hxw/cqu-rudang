@@ -297,6 +297,7 @@ export const messages = {
     mentionAria: (nickname: string) => `提及 ${nickname}`,
     mentionTitle: (nickname: string) => `长按或点击提及 ${nickname}`,
     aiAutoTag: 'AI 自动',
+    authorTag: '作者',
     publicTitle: '聊天区',
     authorTitle: '作者对话',
     saveNicknameError: '昵称未保存，请重试。',
