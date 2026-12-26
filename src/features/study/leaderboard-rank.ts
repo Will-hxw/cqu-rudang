@@ -1,4 +1,4 @@
-export const leaderboardTopLimit = 40
+export const leaderboardTopLimit = 100
 export const leaderboardAccuracyMinAttempts = 100
 
 export type LeaderboardKind = 'attempts' | 'correct' | 'accuracy'

@@ -138,13 +138,12 @@ async function fetchLeaderboardSnapshot(): Promise<CachedSnapshot> {
     totals AS (
       SELECT
         user_id,
-        SUM(attempt_count)::integer AS attempts,
-        SUM(correct_count)::integer AS correct,
-        MAX(updated_at) AS last_active
-      FROM question_progress
-      WHERE attempt_count > 0
+        COUNT(*)::integer AS attempts,
+        COUNT(*) FILTER (WHERE correct)::integer AS correct,
+        MAX(created_at) AS last_active
+      FROM attempts
+      WHERE cardinality(selection) > 0
       GROUP BY user_id
-      HAVING SUM(attempt_count) > 0
     )
     SELECT
       t.user_id AS "userId",
@@ -323,11 +322,11 @@ async function readOwnIdentityAndTotals(user: VerifiedUser, hasSnapshotTotals: b
     LEFT JOIN chat_avatars a ON a.user_id = u.user_id
     LEFT JOIN LATERAL (
       SELECT
-        COALESCE(SUM(attempt_count), 0)::integer AS attempts,
-        COALESCE(SUM(correct_count), 0)::integer AS correct,
-        EXTRACT(EPOCH FROM MAX(updated_at))::double precision * 1000 AS last_active_ms
-      FROM question_progress
-      WHERE user_id = u.user_id AND attempt_count > 0
+        COUNT(*)::integer AS attempts,
+        COUNT(*) FILTER (WHERE correct)::integer AS correct,
+        EXTRACT(EPOCH FROM MAX(created_at))::double precision * 1000 AS last_active_ms
+      FROM attempts
+      WHERE user_id = u.user_id AND cardinality(selection) > 0
     ) t ON NOT $2::boolean
   `, [user.id, hasSnapshotTotals, maxInlineAvatarBytes])
 
@@ -389,7 +388,7 @@ export async function studyLeaderboard(user: VerifiedUser): Promise<LeaderboardR
     const fetched = await readOwnIdentityAndTotals(user, ownTotals !== null)
     ownIdentity ??= fetched.identity
     ownTotals ??= fetched.totals
-    if (!isLoopbackDatabase() && !cachedIdentity && snapshot.identities.size < 500) {
+    if (!isLoopbackDatabase() && !cachedIdentity && snapshot.identities.size < 800) {
       snapshot.identities.set(user.id, fetched.identity)
     }
   }

@@ -25,7 +25,7 @@ function formatInteger(value: number) {
 }
 
 function RankNumber({ rank, mine, compact = false }: { rank: number; mine: boolean; compact?: boolean }) {
-  const width = compact ? 'w-6' : 'w-7'
+  const width = compact ? 'w-7 whitespace-nowrap' : 'w-8 whitespace-nowrap'
   if (mine) {
     return (
       <span className={`${width} text-center text-sm font-bold tabular-nums text-selected-ink shrink-0`}>

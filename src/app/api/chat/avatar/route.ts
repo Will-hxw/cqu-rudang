@@ -56,14 +56,13 @@ export const GET = route(async (request: Request) => {
           ELSE a.user_id IN (
             WITH totals AS (
               SELECT
-                qp.user_id,
-                SUM(qp.attempt_count)::integer AS attempts,
-                SUM(qp.correct_count)::integer AS correct,
-                MAX(qp.updated_at) AS last_active
-              FROM question_progress qp
-              WHERE qp.attempt_count > 0
-              GROUP BY qp.user_id
-              HAVING SUM(qp.attempt_count) > 0
+                att.user_id,
+                COUNT(*)::integer AS attempts,
+                COUNT(*) FILTER (WHERE att.correct)::integer AS correct,
+                MAX(att.created_at) AS last_active
+              FROM attempts att
+              WHERE cardinality(att.selection) > 0
+              GROUP BY att.user_id
             )
             (SELECT user_id FROM totals ORDER BY attempts DESC, last_active ASC, user_id ASC LIMIT $6)
             UNION

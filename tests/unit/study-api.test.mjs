@@ -22,6 +22,7 @@ import {
   displayLeaderboardRank,
   formatAccuracyPercent,
   leaderboardAccuracyMinAttempts,
+  leaderboardTopLimit,
   rankLeaderboardRows,
 } from '../../src/features/study/leaderboard-rank.ts'
 import { messages } from '../../src/config/messages.ts'
@@ -387,14 +388,12 @@ test('library view topic validation matches the API regex and undone mode gate e
   assert.equal(supportsUndoneMode('favorite'), false)
 })
 
-test('leaderboard rank returns the real rank directly for all positions', () => {
-  for (let rank = 1; rank <= 40; rank++) {
+test('leaderboard rank returns the real rank directly for all positions and exposes top 100', () => {
+  assert.equal(leaderboardTopLimit, 100)
+  for (let rank = 1; rank <= 100; rank++) {
     assert.equal(displayLeaderboardRank(rank), rank)
   }
-  assert.equal(displayLeaderboardRank(41), 41)
-  assert.equal(displayLeaderboardRank(42), 42)
-  assert.equal(displayLeaderboardRank(43), 43)
-  assert.equal(displayLeaderboardRank(50), 50)
+  assert.equal(displayLeaderboardRank(101), 101)
   assert.equal(displayLeaderboardRank(200), 200)
 })
 

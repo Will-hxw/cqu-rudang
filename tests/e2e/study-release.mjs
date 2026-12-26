@@ -11,7 +11,14 @@ export async function checkRetiredQuestion(call, db, id) {
   assert.deepEqual(state, {})
   assert.equal((await db.query('SELECT 1 FROM question_progress WHERE question_id=$1', [id])).rowCount, 0)
   assert.equal((await db.query('SELECT 1 FROM favorites WHERE question_id=$1', [id])).rowCount, 0)
-  assert.ok((await db.query('SELECT 1 FROM attempts WHERE question_id=$1', [id])).rowCount > 0)
+  const retiredAttempts = (await db.query('SELECT count(*)::int AS count FROM attempts WHERE question_id=$1 AND cardinality(selection) > 0', [id])).rows[0].count
+  assert.ok(retiredAttempts > 0)
+  const totalAliceAttempts = (await db.query(
+    "SELECT count(*)::int AS count FROM attempts WHERE user_id = 'e2e-alice' AND cardinality(selection) > 0",
+  )).rows[0].count
+  const board = (await call('/api/me/leaderboard', { user: 'alice' })).data
+  assert.equal(board.me.attempts, totalAliceAttempts)
+  assert.ok(board.me.attempts > stats.attempted)
 }
 
 export async function checkBankOrder(call, db) {

@@ -981,51 +981,67 @@ async function runApiChecks(origin, db, items, secret) {
   assert.equal(resetAvatarRes.status, 200)
   assert.equal((await resetAvatarRes.json()).profile.avatarImageId, undefined)
 
-  const sampleQuestionId = (await db.query(`
-    SELECT id FROM questions WHERE status = 'published'
-      AND id NOT IN (SELECT question_id FROM question_progress WHERE user_id = $1)
+  const sampleQuestion = (await db.query(`
+    SELECT q.id, (SELECT o.id FROM question_options o WHERE o.question_id = q.id LIMIT 1) AS option_id
+    FROM questions q
+    WHERE q.status = 'published'
+      AND q.id NOT IN (SELECT question_id FROM attempts WHERE user_id = $1)
     LIMIT 1
-  `, [chatAlice.owner])).rows[0].id
-  await db.query("INSERT INTO profiles (user_id) SELECT 'e2e-lb-' || i FROM generate_series(1, 42) i ON CONFLICT DO NOTHING")
+  `, [chatAlice.owner])).rows[0]
+  const sampleQuestionId = sampleQuestion.id
+  const sampleOptionId = sampleQuestion.option_id
+  await db.query("INSERT INTO profiles (user_id) SELECT 'e2e-lb-' || i FROM generate_series(1, 102) i ON CONFLICT DO NOTHING")
   await db.query(`
-    INSERT INTO question_progress (user_id, question_id, attempt_count, correct_count, correct_streak, is_wrong)
-    SELECT 'e2e-lb-' || i, $1, 100 - i, CASE WHEN i = 1 THEN 99 ELSE 50 END, 0, false FROM generate_series(1, 42) i
-    ON CONFLICT (user_id, question_id) DO UPDATE SET attempt_count = EXCLUDED.attempt_count, correct_count = EXCLUDED.correct_count
-  `, [sampleQuestionId])
+    INSERT INTO attempts (user_id, event_id, question_id, selection, correct, mode)
+    SELECT
+      'e2e-lb-' || i,
+      gen_random_uuid(),
+      $1,
+      ARRAY[$2::uuid],
+      true,
+      'practice'
+    FROM generate_series(1, 102) i
+    CROSS JOIN LATERAL generate_series(1, CASE WHEN i = 1 THEN 99 ELSE 2 END) n
+  `, [sampleQuestionId, sampleOptionId])
   await db.query(`
-    INSERT INTO question_progress (user_id, question_id, attempt_count, correct_count, correct_streak, is_wrong)
-    VALUES ($1, $2, 120, 96, 0, false)
-    ON CONFLICT (user_id, question_id) DO UPDATE SET attempt_count = EXCLUDED.attempt_count, correct_count = EXCLUDED.correct_count
-  `, [chatAlice.owner, sampleQuestionId])
+    INSERT INTO attempts (user_id, event_id, question_id, selection, correct, mode)
+    SELECT
+      $1,
+      gen_random_uuid(),
+      $2,
+      ARRAY[$3::uuid],
+      n <= 96,
+      'practice'
+    FROM generate_series(1, 120) n
+  `, [chatAlice.owner, sampleQuestionId, sampleOptionId])
   const aliceBoard = (await call('/api/me/leaderboard', chatAlice)).data
-  assert.equal(aliceBoard.topCount, 40)
+  assert.equal(aliceBoard.topCount, 100)
   assert.equal(aliceBoard.accuracyMinAttempts, 100)
-  assert.equal(aliceBoard.entries.length, 40)
+  assert.equal(aliceBoard.entries.length, 100)
   assert.equal(aliceBoard.entries[0].mine, true)
   assert.match(aliceBoard.entries[0].avatarUrl, /^data:image\/webp;base64,/)
   assert.equal(aliceBoard.me.rank, 1)
-  assert.equal(aliceBoard.boards.attempts.entries.length, 40)
-  assert.equal(aliceBoard.boards.correct.entries.length, 40)
+  assert.equal(aliceBoard.boards.attempts.entries.length, 100)
+  assert.equal(aliceBoard.boards.correct.entries.length, 100)
   // e2e-lb-1 has 99/99 (99 attempts < 100): leads correct board (99 vs alice's 96+correct) or trails alice if alice had prior correct,
   // and MUST be excluded from accuracy board (< 100 attempts).
   assert.equal(aliceBoard.boards.accuracy.entries.length, 1)
   assert.equal(aliceBoard.boards.accuracy.entries[0].mine, true)
   assert.equal(aliceBoard.boards.accuracy.me.rank, 1)
   const bobBoard = (await call('/api/me/leaderboard', chatBob)).data
-  assert.equal(bobBoard.entries.length, 40)
+  assert.equal(bobBoard.entries.length, 100)
   assert.ok(bobBoard.entries.every((row) => !row.mine))
   assert.equal(bobBoard.me.rank, null)
   assert.equal(bobBoard.boards.accuracy.me.rank, null)
   await db.query(`
-    INSERT INTO question_progress (user_id, question_id, attempt_count, correct_count, correct_streak, is_wrong)
-    VALUES ($1, $2, 1, 1, 0, false)
-    ON CONFLICT (user_id, question_id) DO UPDATE SET attempt_count = EXCLUDED.attempt_count, correct_count = EXCLUDED.correct_count
-  `, [chatBob.owner, sampleQuestionId])
+    INSERT INTO attempts (user_id, event_id, question_id, selection, correct, mode)
+    VALUES ($1, gen_random_uuid(), $2, ARRAY[$3::uuid], true, 'practice')
+  `, [chatBob.owner, sampleQuestionId, sampleOptionId])
   const bobOutsideTop = (await call('/api/me/leaderboard', chatBob)).data
-  assert.equal(bobOutsideTop.me.rank, 44)
-  assert.equal(bobOutsideTop.boards.correct.me.rank, 44)
+  assert.equal(bobOutsideTop.me.rank, 104)
+  assert.equal(bobOutsideTop.boards.correct.me.rank, 104)
   assert.equal(bobOutsideTop.boards.accuracy.me.rank, null)
-  await db.query("DELETE FROM question_progress WHERE (user_id IN ($1, $2) OR user_id LIKE 'e2e-lb-%') AND question_id = $3", [chatAlice.owner, chatBob.owner, sampleQuestionId])
+  await db.query("DELETE FROM attempts WHERE (user_id IN ($1, $2) OR user_id LIKE 'e2e-lb-%') AND question_id = $3", [chatAlice.owner, chatBob.owner, sampleQuestionId])
   await db.query("DELETE FROM profiles WHERE user_id LIKE 'e2e-lb-%'")
 
   await db.query('DELETE FROM chat_messages; DELETE FROM author_conversations')
