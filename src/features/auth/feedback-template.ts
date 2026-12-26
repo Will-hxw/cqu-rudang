@@ -18,11 +18,22 @@ export function feedbackMail(
   message: string,
   email: string,
   images: readonly FeedbackMailImage[] = [],
+  submissionId?: string,
 ) {
   const baseText = `整体评价：${rating}\n注册邮箱：${email}${message ? `\n\n意见或建议：\n${message}` : ''}`
+  const subject = submissionId
+    ? `【练习站意见反馈 #${submissionId}】${rating}`
+    : `【练习站意见反馈】${rating}`
+  const threading = submissionId
+    ? {
+      messageId: `<feedback-${submissionId}@cqu.xiaoweihua.cn>`,
+      headers: { 'X-Entity-Ref-ID': `feedback-${submissionId}` },
+    }
+    : {}
   const base = {
     replyTo: { name: '', address: email },
-    subject: `【练习站意见反馈】${rating}`,
+    subject,
+    ...threading,
     text: images.length > 0 ? `${baseText}\n\n附带截图：${images.length} 张` : baseText,
   }
   if (!images.length) return base

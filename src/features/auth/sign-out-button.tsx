@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { Button } from '@/components/ui'
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
+import { invalidateSharedChat } from '@/features/chat/shared-chat-cache'
+import { invalidateSharedLeaderboard } from '@/features/study/shared-leaderboard-cache'
 import { authClient } from './client'
 
 export function SignOutButton() {
@@ -17,6 +19,8 @@ export function SignOutButton() {
     try {
       const { error } = await authClient.signOut()
       if (error) throw error
+      invalidateSharedChat()
+      invalidateSharedLeaderboard()
       window.location.replace(siteConfig.routes.login)
     } catch {
       setFailed(true)

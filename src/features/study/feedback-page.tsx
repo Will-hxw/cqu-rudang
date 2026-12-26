@@ -4,10 +4,12 @@ import Image from 'next/image'
 import { type ChangeEvent, type ClipboardEvent, type FormEvent, type MouseEventHandler, useEffect, useRef, useState } from 'react'
 import { createUuid, withTimeoutSignal } from '@/browser-compat'
 import { CrossIcon, ImagePlusIcon, MailboxIcon } from '@/components/icons'
-import { ActionLink, Button, TextArea, UnreadDot } from '@/components/ui'
+import { ActionLink, Badge, Button, TextArea, UnreadDot } from '@/components/ui'
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
+import { messageTime } from '@/features/chat/chat-page'
 import { authorChatHash, unreadDescriptionId } from '@/features/chat/types'
+import type { StoredFeedbackItem } from '@/app/api/feedback/route'
 import { useTabDraft } from '@/use-tab-draft'
 import { requestJson, StudyRequestError } from './api'
 import {
@@ -139,15 +141,93 @@ async function prepareFeedbackImage(file: File): Promise<FeedbackAttachment> {
   }
 }
 
-export function FeedbackPage({ pathname, userId, active, unread, onBack, warmAuthorChat, onOpenAuthorChat }: {
+function AuthorFeedbackInbox({ userId }: { userId: string }) {
+  const [items, setItems] = useState<StoredFeedbackItem[]>([])
+  const [loaded, setLoaded] = useState(false)
+  const [error, setError] = useState('')
+  const [refreshTick, setRefreshTick] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    void requestJson<{ items: StoredFeedbackItem[] }>(siteConfig.api.feedback, {
+      headers: { [siteConfig.api.accountHeader]: userId },
+    }).then((res) => {
+      if (!active) return
+      setItems(res.items)
+      setError('')
+      setLoaded(true)
+    }, (failure: unknown) => {
+      if (!active) return
+      setError(failure instanceof StudyRequestError ? failure.message : '加载反馈列表失败，请重试。')
+      setLoaded(true)
+    })
+    return () => { active = false }
+  }, [refreshTick, userId])
+
+  if (!loaded && items.length === 0) {
+    return <p className="py-10 text-center text-sm text-ink-muted" role="status">{messages.common.loading}</p>
+  }
+
+  return (
+    <div className="flex flex-col gap-3.5 pb-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs text-ink-muted">共保存 {items.length} 条站内反馈（提交即入库，不依赖邮箱送达）</span>
+        <Button variant="surface" size="xs" onClick={() => setRefreshTick((value) => value + 1)}>刷新</Button>
+      </div>
+      {error && <p className="m-0 text-xs text-wrong-ink" role="alert">{error}</p>}
+      {items.length === 0 ? (
+        <p className="py-10 text-center text-sm text-ink-muted">暂无新收到的站内反馈（本版本上线后的所有反馈均会完整保存在此处）。</p>
+      ) : (
+        items.map((item) => (
+          <article key={item.id} className="p-4 rounded-option bg-surface flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Badge tone="selected" size="status">#{item.id} · {item.rating}</Badge>
+                <span className="text-xs font-semibold text-ink-primary">{item.nickname || '未设昵称'}</span>
+                <span className="text-xs text-ink-muted break-all">{item.userEmail}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Badge tone={item.mailStatus === 'sent' ? 'correct' : 'missed'} size="status">
+                  {item.mailStatus === 'sent' ? '邮件已发' : '站内已存'}
+                </Badge>
+                <time className="text-micro text-ink-muted" dateTime={item.createdAt}>{messageTime(item.createdAt)}</time>
+              </div>
+            </div>
+            {item.message ? (
+              <p className="m-0 text-body text-ink-primary leading-relaxed whitespace-pre-wrap">{item.message}</p>
+            ) : (
+              <p className="m-0 text-xs text-ink-muted">（仅评分，未填写文字）</p>
+            )}
+            {item.images.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {item.images.map((image) => {
+                  const src = `${siteConfig.api.feedback}?imageId=${encodeURIComponent(image.id)}`
+                  return (
+                    <a key={image.id} href={src} target="_blank" rel="noreferrer" className="block w-24 h-24 rounded-compact overflow-hidden bg-canvas">
+                      <Image src={src} alt={image.filename} width={96} height={96} unoptimized className="w-full h-full object-cover" />
+                    </a>
+                  )
+                })}
+              </div>
+            )}
+          </article>
+        ))
+      )}
+    </div>
+  )
+}
+
+export function FeedbackPage({ pathname, userId, author = false, active, unread, onBack, warmAuthorChat, onOpenAuthorChat }: {
   pathname: string
   userId: string
+  author?: boolean
   active: boolean
   unread: boolean
   onBack: MouseEventHandler<HTMLAnchorElement>
   warmAuthorChat: () => void
   onOpenAuthorChat: MouseEventHandler<HTMLAnchorElement>
 }) {
+  const [authorTab, setAuthorTab] = useState<'inbox' | 'form'>('inbox')
   const heading = useRef<HTMLHeadingElement>(null)
   const messageInput = useRef<HTMLTextAreaElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -309,21 +389,37 @@ export function FeedbackPage({ pathname, userId, active, unread, onBack, warmAut
             {messages.feedback.title}
           </h1>
         </div>
-        <ActionLink
-          variant="surface"
-          size="md"
-          className="relative"
-          href={authorChatHash}
-          aria-describedby={unread ? unreadDescriptionId : undefined}
-          onPointerEnter={warmAuthorChat}
-          onPointerDown={warmAuthorChat}
-          onFocus={warmAuthorChat}
-          onClick={onOpenAuthorChat}
-        >
-          {messages.feedback.authorChat}
-          {unread && <UnreadDot />}
-        </ActionLink>
+        <div className="flex items-center gap-2 flex-wrap">
+          {author && (
+            <Button
+              variant={authorTab === 'inbox' ? 'cta' : 'surface'}
+              size="md"
+              onClick={() => setAuthorTab((prev) => (prev === 'inbox' ? 'form' : 'inbox'))}
+            >
+              {authorTab === 'inbox' ? '切到提交页' : '收到的反馈'}
+            </Button>
+          )}
+          <ActionLink
+            variant="surface"
+            size="md"
+            className="relative"
+            href={authorChatHash}
+            aria-describedby={unread ? unreadDescriptionId : undefined}
+            onPointerEnter={warmAuthorChat}
+            onPointerDown={warmAuthorChat}
+            onFocus={warmAuthorChat}
+            onClick={onOpenAuthorChat}
+          >
+            {messages.feedback.authorChat}
+            {unread && <UnreadDot />}
+          </ActionLink>
+        </div>
       </div>
+
+      {author && authorTab === 'inbox' ? (
+        <AuthorFeedbackInbox userId={userId} />
+      ) : (
+      <>
 
       <p className="shrink-0 m-0 mb-7 text-control text-ink-secondary">
         紧急情况请联系 QQ 邮箱：<a className="text-ink-secondary underline underline-offset-2 hover:text-ink-primary" href={`mailto:${siteConfig.feedbackEmail}`}>{siteConfig.feedbackEmail}</a>
@@ -467,6 +563,8 @@ export function FeedbackPage({ pathname, userId, active, unread, onBack, warmAut
             </Button>
           </div>
         </form>
+      )}
+      </>
       )}
     </section>
   )

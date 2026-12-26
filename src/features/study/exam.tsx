@@ -46,11 +46,14 @@ function examDate(exam: ExamSummary) {
 
 function ExamTimer({ exam }: { exam: ExamData }) {
   const [now, setNow] = useState(() => Date.now())
+  const ref = useRef<HTMLSpanElement>(null)
   useEffect(() => {
-    const interval = setInterval(() => setNow(Date.now()), 1000)
+    const interval = setInterval(() => {
+      if (!document.hidden && ref.current?.offsetParent !== null) setNow(Date.now())
+    }, 1000)
     return () => clearInterval(interval)
   }, [])
-  return <span className="tabular-nums px-3 py-1.5 rounded-micro bg-surface text-sm font-semibold text-ink-primary">{clock(elapsedSeconds(exam, now))}</span>
+  return <span ref={ref} className="tabular-nums px-3 py-1.5 rounded-micro bg-surface text-sm font-semibold text-ink-primary">{clock(elapsedSeconds(exam, now))}</span>
 }
 
 function ExamAttemptBadge({ questionId, state }: { questionId: string; state?: Partial<QuestionState> }) {

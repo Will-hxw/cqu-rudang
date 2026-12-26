@@ -16,6 +16,7 @@ import { authorChatHash, unreadDescriptionId } from '../chat/types'
 import { useChatUnread } from '../chat/use-chat-unread'
 import { questionUrl, readPublic, rememberPublicPage, requestJson, StudyRequestError, type QuestionState, type StudyStats, type Topic, writeJson } from './api'
 import { FeedbackPage } from './feedback-page'
+import { isFocusTopic } from './practice-random'
 import { practiceUndonePreference, supportsUndoneMode } from './practice-undone'
 import { libraryPath, readLibraryView, type StudyPreferences, useAccountStudyPreferences, useAccountStudyScroll } from './preferences'
 import { type SyncedAttemptItem, useAttemptQueue } from './use-attempt-queue'
@@ -498,7 +499,10 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
     () => window.location.pathname,
     () => routerPathname,
   )
-  const [clientNavigated, setClientNavigated] = useState(false)
+  const [visitedRoutes, setVisitedRoutes] = useState<string[]>(() => [initialServerPath])
+  if (!visitedRoutes.includes(pathname)) {
+    setVisitedRoutes((previous) => (previous.includes(pathname) ? previous : [...previous, pathname]))
+  }
   const [fallbackSeed] = useState(() => createUuid())
   const hash = useSyncExternalStore(subscribeHash, currentHash, emptyHash)
   const sponsorOpen = hash === siteConfig.hashes.sponsor
@@ -672,7 +676,6 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
     setMobileSettingsOpen(false)
     if (href === pathname && !footerPageOpen) return
     const hadHash = Boolean(window.location.hash)
-    if (href !== pathname) setClientNavigated(true)
     history.pushState({ studyClientNav: true }, '', href)
     window.dispatchEvent(new Event(pathChangeEvent))
     if (hadHash) window.dispatchEvent(new HashChangeEvent('hashchange'))
@@ -834,15 +837,20 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
               </Button>
             </div>
           )}
-          <div key={pathname} hidden={footerPageOpen} inert={footerPageOpen}>
-            {!clientNavigated && pathname === initialServerPath ? children
-              : pathname === siteConfig.routes.practice ? <PracticeModule initialSeed={fallbackSeed} />
-              : pathname === siteConfig.routes.exam ? <ExamModule />
-              : pathname === siteConfig.routes.questions ? <LibraryModule list="all" />
-              : pathname === siteConfig.routes.wrong ? <LibraryModule list="wrong" />
-              : pathname === siteConfig.routes.favorites ? <LibraryModule list="favorite" />
-              : children}
-          </div>
+          {visitedRoutes.map((routePath) => {
+            const panelHidden = footerPageOpen || pathname !== routePath
+            return (
+              <div key={routePath} hidden={panelHidden} inert={panelHidden}>
+                {routePath === initialServerPath ? children
+                  : routePath === siteConfig.routes.practice ? <PracticeModule initialSeed={fallbackSeed} />
+                  : routePath === siteConfig.routes.exam ? <ExamModule />
+                  : routePath === siteConfig.routes.questions ? <LibraryModule list="all" />
+                  : routePath === siteConfig.routes.wrong ? <LibraryModule list="wrong" />
+                  : routePath === siteConfig.routes.favorites ? <LibraryModule list="favorite" />
+                  : children}
+              </div>
+            )
+          })}
           {chatOpen && (
             <PublicChat
               backHref={pathname}
@@ -858,6 +866,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
               <FeedbackPage
                 pathname={pathname}
                 userId={userId}
+                author={author}
                 active={feedbackOpen}
                 unread={unread}
                 onBack={closeFooterPage}
@@ -969,7 +978,14 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
                             setMobileSettingsOpen(false)
                           }}
                         >
-                          <span className="text-body font-medium leading-snug">{entry.name}</span>
+                          <span className="text-body font-medium leading-snug inline-flex items-center gap-1.5 flex-wrap">
+                            <span>{entry.name}</span>
+                            {isFocusTopic(entry.id) && (
+                              <span className={`px-1.5 py-0.5 rounded-tag text-nano font-semibold shrink-0 ${active ? 'bg-selected-badge text-white' : 'bg-missed-fill text-missed-ink'}`}>
+                                重点
+                              </span>
+                            )}
+                          </span>
                           <span className={`tabular-nums text-xs shrink-0 ${active ? 'text-selected-ink' : 'text-ink-muted'}`}>{messages.common.questionCount(entry.count)}</span>
                         </button>
                       )

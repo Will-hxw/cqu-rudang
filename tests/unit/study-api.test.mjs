@@ -340,7 +340,10 @@ test('feedback image magic bytes and multipart mail template validate images and
 
   const mail = feedbackMail('夯', '有 <script> 报错', 'student@example.test', [
     { filename: 'feedback-1.jpg', contentType: 'image/jpeg', content: Buffer.from([0xff, 0xd8, 0xff]) },
-  ])
+  ], '42')
+  assert.equal(mail.subject, '【练习站意见反馈 #42】夯')
+  assert.equal(mail.messageId, '<feedback-42@cqu.xiaoweihua.cn>')
+  assert.deepEqual(mail.headers, { 'X-Entity-Ref-ID': 'feedback-42' })
   assert.match(mail.text, /附带截图：1 张/)
   assert.ok('html' in mail && typeof mail.html === 'string')
   assert.match(mail.html, /&lt;script&gt;/)

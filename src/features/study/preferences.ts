@@ -159,7 +159,11 @@ export function useAccountStudyPreferences(userId: string, remote: StudyPreferen
     document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
       clearTimeout(initial)
-      if (timer.current) clearTimeout(timer.current)
+      if (timer.current) {
+        clearTimeout(timer.current)
+        timer.current = null
+      }
+      if (Object.keys(queue.current).length > 0) void flush(true)
       window.removeEventListener('online', retry)
       window.removeEventListener('focus', retry)
       window.removeEventListener('pagehide', leave)
@@ -206,7 +210,7 @@ export function useAccountStudyScroll(pathname: string, userId: string, ready: b
       finish()
     }
     function persistPosition() {
-      if (restoring) return
+      if (restoring || document.querySelector('[data-study-panel]')) return
       const position = Math.min(1000000, Math.max(0, Math.round(scrollY)))
       if (position === last) return
       last = position

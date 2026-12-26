@@ -328,7 +328,10 @@ function LibraryContent({ list }: { list: LibraryList }) {
   const { search, type, topic, status } = view
   const q = useDebouncedSearch(search)
   const filter = list === 'all' ? status : list
-  const filterBy = (change: Partial<LibraryView>) => preferences.save({ [key]: { page: 0, ...change } })
+  const filterBy = (change: Partial<LibraryView>) => {
+    preferences.save({ [key]: { page: 0, ...change } })
+    if (!('page' in change) && window.scrollY > 0) window.scrollTo(0, 0)
+  }
   const title = messages.library.titles[list]
 
   function warmFilter(change: Partial<LibraryView>) {

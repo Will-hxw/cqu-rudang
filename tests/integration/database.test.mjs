@@ -791,6 +791,21 @@ test('migration 035 adds mention_all, chat_message_mentions, announcements, and 
       'INSERT INTO chat_announcement_reads (user_id, last_read_announcement_id) VALUES ($1, $2)',
       ['m35-target', ann.id],
     )
+
+    // Migration 037: feedback_submissions & feedback_images persistence.
+    const { rows: [fb] } = await client.query(`
+      INSERT INTO feedback_submissions (user_id, user_email, nickname, rating, message, mail_status)
+      VALUES ('m35-sender', 'sender@example.test', '测试者', '夯', '很好用', 'sent')
+      RETURNING id, mail_status
+    `)
+    assert.ok(fb.id)
+    assert.equal(fb.mail_status, 'sent')
+    const { rows: [img] } = await client.query(`
+      INSERT INTO feedback_images (submission_id, position, filename, content_type, image)
+      VALUES ($1, 0, 'feedback-1.jpg', 'image/jpeg', '\\xffd8ff'::bytea)
+      RETURNING id
+    `, [fb.id])
+    assert.ok(img.id)
   } finally {
     await client.query('ROLLBACK')
     client.release()
