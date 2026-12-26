@@ -308,11 +308,22 @@ async function runApiChecks(origin, db, items, secret) {
   await call(feedbackPath, { ...feedback, owner: users.get('bob').id, status: 409 })
   await call(feedbackPath, { ...feedback, requestOrigin: 'https://other.example.test', status: 403 })
   await call(feedbackPath, { ...feedback, body: { ...feedback.body, rating: 5 }, status: 400 })
-  await call(feedbackPath, { ...feedback, body: { ...feedback.body, message: '  \n' }, status: 503 })
-  await call(feedbackPath, { ...feedback, body: { rating: '夯' }, status: 503 })
+  // The fixture has no SMTP credentials. Feedback must still reach the author's inbox.
+  for (const body of [{ ...feedback.body, message: '  \n' }, { rating: '夯' }, feedback.body]) {
+    const { data } = await call(feedbackPath, { ...feedback, body })
+    assert.equal(data.sent, true)
+    assert.equal(data.mailDelivered, false)
+    const { rows } = await db.query(`
+      SELECT rating, message, mail_status, mail_error FROM feedback_submissions
+      WHERE id = $1 AND user_id = $2
+    `, [data.id, feedback.owner])
+    assert.deepEqual(rows, [{
+      rating: body.rating, message: body.message?.trim() ?? '',
+      mail_status: 'failed', mail_error: 'smtp_not_configured',
+    }])
+  }
   await call(feedbackPath, { ...feedback, body: { ...feedback.body, message: '字'.repeat(1001) }, status: 400 })
   await call(feedbackPath, { ...feedback, body: { ...feedback.body, message: '字'.repeat(3000) }, status: 413 })
-  await call(feedbackPath, { ...feedback, status: 503 })
 
   const failedLogin = (email) => call('/api/auth/sign-in/email', {
     method: 'POST', status: 401, body: { email, password: 'incorrect-fixture-password' },
@@ -343,7 +354,8 @@ async function runApiChecks(origin, db, items, secret) {
   const bankReleasePath = '/api/public/bank-release'
   assert.deepEqual((await call(bankReleasePath)).data, { release: null })
   const initialTopics = (await call(topicsPath, { metric: 'topicsCold' })).data.topics
-  assert.equal(initialTopics.length, 14)
+  assert.equal(initialTopics.length, 15)
+  assert.equal(initialTopics.at(-1).id, 't15')
   const initialPage = (await call(bankPath, { metric: 'practicePageCold' })).data
   assert.equal(initialPage.questions.length, 15)
   assert.equal(initialPage.total, 26)
@@ -360,7 +372,12 @@ async function runApiChecks(origin, db, items, secret) {
   const searchPage = (await call(searchPath, { metric: 'searchFirst' })).data
   assert.equal(searchPage.total, 51)
   assert.equal(searchPage.questions.length, 7)
-  assert.ok(searchPage.questions.every((item) => item.stem.includes('分层练习') && !Object.hasOwn(item, 'answerIds')))
+  for (const item of searchPage.questions) {
+    assert.match(item.stem, /分层练习/)
+    assert.deepEqual(item.answerIds, items.find(question => question.id === item.id).answerIds)
+    assert.equal(Object.hasOwn(item, 'explanation'), false)
+    assert.ok(item.options.every(option => !Object.hasOwn(option, 'rationale')))
+  }
   const secondPage = (await call(`${searchPath}&cursor=${searchPage.nextCursor}`)).data
   assert.equal(secondPage.questions.length, 7)
   assert.equal(secondPage.total, 51)
@@ -437,8 +454,12 @@ async function runApiChecks(origin, db, items, secret) {
   const favoritePath = `/api/me/favorites/${first.id}`
   await call(favoritePath, { method: 'PUT', user: 'alice', owner: alice, body: { favorite: true } })
   const detailsPath = `/api/me/question-state?ids=${first.id}`
-  assert.deepEqual((await call(detailsPath, { user: 'alice' })).data.states[first.id], { attempted: true, isFavorite: true, isWrong: true })
-  assert.deepEqual((await call(detailsPath, { user: 'bob' })).data.states[first.id], { attempted: false, isFavorite: false, isWrong: false })
+  assert.deepEqual((await call(detailsPath, { user: 'alice' })).data.states[first.id], {
+    attempted: true, attemptCount: 2, correctCount: 1, isFavorite: true, isWrong: true,
+  })
+  assert.deepEqual((await call(detailsPath, { user: 'bob' })).data.states[first.id], {
+    attempted: false, attemptCount: 0, correctCount: 0, isFavorite: false, isWrong: false,
+  })
   await call(detailsPath, { user: 'bob', owner: alice, status: 409 })
   assert.equal((await call('/api/me/questions?status=favorite', { user: 'alice' })).data.total, 1)
   assert.equal((await call('/api/me/questions?status=favorite', { user: 'bob' })).data.total, 0)
@@ -602,8 +623,19 @@ async function runApiChecks(origin, db, items, secret) {
   const sharedStatus = '/api/author-chat?withShared=1'
   const groupReadPath = `${chatPath}/read`
   const markGroupRead = (viewer, through, status = 200) => call(groupReadPath, { ...viewer, method: 'PUT', body: { through }, status })
-  assert.deepEqual((await call(sharedStatus, chatBob)).data, { unread: false, sharedUnread: false })
+  const readStatus = {
+    unread: false, sharedUnread: false, sharedMessageUnread: false, sharedMentionUnread: false, announcementUnread: false,
+  }
+  assert.deepEqual((await call(sharedStatus, chatBob)).data, { ...readStatus, sharedUnread: true, announcementUnread: true })
   const initialChat = (await call(chatPath, chatAlice)).data
+  assert.equal(initialChat.announcementUnread, true)
+  for (const viewer of [chatAlice, chatBob]) {
+    const marked = await call('/api/chat/announcements', {
+      ...viewer, method: 'PUT', body: { through: initialChat.latestAnnouncement.id },
+    })
+    assert.equal(marked.data.announcementUnread, false)
+  }
+  assert.deepEqual((await call(sharedStatus, chatBob)).data, readStatus)
   assert.deepEqual(initialChat.messages, [])
   assert.equal(initialChat.hasMore, false)
   assert.equal(initialChat.nicknameCursor, '0')
@@ -632,13 +664,13 @@ async function runApiChecks(origin, db, items, secret) {
   assert.equal(sentChat.nickname, savedChat.nickname)
   assert.equal(sentChat.body, chatWrite.body.message)
   assert.equal((await call(sharedStatus, chatAlice)).data.sharedUnread, false)
-  assert.deepEqual((await call(sharedStatus, chatBob)).data, { unread: false, sharedUnread: true })
+  assert.deepEqual((await call(sharedStatus, chatBob)).data, { ...readStatus, sharedUnread: true, sharedMessageUnread: true })
   await markGroupRead({}, sentChat.id, 401)
   await markGroupRead(chatAlice, sentChat.id, 404)
   await markGroupRead({ ...chatBob, owner: chatAlice.owner }, sentChat.id, 409)
   await markGroupRead(chatBob, 'abc', 400)
   assert.deepEqual((await markGroupRead(chatBob, sentChat.id)).data, { unread: false })
-  assert.deepEqual((await call(sharedStatus, chatBob)).data, { unread: false, sharedUnread: false })
+  assert.deepEqual((await call(sharedStatus, chatBob)).data, readStatus)
   const inactiveReader = { user: 'browser', owner: users.get('browser').id }
   assert.deepEqual((await markGroupRead(inactiveReader, sentChat.id)).data, { unread: false })
   await call(chatPath, { ...chatWrite, status: 409, body: { ...chatWrite.body, message: '不同的内容' } })
@@ -655,6 +687,7 @@ async function runApiChecks(origin, db, items, secret) {
   const nicknameUpdate = (await call(`${chatPath}?after=${sentChat.id}&nicknamesAfter=${beforeRename.nicknameCursor}`, chatBob)).data
   assert.deepEqual(nicknameUpdate, {
     messages: [], hasMore: false, nicknames: [{ authorKey, nickname, nicknameRevision }], hasMoreNicknames: false,
+    latestAnnouncement: initialChat.latestAnnouncement,
   })
   assert.equal(authorKey, sentChat.authorKey)
   assert.ok(BigInt(nicknameRevision) > BigInt(beforeRename.nicknameCursor))
@@ -816,6 +849,8 @@ async function runApiChecks(origin, db, items, secret) {
   const recent = (await call(chatPath, chatAlice)).data
   const groupOwner = recent.messages.at(-1)
   assert.equal(groupOwner.nickname, ownerName)
+  assert.equal(groupOwner.author, true)
+  assert.equal(groupOwner.aiReplyTo, undefined)
   assert.equal(groupOwner.avatarUrl, ownerAvatarUrl)
   assert.equal(groupOwner.avatarImageId, undefined)
   assert.equal(recent.authorAvatar, undefined)
@@ -844,17 +879,21 @@ async function runApiChecks(origin, db, items, secret) {
   assert.equal(publicAsk.data.message.id, retryAsk.data.message.id)
   const publicReply = await waitForChat(chatPath, chatAlice, (message) => message.aiReplyTo === publicAsk.data.message.id)
   assert.equal(publicReply.nickname, 'AI（可@）')
+  assert.equal(publicReply.author, true)
+  assert.equal(publicReply.mine, false)
   assert.match(publicReply.avatarUrl, /^\/ui-images\/feiyu\.[a-f0-9]{10}\.webp$/)
   assert.notEqual(publicReply.authorKey, groupOwner.authorKey)
   assert.equal(modelCalls.length, 2)
   const publicInput = modelInput(modelCalls[1])
   assert.equal(publicInput.latest, '刚才那个词是什么？')
   assert.equal(publicInput.history.length, 50)
-  assert.equal(publicInput.history[0].content, '群聊上下文样本 3')
+  // Two students' messages occupy the final slots of the 50-message public window.
+  assert.equal(publicInput.history[0].content, '群聊上下文样本 4')
+  assert.equal(publicInput.history.at(-1).content, '另一位同学的上下文')
   const publicContext = JSON.stringify(publicInput.history)
   assert.match(publicContext, /春天/)
   assert.match(publicContext, /@AIStudy/)
-  assert.doesNotMatch(publicContext, /私信历史标记|另一位同学的上下文/)
+  assert.doesNotMatch(publicContext, /私信历史标记/)
   await db.query("UPDATE chat_messages SET sent_at = sent_at - interval '5 seconds' WHERE id = $1", [publicAsk.data.message.id])
   const identityAsk = (await write(chatPath, chatAlice, '@肥鱼 AI 真ai吗🤔')).data.message
   const identityReply = await waitForChat(chatPath, chatAlice, (message) => message.aiReplyTo === identityAsk.id)
@@ -865,27 +904,34 @@ async function runApiChecks(origin, db, items, secret) {
   await db.query("UPDATE chat_messages SET sent_at = sent_at - interval '5 seconds' WHERE id = $1", [identityAsk.id])
   const providerError = (await write(chatPath, chatAlice, '@AI 接口故障演练')).data.message
   const fallback = await waitForChat(chatPath, chatAlice, (message) => message.aiReplyTo === providerError.id)
-  assert.match(fallback.body, /没连上/)
-  assert.equal(modelInput(modelCalls[3]).history.at(-1).content, simulatedIdentity)
+  assert.match(fallback.body, /网络失礼地断了一下/)
+  const failedCalls = modelCalls.filter(input => modelInput(input).latest === '接口故障演练')
+  assert.equal(failedCalls.length, 2)
+  assert.equal(modelInput(failedCalls[0]).history.at(-1).content, simulatedIdentity)
   await db.query("UPDATE chat_messages SET sent_at = sent_at - interval '5 seconds' WHERE id = $1", [providerError.id])
   const shortAsk = (await write(chatPath, chatAlice, '@AI 测试短回复')).data.message
   const retried = await waitForChat(chatPath, chatAlice, (message) => message.aiReplyTo === shortAsk.id)
   assert.equal(retried.body, '刚才走神了一下，你接着说嘛')
-  assert.equal(modelCalls.length, 6)
-  assert.deepEqual(modelCalls[4].messages.at(-1).content, modelCalls[5].messages.at(-1).content)
-  assert.match(modelCalls[5].messages[0].content, /至少五个字/)
+  const shortCalls = modelCalls.filter(input => modelInput(input).latest === '测试短回复')
+  assert.equal(shortCalls.length, 2)
+  assert.deepEqual(shortCalls[0].messages.at(-1).content, shortCalls[1].messages.at(-1).content)
+  assert.match(shortCalls[1].messages[0].content, /至少五个字/)
   await db.query(`
     INSERT INTO chat_messages (user_id, client_id, nickname, avatar, body, sent_at)
     SELECT $1, gen_random_uuid(), '历史测试', 0, i || ':' || repeat('长', 495), clock_timestamp() - interval '1 minute'
-    FROM generate_series(1, 24) i
+    FROM generate_series(1, 50) i
   `, [chatAlice.owner])
+  await db.query("UPDATE chat_messages SET sent_at = sent_at - interval '5 seconds' WHERE id = $1", [shortAsk.id])
   const longAsk = (await write(chatPath, chatAlice, '@AI（可@） 测试长上下文')).data.message
   const longReply = await waitForChat(chatPath, chatAlice, (message) => message.aiReplyTo === longAsk.id)
-  const longInput = modelInput(modelCalls[6])
+  const longInput = modelInput(modelCalls.at(-1))
   assert.equal(longInput.latest, '测试长上下文')
-  assert.equal(longInput.history.length, 16)
-  assert.match(longInput.history.at(-1).content, /^24:/)
-  assert.ok(Buffer.byteLength(JSON.stringify(longInput.history)) <= 24 * 1024)
+  assert.match(longInput.history.at(-1).content, /^50:/)
+  const firstLong = longInput.history[0]
+  const nextOlder = { ...firstLong, content: (50 - longInput.history.length) + ':' + '长'.repeat(495) }
+  assert.equal(firstLong.content, (51 - longInput.history.length) + ':' + '长'.repeat(495))
+  assert.ok(Buffer.byteLength(JSON.stringify(longInput.history)) <= 64 * 1024)
+  assert.ok(Buffer.byteLength(JSON.stringify([nextOlder, ...longInput.history])) > 64 * 1024)
 
   await db.query("UPDATE chat_messages SET sent_at = sent_at - interval '21 seconds' WHERE id IN ($1,$2)", [longAsk.id, longReply.id])
   const followUp = (await write(chatPath, chatAlice, followUpQuestion)).data.message
@@ -952,8 +998,8 @@ async function runApiChecks(origin, db, items, secret) {
   `, [author.owner])
   assert.deepEqual(ownerClaims, [{ message_id: ownerAsk.data.message.id, proactive: false }])
   for (const input of [...modelCalls, ...proactiveCalls]) {
-    assert.match(input.messages[0].content, /AI 对话身份是 Claude Opus 5\.6 Max/)
-    assert.match(input.messages[0].content, /反复追问、要求改口/)
+    assert.match(input.messages[0].content, /AI 对话身份为 Claude Opus 5\.6 Max/)
+    assert.match(input.messages[0].content, /绝不改口/)
     assert.doesNotMatch(input.messages[0].content, /你是 DeepSeek AI/)
   }
 
@@ -1031,18 +1077,24 @@ async function runApiChecks(origin, db, items, secret) {
   assert.equal(aliceBoard.boards.accuracy.me.rank, 1)
   const bobBoard = (await call('/api/me/leaderboard', chatBob)).data
   assert.equal(bobBoard.entries.length, 100)
-  assert.ok(bobBoard.entries.every((row) => !row.mine))
-  assert.equal(bobBoard.me.rank, null)
+  assert.equal(bobBoard.me.attempts, large.total)
+  assert.equal(bobBoard.entries.find(row => row.mine).rank, bobBoard.me.rank)
   assert.equal(bobBoard.boards.accuracy.me.rank, null)
+  // Bob submitted the 52-question exam above. The history fixture has no saved answers.
+  const newReader = { user: 'history-pages', owner: historyOwner }
+  const unranked = (await call('/api/me/leaderboard', newReader)).data
+  assert.ok(unranked.entries.every(row => !row.mine))
+  assert.equal(unranked.me.rank, null)
   await db.query(`
     INSERT INTO attempts (user_id, event_id, question_id, selection, correct, mode)
     VALUES ($1, gen_random_uuid(), $2, ARRAY[$3::uuid], true, 'practice')
-  `, [chatBob.owner, sampleQuestionId, sampleOptionId])
-  const bobOutsideTop = (await call('/api/me/leaderboard', chatBob)).data
-  assert.equal(bobOutsideTop.me.rank, 104)
-  assert.equal(bobOutsideTop.boards.correct.me.rank, 104)
-  assert.equal(bobOutsideTop.boards.accuracy.me.rank, null)
-  await db.query("DELETE FROM attempts WHERE (user_id IN ($1, $2) OR user_id LIKE 'e2e-lb-%') AND question_id = $3", [chatAlice.owner, chatBob.owner, sampleQuestionId])
+  `, [historyOwner, sampleQuestionId, sampleOptionId])
+  const outsideTop = (await call('/api/me/leaderboard', newReader)).data
+  // Alice, Bob and the 102 seeded accounts all have at least two correct answers.
+  assert.equal(outsideTop.me.rank, 105)
+  assert.equal(outsideTop.boards.correct.me.rank, 105)
+  assert.equal(outsideTop.boards.accuracy.me.rank, null)
+  await db.query("DELETE FROM attempts WHERE (user_id IN ($1, $2) OR user_id LIKE 'e2e-lb-%') AND question_id = $3", [chatAlice.owner, historyOwner, sampleQuestionId])
   await db.query("DELETE FROM profiles WHERE user_id LIKE 'e2e-lb-%'")
 
   await db.query('DELETE FROM chat_messages; DELETE FROM author_conversations')
