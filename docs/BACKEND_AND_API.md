@@ -15,6 +15,7 @@
 | `src/server/chat.ts` | 公屏聊天室读写、2.5s 公开快照缓存、昵称唯一性、自定义头像、被 `@` 与 `@全体成员` 写入/跨页定位（`?around=`）、AI 群公告 CRUD 与广播 |
 | `src/server/author-chat.ts` | 站长 1v1 私信会话列表/联系人目录、收发消息、欢迎语、未读红点汇总（私信未读 + 群消息未读 + 群 `@` 未读 + 公告未读） |
 | `src/server/chat-ai.ts` & `chat-ai-knowledge.ts` | DeepSeek 思考模式 AI 助教「大肥鱼」调度、50 条全群上下文、实时开考倒计时、站长指令纠偏/改公告、公告 AI 润色 |
+| `src/server/pdf-vector.ts` & `pdf-downloads.ts` | 服务端真矢量中文 PDF 引擎（`pdfkit` + 开源思源宋体/黑体子集，支持文字选中与检索、A4 双栏左栏优先）及 15 分钟 TTL 分片下载存储与 `Range 206` 解析 |
 | `src/features/auth/*` | Neon Auth 代理、HMAC 签名会话 Cookie 缓存、OTP Webhook、QQ SMTP / 腾讯云 SES 邮件投递与新用户 20 题跟进任务 |
 
 ## 2. 完整 API 接口清单（共 16 个 Route Handlers）
@@ -31,6 +32,7 @@
 | `/api/public/questions` | `GET` | 公开 | 题库浏览/搜索/随机/练习接口；列表页**默认返回 `answerIds`**，不返回 `explanation`/`rationale` 除非 `mode=practice` |
 | `/api/public/questions/[id]/position` | `GET` | 公开 | 查询单题在全库或指定专题内的有序位置索引 |
 | `/api/public/questions/[id]/explanation` | `GET` | 公开 | 获取单题完整 `answerIds`、`explanation`、带 `rationale` 的 `options` 与 `sources` |
+| `/api/public/pdf/[token]/[filename]` | `GET`/`HEAD` | 192 位临时令牌（15 分钟） | 无 Cookie 交付服务端生成的真矢量中文 `.pdf`，完整支持 `HEAD`、HTTP `Range`（`206 Partial Content`）与 `?disposition=inline` |
 
 ### 2.2 个人学习与模考接口（均需已验证会话 + 写操作带 `X-Study-Account`）
 
@@ -44,6 +46,7 @@
 | `/api/me/favorites/[id]` | `PUT` | 收藏或取消收藏单题 |
 | `/api/me/wrong/[id]` | `DELETE` | 手动将单题移出错题集（唯一能减少错题数的操作） |
 | `/api/me/leaderboard` | `GET` | 获取三榜 Top 100 与本人真实排名（10 分钟服务端缓存快照） |
+| `/api/me/pdf-download` | `POST` | 按当前总题库/错题集/收藏夹筛选条件在服务端生成真矢量中文 PDF，落库临时分片并返回 `/api/public/pdf/<token>/<filename>.pdf` 下载地址 |
 | `/api/attempts/batch` | `POST` | 幂等批量提交离线刷题作答（最多 20 条/批），按 `content_revision` 校验并返回逐条状态 |
 | `/api/exams` | `GET`/`POST` | `GET` 查历史列表（游标分页）；`POST` 按 90/10 抽卷创建新模考草稿（1–100 题） |
 | `/api/exams/[id]` | `GET`/`PUT` | `GET` 读考卷快照；`PUT` 乐观锁（`revision`）更新草稿或提交交卷判分 |

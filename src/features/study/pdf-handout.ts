@@ -6,15 +6,19 @@ export type PrintClientEnvironment = {
   mobile: boolean
   ios: boolean
   inApp: 'wechat' | 'qq' | 'other' | null
+  brokenWebShareFiles: boolean
 }
 
 export function detectPrintEnvironment(ua: string, maxTouchPoints = 0): PrintClientEnvironment {
   const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && maxTouchPoints > 1)
   const mobile = ios || /Android|Mobile|HarmonyOS|MicroMessenger|\bQQ\/|\bTIM\//i.test(ua)
-  if (/MicroMessenger/i.test(ua)) return { mobile: true, ios, inApp: 'wechat' }
-  if (/\bQQ\/|\bTIM\//i.test(ua)) return { mobile: true, ios, inApp: 'qq' }
-  if (/DingTalk|Weibo|AlipayClient/i.test(ua)) return { mobile: true, ios, inApp: 'other' }
-  return { mobile, ios, inApp: null }
+  // Quark, UC, standalone QQBrowser, and Baidu App expose stubbed navigator.share({ files })
+  // that silently no-ops instead of launching the OS file share sheet.
+  const brokenWebShareFiles = /\bQuark\/|\bUCBrowser\/|\bUCWEB|\bMQQBrowser\/|\bbaiduboxapp\//i.test(ua)
+  if (/MicroMessenger/i.test(ua)) return { mobile: true, ios, inApp: 'wechat', brokenWebShareFiles: true }
+  if (/\bQQ\/|\bTIM\//i.test(ua)) return { mobile: true, ios, inApp: 'qq', brokenWebShareFiles: true }
+  if (/DingTalk|Weibo|AlipayClient/i.test(ua)) return { mobile: true, ios, inApp: 'other', brokenWebShareFiles: true }
+  return { mobile, ios, inApp: null, brokenWebShareFiles }
 }
 
 export type StudyHandoutMeta = {

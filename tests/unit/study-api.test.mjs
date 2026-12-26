@@ -42,7 +42,8 @@ import { messages } from '../../src/config/messages.ts'
 import { focusTopicIds, interleaveFocus, isFocusTopic, randomSlotIsFocus } from '../../src/features/study/practice-random.ts'
 import { readLibraryView, validLibraryEdits } from '../../src/features/study/library-view.ts'
 import { buildStudyHandoutCss, buildStudyHandoutFilename, buildStudyHandoutInnerHtml, detectPrintEnvironment, groupQuestionsByTopicOrder } from '../../src/features/study/pdf-handout.ts'
-import { buildPdfFromJpegs } from '../../src/features/study/pdf-binary.ts'
+import { generateStudyHandoutVectorPdf } from '../../src/server/pdf-vector.ts'
+import { buildPdfContentDisposition, buildPdfDownloadUrl, hasPdfEof, hasPdfMagic, parseByteRange, sanitizePdfFilename } from '../../src/server/pdf-range.ts'
 import { cleanExplanationText, pickValuableDistractors } from '../../src/features/study/explanation-distractors.ts'
 import { addPracticeBookmark, findPracticeBookmark, practiceHistoryLimit, restorePracticeHistory } from '../../src/features/study/practice-history.ts'
 
@@ -596,7 +597,7 @@ test('pickValuableDistractors keeps high-signal exam distinctions and drops boil
   ])
 })
 
-test('study PDF handout formats clean filenames, two-column color print CSS, escaped HTML, and clean distractor punctuation', () => {
+test('study PDF handout formats clean filenames, two-column color print CSS, escaped HTML, and clean distractor punctuation', async () => {
   const topics = [
     { id: 't07', name: '中国共产党章程', count: 10 },
     { id: 't08', name: '中国共产党纪律处分条例', count: 10 },
@@ -671,21 +672,46 @@ test('study PDF handout formats clean filenames, two-column color print CSS, esc
   assert.doesNotMatch(html, /05:15/)
   assert.doesNotMatch(html, /考频优先/)
   assert.doesNotMatch(html, /。；/)
-  assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'), { mobile: true, ios: true, inApp: null })
-  assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (Linux; Android 14) MicroMessenger/8.0.50'), { mobile: true, ios: false, inApp: 'wechat' })
-  assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) QQ/9.0.85'), { mobile: true, ios: true, inApp: 'qq' })
-  assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5), { mobile: true, ios: true, inApp: null })
-  assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0'), { mobile: false, ios: false, inApp: null })
+  assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'), { mobile: true, ios: true, inApp: null, brokenWebShareFiles: false })
+  assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36 Quark/6.12.0'), { mobile: true, ios: false, inApp: null, brokenWebShareFiles: true })
+  assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (Linux; Android 14) MicroMessenger/8.0.50'), { mobile: true, ios: false, inApp: 'wechat', brokenWebShareFiles: true })
+  assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) QQ/9.0.85'), { mobile: true, ios: true, inApp: 'qq', brokenWebShareFiles: true })
+  assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5), { mobile: true, ios: true, inApp: null, brokenWebShareFiles: false })
+  assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0'), { mobile: false, ios: false, inApp: null, brokenWebShareFiles: false })
 
-  // Pure PDF 1.4 binary packager emits valid header, catalog, pages, xref, and EOF markers.
-  const fakeJpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0xff, 0xd9])
-  const pdfBytes = buildPdfFromJpegs([{ bytes: fakeJpeg, widthPx: 1488, heightPx: 2105 }])
-  const pdfAscii = new TextDecoder('latin1').decode(pdfBytes)
+  // True vector PDF engine emits valid PDF 1.4 with embedded CIDFont Type0 (NOT raster JPEG XObjects).
+  const vectorPdf = await generateStudyHandoutVectorPdf(sampleQuestions, {
+    list: 'favorite',
+    topicId: '',
+    type: '',
+    status: 'favorite',
+    search: '',
+    topics,
+    exportedAt: new Date('2026-12-27T05:15:00+08:00'),
+  })
+  assert.equal(vectorPdf.pageCount, 1)
+  assert.equal(vectorPdf.questionCount, 2)
+  assert.equal(hasPdfMagic(vectorPdf.bytes), true)
+  assert.equal(hasPdfEof(vectorPdf.bytes), true)
+  const pdfAscii = new TextDecoder('latin1').decode(vectorPdf.bytes)
   assert.match(pdfAscii, /^%PDF-1\.4/)
-  assert.match(pdfAscii, /\/Type \/Catalog \/Pages 2 0 R/)
-  assert.match(pdfAscii, /\/Filter \/DCTDecode \/Length 8/)
-  assert.match(pdfAscii, /xref\n0 6\n/)
-  assert.match(pdfAscii, /%%EOF\n$/)
+  assert.match(pdfAscii, /\/Subtype \/Type0/)
+  assert.match(pdfAscii, /\/ToUnicode /)
+  assert.doesNotMatch(pdfAscii, /\/DCTDecode/)
+
+  // HTTP Range, filename sanitization, and stateless GET URL helpers.
+  assert.deepEqual(parseByteRange(null, 1000), { kind: 'full' })
+  assert.deepEqual(parseByteRange('bytes=0-99', 1000), { kind: 'partial', start: 0, end: 99 })
+  assert.deepEqual(parseByteRange('bytes=500-', 1000), { kind: 'partial', start: 500, end: 999 })
+  assert.deepEqual(parseByteRange('bytes=-128', 1000), { kind: 'partial', start: 872, end: 999 })
+  assert.deepEqual(parseByteRange('bytes=0-9999', 1000), { kind: 'partial', start: 0, end: 999 })
+  assert.deepEqual(parseByteRange('bytes=1000-1200', 1000), { kind: 'unsatisfiable' })
+  assert.deepEqual(parseByteRange('bytes=50-10', 1000), { kind: 'unsatisfiable' })
+  assert.deepEqual(parseByteRange('bytes=0-10, 20-30', 1000), { kind: 'full' })
+  assert.equal(sanitizePdfFilename('重庆大学-错题集.pdf'), '重庆大学-错题集.pdf')
+  assert.equal(sanitizePdfFilename('../bad/name?<>'), 'badname.pdf')
+  assert.match(buildPdfDownloadUrl('a'.repeat(32), '错题集.pdf'), /^\/api\/public\/pdf\/a{32}\/%E9%94%99%E9%A2%98%E9%9B%86\.pdf$/)
+  assert.match(buildPdfContentDisposition('attachment', '错题集.pdf'), /^attachment; filename="cqu-study-handout\.pdf"; filename\*=UTF-8''%E9%94%99%E9%A2%98%E9%9B%86\.pdf$/)
 
   // Topic grouping enforces canonical topic order while strictly preserving priority order within each topic.
   const interleaved = [

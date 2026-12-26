@@ -18,7 +18,7 @@
 | 产品定位、需求设计、功能规格与业务红线 | [docs/PRODUCT_AND_REQUIREMENTS.md](docs/PRODUCT_AND_REQUIREMENTS.md) |
 | 前端架构、页面切换保活、UI/UX 令牌与交互规范 | [docs/FRONTEND_AND_UX.md](docs/FRONTEND_AND_UX.md) |
 | 后端服务、全部 API 清单、认证、AI 引擎与邮件系统 | [docs/BACKEND_AND_API.md](docs/BACKEND_AND_API.md) |
-| 数据库表结构、38 份迁移、开发库/生产库安全连接 | [docs/DATABASE_AND_ENVIRONMENTS.md](docs/DATABASE_AND_ENVIRONMENTS.md) |
+| 数据库表结构、39 份迁移、开发库/生产库安全连接 | [docs/DATABASE_AND_ENVIRONMENTS.md](docs/DATABASE_AND_ENVIRONMENTS.md) |
 | 题库结构、审核与下架规则、CDN 分片同步 | [docs/CONTENT_PIPELINE.md](docs/CONTENT_PIPELINE.md) |
 | 本地开发、CI/CD、Makers 部署与上线验收流程 | [docs/DEPLOYMENT_AND_OPS.md](docs/DEPLOYMENT_AND_OPS.md) |
 
@@ -39,7 +39,7 @@ src/
     study/          # 刷题、模考、总题库/错题集/收藏夹、高价值易混辨析、排行榜、意见反馈、偏好与离线队列
   server/           # 服务端数据库查询与领域逻辑（严禁在客户端引入）
 content/            # 题库唯一数据源（topics.json, questions.json, question-order.json）
-db/migrations/      # PostgreSQL 顺序迁移脚本（001 ~ 038）
+db/migrations/      # PostgreSQL 顺序迁移脚本（001 ~ 039）
 scripts/            # database/migrate.mjs 与 content/release.mjs, sync.mjs
 functions/          # Neon Scheduled Function（signup-followup 定时触发器）
 tests/              # tests/unit/*.test.mjs（53+ 单元测试）与 tests/integration/database.test.mjs（PG16 集成测试）

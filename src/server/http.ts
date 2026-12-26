@@ -65,7 +65,7 @@ export async function parseBody(request: Request, cap = 24000): Promise<Record<s
   throw new HttpError(400, '请求格式有误。')
 }
 
-export async function readMultipartFormData(request: Request, maxBytes: number, tooLargeMessage: string): Promise<FormData> {
+export async function readBinaryBody(request: Request, maxBytes: number, tooLargeMessage: string): Promise<Uint8Array<ArrayBuffer>> {
   const contentLengthHeader = request.headers.get('content-length')
   if (contentLengthHeader) {
     const contentLength = Number(contentLengthHeader)
@@ -100,6 +100,11 @@ export async function readMultipartFormData(request: Request, maxBytes: number, 
     body.set(chunk, offset)
     offset += chunk.byteLength
   }
+  return body
+}
+
+export async function readMultipartFormData(request: Request, maxBytes: number, tooLargeMessage: string): Promise<FormData> {
+  const body = await readBinaryBody(request, maxBytes, tooLargeMessage)
   try {
     const headers = new Headers(request.headers)
     headers.delete('content-length')

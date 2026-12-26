@@ -917,6 +917,32 @@ test('migration 038 enters any non-empty wrong answer into the wrong book while 
       ['omitted-exam-fixture', historicalUntouched.id],
     )
     assert.deepEqual(histAfterBlank, { attempt_count: 0, correct_count: 0, is_wrong: true })
+
+    // 8) Migration 039 temporary vector PDF downloads store chunks, enforce cascade deletion, and index TTL cleanup.
+    const pdfToken = 'a'.repeat(32)
+    await client.query(
+      `INSERT INTO pdf_downloads (token, user_id, filename, byte_size, chunk_count, ready, expires_at)
+       VALUES ($1, $2, $3, 12, 2, true, now() + interval '15 minutes')`,
+      [pdfToken, owner, '错题集.pdf'],
+    )
+    await client.query(
+      `INSERT INTO pdf_download_chunks (token, chunk_index, byte_offset, byte_size, data_base64)
+       VALUES ($1, 0, 0, 8, $2), ($1, 1, 8, 4, $3)`,
+      [pdfToken, Buffer.from('%PDF-1.4').toString('base64'), Buffer.from('%%EOF').toString('base64')],
+    )
+    const { rows: rangeChunks } = await client.query(
+      `SELECT chunk_index FROM pdf_download_chunks
+       WHERE token = $1 AND byte_offset <= $3 AND (byte_offset + byte_size) > $2
+       ORDER BY chunk_index ASC`,
+      [pdfToken, 6, 10],
+    )
+    assert.deepEqual(rangeChunks.map((row) => row.chunk_index), [0, 1])
+    await client.query('DELETE FROM pdf_downloads WHERE token = $1', [pdfToken])
+    const { rows: [{ remaining }] } = await client.query(
+      'SELECT count(*)::int AS remaining FROM pdf_download_chunks WHERE token = $1',
+      [pdfToken],
+    )
+    assert.equal(remaining, 0)
   } finally {
     await client.query('ROLLBACK')
     client.release()

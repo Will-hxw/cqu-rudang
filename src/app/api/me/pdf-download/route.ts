@@ -1,63 +1,73 @@
 import { requireStudyAccount } from '@/features/auth/server'
-import { HttpError, readMultipartFormData, route, sameOrigin } from '@/server/http'
+import type { LibraryList } from '@/features/study/library-view'
+import { questionExport, questionExportFilters, topics } from '@/server/content'
+import { HttpError, parseBody, route } from '@/server/http'
+import { storeCompletePdfDownload } from '@/server/pdf-downloads'
+import { generateStudyHandoutVectorPdf } from '@/server/pdf-vector'
 
-const MAX_FORM_BYTES = 5_600_000
-const MAX_PDF_BYTES = 4_500_000
-const PDF_MAGIC = [0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34] // %PDF-1.4
+const VALID_LISTS = new Set<LibraryList>(['all', 'wrong', 'favorite'])
 
-function hasPdfMagic(bytes: Uint8Array) {
-  if (bytes.byteLength < PDF_MAGIC.length) return false
-  for (let i = 0; i < PDF_MAGIC.length; i++) {
-    if (bytes[i] !== PDF_MAGIC[i]) return false
-  }
-  return true
-}
-
-function sanitizePdfFilename(raw: unknown): string {
-  const base = typeof raw === 'string'
-    ? raw.replace(/\.pdf$/i, '').replace(/[^\u4e00-\u9fffA-Za-z0-9_-]+/g, '').slice(0, 64)
-    : ''
-  return `${base || '重庆大学入党积极分子背题讲义'}.pdf`
+function asFilterString(value: unknown, maxLength: number): string {
+  if (value === undefined || value === null) return ''
+  if (typeof value !== 'string') throw new HttpError(400, '筛选参数无效。')
+  const trimmed = value.trim()
+  if (trimmed.length > maxLength) throw new HttpError(400, '筛选参数过长。')
+  return trimmed
 }
 
 export const POST = route(async (request: Request) => {
-  sameOrigin(request)
-  await requireStudyAccount(request, false)
+  const user = await requireStudyAccount(request, true)
+  const body = await parseBody(request, 4096)
 
-  const form = await readMultipartFormData(request, MAX_FORM_BYTES, 'PDF 文件过大，请按专题筛选后导出。')
-  const fileField = form.get('pdf')
-  const base64Field = form.get('pdfBase64')
+  const rawList = typeof body.list === 'string' ? body.list : 'all'
+  if (!VALID_LISTS.has(rawList as LibraryList)) {
+    throw new HttpError(400, '题库列表类型无效。')
+  }
+  const list = rawList as LibraryList
+  const topic = asFilterString(body.topic, 60)
+  const type = asFilterString(body.type, 20)
+  const rawStatus = asFilterString(body.status, 20)
+  const q = asFilterString(body.q, 100)
 
-  let bytes: Uint8Array | null = null
-  if (fileField instanceof Blob && fileField.size > 0) {
-    bytes = new Uint8Array(await fileField.arrayBuffer())
-  } else if (typeof base64Field === 'string' && base64Field.length > 0) {
-    try {
-      bytes = new Uint8Array(Buffer.from(base64Field, 'base64'))
-    } catch {
-      throw new HttpError(400, 'PDF 数据无效。')
-    }
+  const effectiveStatus = list === 'wrong'
+    ? 'wrong'
+    : list === 'favorite'
+      ? 'favorite'
+      : rawStatus
+
+  const syntheticUrl = new URL('https://export.local/api/me/questions-export')
+  if (topic) syntheticUrl.searchParams.set('topic', topic)
+  if (type) syntheticUrl.searchParams.set('type', type)
+  if (q) syntheticUrl.searchParams.set('q', q)
+  if (effectiveStatus) syntheticUrl.searchParams.set('status', effectiveStatus)
+
+  const filters = questionExportFilters(syntheticUrl, Boolean(effectiveStatus))
+  const [exported, allTopics] = await Promise.all([
+    questionExport(filters, effectiveStatus ? user.id : null),
+    topics(),
+  ])
+
+  if (exported.mode !== 'questions' || exported.questions.length === 0) {
+    throw new HttpError(400, '当前筛选下没有可下载的题目。')
   }
 
-  if (!bytes || bytes.byteLength < 32 || bytes.byteLength > MAX_PDF_BYTES || !hasPdfMagic(bytes)) {
-    throw new HttpError(400, 'PDF 文件格式无效或超出单次下载大小限制。')
-  }
-
-  const filename = sanitizePdfFilename(form.get('filename'))
-  const rawDisposition = form.get('disposition')
-  const disposition = rawDisposition === 'inline' ? 'inline' : 'attachment'
-
-  const responseBuffer = new ArrayBuffer(bytes.byteLength)
-  new Uint8Array(responseBuffer).set(bytes)
-
-  return new Response(responseBuffer, {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/pdf',
-      'Content-Disposition': `${disposition}; filename="cqu-study-handout.pdf"; filename*=UTF-8''${encodeURIComponent(filename)}`,
-      'Content-Length': String(bytes.byteLength),
-      'Cache-Control': 'private, no-store',
-      'X-Content-Type-Options': 'nosniff',
-    },
+  const pdf = await generateStudyHandoutVectorPdf(exported.questions, {
+    list,
+    topicId: filters.topic ?? '',
+    type: (filters.type ?? '') as '' | 'single' | 'multiple',
+    status: (filters.status ?? '') as '' | 'done' | 'undone' | 'wrong' | 'favorite',
+    search: filters.q ?? '',
+    topics: allTopics.topics,
+    exportedAt: new Date(),
   })
+
+  const saved = await storeCompletePdfDownload(user.id, pdf.filename, pdf.bytes)
+  return {
+    token: saved.token,
+    filename: saved.filename,
+    byteSize: saved.byteSize,
+    questionCount: pdf.questionCount,
+    pageCount: pdf.pageCount,
+    url: saved.url,
+  }
 })

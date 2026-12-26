@@ -6,11 +6,13 @@ const config: NextConfig = {
   agentRules: false,
   devIndicators: false,
   poweredByHeader: false,
+  serverExternalPackages: ['pdfkit'],
   outputFileTracingIncludes: {
     '/': ['./public/bank/manifest.json', './public/bank/pages/*.json'],
     '/api/webhooks/neon': ['./public/cqu-crest.png'],
     '/api/internal/signup-followup': ['./public/cqu-share-qr.png'],
     '/api/chat': ['./public/chat-avatars/*.webp'],
+    '/api/me/pdf-download': ['./assets/pdf-fonts/*.ttf'],
   },
   async headers() {
     return [{
@@ -37,6 +39,11 @@ const config: NextConfig = {
     }, {
       source: '/bank/manifest.json',
       headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }],
+    }, {
+      source: '/api/public/pdf/:path*',
+      headers: [
+        { key: 'Content-Security-Policy', value: "default-src 'none'; object-src 'self'; frame-ancestors 'none'" },
+      ],
     }, {
       source: '/sw.js',
       headers: [{ key: 'Cache-Control', value: 'no-cache' }],
