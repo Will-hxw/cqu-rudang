@@ -560,12 +560,12 @@ test('unanswered exam items enter the wrong book without counting as practiced o
   const dismissRow = await progress(owner, freshEmptyThenDismiss)
   assert.deepEqual({ attempt_count: dismissRow.attempt_count, is_wrong: dismissRow.is_wrong }, { attempt_count: 0, is_wrong: true })
 
-  // Verify stats, leaderboard attempt sum, and undone pool SQL semantics match the rules.
+  // Verify active-bank stats (question_progress) and leaderboard attempt totals (attempts with non-empty selection).
   const { rows: [summary] } = await pool.query(`
     SELECT
       count(*) FILTER (WHERE attempt_count > 0)::int AS practiced_questions,
       count(*) FILTER (WHERE is_wrong)::int AS wrong_questions,
-      COALESCE(SUM(attempt_count) FILTER (WHERE attempt_count > 0), 0)::int AS leaderboard_attempts
+      (SELECT count(*)::int FROM attempts WHERE user_id = $1 AND cardinality(selection) > 0) AS leaderboard_attempts
     FROM question_progress WHERE user_id = $1
   `, [owner])
   assert.deepEqual(summary, { practiced_questions: 2, wrong_questions: 4, leaderboard_attempts: 3 })
@@ -578,7 +578,7 @@ test('unanswered exam items enter the wrong book without counting as practiced o
     SELECT
       count(*) FILTER (WHERE attempt_count > 0)::int AS practiced_questions,
       count(*) FILTER (WHERE is_wrong)::int AS wrong_questions,
-      COALESCE(SUM(attempt_count) FILTER (WHERE attempt_count > 0), 0)::int AS leaderboard_attempts
+      (SELECT count(*)::int FROM attempts WHERE user_id = $1 AND cardinality(selection) > 0) AS leaderboard_attempts
     FROM question_progress WHERE user_id = $1
   `, [blankOwner])
   assert.deepEqual(blankSummary, { practiced_questions: 0, wrong_questions: 2, leaderboard_attempts: 0 })
@@ -714,6 +714,56 @@ test('migration 034 retries SMTP rejections past 6 attempts, prioritizes fresh u
       { user_id: 'retry-many', email: 'many@example.test', attempts: 9 },
     ])
     assert.deepEqual((await client.query('SELECT * FROM claim_signup_followup(false)')).rows, [])
+  } finally {
+    await client.query('ROLLBACK')
+    client.release()
+  }
+})
+
+test('leaderboard attempts aggregation preserves retired question history while study stats exclude retired items', async () => {
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    const owner = 'retired-leaderboard-owner'
+    const [retiredQ, activeQ, blankExamQ] = questions.slice(13, 16)
+    const practice = ({ id }, option) => client.query('SELECT record_practice_batch($1, $2) AS results', [
+      owner, JSON.stringify([{ eventId: randomUUID(), questionId: id, optionIds: [option] }]),
+    ])
+
+    await practice(retiredQ, retiredQ.wrong)
+    await practice(retiredQ, retiredQ.correct)
+    await practice(activeQ, activeQ.correct)
+    await client.query('SELECT set_favorite($1, $2, true)', [owner, retiredQ.id])
+    await client.query('SELECT set_favorite($1, $2, true)', [owner, activeQ.id])
+
+    const { rows: [{ id: examId }] } = await client.query('SELECT start_exam($1, $2) AS id', [owner, [retiredQ.id, blankExamQ.id]])
+    assert.equal((await client.query(
+      'SELECT update_exam($1, $2, 0, 0, ARRAY[]::uuid[], $3, true) AS status',
+      [owner, examId, JSON.stringify({ [retiredQ.id]: [retiredQ.correct] })],
+    )).rows[0].status, 'ok')
+
+    // Retire retiredQ: active stats must drop retiredQ, while leaderboard totals from attempts keep its 3 non-empty answers.
+    await client.query("UPDATE questions SET status = 'quarantined' WHERE id = $1", [retiredQ.id])
+
+    const { rows: [homeStats] } = await client.query(`
+      SELECT
+        count(*) FILTER (WHERE p.attempt_count > 0)::int AS attempted,
+        count(*) FILTER (WHERE p.is_wrong)::int AS wrong,
+        (SELECT count(*)::int FROM favorites f JOIN active_bank_questions aq ON aq.id = f.question_id WHERE f.user_id = $1) AS favorites
+      FROM question_progress p
+      JOIN active_bank_questions q ON q.id = p.question_id
+      WHERE p.user_id = $1
+    `, [owner])
+    assert.deepEqual(homeStats, { attempted: 1, wrong: 1, favorites: 1 })
+
+    const { rows: [leaderboardTotals] } = await client.query(`
+      SELECT
+        COUNT(*)::int AS attempts,
+        COUNT(*) FILTER (WHERE correct)::int AS correct
+      FROM attempts
+      WHERE user_id = $1 AND cardinality(selection) > 0
+    `, [owner])
+    assert.deepEqual(leaderboardTotals, { attempts: 4, correct: 3 })
   } finally {
     await client.query('ROLLBACK')
     client.release()

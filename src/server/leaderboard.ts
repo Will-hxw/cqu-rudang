@@ -119,9 +119,9 @@ export function updateLeaderboardCachedIdentity(
   if (update.inlineAvatarUrl !== undefined) existing.inlineAvatarUrl = update.inlineAvatarUrl
 }
 
-export function getCachedLeaderboardTopUserIds(): string[] | null {
-  if (isLoopbackDatabase() || !cachedSnapshot || cachedSnapshot.expiresAt <= Date.now()) return null
-  return cachedSnapshot.topUserIds
+export async function loadLeaderboardTopUserIds(): Promise<string[]> {
+  const snapshot = await loadLeaderboardSnapshot()
+  return snapshot.topUserIds
 }
 
 async function fetchLeaderboardSnapshot(): Promise<CachedSnapshot> {

@@ -5,9 +5,7 @@ import { isLoopbackDatabase, query } from '@/server/db'
 import { HttpError, readMultipartFormData, route, uuid } from '@/server/http'
 import {
   buildInlineAvatarDataUrl,
-  getCachedLeaderboardTopUserIds,
-  leaderboardAccuracyMinAttempts,
-  leaderboardTopLimit,
+  loadLeaderboardTopUserIds,
   updateLeaderboardCachedIdentity,
 } from '@/server/leaderboard'
 
@@ -40,42 +38,23 @@ export const GET = route(async (request: Request) => {
   const params = new URL(request.url).searchParams
   const id = uuid(params.get('id'))
   const leaderboardScope = params.get('scope') === 'leaderboard'
-  const cachedTopIds = leaderboardScope ? getCachedLeaderboardTopUserIds() : null
+  const leaderboardTopIds = leaderboardScope ? await loadLeaderboardTopUserIds() : []
   const cached = readCachedAvatar(id)
 
   const [avatar] = await query<{ image: string | null }>(`
     WITH owner_account AS (${authorIdSql} $4)
-    SELECT CASE WHEN $9::boolean THEN NULL ELSE encode(a.image, 'base64') END AS image
+    SELECT CASE WHEN $7::boolean THEN NULL ELSE encode(a.image, 'base64') END AS image
     FROM chat_avatars a
     WHERE a.id = $1 AND (
       a.user_id = $2
       OR (a.user_id IS DISTINCT FROM (SELECT id FROM owner_account) AND (
         EXISTS (SELECT 1 FROM chat_messages m WHERE m.user_id = a.user_id)
-        OR ($5::boolean AND CASE
-          WHEN $7::text[] IS NOT NULL THEN a.user_id = ANY($7::text[])
-          ELSE a.user_id IN (
-            WITH totals AS (
-              SELECT
-                att.user_id,
-                COUNT(*)::integer AS attempts,
-                COUNT(*) FILTER (WHERE att.correct)::integer AS correct,
-                MAX(att.created_at) AS last_active
-              FROM attempts att
-              WHERE cardinality(att.selection) > 0
-              GROUP BY att.user_id
-            )
-            (SELECT user_id FROM totals ORDER BY attempts DESC, last_active ASC, user_id ASC LIMIT $6)
-            UNION
-            (SELECT user_id FROM totals WHERE correct > 0 ORDER BY correct DESC, attempts ASC, last_active ASC, user_id ASC LIMIT $6)
-            UNION
-            (SELECT user_id FROM totals WHERE attempts >= $8 ORDER BY correct::numeric / attempts DESC, attempts DESC, last_active ASC, user_id ASC LIMIT $6)
-          )
-        END)
+        OR ($5::boolean AND a.user_id = ANY($6::text[]))
       ))
       OR ($3::boolean AND EXISTS (SELECT 1 FROM author_conversations c WHERE c.user_id = a.user_id))
       OR (a.user_id = (SELECT id FROM owner_account) AND EXISTS (SELECT 1 FROM author_conversations c WHERE c.user_id = $2))
     )
-  `, [id, user.id, isSiteAuthor(user), authorEmail, leaderboardScope, leaderboardTopLimit, cachedTopIds, leaderboardAccuracyMinAttempts, Boolean(cached)])
+  `, [id, user.id, isSiteAuthor(user), authorEmail, leaderboardScope, leaderboardTopIds, Boolean(cached)])
   if (!avatar) {
     avatarBinaryCache.delete(id)
     throw new HttpError(404, '头像不存在。')
