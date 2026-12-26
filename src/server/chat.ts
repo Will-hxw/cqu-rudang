@@ -95,6 +95,7 @@ function presentAnnouncement(row: StoredAnnouncement | null | undefined): ChatAn
     body: row.body,
     publishedByAi: Boolean(row.publishedByAi),
     createdAt: new Date(row.createdAt).toISOString(),
+    avatarUrl: publicAuthorAvatar,
   }
 }
 

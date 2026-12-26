@@ -10,6 +10,7 @@ import { siteConfig } from '@/config/site'
 import { requestJson, writeJson } from '@/features/study/api'
 import { invalidateSharedLeaderboard } from '@/features/study/shared-leaderboard-cache'
 import { useTabDraft } from '@/use-tab-draft'
+import { announcementBoldToken, parseAnnouncementBlocks } from './announcement-format'
 import { AvatarCropDrawer, useAvatarUploader } from './avatar-cropper'
 import {
   allMembersMention,
@@ -30,9 +31,6 @@ const emojis = siteConfig.chatEmojis
 const time = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const date = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric' })
 const mentionHighlightToken = /(@全体成员|@[^\s@]{1,48})/gu
-const announcementBoldToken = /(\*\*[^*\n]+\*\*)/gu
-const announcementSectionHeading = /^[一二三四五六七八九十]+、/u
-const announcementBulletLine = /^[-•·]\s+/u
 
 function renderAnnouncementInline(line: string) {
   const parts = line.split(announcementBoldToken)
@@ -44,41 +42,41 @@ function renderAnnouncementInline(line: string) {
 }
 
 function renderAnnouncementBody(body: string) {
-  const blocks = body.split(/\n{2,}/)
+  const blocks = parseAnnouncementBlocks(body)
   return (
     <div className="flex flex-col gap-3 text-body text-ink-body leading-relaxed">
-      {blocks.map((block, blockIndex) => {
-        const lines = block.split('\n')
-        return (
-          <div key={blockIndex} className="flex flex-col gap-1.5">
-            {lines.map((line, lineIndex) => {
-              const trimmed = line.trim()
-              const isHeading = announcementSectionHeading.test(trimmed)
-              if (isHeading) {
-                return (
-                  <p key={lineIndex} className="m-0 font-bold text-ink-primary">
-                    {trimmed.replaceAll('**', '')}
-                  </p>
-                )
-              }
-              if (announcementBulletLine.test(trimmed)) {
-                const content = trimmed.replace(announcementBulletLine, '')
-                return (
-                  <div key={lineIndex} className="flex items-start gap-2 pl-1">
-                    <span className="text-ink-muted shrink-0 select-none" aria-hidden="true">•</span>
-                    <p className="m-0 min-w-0 flex-1">{renderAnnouncementInline(content)}</p>
-                  </div>
-                )
-              }
+      {blocks.map((nodes, blockIndex) => (
+        <div key={blockIndex} className="flex flex-col gap-1.5">
+          {nodes.map((node, nodeIndex) => {
+            if (node.kind === 'heading') {
               return (
-                <p key={lineIndex} className="m-0">
-                  {renderAnnouncementInline(line)}
+                <p key={nodeIndex} className="m-0 font-bold text-ink-primary">
+                  {node.text}
                 </p>
               )
-            })}
-          </div>
-        )
-      })}
+            }
+            if (node.kind === 'list') {
+              return (
+                <ul
+                  key={nodeIndex}
+                  className="m-0 pl-5 list-disc list-outside flex flex-col gap-1 marker:text-ink-secondary"
+                >
+                  {node.items.map((item, itemIndex) => (
+                    <li key={itemIndex} className="pl-0.5 leading-relaxed">
+                      {renderAnnouncementInline(item)}
+                    </li>
+                  ))}
+                </ul>
+              )
+            }
+            return (
+              <p key={nodeIndex} className="m-0">
+                {renderAnnouncementInline(node.text)}
+              </p>
+            )
+          })}
+        </div>
+      ))}
     </div>
   )
 }
@@ -263,6 +261,7 @@ function AnnouncementDialog({
   const [publishError, setPublishError] = useState('')
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const loading = open && !fetchedOnce && items.length === 0 && !latest
+  const aiAvatarSrc = items[0]?.avatarUrl ?? latest?.avatarUrl ?? siteConfig.assets.aiAvatar
 
   useEffect(() => {
     const el = dialogRef.current
@@ -343,7 +342,7 @@ function AnnouncementDialog({
         <header className="px-5 pt-5 pb-3.5 flex items-center justify-between gap-3 border-b border-0 border-solid border-surface-hover shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <Image
-              src={siteConfig.assets.aiAvatar}
+              src={aiAvatarSrc}
               alt=""
               width={32}
               height={32}

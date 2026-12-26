@@ -27,6 +27,7 @@ import {
   buildExamTimeContext,
   chatAiPersona,
   collapseDuplicateLeadingMention,
+  formatAnnouncementBody,
   formatChatAiReply,
   isLowSignalProactiveChat,
   prefixMentionOnce,
@@ -296,7 +297,7 @@ export function parseAuthorDirectiveOutput(output: string): AiReplyResult {
       ? formatChatAiReply(rawAnnouncement.title, announcementTitleLimit).replace(/\n+/g, ' ').trim()
       : ''
     const body = typeof rawAnnouncement?.body === 'string'
-      ? formatChatAiReply(rawAnnouncement.body, announcementBodyLimit)
+      ? formatAnnouncementBody(rawAnnouncement.body, announcementBodyLimit)
       : ''
     const mentionAll = obj.mentionAll === true || hasMentionAllToken(obj.reply)
     let reply = cleanReply(obj.reply)
@@ -318,17 +319,17 @@ export async function polishAnnouncementWithAi(draftTitle: string, draftBody: st
   if (!apiKey) {
     return {
       title: formatChatAiReply(draftTitle || '站点公告', announcementTitleLimit).replace(/\n+/g, ' ').trim(),
-      body: formatChatAiReply(draftBody, announcementBodyLimit),
+      body: formatAnnouncementBody(draftBody, announcementBodyLimit),
     }
   }
   const instruction = `${persona}
 
 你现在需要把站长提供的要点整理成一条发布在聊天区左上角「公告区」的正式群公告。
 要求：
-1. 控制长度，精炼干脆，把相同类型的事项归类放前面，有清晰的一、二、三层次，段间空一行；
-2. 关键时间、数字、核心规则和重点词请用 **关键词** 包裹（前端会渲染为黑色加粗强调）；
-3. 严禁在任何地方提 PDF，严禁说“往期参考”“这并非真题”“官方没公布以通知为准”；
-4. 只输出 JSON：{"title":"简短标题（不超过40字）","body":"分段清晰、带 **加粗关键词** 的公告正文"}。`
+1. 语言压缩到极致精炼、零废话，按「一、…」「二、…」分大块（块间空一行），块内逐条用 Markdown 无序列表「- 条目」排版（前端会渲染为圆点列表）；
+2. 仅对最关键的时间、数字、硬规则用 **关键词** 加粗（前端渲染为黑色加粗），避免大面积加粗；
+3. 严禁说“往期参考”“这并非真题”“官方没公布以通知为准”；
+4. 只输出 JSON：{"title":"简短标题（不超过40字）","body":"极简分点、带 - 列表与 **加粗关键词** 的公告正文"}。`
   const raw = await requestCompletion(
     apiKey,
     instruction,
@@ -340,8 +341,8 @@ export async function polishAnnouncementWithAi(draftTitle: string, draftBody: st
     ? formatChatAiReply(obj.title, announcementTitleLimit).replace(/\n+/g, ' ').trim()
     : formatChatAiReply(draftTitle || '第 54 期备考公告', announcementTitleLimit).replace(/\n+/g, ' ').trim()
   const body = typeof obj?.body === 'string' && obj.body.trim()
-    ? formatChatAiReply(obj.body, announcementBodyLimit)
-    : formatChatAiReply(draftBody, announcementBodyLimit)
+    ? formatAnnouncementBody(obj.body, announcementBodyLimit)
+    : formatAnnouncementBody(draftBody, announcementBodyLimit)
   return { title, body }
 }
 

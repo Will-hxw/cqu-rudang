@@ -1,5 +1,5 @@
 import { requireStudyAccount } from '@/features/auth/server'
-import { practiceUndonePositions, questionFilters, questionPage } from '@/server/content'
+import { practiceUndonePositions, questionExport, questionExportFilters, questionFilters, questionPage } from '@/server/content'
 import { HttpError, parseBody, route, uuid } from '@/server/http'
 import { studyLeaderboard } from '@/server/leaderboard'
 import { account, dismissWrong, favorite, questionStates, saveStudyPreferences, studyStats } from '@/server/learning'
@@ -18,6 +18,7 @@ export const GET = route(async (request: Request, context: RouteContext) => {
   switch (path[0]) {
     case 'stats': return studyStats(user)
     case 'questions': return questionPage(questionFilters(url, true), user)
+    case 'questions-export': return questionExport(questionExportFilters(url, true), user)
     case 'practice-undone': return practiceUndonePositions(user, url.searchParams)
     case 'question-state': {
       const ids = url.searchParams.get('ids')?.split(',') ?? []

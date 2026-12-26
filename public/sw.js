@@ -1,7 +1,7 @@
 /* global caches, self */
 
 const cacheName = 'eqb-public-1'
-const assetCacheName = 'eqb-assets-1'
+const assetCacheName = 'eqb-assets-2'
 const avatarCacheName = 'eqb-avatars-1'
 const maxImmutableAssets = 24
 const maxAvatarAssets = 200

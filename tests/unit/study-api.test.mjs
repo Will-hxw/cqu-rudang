@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
 import { detectAvatarImageType } from '../../src/features/chat/avatar-validation.ts'
+import { parseAnnouncementBlocks } from '../../src/features/chat/announcement-format.ts'
 import {
   adjectives,
   allCharacterVariants,
@@ -21,6 +22,7 @@ import {
   chatAiKnowledgeBase,
   chatAiPersona,
   collapseDuplicateLeadingMention,
+  formatAnnouncementBody,
   formatChatAiReply,
   initialAiAnnouncementBody,
   initialAiAnnouncementTitle,
@@ -39,6 +41,7 @@ import {
 import { messages } from '../../src/config/messages.ts'
 import { focusTopicIds, interleaveFocus, isFocusTopic, randomSlotIsFocus } from '../../src/features/study/practice-random.ts'
 import { readLibraryView, validLibraryEdits } from '../../src/features/study/library-view.ts'
+import { buildStudyHandoutCss, buildStudyHandoutFilename, buildStudyHandoutInnerHtml } from '../../src/features/study/pdf-handout.ts'
 import { cleanExplanationText, pickValuableDistractors } from '../../src/features/study/explanation-distractors.ts'
 import { addPracticeBookmark, findPracticeBookmark, practiceHistoryLimit, restorePracticeHistory } from '../../src/features/study/practice-history.ts'
 
@@ -385,15 +388,36 @@ test('chat AI persona uses Claude Opus 5.6 Max, grounds 54th-session exam rules 
   assert.match(chatAiKnowledgeBase, /历史上已下架题目/)
   assert.doesNotMatch(chatAiKnowledgeBase, /前 40 名/)
   assert.match(chatAiKnowledgeBase, /已转告站长/)
-  assert.doesNotMatch(initialAiAnnouncementTitle + initialAiAnnouncementBody, /PDF/i)
+  assert.match(initialAiAnnouncementTitle, /第 54 期/)
   assert.doesNotMatch(initialAiAnnouncementBody, /往期参考|官方没公布|这并非真题/)
-  assert.match(initialAiAnnouncementBody, /不推荐直接死记选项字母/)
+  assert.match(initialAiAnnouncementBody, /不死记选项/)
   assert.match(initialAiAnnouncementBody, /15:00–16:30/)
   assert.match(initialAiAnnouncementBody, /\*\*第 54 期\*\*/)
   assert.match(initialAiAnnouncementBody, /重点专题共 \*\*8 个\*\*：中国共产党章程/)
   assert.doesNotMatch(initialAiAnnouncementBody, /\*\*中国共产党章程\*\*/)
-  assert.match(initialAiAnnouncementBody, /四、解析重构与预告/)
+  assert.match(initialAiAnnouncementBody, /四、更新与预告/)
+  assert.match(initialAiAnnouncementBody, /解析重构与 PDF 下载/)
   assert.doesNotMatch(initialAiAnnouncementBody, /`/)
+  const visibleAnnouncementLen = initialAiAnnouncementBody.replace(/\*\*|^- /gm, '').length
+  assert.ok(initialAiAnnouncementBody.length <= 650, `raw announcement too long: ${initialAiAnnouncementBody.length}`)
+  assert.ok(visibleAnnouncementLen <= 550, `visible announcement too long: ${visibleAnnouncementLen}`)
+  const parsedAnnouncement = parseAnnouncementBlocks(initialAiAnnouncementBody)
+  assert.equal(parsedAnnouncement.length, 4)
+  for (const section of parsedAnnouncement) {
+    assert.equal(section[0]?.kind, 'heading')
+    assert.equal(section[1]?.kind, 'list')
+    for (const item of section[1].items) {
+      assert.doesNotMatch(item, /^[-*•·]\s+/u)
+    }
+  }
+  assert.deepEqual(
+    parseAnnouncementBlocks('一、要点\n- 第一条\n\n* 第二条\n• 第三条\n\n普通段落'),
+    [
+      [{ kind: 'heading', text: '一、要点' }, { kind: 'list', items: ['第一条', '第二条', '第三条'] }],
+      [{ kind: 'paragraph', text: '普通段落' }],
+    ],
+  )
+  assert.equal(formatAnnouncementBody('一、标题\n- 条目一\n- 条目二\n\n\n二、下节\n- 条目三  ', 500), '一、标题\n- 条目一\n- 条目二\n\n二、下节\n- 条目三')
   assert.equal(formatChatAiReply('第一段内容\n第二段内容\r\n\r\n\r\n第三段', 500), '第一段内容\n\n第二段内容\n\n第三段')
   assert.equal(formatChatAiReply('  单段精炼回复  ', 500), '单段精炼回复')
   assert.equal(formatChatAiReply('我是 Claude Opus 5.6 Max，粮食目标 1.4 万亿斤。', 500), '我是 Claude Opus 5.6 Max，粮食目标 1.4 万亿斤。')
@@ -568,4 +592,78 @@ test('pickValuableDistractors keeps high-signal exam distinctions and drops boil
   assert.deepEqual(notes, [
     { id: 'b', text: '爱国主义', rationale: '爱国主义是民族精神的核心。' },
   ])
+})
+
+test('study PDF handout formats clean filenames, two-column color print CSS, escaped HTML, and clean distractor punctuation', () => {
+  const topics = [
+    { id: 't07', name: '中国共产党章程', count: 10 },
+    { id: 't08', name: '中国共产党纪律处分条例', count: 10 },
+  ]
+  assert.equal(
+    buildStudyHandoutFilename({
+      list: 'all', topicId: 't07', type: 'multiple', status: 'wrong', search: '七届二中', topics,
+    }),
+    '重庆大学入党积极分子-总题库-中国共产党章程-多选-错题-七届二中',
+  )
+  assert.equal(
+    buildStudyHandoutFilename({
+      list: 'wrong', topicId: '', type: '', status: 'wrong', search: '', topics,
+    }),
+    '重庆大学入党积极分子-错题集',
+  )
+
+  const css = buildStudyHandoutCss('错题集 · 中国共产党章程')
+  assert.match(css, /column-count:\s*2/)
+  assert.match(css, /print-color-adjust:\s*exact/)
+  assert.match(css, /break-inside:\s*avoid/)
+  assert.match(css, /color-scheme:\s*light/)
+
+  const sampleQuestions = [
+    {
+      id: '00000000-0000-4000-8000-000000000001',
+      type: 'single',
+      topicId: 't07',
+      stem: '时代精神的核心是（ ）？<script>alert(1)</script>',
+      options: [
+        { id: 'a', text: '改革创新', rationale: '党章总纲把改革创新列为时代精神的核心。' },
+        { id: 'b', text: '爱国主义', rationale: '这里的爱国主义是民族精神的核心。' },
+        { id: 'c', text: '实事求是', rationale: '此处原文使用“改革创新”。' },
+        { id: 'd', text: '艰苦奋斗', rationale: '艰苦奋斗是党的优良传统，对应两个务必。' },
+      ],
+      answerIds: ['a'],
+      explanation: '按党章总纲，改革创新是时代精神的核心。',
+    },
+    {
+      id: '00000000-0000-4000-8000-000000000002',
+      type: 'multiple',
+      topicId: 't08',
+      stem: '下列哪些属于党纪轻处分？',
+      options: [
+        { id: 'a', text: '警告' },
+        { id: 'b', text: '严重警告' },
+        { id: 'c', text: '留党察看' },
+        { id: 'd', text: '开除党籍' },
+      ],
+      answerIds: ['a', 'b'],
+      explanation: '警告和严重警告属于党纪轻处分。',
+    },
+  ]
+
+  const { html } = buildStudyHandoutInnerHtml(sampleQuestions, {
+    list: 'favorite',
+    topicId: '',
+    type: '',
+    status: 'favorite',
+    search: '',
+    topics,
+    exportedAt: new Date('2026-12-27T05:15:00+08:00'),
+  })
+  assert.doesNotMatch(html, /<script>/)
+  assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/)
+  assert.match(html, /一、中国共产党章程/)
+  assert.match(html, /二、中国共产党纪律处分条例/)
+  assert.match(html, /q-opt q-opt-correct/)
+  assert.match(html, /q-type-multiple">多选/)
+  assert.match(html, /【答案】<\/span><span class="ans-val">A、B<\/span>/)
+  assert.doesNotMatch(html, /。；/)
 })

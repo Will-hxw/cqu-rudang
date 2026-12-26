@@ -76,6 +76,101 @@ export function questionFilters(url: URL, personal = false): Filters {
   }
 }
 
+type ExportFilters = {
+  topic: string | null
+  type: string | null
+  q: string | null
+  status: string | null
+  idsOnly: boolean
+  release: string | null
+}
+
+const exportReleasePattern = /^[0-9a-f]{64}$/
+
+export function questionExportFilters(url: URL, personal = false): ExportFilters {
+  const p = url.searchParams
+  const allowed = new Set(['topic', 'type', 'q', 'idsOnly', 'release'])
+  if (personal) allowed.add('status')
+  const topic = p.get('topic')
+  const type = p.get('type')
+  const q = p.get('q')?.normalize('NFKC').toLowerCase().trim() || null
+  const status = p.get('status')
+  const idsOnly = p.get('idsOnly')
+  const release = p.get('release')
+  if (
+    [...p.keys()].some(key => !allowed.has(key) || p.getAll(key).length > 1)
+    || (topic !== null && !topicIdPattern.test(topic))
+    || (type !== null && !['single', 'multiple'].includes(type))
+    || (q && q.length > 100)
+    || (status !== null && !['done', 'undone', 'wrong', 'favorite'].includes(status))
+    || (idsOnly !== null && idsOnly !== '1')
+    || (release !== null && !exportReleasePattern.test(release))
+  ) throw new HttpError(400, '导出筛选参数无效。')
+  return { topic, type, q, status, idsOnly: idsOnly === '1', release }
+}
+
+export async function questionExport(filters: ExportFilters, userId: string | null = null) {
+  const { topic, type, q, status, idsOnly, release } = filters
+  const pattern = q ? '%' + q.replace(/[!%_]/g, char => '!' + char) + '%' : null
+  const activeRelease = (await bankRelease()).release
+
+  if (idsOnly && release && activeRelease && release === activeRelease) {
+    const rows = await query<{ id: string }>(`
+      SELECT q.id::text AS id
+      FROM active_bank_questions q
+      LEFT JOIN question_progress p ON p.user_id = $4 AND p.question_id = q.id
+      LEFT JOIN favorites f ON f.user_id = $4 AND f.question_id = q.id
+      WHERE ($1::text IS NULL OR q.topic_id = $1)
+        AND ($2::text IS NULL OR q.type = $2)
+        AND ($3::text IS NULL OR q.search_text ILIKE $3 ESCAPE '!')
+        AND ($5::text IS NULL OR CASE $5
+          WHEN 'done' THEN COALESCE(p.attempt_count, 0) > 0
+          WHEN 'undone' THEN COALESCE(p.attempt_count, 0) = 0
+          WHEN 'wrong' THEN p.is_wrong
+          WHEN 'favorite' THEN f.question_id IS NOT NULL
+        END)
+      ORDER BY COALESCE(q.bank_position, 2147483647), q.id
+    `, [topic, type, pattern, userId, status])
+    const ids = rows.map((row) => row.id)
+    return { mode: 'ids' as const, release: activeRelease, ids, total: ids.length }
+  }
+
+  const [{ questions }] = await query<{ questions: PracticeQuestion[] }>(`
+    WITH matched AS (
+      SELECT q.id, COALESCE(q.bank_position, 2147483647) AS bank_position
+      FROM active_bank_questions q
+      LEFT JOIN question_progress p ON p.user_id = $4 AND p.question_id = q.id
+      LEFT JOIN favorites f ON f.user_id = $4 AND f.question_id = q.id
+      WHERE ($1::text IS NULL OR q.topic_id = $1)
+        AND ($2::text IS NULL OR q.type = $2)
+        AND ($3::text IS NULL OR q.search_text ILIKE $3 ESCAPE '!')
+        AND ($5::text IS NULL OR CASE $5
+          WHEN 'done' THEN COALESCE(p.attempt_count, 0) > 0
+          WHEN 'undone' THEN COALESCE(p.attempt_count, 0) = 0
+          WHEN 'wrong' THEN p.is_wrong
+          WHEN 'favorite' THEN f.question_id IS NOT NULL
+        END)
+    ), entries AS (
+      SELECT m.id, m.bank_position,
+        jsonb_build_object(
+          'id', q.id,
+          'type', q.type,
+          'stem', q.stem,
+          'topicId', q.topic_id,
+          'options', ${optionProjection.replaceAll('$7', 'true')},
+          'answerIds', (SELECT jsonb_agg(a.option_id ORDER BY a.option_id) FROM question_answers a WHERE a.question_id = q.id),
+          'explanation', (SELECT e.explanation FROM question_explanations e WHERE e.question_id = q.id),
+          'sources', ${evidenceProjection}
+        ) || CASE WHEN q.content_revision IS NOT NULL THEN jsonb_build_object('contentRevision', q.content_revision)
+          ELSE '{}'::jsonb END AS data
+      FROM matched m JOIN questions q USING (id)
+    )
+    SELECT COALESCE(jsonb_agg(data ORDER BY bank_position, id), '[]'::jsonb) AS questions
+    FROM entries
+  `, [topic, type, pattern, userId, status])
+  return { mode: 'questions' as const, release: activeRelease, questions, total: questions.length }
+}
+
 const optionProjection = `
   COALESCE((SELECT jsonb_agg(
     jsonb_build_object('id', o.id, 'text', o.text) ||

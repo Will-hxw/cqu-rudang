@@ -1,10 +1,11 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { PrinterIcon } from '@/components/icons'
 import { Badge, Button, CollapsePanel, TextInput } from '@/components/ui'
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
-import { answerLetters, cachedQuestionExplanation, type Explanation, letter, type Question, type QuestionPage, type QuestionState, type QuestionType, readPublic, type Status } from './api'
+import { answerLetters, cachedQuestionExplanation, exportLibraryQuestions, type Explanation, letter, type Question, type QuestionPage, type QuestionState, type QuestionType, readPublic, type Status, type Topic } from './api'
 import { AttemptCountBadge, ChoicePicker, ExplanationPanel, LoadMessage, TopicPicker } from './controls'
 import { libraryPageSizes, libraryPath, readLibraryView, type LibraryList, type LibraryView } from './preferences'
 import { useQuestionAttemptCounts, useQuestionFavorite, useQuestionStates, useStudySessionContext } from './study-shell'
@@ -157,14 +158,16 @@ function QuestionRow({ question, state, list, index = 0 }: { question: Question;
   )
 }
 
-function QuestionList({ view, q, status, list, onPageChange, onLimitChange }: {
-  view: LibraryView; q: string; status: Status | ''; list: LibraryList
+function QuestionList({ view, q, status, list, topics, onPageChange, onLimitChange }: {
+  view: LibraryView; q: string; status: Status | ''; list: LibraryList; topics: readonly Topic[]
   onPageChange: (index: number) => void; onLimitChange: (limit: number) => void
 }) {
   const [loaded, setLoaded] = useState<{ index: number; data: QuestionPage }>()
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState('')
   const scrollOnPage = useRef<number | null>(null)
   const rows = useRef<HTMLDivElement>(null)
-  const { revisions, personalReads } = useStudySessionContext()
+  const { userId, revisions, personalReads, flushPendingWrites } = useStudySessionContext()
   const { page: pageIndex, limit } = view
   const statusRevision = status === 'wrong'
     ? revisions.wrong
@@ -248,11 +251,65 @@ function QuestionList({ view, q, status, list, onPageChange, onLimitChange }: {
     else onPageChange(index)
   }
 
+  async function handlePrintPdf() {
+    if (exporting || total === 0) return
+    setExporting(true)
+    setExportError('')
+    try {
+      if (status) await flushPendingWrites()
+      const exported = await exportLibraryQuestions({
+        topic: view.topic,
+        type: view.type,
+        q,
+        status,
+        userId,
+      })
+      if (exported.length === 0) {
+        setExportError(messages.library.exportPdfEmpty)
+        return
+      }
+      const { printStudyHandout } = await import('./print-pdf')
+      await printStudyHandout(exported, {
+        list,
+        topicId: view.topic,
+        type: view.type,
+        status,
+        search: q,
+        topics,
+      })
+    } catch (cause) {
+      setExportError(cause instanceof Error ? cause.message : messages.library.exportPdfError)
+    } finally {
+      setExporting(false)
+    }
+  }
+
   return (
     <div className="flex flex-col gap-4">
       {loaded && (
-        <p className="m-0 text-xs font-medium text-ink-muted tabular-nums">
-          {messages.library.totalMatched(loaded.data.total)}
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <p className="m-0 text-xs font-medium text-ink-muted tabular-nums">
+            {messages.library.totalMatched(loaded.data.total)}
+          </p>
+          {total > 0 && (
+            <Button
+              variant="selected"
+              size="xs"
+              className="h-8 px-3 rounded-micro gap-1.5"
+              disabled={exporting || page.loading}
+              aria-busy={exporting || undefined}
+              title={messages.library.printPdfHint(total)}
+              onClick={() => void handlePrintPdf()}
+            >
+              <PrinterIcon />
+              <span>{exporting ? messages.library.exportingPdf : messages.library.printPdf}</span>
+            </Button>
+          )}
+        </div>
+      )}
+      {exportError && (
+        <p className="m-0 text-meta text-wrong-ink" role="alert">
+          {exportError}
         </p>
       )}
       {questions.length === 0 ? (
@@ -422,6 +479,7 @@ function LibraryContent({ list }: { list: LibraryList }) {
         q={q}
         status={filter}
         list={list}
+        topics={topics.data?.topics ?? []}
         onPageChange={(index) => filterBy({ page: index })}
         onLimitChange={(size) => filterBy({ limit: size })}
       />

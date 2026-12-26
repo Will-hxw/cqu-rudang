@@ -256,6 +256,11 @@ export const messages = {
     typeLabel: '题型',
     statusFilterAria: '按作答状态筛选',
     statusLabel: '状态',
+    printPdf: '打印 PDF',
+    exportingPdf: '准备中…',
+    printPdfHint: (total: number) => `按当前筛选导出全部 ${total} 题为背题彩色 PDF（含答案与解析）`,
+    exportPdfEmpty: '当前筛选下没有可打印的题目。',
+    exportPdfError: '导出题目失败，请重试。',
   },
 
   feedback: {

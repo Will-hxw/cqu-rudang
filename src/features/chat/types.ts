@@ -45,6 +45,7 @@ export type ChatAnnouncement = {
   body: string
   publishedByAi: boolean
   createdAt: string
+  avatarUrl?: string
 }
 export type ChatPage = { messages: ChatMessage[]; hasMore: boolean }
 export type ChatRoom = ChatPage & {

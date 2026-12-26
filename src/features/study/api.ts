@@ -526,3 +526,96 @@ export function letter(index: number) {
 export function answerLetters(options: readonly Option[], ids: readonly string[]) {
   return options.flatMap((option, index) => ids.includes(option.id) ? [letter(index)] : []).join('、')
 }
+
+type QuestionExportResponse =
+  | { mode: 'ids'; release: string | null; ids: string[]; total: number }
+  | { mode: 'questions'; release: string | null; questions: Question[]; total: number }
+
+function exportUrl({ topic, type, q, status, personal, idsOnly, release }: {
+  topic?: string
+  type?: QuestionType | ''
+  q?: string
+  status?: Status | ''
+  personal?: boolean
+  idsOnly?: boolean
+  release?: string
+}) {
+  const params = new URLSearchParams()
+  if (topic) params.set('topic', topic)
+  if (type) params.set('type', type)
+  if (q) params.set('q', q)
+  if (status) params.set('status', status)
+  if (idsOnly) params.set('idsOnly', '1')
+  if (release) params.set('release', release)
+  const queryText = params.toString()
+  const base = `/api/${personal || status ? 'me' : 'public'}/questions-export`
+  return queryText ? `${base}?${queryText}` : base
+}
+
+/**
+ * Fetches ALL matching questions (with full answerIds, explanations & option rationales)
+ * for PDF handout export. Public filters resolve directly from the verified CDN catalog;
+ * personal filters (wrong / favorite / done / undone) always query live user state with no-store.
+ */
+export async function exportLibraryQuestions({
+  topic,
+  type,
+  q,
+  status,
+  userId,
+}: {
+  topic?: string
+  type?: QuestionType | ''
+  q?: string
+  status?: Status | ''
+  userId: string
+}): Promise<Question[]> {
+  const normalizedQuery = q?.normalize('NFKC').toLowerCase().trim() || ''
+  const index = await getManifest().catch(() => null)
+  const catalog = index ? await loadBankCatalog(index) : null
+
+  if (!status) {
+    if (catalog) {
+      const matched: Question[] = []
+      for (const { question, searchText } of catalog) {
+        if (topic && question.topicId !== topic) continue
+        if (type && question.type !== type) continue
+        if (normalizedQuery && !searchText.includes(normalizedQuery)) continue
+        matched.push(question)
+      }
+      return matched
+    }
+    const response = await requestJson<QuestionExportResponse>(
+      exportUrl({ topic, type, q: normalizedQuery || undefined }),
+      { cache: 'no-store' },
+    )
+    return response.mode === 'questions' ? response.questions : []
+  }
+
+  const headers = { 'X-Study-Account': userId }
+  if (index && catalog) {
+    const idResponse = await requestJson<QuestionExportResponse>(
+      exportUrl({ topic, type, q: normalizedQuery || undefined, status, personal: true, idsOnly: true, release: index.release }),
+      { headers, cache: 'no-store' },
+    )
+    if (idResponse.mode === 'questions') return idResponse.questions
+    const byId = new Map(catalog.map(({ question }) => [question.id, question]))
+    const resolved: Question[] = []
+    let missing = false
+    for (const id of idResponse.ids) {
+      const hit = byId.get(id)
+      if (!hit) {
+        missing = true
+        break
+      }
+      resolved.push(hit)
+    }
+    if (!missing) return resolved
+  }
+
+  const fullResponse = await requestJson<QuestionExportResponse>(
+    exportUrl({ topic, type, q: normalizedQuery || undefined, status, personal: true }),
+    { headers, cache: 'no-store' },
+  )
+  return fullResponse.mode === 'questions' ? fullResponse.questions : []
+}

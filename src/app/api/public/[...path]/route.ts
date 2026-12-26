@@ -1,4 +1,4 @@
-import { bankRelease, explanation, practiceBookmarkPosition, publicQuestions, questionFilters, topics } from '@/server/content'
+import { bankRelease, explanation, practiceBookmarkPosition, publicQuestions, questionExport, questionExportFilters, questionFilters, topics } from '@/server/content'
 import { HttpError, route, uuid } from '@/server/http'
 
 export const GET = route(async (request: Request, { params }: { params: Promise<{ path: string[] }> }) => {
@@ -6,6 +6,7 @@ export const GET = route(async (request: Request, { params }: { params: Promise<
   if (path.path.length === 1 && path.path[0] === 'topics' && !new URL(request.url).search) return topics()
   if (path.path.length === 1 && path.path[0] === 'bank-release' && !new URL(request.url).search) return bankRelease()
   if (path.path.length === 1 && path.path[0] === 'questions') return publicQuestions(questionFilters(new URL(request.url)))
+  if (path.path.length === 1 && path.path[0] === 'questions-export') return questionExport(questionExportFilters(new URL(request.url)))
   if (path.path.length === 3 && path.path[0] === 'questions' && path.path[2] === 'position') {
     return practiceBookmarkPosition(uuid(path.path[1]), new URL(request.url).searchParams)
   }

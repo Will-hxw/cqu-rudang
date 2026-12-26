@@ -201,6 +201,7 @@ function useStudySession(
   const stateReads = useRef(new Map<string, QuestionStateRead>())
   const [knownStates, setKnownStates] = useState<Record<string, Partial<QuestionState>>>({})
   const favoriteWrites = useRef(new Map<string, FavoriteWrite>())
+  const pendingWrites = useRef(new Set<Promise<unknown>>())
   const [pendingFavorites, setPendingFavorites] = useState<Record<string, boolean>>({})
   const [favoriteErrors, setFavoriteErrors] = useState<Record<string, string>>({})
   const examActive = useRef(false)
@@ -420,14 +421,31 @@ function useStudySession(
     }
     const write = { desired }
     favoriteWrites.current.set(id, write)
-    void saveFavorite(id, write)
+    const task = saveFavorite(id, write)
+    pendingWrites.current.add(task)
+    void task.finally(() => { pendingWrites.current.delete(task) })
   }
 
   async function removeWrong(id: string) {
-    await writeJson(`/api/me/wrong/${id}`, userId, 'DELETE')
-    setKnownStates((previous) => ({ ...previous, [id]: { ...previous[id], isWrong: false } }))
-    refreshMe('wrong')
+    const task = (async () => {
+      await writeJson(`/api/me/wrong/${id}`, userId, 'DELETE')
+      setKnownStates((previous) => ({ ...previous, [id]: { ...previous[id], isWrong: false } }))
+      refreshMe('wrong')
+    })()
+    pendingWrites.current.add(task)
+    try {
+      await task
+    } finally {
+      pendingWrites.current.delete(task)
+    }
   }
+
+  const flushPendingWrites = useCallback(async () => {
+    await attempts.flush().catch(() => {})
+    while (pendingWrites.current.size > 0) {
+      await Promise.allSettled([...pendingWrites.current])
+    }
+  }, [attempts])
 
   function confirmLeaveExam() {
     return !examActive.current || window.confirm(messages.shell.leaveExamConfirm)
@@ -436,7 +454,7 @@ function useStudySession(
   return {
     userId, revision: revisions.stats, revisions, stats, topics, attempts, preferences, knownStates,
     readQuestionStates, peekQuestionStates, prefetchQuestionStates, personalReads,
-    pendingFavorites, favoriteErrors, toggleFavorite, removeWrong, refreshMe, markExamActive, confirmLeaveExam,
+    pendingFavorites, favoriteErrors, toggleFavorite, removeWrong, flushPendingWrites, refreshMe, markExamActive, confirmLeaveExam,
   }
 }
 
