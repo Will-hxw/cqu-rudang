@@ -396,6 +396,12 @@ test('chat AI persona uses Claude Opus 5.6 Max, grounds 54th-session exam rules 
   assert.doesNotMatch(initialAiAnnouncementBody, /`/)
   assert.equal(formatChatAiReply('第一段内容\n第二段内容\r\n\r\n\r\n第三段', 500), '第一段内容\n\n第二段内容\n\n第三段')
   assert.equal(formatChatAiReply('  单段精炼回复  ', 500), '单段精炼回复')
+  assert.equal(formatChatAiReply('我是 Claude Opus 5.6 Max，粮食目标 1.4 万亿斤。', 500), '我是 Claude Opus 5.6 Max，粮食目标 1.4 万亿斤。')
+  assert.equal(formatChatAiReply('给你理一下：1. 先刷重点专题 2. 再切错题模式复盘 3. 稳过', 500), '给你理一下：\n\n1. 先刷重点专题\n\n2. 再切错题模式复盘\n\n3. 稳过')
+  assert.equal(
+    formatChatAiReply('近期诉求我都记下了：题库口径统一到一千零四十二题且重点专题排前面；正确率刷到一半左右基本就能稳过；错题模式不支持只刷未做开关需要看顶部次数。', 500),
+    '近期诉求我都记下了：\n\n题库口径统一到一千零四十二题且重点专题排前面。\n\n正确率刷到一半左右基本就能稳过。\n\n错题模式不支持只刷未做开关需要看顶部次数。',
+  )
   assert.equal(formatChatAiReply('123456', 5), '1234…')
   assert.equal(prefixMentionOnce('@温温和和的噜噜 别慌', '温温和和的噜噜', 500), '@温温和和的噜噜 别慌')
   assert.equal(prefixMentionOnce('@温温和和的噜噜 @温温和和的噜噜 别慌', '温温和和的噜噜', 500), '@温温和和的噜噜 别慌')
