@@ -316,18 +316,18 @@ test('public library browsing, search, and explanations resolve locally from the
 })
 
 test('only standalone AI broadcasts can preview a same-site handout image', () => {
-  const origin = 'https://example.test'
   const path = '/chat-images/history-123456789a'
-  const message = { id: '7', author: true, aiReplyTo: '-7', body: `校史首页\n${origin}${path}.png` }
-  assert.deepEqual(broadcastImage(message, origin + '/'), {
-    caption: '校史首页', src: path + '.png', thumbnail: path + '.thumb.png',
+  const message = { id: '7', author: true, aiReplyTo: '-7', body: '校史\n\n首页\n[图片:history-123456789a]' }
+  assert.deepEqual(broadcastImage(message), {
+    body: '校史\n\n首页', image: { src: path + '.png', thumbnail: path + '.thumb.png' },
   })
   for (const change of [
     { author: false }, { aiReplyTo: undefined }, { aiReplyTo: '7' }, { aiReplyTo: '-8' },
-    { body: message.body.replace(origin, origin + '.invalid') },
-    { body: message.body.replace('/chat-images/', '/chat-images/../') },
+    { body: message.body.replace('history', 'https://example.test/history') },
+    { body: message.body.replace('history', '../history') },
+    { body: '校史\nhttps://example.test/chat-images/history-123456789a.png' },
     { body: message.body + '?extra' }, { body: message.body + '\nextra' },
-  ]) assert.equal(broadcastImage({ ...message, ...change }, origin), null)
+  ]) assert.equal(broadcastImage({ ...message, ...change }), null)
 })
 
 test('browser-compat helpers work without AbortSignal.timeout, randomUUID, findLast, or Object.hasOwn', async () => {

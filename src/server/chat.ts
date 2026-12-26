@@ -1,6 +1,7 @@
 import 'server-only'
 import { createHash, createHmac } from 'node:crypto'
 import { authorEmail, isSiteAuthor, type VerifiedUser } from '@/features/auth/server'
+import { broadcastImage } from '@/features/chat/announcement-format'
 import {
   adjectives,
   avatarsPerCharacter,
@@ -110,6 +111,7 @@ function presentMessage({ avatarImageId, aiReplyTo, clientId, mentionAll, mentio
     if (aiReplyTo) {
       return {
         ...details,
+        ...broadcastImage({ id: message.id, body: message.body, author: message.author, aiReplyTo }),
         authorKey: chatAiAuthorKey(authorUserId),
         author: true,
         nickname: publicAuthorNickname,

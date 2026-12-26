@@ -10,7 +10,8 @@ import { siteConfig } from '@/config/site'
 import { requestJson, writeJson } from '@/features/study/api'
 import { invalidateSharedLeaderboard } from '@/features/study/shared-leaderboard-cache'
 import { useTabDraft } from '@/use-tab-draft'
-import { announcementBoldToken, broadcastImage, parseAnnouncementBlocks } from './announcement-format'
+import { announcementBoldToken, parseAnnouncementBlocks } from './announcement-format'
+import { BroadcastImage } from './broadcast-image'
 import { AvatarCropDrawer, useAvatarUploader } from './avatar-cropper'
 import {
   allMembersMention,
@@ -187,7 +188,6 @@ function Message({ message, nickname, previous, authorAvatar, authorAvatarMime, 
   delivery?: ReactNode
 }) {
   const gap = previous ? Date.parse(message.sentAt) - Date.parse(previous.sentAt) : Infinity
-  const preview = broadcastImage(message, siteConfig.url)
   const bubbleCls = message.mine
     ? 'bg-cta text-cta-ink'
     : message.aiReplyTo
@@ -223,20 +223,9 @@ function Message({ message, nickname, previous, authorAvatar, authorAvatarMime, 
                 {messages.chat.mentionedAllTag}
               </span>
             )}
-            {renderMessageBody(preview?.caption ?? message.body, message.mine)}
-            {preview && (
-              <a href={preview.src} target="_blank" rel="noopener noreferrer" className="block mt-2 max-w-80 rounded-compact">
-                <Image
-                  src={preview.thumbnail}
-                  alt={preview.caption}
-                  width={778}
-                  height={1100}
-                  unoptimized
-                  className="block w-full h-auto rounded-compact"
-                />
-              </a>
-            )}
+            {renderMessageBody(message.body, message.mine)}
           </p>
+          {message.image && <BroadcastImage image={message.image} />}
           {delivery}
         </div>
       </div>

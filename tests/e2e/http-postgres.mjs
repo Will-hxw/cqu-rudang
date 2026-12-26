@@ -1097,6 +1097,28 @@ async function runApiChecks(origin, db, items, secret) {
   await db.query("DELETE FROM attempts WHERE (user_id IN ($1, $2) OR user_id LIKE 'e2e-lb-%') AND question_id = $3", [chatAlice.owner, historyOwner, sampleQuestionId])
   await db.query("DELETE FROM profiles WHERE user_id LIKE 'e2e-lb-%'")
 
+  const caption = '校史专题已更新。\n\n总题库可查看全部题目。'
+  const { broadcastMessage } = (await call('/api/chat/announcements', {
+    ...author, method: 'POST', body: {
+      title: '校史预览', body: caption, notifyAll: true,
+      notifyText: caption + '\n[图片:cqu-history-305a9f010a]',
+    },
+  })).data
+  const picturePath = '/chat-images/cqu-history-305a9f010a'
+  for (const entry of [
+    broadcastMessage,
+    (await call(chatPath, chatBob)).data.messages.at(-1),
+    (await call(`${chatPath}?after=${BigInt(broadcastMessage.id) - 1n}&nicknamesAfter=0`, chatAlice)).data.messages.at(-1),
+  ]) {
+    assert.equal(entry.body, '@全体成员 ' + caption)
+    assert.deepEqual(entry.image, { src: picturePath + '.png', thumbnail: picturePath + '.thumb.png' })
+  }
+  for (const path of Object.values(broadcastMessage.image)) {
+    const asset = await fetch(origin + path)
+    assert.equal(asset.status, 200)
+    assert.match(asset.headers.get('content-type'), /^image\/png/)
+  }
+
   await db.query('DELETE FROM chat_messages; DELETE FROM author_conversations')
 
   return {

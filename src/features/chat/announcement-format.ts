@@ -1,18 +1,13 @@
 export const announcementBoldToken = /(\*\*[^*\n]+\*\*)/gu
 
-// Only server-issued AI broadcasts can embed a locally hosted handout preview.
-export function broadcastImage(
-  message: { id: string; author?: boolean; aiReplyTo?: string; body: string },
-  siteUrl: string,
-) {
+// Decode a local asset name on the server. Older clients only see the caption.
+export function broadcastImage(message: { id: string; author?: boolean; aiReplyTo?: string; body: string }) {
   if (!message.author || message.aiReplyTo !== `-${message.id}`) return null
-  const [caption, url, extra] = message.body.split('\n')
-  if (!caption?.trim() || !url || extra !== undefined) return null
-  const origin = siteUrl.replace(/\/+$/, '')
-  if (!url.startsWith(origin)) return null
-  const src = url.slice(origin.length)
-  const match = /^(\/chat-images\/[a-z0-9-]+-[a-f0-9]{10})\.png$/.exec(src)
-  return match ? { caption, src, thumbnail: `${match[1]}.thumb.png` } : null
+  const match = /\n\[图片:([a-z0-9-]+-[a-f0-9]{10})\]$/.exec(message.body)
+  if (!match) return null
+  const body = message.body.slice(0, match.index).trimEnd()
+  const path = `/chat-images/${match[1]}`
+  return body ? { body, image: { src: `${path}.png`, thumbnail: `${path}.thumb.png` } } : null
 }
 
 const announcementSectionHeading = /^[一二三四五六七八九十]+、/u

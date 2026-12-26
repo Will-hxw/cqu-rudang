@@ -31,6 +31,7 @@ export type ChatMessage = ChatProfile & {
   mine: boolean
   clientId?: string
   aiReplyTo?: string
+  image?: { src: string; thumbnail: string }
   mentionAll?: boolean
   mentionedMe?: boolean
 }
