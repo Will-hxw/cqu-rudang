@@ -41,7 +41,7 @@ import {
 import { messages } from '../../src/config/messages.ts'
 import { focusTopicIds, interleaveFocus, isFocusTopic, randomSlotIsFocus } from '../../src/features/study/practice-random.ts'
 import { readLibraryView, validLibraryEdits } from '../../src/features/study/library-view.ts'
-import { buildStudyHandoutCss, buildStudyHandoutFilename, buildStudyHandoutInnerHtml } from '../../src/features/study/pdf-handout.ts'
+import { buildStudyHandoutCss, buildStudyHandoutFilename, buildStudyHandoutInnerHtml, detectPrintEnvironment, groupQuestionsByTopicOrder } from '../../src/features/study/pdf-handout.ts'
 import { cleanExplanationText, pickValuableDistractors } from '../../src/features/study/explanation-distractors.ts'
 import { addPracticeBookmark, findPracticeBookmark, practiceHistoryLimit, restorePracticeHistory } from '../../src/features/study/practice-history.ts'
 
@@ -665,5 +665,24 @@ test('study PDF handout formats clean filenames, two-column color print CSS, esc
   assert.match(html, /q-opt q-opt-correct/)
   assert.match(html, /q-type-multiple">多选/)
   assert.match(html, /【答案】<\/span><span class="ans-val">A、B<\/span>/)
+  assert.match(html, /2026-12-27<\/p>/)
+  assert.doesNotMatch(html, /05:15/)
   assert.doesNotMatch(html, /。；/)
+  assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'), { mobile: true, ios: true, inApp: null })
+  assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (Linux; Android 14) MicroMessenger/8.0.50'), { mobile: true, ios: false, inApp: 'wechat' })
+  assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) QQ/9.0.85'), { mobile: true, ios: true, inApp: 'qq' })
+  assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5), { mobile: true, ios: true, inApp: null })
+  assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0'), { mobile: false, ios: false, inApp: null })
+
+  // Topic grouping enforces canonical topic order while strictly preserving priority order within each topic.
+  const interleaved = [
+    { ...sampleQuestions[1], id: 'q-t08-1', topicId: 't08' },
+    { ...sampleQuestions[0], id: 'q-t07-1', topicId: 't07' },
+    { ...sampleQuestions[1], id: 'q-t08-2', topicId: 't08' },
+    { ...sampleQuestions[0], id: 'q-t07-2', topicId: 't07' },
+  ]
+  assert.deepEqual(
+    groupQuestionsByTopicOrder(interleaved, topics).map((q) => q.id),
+    ['q-t07-1', 'q-t07-2', 'q-t08-1', 'q-t08-2'],
+  )
 })

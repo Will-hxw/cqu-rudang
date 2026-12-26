@@ -2,6 +2,21 @@ import { answerLetters, letter, type Question, type QuestionType, type Status, t
 import { cleanExplanationText, pickValuableDistractors } from './explanation-distractors.ts'
 import type { LibraryList } from './library-view.ts'
 
+export type PrintClientEnvironment = {
+  mobile: boolean
+  ios: boolean
+  inApp: 'wechat' | 'qq' | 'other' | null
+}
+
+export function detectPrintEnvironment(ua: string, maxTouchPoints = 0): PrintClientEnvironment {
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && maxTouchPoints > 1)
+  const mobile = ios || /Android|Mobile|HarmonyOS|MicroMessenger|\bQQ\/|\bTIM\//i.test(ua)
+  if (/MicroMessenger/i.test(ua)) return { mobile: true, ios, inApp: 'wechat' }
+  if (/\bQQ\/|\bTIM\//i.test(ua)) return { mobile: true, ios, inApp: 'qq' }
+  if (/DingTalk|Weibo|AlipayClient/i.test(ua)) return { mobile: true, ios, inApp: 'other' }
+  return { mobile, ios, inApp: null }
+}
+
 export type StudyHandoutMeta = {
   list: LibraryList
   topicId: string
@@ -49,9 +64,9 @@ function escapeCssString(text: string): string {
   return text.replace(/[\\"\r\n]/g, ' ').trim()
 }
 
-function formatExportTime(date: Date): string {
+function formatExportDate(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
 function sanitizeFilenameSegment(text: string): string {
@@ -91,8 +106,334 @@ export function buildStudyHandoutCss(runningRight: string): string {
   const safeRight = escapeCssString(runningRight)
   return `
 @media screen {
-  #cqu-print-sheet {
+  html:not(.cqu-print-preview) #cqu-print-sheet {
     display: none !important;
+  }
+
+  html.cqu-print-preview,
+  html.cqu-print-preview body {
+    overflow: hidden !important;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #ffffff;
+    color: #111827;
+    color-scheme: light;
+    font-family: "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", "SimSun", serif;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet *,
+  html.cqu-print-preview #cqu-print-sheet *::before,
+  html.cqu-print-preview #cqu-print-sheet *::after {
+    box-sizing: border-box;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .handout-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #e5e7eb;
+    font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SimHei", sans-serif;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .toolbar-meta {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .toolbar-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 10px;
+    height: 36px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .toolbar-btn-ghost {
+    background: #f3f4f6;
+    color: #111827;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .toolbar-btn-primary {
+    background: #047857;
+    color: #ffffff;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .toolbar-btn-secondary {
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .handout-tip {
+    margin: 0;
+    padding: 8px 14px;
+    font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SimHei", sans-serif;
+    font-size: 12.5px;
+    line-height: 1.5;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .handout-tip-info {
+    background: #eff6ff;
+    color: #1e40af;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .handout-tip-warn {
+    background: #fffbeb;
+    color: #92400e;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .handout-paper {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 14px 14px max(36px, env(safe-area-inset-bottom));
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .handout-masthead {
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #8c1d18;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .masthead-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .masthead-title {
+    margin: 0;
+    font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SimHei", sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.3;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .masthead-accent {
+    color: #8c1d18;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .masthead-stats {
+    margin: 0;
+    font-size: 12px;
+    color: #374151;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .masthead-filters {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #4b5563;
+    line-height: 1.4;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .topic-heading {
+    margin: 12px 0 6px;
+    padding: 4px 8px;
+    border-left: 3px solid #8c1d18;
+    background: #f8f9fa;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .topic-heading-name {
+    font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SimHei", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .topic-heading-count {
+    font-size: 12px;
+    color: #6b7280;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .q-item {
+    padding: 8px 0 9px;
+    border-bottom: 1px solid #e2e8f0;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 135px;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .q-stem {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .q-num {
+    font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SimHei", sans-serif;
+    font-weight: 700;
+    margin-right: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .q-type {
+    display: inline-block;
+    font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SimHei", sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-right: 5px;
+    vertical-align: 1px;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .q-type-single {
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .q-type-multiple {
+    color: #9a3412;
+    background: #fff7ed;
+    border: 1px solid #fdba74;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .q-options {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .q-opt {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 3px 8px 3px 11px;
+    border-radius: 4px;
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: #27272a;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .q-opt-correct {
+    padding: 4px 8px;
+    background: #e3f7ec;
+    color: #065f46;
+    border-left: 3px solid #059669;
+    font-weight: 600;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .q-opt-letter {
+    font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SimHei", sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+    min-width: 16px;
+    color: #374151;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .q-opt-correct .q-opt-letter {
+    color: #047857;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .q-opt-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .q-opt-tick {
+    font-size: 12px;
+    font-weight: 700;
+    color: #059669;
+    flex-shrink: 0;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .q-meta {
+    margin-top: 6px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #334155;
+    overflow-wrap: anywhere;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .q-meta-line {
+    margin: 0;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .q-meta-line + .q-meta-line {
+    margin-top: 3px;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .tag-ans,
+  html.cqu-print-preview #cqu-print-sheet .ans-val {
+    font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SimHei", sans-serif;
+    font-weight: 700;
+    color: #047857;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .ans-val {
+    margin-right: 8px;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .tag-exp {
+    font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SimHei", sans-serif;
+    font-weight: 700;
+    color: #8c1d18;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .tag-diff {
+    font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SimHei", sans-serif;
+    font-weight: 700;
+    color: #9a3412;
+  }
+
+  html.cqu-print-preview #cqu-print-sheet .diff-term {
+    font-weight: 700;
+    color: #1f2937;
   }
 }
 
@@ -130,6 +471,8 @@ export function buildStudyHandoutCss(runningRight: string): string {
   html.cqu-printing body {
     margin: 0 !important;
     padding: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
     background: #ffffff !important;
     color: #111827 !important;
     color-scheme: light !important;
@@ -143,7 +486,13 @@ export function buildStudyHandoutCss(runningRight: string): string {
 
   #cqu-print-sheet {
     display: block !important;
+    position: static !important;
+    inset: auto !important;
+    z-index: auto !important;
     width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
     background: #ffffff !important;
     color: #111827 !important;
     font-family: "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", "SimSun", serif;
@@ -151,6 +500,17 @@ export function buildStudyHandoutCss(runningRight: string): string {
     line-height: 1.3;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  #cqu-print-sheet .handout-toolbar,
+  #cqu-print-sheet .handout-tip {
+    display: none !important;
+  }
+
+  #cqu-print-sheet .handout-paper {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   #cqu-print-sheet *,
@@ -182,15 +542,16 @@ export function buildStudyHandoutCss(runningRight: string): string {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8pt;
+    flex-wrap: wrap;
+    gap: 2pt 8pt;
   }
 
   #cqu-print-sheet .masthead-title {
     margin: 0;
     font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SimHei", sans-serif;
-    font-size: 12.5pt;
+    font-size: 12pt;
     font-weight: 700;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.02em;
     color: #111827;
     line-height: 1.22;
   }
@@ -201,7 +562,7 @@ export function buildStudyHandoutCss(runningRight: string): string {
 
   #cqu-print-sheet .masthead-stats {
     margin: 0;
-    font-size: 7.2pt;
+    font-size: 7.1pt;
     color: #374151;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -260,6 +621,8 @@ export function buildStudyHandoutCss(runningRight: string): string {
     padding: 2.2pt 0 2.8pt;
     border-bottom: 0.45pt solid #cbd5e1;
     background: transparent;
+    content-visibility: visible !important;
+    contain-intrinsic-size: auto !important;
     break-inside: avoid;
     page-break-inside: avoid;
   }
@@ -413,33 +776,60 @@ export function buildStudyHandoutCss(runningRight: string): string {
 `
 }
 
+/**
+ * Groups questions strictly by the canonical topic order (8 focus topics first,
+ * then 6 other topics) while preserving the exact priority-ranked question order
+ * within every topic.
+ */
+export function groupQuestionsByTopicOrder(
+  questions: readonly Question[],
+  topics: readonly Topic[],
+): Question[] {
+  if (questions.length <= 1) return [...questions]
+  const buckets = new Map<string, Question[]>()
+  for (const topic of topics) buckets.set(topic.id, [])
+  const extra: Question[] = []
+  for (const question of questions) {
+    const bucket = buckets.get(question.topicId)
+    if (bucket) bucket.push(question)
+    else extra.push(question)
+  }
+  const ordered: Question[] = []
+  for (const bucket of buckets.values()) {
+    if (bucket.length > 0) ordered.push(...bucket)
+  }
+  if (extra.length > 0) ordered.push(...extra)
+  return ordered
+}
+
 export function buildStudyHandoutInnerHtml(questions: readonly Question[], meta: StudyHandoutMeta): {
   html: string
   filename: string
   runningRight: string
 } {
+  const orderedQuestions = groupQuestionsByTopicOrder(questions, meta.topics)
   const exportedAt = meta.exportedAt ?? new Date()
   const filename = buildStudyHandoutFilename(meta)
   const { line: filterLine, runningRight } = buildFilterSummary(meta)
   const topicMap = new Map(meta.topics.map((item) => [item.id, item.name]))
 
-  const singleCount = questions.filter((item) => item.type === 'single').length
-  const multipleCount = questions.length - singleCount
-  const distinctTopics = new Set(questions.map((item) => item.topicId))
-  const showTopicHeaders = !meta.topicId && distinctTopics.size > 1
+  const singleCount = orderedQuestions.filter((item) => item.type === 'single').length
+  const multipleCount = orderedQuestions.length - singleCount
+  const showTopicHeaders = !meta.topicId && orderedQuestions.length > 0
   const topicTotals = new Map<string, number>()
   if (showTopicHeaders) {
-    for (const item of questions) {
+    for (const item of orderedQuestions) {
       topicTotals.set(item.topicId, (topicTotals.get(item.topicId) ?? 0) + 1)
     }
   }
 
   const chunks: string[] = []
   chunks.push(`
+    <div class="handout-paper">
     <header class="handout-masthead">
       <div class="masthead-row">
         <h1 class="masthead-title">重庆大学入党积极分子背题讲义 <span class="masthead-accent">· ${escapeHtml(listTitleMap[meta.list])}</span></h1>
-        <p class="masthead-stats">共 ${questions.length} 题（单选 ${singleCount} · 多选 ${multipleCount}）｜ ${escapeHtml(formatExportTime(exportedAt))}</p>
+        <p class="masthead-stats">共 ${orderedQuestions.length} 题（单选 ${singleCount} · 多选 ${multipleCount}）｜ ${escapeHtml(formatExportDate(exportedAt))}</p>
       </div>
       <p class="masthead-filters">${escapeHtml(filterLine)}</p>
     </header>
@@ -449,8 +839,8 @@ export function buildStudyHandoutInnerHtml(questions: readonly Question[], meta:
   let lastTopicId = ''
   let topicSectionIndex = 0
 
-  for (let index = 0; index < questions.length; index++) {
-    const question = questions[index]
+  for (let index = 0; index < orderedQuestions.length; index++) {
+    const question = orderedQuestions[index]
     if (showTopicHeaders && question.topicId !== lastTopicId) {
       lastTopicId = question.topicId
       const name = topicMap.get(question.topicId) ?? question.topicId
@@ -493,7 +883,7 @@ export function buildStudyHandoutInnerHtml(questions: readonly Question[], meta:
     `)
   }
 
-  chunks.push('</div>')
+  chunks.push('</div></div>')
 
   return {
     html: chunks.join(''),

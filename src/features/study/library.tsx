@@ -7,6 +7,7 @@ import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
 import { answerLetters, cachedQuestionExplanation, exportLibraryQuestions, type Explanation, letter, type Question, type QuestionPage, type QuestionState, type QuestionType, readPublic, type Status, type Topic } from './api'
 import { AttemptCountBadge, ChoicePicker, ExplanationPanel, LoadMessage, TopicPicker } from './controls'
+import { printStudyHandout } from './print-pdf'
 import { libraryPageSizes, libraryPath, readLibraryView, type LibraryList, type LibraryView } from './preferences'
 import { useQuestionAttemptCounts, useQuestionFavorite, useQuestionStates, useStudySessionContext } from './study-shell'
 import { useDebouncedSearch, useStudyData } from './use-study-data'
@@ -268,8 +269,7 @@ function QuestionList({ view, q, status, list, topics, onPageChange, onLimitChan
         setExportError(messages.library.exportPdfEmpty)
         return
       }
-      const { printStudyHandout } = await import('./print-pdf')
-      await printStudyHandout(exported, {
+      printStudyHandout(exported, {
         list,
         topicId: view.topic,
         type: view.type,

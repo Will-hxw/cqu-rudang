@@ -554,8 +554,8 @@ function exportUrl({ topic, type, q, status, personal, idsOnly, release }: {
 
 /**
  * Fetches ALL matching questions (with full answerIds, explanations & option rationales)
- * for PDF handout export. Public filters resolve directly from the verified CDN catalog;
- * personal filters (wrong / favorite / done / undone) always query live user state with no-store.
+ * for PDF handout export. Avoids cold-downloading the 1.2MB full-bank catalog on mobile
+ * when exporting smaller personal/filtered slices; uses warm RAM catalog when already loaded.
  */
 export async function exportLibraryQuestions({
   topic,
@@ -571,10 +571,16 @@ export async function exportLibraryQuestions({
   userId: string
 }): Promise<Question[]> {
   const normalizedQuery = q?.normalize('NFKC').toLowerCase().trim() || ''
-  const index = await getManifest().catch(() => null)
-  const catalog = index ? await loadBankCatalog(index) : null
+  const warmIndex = manifestAvailable && manifest ? manifest : null
+  const warmCatalog = warmIndex && catalogCache?.release === warmIndex.release ? catalogCache.items : null
 
   if (!status) {
+    let catalog = warmCatalog
+    // Only cold-download the entire CDN catalog when exporting the full unfiltered bank.
+    if (!catalog && !topic && !type && !normalizedQuery) {
+      const index = warmIndex ?? await getManifest().catch(() => null)
+      catalog = index ? await loadBankCatalog(index) : null
+    }
     if (catalog) {
       const matched: Question[] = []
       for (const { question, searchText } of catalog) {
@@ -593,13 +599,13 @@ export async function exportLibraryQuestions({
   }
 
   const headers = { 'X-Study-Account': userId }
-  if (index && catalog) {
+  if (warmIndex && warmCatalog) {
     const idResponse = await requestJson<QuestionExportResponse>(
-      exportUrl({ topic, type, q: normalizedQuery || undefined, status, personal: true, idsOnly: true, release: index.release }),
+      exportUrl({ topic, type, q: normalizedQuery || undefined, status, personal: true, idsOnly: true, release: warmIndex.release }),
       { headers, cache: 'no-store' },
     )
     if (idResponse.mode === 'questions') return idResponse.questions
-    const byId = new Map(catalog.map(({ question }) => [question.id, question]))
+    const byId = new Map(warmCatalog.map(({ question }) => [question.id, question]))
     const resolved: Question[] = []
     let missing = false
     for (const id of idResponse.ids) {
