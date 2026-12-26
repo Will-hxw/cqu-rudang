@@ -42,6 +42,7 @@ import { messages } from '../../src/config/messages.ts'
 import { focusTopicIds, interleaveFocus, isFocusTopic, randomSlotIsFocus } from '../../src/features/study/practice-random.ts'
 import { readLibraryView, validLibraryEdits } from '../../src/features/study/library-view.ts'
 import { buildStudyHandoutCss, buildStudyHandoutFilename, buildStudyHandoutInnerHtml, detectPrintEnvironment, groupQuestionsByTopicOrder } from '../../src/features/study/pdf-handout.ts'
+import { buildPdfFromJpegs } from '../../src/features/study/pdf-binary.ts'
 import { cleanExplanationText, pickValuableDistractors } from '../../src/features/study/explanation-distractors.ts'
 import { addPracticeBookmark, findPracticeBookmark, practiceHistoryLimit, restorePracticeHistory } from '../../src/features/study/practice-history.ts'
 
@@ -396,7 +397,8 @@ test('chat AI persona uses Claude Opus 5.6 Max, grounds 54th-session exam rules 
   assert.match(initialAiAnnouncementBody, /重点专题共 \*\*8 个\*\*：中国共产党章程/)
   assert.doesNotMatch(initialAiAnnouncementBody, /\*\*中国共产党章程\*\*/)
   assert.match(initialAiAnnouncementBody, /四、更新与预告/)
-  assert.match(initialAiAnnouncementBody, /解析重构与 PDF 下载/)
+  assert.match(initialAiAnnouncementBody, /解析重构与下载 PDF/)
+  assert.doesNotMatch(initialAiAnnouncementBody, /打印/)
   assert.doesNotMatch(initialAiAnnouncementBody, /`/)
   const visibleAnnouncementLen = initialAiAnnouncementBody.replace(/\*\*|^- /gm, '').length
   assert.ok(initialAiAnnouncementBody.length <= 650, `raw announcement too long: ${initialAiAnnouncementBody.length}`)
@@ -667,12 +669,23 @@ test('study PDF handout formats clean filenames, two-column color print CSS, esc
   assert.match(html, /【答案】<\/span><span class="ans-val">A、B<\/span>/)
   assert.match(html, /2026-12-27<\/p>/)
   assert.doesNotMatch(html, /05:15/)
+  assert.doesNotMatch(html, /考频优先/)
   assert.doesNotMatch(html, /。；/)
   assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'), { mobile: true, ios: true, inApp: null })
   assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (Linux; Android 14) MicroMessenger/8.0.50'), { mobile: true, ios: false, inApp: 'wechat' })
   assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) QQ/9.0.85'), { mobile: true, ios: true, inApp: 'qq' })
   assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5), { mobile: true, ios: true, inApp: null })
   assert.deepEqual(detectPrintEnvironment('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0'), { mobile: false, ios: false, inApp: null })
+
+  // Pure PDF 1.4 binary packager emits valid header, catalog, pages, xref, and EOF markers.
+  const fakeJpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0xff, 0xd9])
+  const pdfBytes = buildPdfFromJpegs([{ bytes: fakeJpeg, widthPx: 1488, heightPx: 2105 }])
+  const pdfAscii = new TextDecoder('latin1').decode(pdfBytes)
+  assert.match(pdfAscii, /^%PDF-1\.4/)
+  assert.match(pdfAscii, /\/Type \/Catalog \/Pages 2 0 R/)
+  assert.match(pdfAscii, /\/Filter \/DCTDecode \/Length 8/)
+  assert.match(pdfAscii, /xref\n0 6\n/)
+  assert.match(pdfAscii, /%%EOF\n$/)
 
   // Topic grouping enforces canonical topic order while strictly preserving priority order within each topic.
   const interleaved = [

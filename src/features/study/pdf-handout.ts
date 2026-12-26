@@ -27,7 +27,7 @@ export type StudyHandoutMeta = {
   exportedAt?: Date
 }
 
-const listTitleMap: Record<LibraryList, string> = {
+export const listTitleMap: Record<LibraryList, string> = {
   all: '总题库',
   wrong: '错题集',
   favorite: '收藏夹',
@@ -47,7 +47,7 @@ const statusLabelMap: Record<Status, string> = {
 
 const cnSectionNums = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十']
 
-function sectionNumber(index: number) {
+export function sectionNumber(index: number) {
   return cnSectionNums[index] ?? String(index + 1)
 }
 
@@ -64,7 +64,7 @@ function escapeCssString(text: string): string {
   return text.replace(/[\\"\r\n]/g, ' ').trim()
 }
 
-function formatExportDate(date: Date): string {
+export function formatExportDate(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
@@ -83,10 +83,10 @@ export function buildStudyHandoutFilename(meta: StudyHandoutMeta): string {
   return parts.filter(Boolean).join('-')
 }
 
-function buildFilterSummary(meta: StudyHandoutMeta): { line: string; runningRight: string } {
+export function buildFilterSummary(meta: StudyHandoutMeta): { line: string; runningRight: string } {
   const topicName = meta.topicId ? meta.topics.find((item) => item.id === meta.topicId)?.name : ''
   const scopeParts: string[] = []
-  scopeParts.push(topicName ? `专题：${topicName}` : '范围：全部专题（考频优先）')
+  scopeParts.push(topicName ? `专题：${topicName}` : '范围：全部专题')
   if (meta.type) scopeParts.push(`题型：${typeLabelMap[meta.type]}`)
   if (meta.list === 'all' && meta.status) scopeParts.push(`状态：${statusLabelMap[meta.status]}`)
   if (meta.search.trim()) scopeParts.push(`关键词：“${meta.search.trim()}”`)
@@ -190,37 +190,35 @@ export function buildStudyHandoutCss(runningRight: string): string {
   }
 
   html.cqu-print-preview #cqu-print-sheet .toolbar-btn-ghost {
-    background: #f3f4f6;
-    color: #111827;
+    background: #f4f5f8;
+    color: #111318;
   }
 
   html.cqu-print-preview #cqu-print-sheet .toolbar-btn-primary {
-    background: #047857;
+    background: #111318;
     color: #ffffff;
   }
 
+  html.cqu-print-preview #cqu-print-sheet .toolbar-btn-primary:disabled {
+    background: #eceef2;
+    color: #9ca3af;
+    cursor: default;
+  }
+
   html.cqu-print-preview #cqu-print-sheet .toolbar-btn-secondary {
-    background: #eff6ff;
-    color: #1d4ed8;
+    background: #f4f5f8;
+    color: #111318;
   }
 
   html.cqu-print-preview #cqu-print-sheet .handout-tip {
     margin: 0;
     padding: 8px 14px;
     font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SimHei", sans-serif;
-    font-size: 12.5px;
+    font-size: 12px;
     line-height: 1.5;
-    border-bottom: 1px solid #e5e7eb;
-  }
-
-  html.cqu-print-preview #cqu-print-sheet .handout-tip-info {
-    background: #eff6ff;
-    color: #1e40af;
-  }
-
-  html.cqu-print-preview #cqu-print-sheet .handout-tip-warn {
-    background: #fffbeb;
-    color: #92400e;
+    background: #f4f5f8;
+    color: #374151;
+    border-bottom: 1px solid #eceef2;
   }
 
   html.cqu-print-preview #cqu-print-sheet .handout-paper {
@@ -469,8 +467,12 @@ export function buildStudyHandoutCss(runningRight: string): string {
 
   html.cqu-printing,
   html.cqu-printing body {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
+    box-sizing: border-box !important;
     overflow: visible !important;
     height: auto !important;
     background: #ffffff !important;
@@ -490,6 +492,8 @@ export function buildStudyHandoutCss(runningRight: string): string {
     inset: auto !important;
     z-index: auto !important;
     width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     height: auto !important;
     max-height: none !important;
     overflow: visible !important;
@@ -508,9 +512,10 @@ export function buildStudyHandoutCss(runningRight: string): string {
   }
 
   #cqu-print-sheet .handout-paper {
-    max-width: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
     margin: 0 !important;
-    padding: 0 !important;
+    padding: 0 0.6mm !important;
   }
 
   #cqu-print-sheet *,
@@ -579,6 +584,8 @@ export function buildStudyHandoutCss(runningRight: string): string {
     column-count: 2;
     column-gap: 4.8mm;
     column-rule: 0.6pt solid #e2e8f0;
+    column-fill: auto !important;
+    min-height: 248mm;
     margin-top: 3pt;
   }
 
@@ -633,7 +640,7 @@ export function buildStudyHandoutCss(runningRight: string): string {
     font-weight: 600;
     color: #111827;
     line-height: 1.28;
-    text-align: justify;
+    text-align: left;
     overflow-wrap: anywhere;
   }
 
@@ -730,7 +737,7 @@ export function buildStudyHandoutCss(runningRight: string): string {
     font-size: 6.85pt;
     line-height: 1.25;
     color: #334155;
-    text-align: justify;
+    text-align: left;
     overflow-wrap: anywhere;
   }
 

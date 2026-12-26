@@ -202,12 +202,11 @@ export function StarIcon({ size = 12 }: { size?: number }) {
   )
 }
 
-export function PrinterIcon({ size = 15 }: { size?: number }) {
+export function DownloadIcon({ size = 15 }: { size?: number }) {
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox={iconViewBox} fill="none" stroke="currentColor" strokeWidth={iconStrokes.nav} strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-      <path d="M6 9V3.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 .5.5V9" />
-      <path d="M6 17H4.5A2.5 2.5 0 0 1 2 14.5v-3A2.5 2.5 0 0 1 4.5 9h15a2.5 2.5 0 0 1 2.5 2.5v3a2.5 2.5 0 0 1-2.5 2.5H18" />
-      <rect x="6" y="14" width="12" height="7" rx="1" />
+      <path d="M12 3.5v11.5m0 0-4-4m4 4 4-4" />
+      <path d="M4 17.5v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" />
     </svg>
   )
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { PrinterIcon } from '@/components/icons'
+import { DownloadIcon } from '@/components/icons'
 import { Badge, Button, CollapsePanel, TextInput } from '@/components/ui'
 import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
@@ -165,6 +165,7 @@ function QuestionList({ view, q, status, list, topics, onPageChange, onLimitChan
 }) {
   const [loaded, setLoaded] = useState<{ index: number; data: QuestionPage }>()
   const [exporting, setExporting] = useState(false)
+  const [exportLabel, setExportLabel] = useState('')
   const [exportError, setExportError] = useState('')
   const scrollOnPage = useRef<number | null>(null)
   const rows = useRef<HTMLDivElement>(null)
@@ -255,6 +256,7 @@ function QuestionList({ view, q, status, list, topics, onPageChange, onLimitChan
   async function handlePrintPdf() {
     if (exporting || total === 0) return
     setExporting(true)
+    setExportLabel(messages.library.exportingPdf)
     setExportError('')
     try {
       if (status) await flushPendingWrites()
@@ -269,18 +271,25 @@ function QuestionList({ view, q, status, list, topics, onPageChange, onLimitChan
         setExportError(messages.library.exportPdfEmpty)
         return
       }
-      printStudyHandout(exported, {
-        list,
-        topicId: view.topic,
-        type: view.type,
-        status,
-        search: q,
-        topics,
-      })
+      await printStudyHandout(
+        exported,
+        {
+          list,
+          topicId: view.topic,
+          type: view.type,
+          status,
+          search: q,
+          topics,
+        },
+        (current, totalPages) => {
+          setExportLabel(messages.library.printPdfProgress(current, totalPages))
+        },
+      )
     } catch (cause) {
       setExportError(cause instanceof Error ? cause.message : messages.library.exportPdfError)
     } finally {
       setExporting(false)
+      setExportLabel('')
     }
   }
 
@@ -293,7 +302,7 @@ function QuestionList({ view, q, status, list, topics, onPageChange, onLimitChan
           </p>
           {total > 0 && (
             <Button
-              variant="selected"
+              variant="cta"
               size="xs"
               className="h-8 px-3 rounded-micro gap-1.5"
               disabled={exporting || page.loading}
@@ -301,8 +310,8 @@ function QuestionList({ view, q, status, list, topics, onPageChange, onLimitChan
               title={messages.library.printPdfHint(total)}
               onClick={() => void handlePrintPdf()}
             >
-              <PrinterIcon />
-              <span>{exporting ? messages.library.exportingPdf : messages.library.printPdf}</span>
+              <DownloadIcon />
+              <span>{exporting ? (exportLabel || messages.library.exportingPdf) : messages.library.printPdf}</span>
             </Button>
           )}
         </div>
