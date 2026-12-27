@@ -101,6 +101,7 @@ body:has([data-study-panel]) {
 :root,
 [data-theme="light"],
 [data-theme="system"] {
+  --keyword-strong-ink: #07090D;
   --winter-scrim: radial-gradient(circle at 50% 18%, rgba(28, 46, 74, 0.34), rgba(11, 18, 32, 0.56));
   --winter-card-shadow: 0 28px 72px rgba(13, 24, 44, 0.22), 0 8px 24px rgba(17, 29, 52, 0.1);
   --winter-sky-morning: linear-gradient(180deg, #E7F0FA 0%, #F3F7FD 34%, #FFFFFF 70%);
@@ -123,6 +124,7 @@ body:has([data-study-panel]) {
 }
 
 [data-theme="dark"] {
+  --keyword-strong-ink: #FFFFFF;
   --winter-scrim: radial-gradient(circle at 50% 18%, rgba(16, 30, 54, 0.64), rgba(2, 5, 11, 0.84));
   --winter-card-shadow: 0 32px 84px rgba(0, 0, 0, 0.74), 0 10px 28px rgba(0, 0, 0, 0.44);
   --winter-sky-morning: linear-gradient(180deg, #17263D 0%, #111826 36%, #0B0C0F 72%);
@@ -146,6 +148,7 @@ body:has([data-study-panel]) {
 
 @media (prefers-color-scheme: dark) {
   [data-theme="system"] {
+    --keyword-strong-ink: #FFFFFF;
     --winter-scrim: radial-gradient(circle at 50% 18%, rgba(16, 30, 54, 0.64), rgba(2, 5, 11, 0.84));
     --winter-card-shadow: 0 32px 84px rgba(0, 0, 0, 0.74), 0 10px 28px rgba(0, 0, 0, 0.44);
     --winter-sky-morning: linear-gradient(180deg, #17263D 0%, #111826 36%, #0B0C0F 72%);
@@ -301,6 +304,29 @@ html:has(.winter-notice-dialog[open]) {
 .editorial-signature {
   font-family: "Times New Roman", Times, "Noto Serif", "Songti SC", "STZhongsong", "Source Han Serif SC", "Noto Serif SC", serif;
   letter-spacing: 0.035em;
+}
+
+.keyword-strong {
+  font-weight: 700;
+  font-synthesis: weight;
+  font-synthesis-weight: auto;
+  color: var(--keyword-strong-ink);
+  -webkit-font-smoothing: auto;
+}
+
+.keyword-strong-mine {
+  font-weight: 700;
+  font-synthesis: weight;
+  font-synthesis-weight: auto;
+  -webkit-font-smoothing: auto;
+}
+
+@media (pointer: coarse) {
+  .keyword-strong,
+  .keyword-strong-mine {
+    font-weight: 800;
+    text-shadow: 0.25px 0 0 currentColor, -0.15px 0 0 currentColor;
+  }
 }
 
 .winter-snow-blanket {

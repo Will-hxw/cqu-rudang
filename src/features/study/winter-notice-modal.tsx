@@ -854,7 +854,7 @@ function renderBoldInline(text: string) {
   return parts.map((part, index) => {
     if (index % 2 === 0) return part
     return (
-      <strong key={index} className="font-semibold text-ink-primary">
+      <strong key={index} className="keyword-strong">
         {part.slice(2, -2)}
       </strong>
     )

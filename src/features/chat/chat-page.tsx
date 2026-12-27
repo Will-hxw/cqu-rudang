@@ -38,7 +38,7 @@ function renderAnnouncementInline(line: string) {
   if (parts.length <= 1) return line
   return parts.map((part, index) => {
     if (index % 2 === 0) return part
-    return <strong key={index} className="font-bold text-ink-primary">{part.slice(2, -2)}</strong>
+    return <strong key={index} className="keyword-strong">{part.slice(2, -2)}</strong>
   })
 }
 
@@ -109,7 +109,7 @@ function renderMessageBody(body: string, mine: boolean) {
     if (index % 2 === 0) return <span key={`t-${index}`}>{renderMessageInline(segment, mine, `t-${index}`)}</span>
     const inner = segment.slice(2, -2)
     return (
-      <strong key={`b-${index}`} className={mine ? 'font-bold' : 'font-semibold text-ink-primary'}>
+      <strong key={`b-${index}`} className={mine ? 'keyword-strong-mine' : 'keyword-strong'}>
         {renderMessageInline(inner, mine, `b-${index}`)}
       </strong>
     )
@@ -205,8 +205,8 @@ function Message({ message, nickname, previous, authorAvatar, authorAvatarMime, 
   const bubbleCls = message.mine
     ? 'bg-cta text-cta-ink'
     : message.aiReplyTo
-      ? 'bg-selected-fill text-ink-primary'
-      : 'bg-surface text-ink-primary'
+      ? 'bg-selected-fill text-ink-body'
+      : 'bg-surface text-ink-body'
 
   return (
     <li className="flex flex-col gap-2 animate-msg-in" data-message-id={message.id} data-mine={message.mine}>

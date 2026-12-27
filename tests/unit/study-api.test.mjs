@@ -923,4 +923,6 @@ test('scheduled AI broadcasts and AI knowledge enforce focused bolding, 划重�
   assert.match(unoCss, /\.editorial-title\s*\{\s*font-family:\s*"Times New Roman"/)
   assert.match(unoCss, /\.editorial-prose\s*\{\s*font-family:\s*"Times New Roman"/)
   assert.match(unoCss, /\.editorial-signature\s*\{\s*font-family:\s*"Times New Roman"/)
+  assert.match(unoCss, /\.keyword-strong\s*\{[\s\S]*font-weight:\s*700/)
+  assert.match(unoCss, /@media\s*\(pointer:\s*coarse\)[\s\S]*\.keyword-strong[\s\S]*font-weight:\s*800/)
 })
