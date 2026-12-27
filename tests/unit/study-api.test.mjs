@@ -35,6 +35,7 @@ import {
   isLowSignalProactiveChat,
   prefixMentionOnce,
 } from '../../src/server/chat-ai-knowledge.ts'
+import { canJumpInPracticeMode, practiceRecitePreference } from '../../src/features/study/practice-recite.ts'
 import { buildPracticeTrail, initialUndonePosition, stepUndonePosition, supportsUndoneMode, weightedNextPool } from '../../src/features/study/practice-undone.ts'
 import {
   computeAccuracyPercent,
@@ -509,6 +510,12 @@ test('library view topic validation matches the API regex and undone mode gate e
   assert.equal(supportsUndoneMode('sequence'), false)
   assert.equal(supportsUndoneMode('wrong'), false)
   assert.equal(supportsUndoneMode('favorite'), false)
+  assert.equal(practiceRecitePreference, 'practice-recite-mode')
+  assert.equal(canJumpInPracticeMode('topic'), true)
+  assert.equal(canJumpInPracticeMode('wrong'), true)
+  assert.equal(canJumpInPracticeMode('favorite'), true)
+  assert.equal(canJumpInPracticeMode('random'), false)
+  assert.equal(canJumpInPracticeMode('topic-random'), false)
 })
 
 test('leaderboard rank returns the real rank directly for all positions and exposes top 100', () => {

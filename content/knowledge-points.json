@@ -11738,5 +11738,1825 @@
     "sourceId": "CQU-HALL",
     "location": "松林坡“七七抗战大礼堂”的由来",
     "scopeNote": "重庆大学学科发展与抗战办学"
+  },
+  {
+    "id": "b60fa04c-2bfc-4cec-b3a8-a4bd2e39c812",
+    "topicId": "t01",
+    "factKey": "n26-t01-const-amendment-2018",
+    "fact": "2018年3月十三届全国人大一次会议通过宪法修正案，将习近平新时代中国特色社会主义思想载入国家根本法。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "2018年3月十三届全国人大一次会议条目",
+    "scopeNote": "习近平新时代中国特色社会主义思想的指导地位"
+  },
+  {
+    "id": "a6bd401b-0582-4a20-bee4-27b005d2e7f8",
+    "topicId": "t01",
+    "factKey": "n26-t01-cultural-essence",
+    "fact": "习近平新时代中国特色社会主义思想是中华文化和中国精神的时代精华，实现了马克思主义中国化时代化新的飞跃。",
+    "importance": "core",
+    "sourceId": "S52",
+    "location": "第四部分“开创中国特色社会主义新时代”",
+    "scopeNote": "习近平新时代中国特色社会主义思想的历史地位"
+  },
+  {
+    "id": "17cec9cd-75d4-4c5b-b124-7d398195a307",
+    "topicId": "t01",
+    "factKey": "n26-t01-soul-and-root",
+    "fact": "坚持“两个结合”，决不能抛弃马克思主义这个魂脉，决不能抛弃中华优秀传统文化这个根脉。",
+    "importance": "core",
+    "sourceId": "N26-CULTURE-SYM",
+    "location": "习近平总书记关于“两个结合”和魂脉根脉的重要论述",
+    "scopeNote": "“两个结合”的重大意义"
+  },
+  {
+    "id": "302b640d-a996-421b-bdb7-661471bdecdc",
+    "topicId": "t01",
+    "factKey": "n26-t01-two-establishes-meeting",
+    "fact": "2021年11月党的十九届六中全会通过第三个历史决议，正式明确提出“两个确立”。",
+    "importance": "core",
+    "sourceId": "S52",
+    "location": "第四部分“开创中国特色社会主义新时代”",
+    "scopeNote": "“两个确立”的提出与决定性意义"
+  },
+  {
+    "id": "09daa8b5-a9d5-4761-adde-b3fe43a88a00",
+    "topicId": "t01",
+    "factKey": "n26-t01-two-establishes-certainty",
+    "fact": "“两个确立”是党和人民应对一切不确定性的最大确定性、最大底气、最大保证。",
+    "importance": "core",
+    "sourceId": "S52",
+    "location": "党的十九届六中全会决议及二十大精神核心论断",
+    "scopeNote": "“两个确立”的决定性意义"
+  },
+  {
+    "id": "f4a18cda-5d80-4e6d-8fb7-ede90438a090",
+    "topicId": "t01",
+    "factKey": "n26-t01-new-era-basis",
+    "fact": "我国社会主要矛盾发生新变化，是作出“中国特色社会主义进入新时代”重大判断的基本依据。",
+    "importance": "core",
+    "sourceId": "P14-CPC19-REPORT",
+    "location": "第一部分“中国特色社会主义进入新时代”",
+    "scopeNote": "中国特色社会主义进入新时代的依据"
+  },
+  {
+    "id": "2979e8b5-217f-43cf-a1ce-8c5753f139d7",
+    "topicId": "t01",
+    "factKey": "n26-t01-ten-clarifies-role",
+    "fact": "“十个明确”是习近平新时代中国特色社会主义思想最为核心关键的组成部分，构成这一思想体系的“四梁八柱”。",
+    "importance": "core",
+    "sourceId": "S52",
+    "location": "第四部分“十个明确”概括",
+    "scopeNote": "习近平新时代中国特色社会主义思想科学体系"
+  },
+  {
+    "id": "2ceb5447-c93d-4815-b978-a1b164e8a4ac",
+    "topicId": "t01",
+    "factKey": "n26-t01-party-nature-modernization",
+    "fact": "党的领导直接关系中国式现代化的根本方向、前途命运、最终成败，决定中国式现代化的根本性质。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第三部分及二十大精神研讨班重要论述",
+    "scopeNote": "中国式现代化的领导力量"
+  },
+  {
+    "id": "d14f6fe3-d08d-4405-a2c9-2f186ae45ce4",
+    "topicId": "t01",
+    "factKey": "n26-t01-common-prosperity-sign",
+    "fact": "全体人民共同富裕是中国式现代化的本质特征，也是区别于西方现代化的显著标志。",
+    "importance": "core",
+    "sourceId": "P14-COMMON-PROSPERITY",
+    "location": "关于共同富裕与中国式现代化的论述",
+    "scopeNote": "中国式现代化的本质特征"
+  },
+  {
+    "id": "455e2162-3327-4241-897a-e4e953a0c89d",
+    "topicId": "t01",
+    "factKey": "n26-t01-independent-soul",
+    "fact": "独立自主是中华民族精神之魂，是我们立党立国的重要原则。",
+    "importance": "core",
+    "sourceId": "S52",
+    "location": "第五部分“坚持独立自主”",
+    "scopeNote": "党百年奋斗的历史经验"
+  },
+  {
+    "id": "96551b29-65ac-40c9-a628-dc5a6d0c8cfe",
+    "topicId": "t01",
+    "factKey": "n26-t01-reform-key-move",
+    "fact": "改革开放是决定当代中国命运的关键一招，也是决定实现“两个一百年”奋斗目标、实现中华民族伟大复兴的关键一招。",
+    "importance": "core",
+    "sourceId": "S63",
+    "location": "习近平在庆祝改革开放40周年大会上的讲话",
+    "scopeNote": "全面深化改革开放的历史定位"
+  },
+  {
+    "id": "c62db10a-15fc-4be7-b610-a66b90d6337b",
+    "topicId": "t01",
+    "factKey": "n26-t01-gov-and-market",
+    "fact": "经济体制改革是全面深化改革的重点，其核心问题是处理好政府和市场的关系。",
+    "importance": "core",
+    "sourceId": "O-REFORM13",
+    "location": "第一部分“全面深化改革的重大意义和指导思想”",
+    "scopeNote": "社会主义市场经济体制改革"
+  },
+  {
+    "id": "6eb3559d-f767-4675-b364-6861ad2abe60",
+    "topicId": "t01",
+    "factKey": "n26-t01-3plenum-2029",
+    "fact": "党的二十届三中全会《决定》明确，到2029年中华人民共和国成立八十周年时，完成决定提出的改革任务。",
+    "importance": "core",
+    "sourceId": "N26-3PLENUM",
+    "location": "第一部分“进一步全面深化改革、推进中国式现代化的重大意义和总体要求”",
+    "scopeNote": "党的二十届三中全会进一步全面深化改革时间节点"
+  },
+  {
+    "id": "d43c8af4-0e18-42d7-8156-7edbd6c9d8a4",
+    "topicId": "t01",
+    "factKey": "n26-t01-3plenum-openness",
+    "fact": "党的二十届三中全会《决定》指出，开放是中国式现代化的鲜明标识。",
+    "importance": "core",
+    "sourceId": "N26-3PLENUM",
+    "location": "第七部分“完善高水平对外开放体制机制”",
+    "scopeNote": "完善高水平对外开放体制机制"
+  },
+  {
+    "id": "3a3e601c-843f-41f8-9684-0650d845dc42",
+    "topicId": "t01",
+    "factKey": "n26-t01-3plenum-market-balance",
+    "fact": "党的二十届三中全会《决定》提出更好发挥市场机制作用，实现资源配置效率最优化和效益最大化，做到既“放得活”又“管得住”。",
+    "importance": "core",
+    "sourceId": "N26-3PLENUM",
+    "location": "第二部分“构建高水平社会主义市场经济体制”",
+    "scopeNote": "构建高水平社会主义市场经济体制"
+  },
+  {
+    "id": "2071b66a-71f1-4ecc-be94-efa9596650c1",
+    "topicId": "t01",
+    "factKey": "n26-t01-new-dev-pattern-essence",
+    "fact": "构建以国内大循环为主体、国内国际双循环相互促进的新发展格局，最本质的特征是实现高水平的自立自强。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第四部分“加快构建新发展格局，着力推动高质量发展”",
+    "scopeNote": "加快构建新发展格局"
+  },
+  {
+    "id": "37cf4924-14e6-41e8-9922-a2e8075e90be",
+    "topicId": "t01",
+    "factKey": "n26-t01-new-quality-core",
+    "fact": "发展新质生产力的核心要素是科技创新，新质生产力的本质是先进生产力。",
+    "importance": "core",
+    "sourceId": "C750-03",
+    "location": "习近平总书记在二十届中央政治局第十一次集体学习时的讲话",
+    "scopeNote": "发展新质生产力"
+  },
+  {
+    "id": "7593852c-a2cd-4c60-b230-a67b737845fa",
+    "topicId": "t01",
+    "factKey": "n26-t01-socialist-democracy-core",
+    "fact": "人民当家作主是社会主义民主政治的本质和核心。",
+    "importance": "core",
+    "sourceId": "P14-CPC19-REPORT",
+    "location": "第六部分“健全人民当家作主制度体系，发展社会主义民主政治”",
+    "scopeNote": "发展全过程人民民主"
+  },
+  {
+    "id": "fde01ed1-642f-4069-a7a1-b0a79d611b02",
+    "topicId": "t01",
+    "factKey": "n26-t01-united-front-essence",
+    "fact": "大团结大联合是新时代统战工作的本质要求，解决的是人心和力量问题。",
+    "importance": "core",
+    "sourceId": "S-UFW-2020",
+    "location": "新时代统战工作根本任务与本质要求",
+    "scopeNote": "巩固和发展最广泛的爱国统一战线"
+  },
+  {
+    "id": "d8e1ffc7-a6e9-4e8c-a5ef-8e9605fae385",
+    "topicId": "t01",
+    "factKey": "n26-t01-rule-of-law-soul",
+    "fact": "党的领导是中国特色社会主义法治之魂，是我们的法治同西方资本主义国家法治最大的区别。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第七部分“坚持全面依法治国，推进法治中国建设”",
+    "scopeNote": "全面依法治国的根本保证"
+  },
+  {
+    "id": "3a9ddd99-dc11-4b2c-ab57-3068d7c14259",
+    "topicId": "t01",
+    "factKey": "n26-t01-constitution-day",
+    "fact": "2014年全国人大常委会决定将每年12月4日设立为国家宪法日。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "2014年11月全国人大常委会设立国家宪法日条目",
+    "scopeNote": "依宪治国与国家宪法日"
+  },
+  {
+    "id": "3d7a9c7b-3940-4b47-b133-80542a7b8a95",
+    "topicId": "t01",
+    "factKey": "n26-t01-xi-culture-thought-meeting",
+    "fact": "2023年10月召开的全国宣传思想文化工作会议首次正式提出习近平文化思想，其鲜明特质是明体达用、体用贯通。",
+    "importance": "core",
+    "sourceId": "N26-CULTURE23",
+    "location": "2023年10月全国宣传思想文化工作会议报道",
+    "scopeNote": "习近平文化思想的形成与特质"
+  },
+  {
+    "id": "9469dd67-6c99-40a3-81a3-d582f7fe8749",
+    "topicId": "t01",
+    "factKey": "n26-t01-cultural-confidence-power",
+    "fact": "文化自信是一个国家、一个民族发展中最基本、最深沉、最持久的力量。",
+    "importance": "core",
+    "sourceId": "O-CULT16",
+    "location": "习近平在庆祝中国共产党成立95周年大会上的讲话",
+    "scopeNote": "坚定文化自信"
+  },
+  {
+    "id": "26c23610-6b87-4b47-9b48-979533840be8",
+    "topicId": "t01",
+    "factKey": "n26-t01-livelihood-guideline",
+    "fact": "坚持尽力而为、量力而行是保障和改善民生的重要方针。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第九部分“增进民生福祉，提高人民生活品质”",
+    "scopeNote": "在发展中保障和改善民生"
+  },
+  {
+    "id": "39bab3a5-b2c9-4986-8711-77783533ef9b",
+    "topicId": "t01",
+    "factKey": "n26-t01-cmc-chairman-responsibility",
+    "fact": "军委主席负责制是坚持党对人民军队绝对领导的根本制度和根本实现形式。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第十二部分“实现建军一百年奋斗目标，开创国防和军队现代化新局面”",
+    "scopeNote": "习近平强军思想"
+  },
+  {
+    "id": "2d7c98d6-3f19-4293-a9a7-35c23807f55f",
+    "topicId": "t01",
+    "factKey": "n26-t01-one-country-top-principle",
+    "fact": "维护国家主权、安全、发展利益是“一国两制”方针的最高原则。",
+    "importance": "core",
+    "sourceId": "N26-HK25",
+    "location": "习近平在庆祝香港回归祖国25周年大会上的讲话",
+    "scopeNote": "坚持和完善“一国两制”"
+  },
+  {
+    "id": "cd9ce274-cc2c-4913-a91e-d2254d1217c4",
+    "topicId": "t01",
+    "factKey": "n26-t01-new-security-concept",
+    "fact": "推动构建人类命运共同体、建设普遍安全的世界，中国主张树立共同、综合、合作、可持续的安全观。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第十四部分“促进世界和平与发展，推动构建人类命运共同体”",
+    "scopeNote": "推动构建人类命运共同体"
+  },
+  {
+    "id": "e5b6c03c-e9b3-4b9a-b16d-334d086d621f",
+    "topicId": "t01",
+    "factKey": "n26-t01-touchstone-for-whom",
+    "fact": "为什么人的问题，是检验一个政党、一个政权性质的试金石。",
+    "importance": "core",
+    "sourceId": "P14-CPC19-REPORT",
+    "location": "第一部分及第三部分“坚持以人民为中心”",
+    "scopeNote": "坚持以人民为中心"
+  },
+  {
+    "id": "d7db9205-684c-4a71-ad37-0fbf6fafe0cb",
+    "topicId": "t01",
+    "factKey": "n26-t01-two-overall-situations",
+    "fact": "谋划和推进新时代党和国家各项工作必须统筹“两个大局”：中华民族伟大复兴战略全局和世界百年未有之大变局。",
+    "importance": "core",
+    "sourceId": "S52",
+    "location": "第四部分“开创中国特色社会主义新时代”",
+    "scopeNote": "新时代谋划工作的基本出发点"
+  },
+  {
+    "id": "a2d772df-1701-4700-b20b-89ae5768811a",
+    "topicId": "t01",
+    "factKey": "n26-t01-two-unchanged",
+    "fact": "新时代我国社会主要矛盾变化没有改变社会主义初级阶段基本国情，也没有改变世界最大发展中国家的国际地位。",
+    "importance": "core",
+    "sourceId": "P14-CPC19-REPORT",
+    "location": "第一部分“中国特色社会主义进入新时代”",
+    "scopeNote": "我国社会主义所处历史阶段的判断"
+  },
+  {
+    "id": "47af3f80-54f7-4bcf-b1f3-bf9e16369e5e",
+    "topicId": "t01",
+    "factKey": "n26-t01-socialism-root",
+    "fact": "中国特色社会主义之所以是社会主义，究其根本在于坚持科学社会主义基本原则、坚持中国共产党的领导。",
+    "importance": "core",
+    "sourceId": "S52",
+    "location": "习近平总书记关于中国特色社会主义根本性质的重要论述",
+    "scopeNote": "中国特色社会主义的根本性质"
+  },
+  {
+    "id": "5a902806-c1ee-4384-8152-bdde6df5e30a",
+    "topicId": "t01",
+    "factKey": "n26-t01-reform-law-wings",
+    "fact": "改革和法治如鸟之两翼、车之两轮，必须坚持在法治下推进改革，在改革中完善法治。",
+    "importance": "core",
+    "sourceId": "N26-3PLENUM",
+    "location": "第九部分“完善中国特色社会主义法治体系”",
+    "scopeNote": "全面深化改革与全面依法治国的辩证关系"
+  },
+  {
+    "id": "f0e34a6e-5919-4261-af5a-a3c908490662",
+    "topicId": "t01",
+    "factKey": "n26-t01-3plenum-overall-goal",
+    "fact": "进一步全面深化改革的总目标是继续完善和发展中国特色社会主义制度，推进国家治理体系和治理能力现代化。",
+    "importance": "core",
+    "sourceId": "N26-3PLENUM",
+    "location": "第一部分“进一步全面深化改革的总目标”",
+    "scopeNote": "进一步全面深化改革的总目标"
+  },
+  {
+    "id": "1550da67-a1f1-48ca-a768-dc23ee07d44c",
+    "topicId": "t01",
+    "factKey": "n26-t01-modernization-civilization-roots",
+    "fact": "中国式现代化深深植根于中华优秀传统文化，体现科学社会主义的先进本质。",
+    "importance": "core",
+    "sourceId": "N26-CULTURE-SYM",
+    "location": "关于中国式现代化文明形态与“两个结合”的论述",
+    "scopeNote": "中国式现代化的文明底蕴与制度本质"
+  },
+  {
+    "id": "6d8a4030-7635-42f8-bf94-42b4941a3b03",
+    "topicId": "t01",
+    "factKey": "n26-t01-chinese-dream-three-musts",
+    "fact": "实现中国梦必须走中国道路、必须弘扬中国精神、必须凝聚中国力量。",
+    "importance": "core",
+    "sourceId": "S77",
+    "location": "习近平总书记关于实现中国梦“三个必须”的论述",
+    "scopeNote": "实现中华民族伟大复兴的中国梦"
+  },
+  {
+    "id": "547de5fc-6c30-4296-9f4e-11b3935ce33c",
+    "topicId": "t01",
+    "factKey": "n26-t01-six-must-persists-roles",
+    "fact": "在“六个必须坚持”中，人民至上是根本价值立场，自信自立是内在精神特质，守正创新是鲜明理论品格。",
+    "importance": "core",
+    "sourceId": "S57",
+    "location": "“六个必须坚持”权威学习资料",
+    "scopeNote": "“六个必须坚持”的理论定位"
+  },
+  {
+    "id": "c9da088b-54e4-4088-bc86-08d483171b3d",
+    "topicId": "t01",
+    "factKey": "n26-t01-basic-political-systems",
+    "fact": "我国的基本政治制度包括中国共产党领导的多党合作和政治协商制度、民族区域自治制度、基层群众自治制度，人民代表大会制度是根本政治制度。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第六部分“发展全过程人民民主，保障人民当家作主”",
+    "scopeNote": "中国特色社会主义政治制度体系"
+  },
+  {
+    "id": "e9077041-657f-4e8b-b3e4-5f63ebf3e131",
+    "topicId": "t01",
+    "factKey": "n26-t01-new-dev-concepts-problems",
+    "fact": "创新解决发展动力、协调解决发展不平衡、绿色解决人与自然和谐共生、开放解决内外联动、共享解决社会公平正义。",
+    "importance": "core",
+    "sourceId": "S52",
+    "location": "第四部分关于新发展理念的系统阐述",
+    "scopeNote": "完整准确全面贯彻新发展理念"
+  },
+  {
+    "id": "9e40d5d7-c5f2-4e4a-a382-711eae2e70b3",
+    "topicId": "t01",
+    "factKey": "n26-t01-whole-process-democracy-3all",
+    "fact": "全过程人民民主是全链条、全方位、全覆盖的社会主义民主。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第六部分“发展全过程人民民主”",
+    "scopeNote": "全过程人民民主的鲜明特征"
+  },
+  {
+    "id": "47746364-68f4-4e2b-a456-11ebaea3e88d",
+    "topicId": "t01",
+    "factKey": "n26-t01-new-cultural-mission",
+    "fact": "新时代新的文化使命是在新的起点上继续推动文化繁荣、建设文化强国、建设中华民族现代文明。",
+    "importance": "core",
+    "sourceId": "N26-CULTURE-SYM",
+    "location": "2023年6月2日习近平在文化传承发展座谈会上的讲话",
+    "scopeNote": "新时代新的文化使命"
+  },
+  {
+    "id": "5b207129-7e8c-42e3-a7d2-53e500628c4e",
+    "topicId": "t01",
+    "factKey": "n26-t01-chinese-civ-5-traits",
+    "fact": "中华文明具有突出的连续性、创新性、统一性、包容性、和平性五个突出特性。",
+    "importance": "core",
+    "sourceId": "N26-CULTURE-SYM",
+    "location": "2023年6月2日习近平在文化传承发展座谈会上的讲话",
+    "scopeNote": "中华文明的五个突出特性"
+  },
+  {
+    "id": "c70bdf2f-87e7-4be0-ade4-c144465d5148",
+    "topicId": "t01",
+    "factKey": "n26-t01-3plenum-six-principles",
+    "fact": "党的二十届三中全会提出进一步全面深化改革必须贯彻“六个坚持”重大原则：坚持党的全面领导、以人民为中心、守正创新、以制度建设为主线、全面依法治国、系统观念。",
+    "importance": "core",
+    "sourceId": "N26-3PLENUM",
+    "location": "第一部分“进一步全面深化改革的原则”",
+    "scopeNote": "进一步全面深化改革的重大原则"
+  },
+  {
+    "id": "bfa589d4-eacf-4acc-9caa-d9dd3450a6cf",
+    "topicId": "t02",
+    "factKey": "n26-t02-marxism-root-guide",
+    "fact": "党的二十大报告指出，马克思主义是我们立党立国、兴党兴国的根本指导思想。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第二部分“开辟马克思主义中国化时代化新境界”",
+    "scopeNote": "开辟马克思主义中国化时代化新境界"
+  },
+  {
+    "id": "ad66e01c-fbe0-4712-b90b-e5121e47e051",
+    "topicId": "t02",
+    "factKey": "n26-t02-absolute-poverty",
+    "fact": "新时代十年我们打赢了人类历史上规模最大的脱贫攻坚战，历史性地解决了绝对贫困问题。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第一部分“过去五年的工作和新时代十年的伟大变革”",
+    "scopeNote": "新时代十年的伟大变革"
+  },
+  {
+    "id": "ff246f8d-d820-49ec-89ee-a1abfc02b5f3",
+    "topicId": "t02",
+    "factKey": "n26-t02-standpoint-method",
+    "fact": "继续推进实践基础上的理论创新，首先要把握好新时代中国特色社会主义思想的世界观和方法论，坚持好、运用好贯穿其中的立场观点方法。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第二部分“开辟马克思主义中国化时代化新境界”",
+    "scopeNote": "党的创新理论世界观和方法论"
+  },
+  {
+    "id": "6153764a-7291-4541-8d22-af4daeb88911",
+    "topicId": "t02",
+    "factKey": "n26-t02-two-steps-first-2035",
+    "fact": "全面建成社会主义现代化强国两步走战略安排的第一步是从二〇二〇年到二〇三五年基本实现社会主义现代化。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第三部分“新时代新征程中国共产党的使命任务”",
+    "scopeNote": "全面建成社会主义现代化强国战略安排"
+  },
+  {
+    "id": "321f170d-aaed-452f-8b63-51c4f417e37e",
+    "topicId": "t02",
+    "factKey": "n26-t02-complete-new-dev-concept",
+    "fact": "推动高质量发展必须完整、准确、全面贯彻新发展理念。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第四部分“加快构建新发展格局，着力推动高质量发展”",
+    "scopeNote": "高质量发展与新发展理念"
+  },
+  {
+    "id": "eeeb8b88-50fb-4635-bc9a-42179a1f8e66",
+    "topicId": "t02",
+    "factKey": "n26-t02-education-fundamental-question",
+    "fact": "培养什么人、怎样培养人、为谁培养人是教育的根本问题，育人的根本在于立德。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第五部分“办好人民满意的教育”",
+    "scopeNote": "办好人民满意的教育"
+  },
+  {
+    "id": "f46e2a5b-d8ea-4032-842c-61896a8a2743",
+    "topicId": "t02",
+    "factKey": "n26-t02-five-educations",
+    "fact": "办好人民满意的教育，要培养德智体美劳全面发展的社会主义建设者和接班人。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第五部分“办好人民满意的教育”",
+    "scopeNote": "党的教育方针与育人目标"
+  },
+  {
+    "id": "856f3ece-0a17-4ff8-95b2-107f568e92dc",
+    "topicId": "t02",
+    "factKey": "n26-t02-culture-power-15chars",
+    "fact": "建设社会主义文化强国必须围绕举旗帜、聚民心、育新人、兴文化、展形象展开。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第八部分“推进文化自信自强，铸就社会主义文化新辉煌”",
+    "scopeNote": "推进文化自信自强"
+  },
+  {
+    "id": "2fab9a89-fee8-4ddd-8563-a5194012a5f7",
+    "topicId": "t02",
+    "factKey": "n26-t02-civic-morality",
+    "fact": "实施公民道德建设工程，推动明大德、守公德、严私德，提高人民道德水准和文明素养。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第八部分“提高全社会文明程度”",
+    "scopeNote": "提高全社会文明程度"
+  },
+  {
+    "id": "66b27b1a-1dca-4afd-882f-379babbd251c",
+    "topicId": "t02",
+    "factKey": "n26-t02-distribution-system-base",
+    "fact": "党的二十大报告明确指出，分配制度是促进共同富裕的基础性制度。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第九部分“完善分配制度”",
+    "scopeNote": "完善分配制度"
+  },
+  {
+    "id": "4d900bd5-01d7-4357-b3dc-b35effe4ed09",
+    "topicId": "t02",
+    "factKey": "n26-t02-rule-of-law-citizens",
+    "fact": "弘扬社会主义法治精神，引导全体人民做社会主义法治的忠实崇尚者、自觉遵守者、坚定捍卫者。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第七部分“加快建设法治社会”",
+    "scopeNote": "加快建设法治社会"
+  },
+  {
+    "id": "741a2498-8911-4c78-abf4-29b7e4106259",
+    "topicId": "t02",
+    "factKey": "n26-t02-ecological-governance-7elements",
+    "fact": "推进美丽中国建设必须坚持山水林田湖草沙一体化保护和系统治理，持续深入打好蓝天、碧水、净土保卫战。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第十部分“推动绿色发展，促进人与自然和谐共生”",
+    "scopeNote": "推动绿色发展与美丽中国建设"
+  },
+  {
+    "id": "d4929e3c-1666-4a18-9701-c71bc5ef6fb5",
+    "topicId": "t02",
+    "factKey": "n26-t02-public-safety-prevention",
+    "fact": "建立大安全大应急框架，完善公共安全体系，推动公共安全治理模式向事前预防转型。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第十一部分“提高公共安全治理水平”",
+    "scopeNote": "提高公共安全治理水平"
+  },
+  {
+    "id": "84b047e4-c79d-4974-885c-f2148e9ab371",
+    "topicId": "t02",
+    "factKey": "n26-t02-global-governance-view",
+    "fact": "中国践行共商共建共享的全球治理观，推动全球治理朝着更加公正合理的方向发展。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第十四部分“促进世界和平与发展，推动构建人类命运共同体”",
+    "scopeNote": "积极参与全球治理体系改革和建设"
+  },
+  {
+    "id": "a9fac381-3030-4b19-9e42-7d04f2e7dcda",
+    "topicId": "t02",
+    "factKey": "n26-t02-five-paths-remaining",
+    "fact": "在“五个必由之路”中，团结奋斗是中国人民创造历史伟业的必由之路，贯彻新发展理念是新时代我国发展壮大的必由之路。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第一部分与第十五部分“五个必由之路”",
+    "scopeNote": "“五个必由之路”规律性认识"
+  },
+  {
+    "id": "444a4f88-e2ce-4f47-93b2-aafad3dd890b",
+    "topicId": "t02",
+    "factKey": "n26-t02-tech-four-orientations",
+    "fact": "加快实施创新驱动发展战略要坚持“四个面向”：面向世界科技前沿、面向经济主战场、面向国家重大需求、面向人民生命健康。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第五部分“加快实施创新驱动发展战略”",
+    "scopeNote": "加快实施创新驱动发展战略"
+  },
+  {
+    "id": "a3ff8bf1-6262-4ad4-8c42-d0eac0b058d0",
+    "topicId": "t02",
+    "factKey": "n26-t02-legislation-three-fields",
+    "fact": "完善以宪法为核心的中国特色社会主义法律体系，要加强重点领域、新兴领域、涉外领域立法。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第七部分“完善以宪法为核心的中国特色社会主义法律体系”",
+    "scopeNote": "完善中国特色社会主义法律体系"
+  },
+  {
+    "id": "84d75bb1-599b-4bfa-826c-8e8501071bf8",
+    "topicId": "t02",
+    "factKey": "n26-t02-taiwan-three-positions",
+    "fact": "解决台湾问题、实现祖国完全统一，是党矢志不渝的历史任务，是全体中华儿女的共同愿望，是实现中华民族伟大复兴的必然要求。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "第十三部分“坚持和完善‘一国两制’，推进祖国统一”",
+    "scopeNote": "推进祖国统一"
+  },
+  {
+    "id": "6b4093d2-9ebf-4964-ba14-c8eed4104401",
+    "topicId": "t06",
+    "factKey": "n26-t06-new-culture-1915",
+    "fact": "1915年9月陈独秀在上海创办《青年杂志》（后改名《新青年》），标志着新文化运动的兴起。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "引言与新文化运动背景",
+    "scopeNote": "党成立前的思想准备"
+  },
+  {
+    "id": "5c010504-bfdc-4cb2-a04c-9e73fe8d88a5",
+    "topicId": "t06",
+    "factKey": "n26-t06-may-fourth-trigger",
+    "fact": "1919年巴黎和会上中国外交的失败，是五四爱国运动爆发的直接导火索。",
+    "importance": "core",
+    "sourceId": "MAY-FOURTH-100",
+    "location": "习近平在纪念五四运动100周年大会上的讲话",
+    "scopeNote": "五四运动爆发原因"
+  },
+  {
+    "id": "a5c3245e-0e8b-4630-bd60-248944f70f0d",
+    "topicId": "t06",
+    "factKey": "n26-t06-new-vs-old-demo-rev",
+    "fact": "革命领导权的不同（无产阶级及其政党领导还是资产阶级领导），是新民主主义革命区别于旧民主主义革命的根本标志。",
+    "importance": "core",
+    "sourceId": "S52",
+    "location": "第一部分“夺取新民主主义革命伟大胜利”",
+    "scopeNote": "新民主主义革命的基本特征"
+  },
+  {
+    "id": "c7be470d-431b-44d1-95f7-99c0ec91d9cb",
+    "topicId": "t06",
+    "factKey": "n26-t06-first-labor-wave",
+    "fact": "1922年1月香港海员大罢工至1923年2月京汉铁路工人大罢工，构成中国共产党领导的中国工人运动第一个高潮。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1922年1月—1923年2月条目",
+    "scopeNote": "中国共产党成立初期的工人运动"
+  },
+  {
+    "id": "200b310c-7ffd-49c1-92b7-ce62aee4df57",
+    "topicId": "t06",
+    "factKey": "n26-t06-4th-congress-branch",
+    "fact": "1925年1月召开的中共四大通过修正党章，首次规定党员三人以上成立支部，确立党支部为党的基层基本单位。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1925年1月中国共产党第四次全国代表大会条目",
+    "scopeNote": "党章发展史关键节点"
+  },
+  {
+    "id": "cac1ac98-20a3-48ba-952c-654a75d49fb8",
+    "topicId": "t06",
+    "factKey": "n26-t06-april12-coup",
+    "fact": "1927年4月12日蒋介石在上海发动四一二反革命政变，大肆屠杀共产党员和革命群众，标志蒋介石集团公开叛变革命。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1927年4月12日条目",
+    "scopeNote": "大革命的失败"
+  },
+  {
+    "id": "ab352563-a742-4952-b47b-99b88e7437d2",
+    "topicId": "t06",
+    "factKey": "n26-t06-1927-3rd-charter-dc",
+    "fact": "1927年6月中央政治局通过的《中国共产党第三次修正章程决案》是党史上唯一非由党代会通过的党章修正文件，并首次写入民主集中制。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1927年6月1日中共中央政治局会议条目",
+    "scopeNote": "党章发展史与民主集中制入章"
+  },
+  {
+    "id": "7d3136c8-1e90-4317-82c2-87b66943d83f",
+    "topicId": "t06",
+    "factKey": "n26-t06-aug7-gun-barrel",
+    "fact": "1927年8月7日八七会议上，毛泽东总结大革命失败血的教训，提出“须知政权是由枪杆子中取得的”著名论断。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1927年8月7日八七会议条目",
+    "scopeNote": "土地革命战争的兴起"
+  },
+  {
+    "id": "836ee639-15a7-4bf3-892f-d5b6c11ac120",
+    "topicId": "t06",
+    "factKey": "n26-t06-6th-congress-moscow",
+    "fact": "1928年6月至7月在莫斯科召开的中共六大，是中国共产党历史上唯一一次在国外召开的全国代表大会。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1928年6月18日至7月11日中共六大条目",
+    "scopeNote": "党的历次全国代表大会"
+  },
+  {
+    "id": "e13b6b21-c917-426f-845d-3d8cb1b30b83",
+    "topicId": "t06",
+    "factKey": "n26-t06-sept18-1931",
+    "fact": "1931年9月18日日本关东军炸毁柳条湖铁路并炮轰沈阳北大营，发动九一八事变，成为中国人民抗日战争的起点。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1931年9月18日条目",
+    "scopeNote": "局部抗战与全民族抗战"
+  },
+  {
+    "id": "6ddcf7f7-4238-46c4-8838-8de8de661f1e",
+    "topicId": "t06",
+    "factKey": "n26-t06-dec9-movement-1935",
+    "fact": "1935年12月9日北平学生针对华北事变举行大规模抗日救亡示威游行，史称一二·九运动，掀起全国抗日救亡新高潮。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1935年12月9日条目",
+    "scopeNote": "抗日救亡运动新高潮"
+  },
+  {
+    "id": "faafd58e-c067-4a96-986d-52be6fbc041d",
+    "topicId": "t06",
+    "factKey": "n26-t06-luochuan-ten-program",
+    "fact": "1937年8月洛川会议制定全面抗战路线，并通过了《中国共产党抗日救国十大纲领》。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1937年8月22日至25日洛川会议条目",
+    "scopeNote": "全民族抗战与洛川会议"
+  },
+  {
+    "id": "a0d6f4e5-334f-4620-80aa-c10d0ea548c4",
+    "topicId": "t06",
+    "factKey": "n26-t06-jinchaji-first-base",
+    "fact": "1937年11月聂荣臻等依托五台山地区创建的晋察冀抗日根据地，是全民族抗战爆发后党在敌后创建的第一个抗日根据地。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1937年11月晋察冀军区成立条目",
+    "scopeNote": "敌后抗日根据地的开辟"
+  },
+  {
+    "id": "bc97493d-a420-464b-8b37-a5dcf555b478",
+    "topicId": "t06",
+    "factKey": "n26-t06-july1-mao-1938",
+    "fact": "1938年5月毛泽东在《论持久战》中首次提出把7月1日作为中国共产党建党纪念日，1941年6月中共中央正式确立。",
+    "importance": "core",
+    "sourceId": "HIST-PROTRACTED-WAR",
+    "location": "《论持久战》（1938年5月）及1941年中央纪念指示",
+    "scopeNote": "建党纪念日的由来"
+  },
+  {
+    "id": "41c0b566-ba06-4f60-a9c7-541880ede95e",
+    "topicId": "t06",
+    "factKey": "n26-t06-wannan-incident-1941",
+    "fact": "1941年1月国民党顽固派围袭新四军军部制造皖南事变，周恩来在重庆《新华日报》题词“千古奇冤，江南一叶；同室操戈，相煎何急？！”。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1941年1月皖南事变条目",
+    "scopeNote": "抗战相持阶段与重庆红岩史实"
+  },
+  {
+    "id": "a5bb4d98-69f4-4942-b8dd-7723ca74e608",
+    "topicId": "t06",
+    "factKey": "n26-t06-yanan-rectification-policy",
+    "fact": "延安整风运动中，党确立了对待犯错误同志的正确方针：惩前毖后、治病救人。",
+    "importance": "core",
+    "sourceId": "RS-HISTORICAL-1981",
+    "location": "关于延安整风运动历史经验的总结",
+    "scopeNote": "延安整风运动"
+  },
+  {
+    "id": "9ca0ed75-5b78-43c4-b3ef-eb536b3cfe84",
+    "topicId": "t06",
+    "factKey": "n26-t06-great-production-nanniwan",
+    "fact": "抗战相持阶段，党领导根据地军民开展大生产运动，八路军三五九旅开垦南泥湾，为抗战胜利奠定了物质基础。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1941—1943年大生产运动条目",
+    "scopeNote": "抗日根据地经济建设"
+  },
+  {
+    "id": "735fdf74-c390-45d5-83e7-8c20a1b94d4c",
+    "topicId": "t06",
+    "factKey": "n26-t06-wang-jiaxiang-1943",
+    "fact": "1943年7月，王稼祥在《中国共产党与中国民族解放的道路》一文中首次提出“毛泽东思想”这一科学概念。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1943年7月条目",
+    "scopeNote": "毛泽东思想概念的提出"
+  },
+  {
+    "id": "36b81c9e-719f-4c7a-a76a-9a4c7196342e",
+    "topicId": "t06",
+    "factKey": "n26-t06-7th-charter-preamble",
+    "fact": "1945年中共七大通过的党章是我们党独立自主制定的第一部党章，并首次增写了“总纲”部分。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1945年4月至6月中共七大条目",
+    "scopeNote": "党章发展史关键节点"
+  },
+  {
+    "id": "9127b477-417b-451a-99d2-d9dac913bbf9",
+    "topicId": "t06",
+    "factKey": "n26-t06-land-law-outline-1947",
+    "fact": "1947年全国土地会议在西柏坡制定通过《中国土地法大纲》，推动解放区掀起轰轰烈烈的土地制度改革运动。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1947年7月至9月全国土地会议条目",
+    "scopeNote": "解放战争时期的土地改革"
+  },
+  {
+    "id": "936b81e7-eebb-4ebc-9380-8b5b2cc12e49",
+    "topicId": "t06",
+    "factKey": "n26-t06-7th-2plenum-city-shift",
+    "fact": "1949年3月党的七届二中全会作出将党的工作重心由乡村转移到城市的重大决策，并警惕“糖衣炮弹”进攻。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1949年3月5日至13日七届二中全会条目",
+    "scopeNote": "新民主主义革命全国胜利前夕"
+  },
+  {
+    "id": "311a9d01-d65e-4316-8bed-526ca2408cad",
+    "topicId": "t06",
+    "factKey": "n26-t06-shangganling-1952",
+    "fact": "1952年10月至11月抗美援朝上甘岭战役粉碎了“联合国军”的“金化攻势”，创造了坚守防御作战典范。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1952年10月至11月上甘岭战役条目",
+    "scopeNote": "抗美援朝战争"
+  },
+  {
+    "id": "0e989aaa-c02d-4063-a157-b9bdafbd3d30",
+    "topicId": "t06",
+    "factKey": "n26-t06-transition-line-main-body",
+    "fact": "党在过渡时期总路线被概括为“一化三改”，其中“主体”是逐步实现国家的社会主义工业化，“两翼”是对农业、手工业和资本主义工商业的社会主义改造。",
+    "importance": "core",
+    "sourceId": "S67",
+    "location": "党在过渡时期的总路线和总任务",
+    "scopeNote": "社会主义改造与过渡时期总路线"
+  },
+  {
+    "id": "33d73ce1-0146-4f15-b578-83153faacc8d",
+    "topicId": "t06",
+    "factKey": "n26-t06-five-principles-diplomacy",
+    "fact": "1953年12月周恩来首次提出和平共处五项原则，1954年经中印、中缅联合声明确认，标志着新中国外交政策走向成熟。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1953年12月、1954年6月和平共处五项原则条目",
+    "scopeNote": "新中国外交政策的成熟"
+  },
+  {
+    "id": "0366b844-c6e3-48fc-80fb-8fa50416b3b5",
+    "topicId": "t06",
+    "factKey": "n26-t06-8th-charter-ruling-first",
+    "fact": "1956年9月中共八大通过的党章是中国共产党成为全国执政党后制定的第一部党章。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1956年9月中共八大条目",
+    "scopeNote": "党章发展史关键节点"
+  },
+  {
+    "id": "2e751adc-e190-4cc1-b81c-b28746e3722c",
+    "topicId": "t06",
+    "factKey": "n26-t06-internal-contradictions-formula",
+    "fact": "1957年毛泽东在《关于正确处理人民内部矛盾的问题》中提出用民主方法解决人民内部矛盾的公式：团结—批评—团结。",
+    "importance": "core",
+    "sourceId": "HIST-1957-FEB27",
+    "location": "《关于正确处理人民内部矛盾的问题》（1957年2月27日）",
+    "scopeNote": "社会主义建设探索"
+  },
+  {
+    "id": "fcc13a49-a38f-464f-b199-06f0323b184e",
+    "topicId": "t06",
+    "factKey": "n26-t06-first-atomic-bomb-1964",
+    "fact": "1964年10月16日我国成功爆炸第一颗原子弹，打破了超级大国的核垄断。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1964年10月16日条目",
+    "scopeNote": "“两弹一星”伟大成就"
+  },
+  {
+    "id": "6367faf3-69ed-43e3-9779-7b7d70714b16",
+    "topicId": "t06",
+    "factKey": "n26-t06-deng-1978-speech",
+    "fact": "1978年12月邓小平在中央工作会议闭幕会上发表《解放思想，实事求是，团结一致向前看》，成为十一届三中全会的主题报告。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1978年12月13日中央工作会议闭幕会条目",
+    "scopeNote": "改革开放的伟大转折"
+  },
+  {
+    "id": "38121a02-41d7-44b9-aef5-b5410a331a26",
+    "topicId": "t06",
+    "factKey": "n26-t06-four-cardinal-1979",
+    "fact": "1979年3月，邓小平在党的理论工作务虚会上旗帜鲜明地提出必须坚持四项基本原则。",
+    "importance": "core",
+    "sourceId": "P17-DENG-ESSENCE",
+    "location": "1979年3月理论工作务虚会与四项基本原则",
+    "scopeNote": "四项基本原则的提出"
+  },
+  {
+    "id": "401b8ccd-cf89-440b-b210-ae07ecc064f3",
+    "topicId": "t06",
+    "factKey": "n26-t06-12th-3plenum-city-reform",
+    "fact": "1984年10月党的十二届三中全会通过《中共中央关于经济体制改革的决定》，标志着改革重点从农村转向城市。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1984年10月20日十二届三中全会条目",
+    "scopeNote": "改革开放的全面展开"
+  },
+  {
+    "id": "8f82ed19-0f58-47ef-850d-d5ee119cc8a8",
+    "topicId": "t06",
+    "factKey": "n26-t06-wto-2001",
+    "fact": "2001年12月11日，中国正式成为世界贸易组织（WTO）成员，标志着我国对外开放进入新阶段。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "2001年12月11日中国正式加入世贸组织条目",
+    "scopeNote": "对外开放里程碑"
+  },
+  {
+    "id": "92b59199-85d5-4d38-b998-34a9280f7b5d",
+    "topicId": "t06",
+    "factKey": "n26-t06-abolish-agri-tax-2006",
+    "fact": "自2006年1月1日起我国废止《农业税条例》，延续2600多年的农业税正式退出历史舞台。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "2005年12月29日废止农业税条例条目",
+    "scopeNote": "中国特色社会主义惠农里程碑"
+  },
+  {
+    "id": "a366291d-e9f5-4bde-bedf-7b5d63aecdc0",
+    "topicId": "t06",
+    "factKey": "n26-t06-targeted-poverty-2013",
+    "fact": "2013年11月习近平总书记在湖南湘西花垣县十八洞村考察时首次提出“精准扶贫”重要理念。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "2013年11月3日湖南湘西十八洞村考察条目",
+    "scopeNote": "新时代脱贫攻坚战"
+  },
+  {
+    "id": "18a6090d-3541-4fb0-8978-8003cbe87f7d",
+    "topicId": "t06",
+    "factKey": "n26-t06-theory-questions-mapping",
+    "fact": "邓小平理论着重回答什么是社会主义、怎样建设社会主义，“三个代表”重要思想创造性回答建设什么样的党、怎样建设党。",
+    "importance": "core",
+    "sourceId": "S52",
+    "location": "第三部分“进行改革开放和社会主义现代化建设”",
+    "scopeNote": "中国特色社会主义理论体系时代课题"
+  },
+  {
+    "id": "d110edfe-6825-4e28-8c16-c10798c9af19",
+    "topicId": "t06",
+    "factKey": "n26-t06-modern-china-two-contradictions",
+    "fact": "近代中国半殖民地半封建社会的两大主要矛盾是帝国主义和中华民族的矛盾、封建主义和人民大众的矛盾。",
+    "importance": "core",
+    "sourceId": "S52",
+    "location": "第一部分“夺取新民主主义革命伟大胜利”",
+    "scopeNote": "近代中国基本国情"
+  },
+  {
+    "id": "dcf8783d-ee13-4f90-8674-3992d29ac9bc",
+    "topicId": "t06",
+    "factKey": "n26-t06-two-historical-tasks",
+    "fact": "近代以来中华民族面临的两大历史任务是争取民族独立、人民解放和实现国家富强、人民幸福。",
+    "importance": "core",
+    "sourceId": "S60",
+    "location": "习近平在庆祝中国共产党成立100周年大会上的讲话",
+    "scopeNote": "近代以来中华民族的两大历史任务"
+  },
+  {
+    "id": "9c5182fc-35a8-44b9-9c2d-3e115a36c262",
+    "topicId": "t06",
+    "factKey": "n26-t06-1924-three-policies",
+    "fact": "1924年国民党一大事实上确立了联俄、联共、扶助农工三大政策，成为第一次国共合作的政治基础。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1924年1月国民党一大条目",
+    "scopeNote": "第一次国共合作"
+  },
+  {
+    "id": "0ec8901f-5dac-4c12-8646-8d0862572802",
+    "topicId": "t06",
+    "factKey": "n26-t06-1927-three-uprisings",
+    "fact": "1927年南昌起义、秋收起义、广州起义并称党史军史上的三大起义。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1927年8月至12月三大起义条目",
+    "scopeNote": "独立领导武装斗争的开端"
+  },
+  {
+    "id": "7426e945-a43b-4fff-89b4-c527331885d2",
+    "topicId": "t06",
+    "factKey": "n26-t06-armed-independent-regime",
+    "fact": "土地革命战争时期毛泽东提出“工农武装割据”思想，强调将武装斗争、土地革命和根据地建设密切结合。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1928年10月《中国的红色政权为什么能够存在？》条目",
+    "scopeNote": "农村包围城市革命道路"
+  },
+  {
+    "id": "16e5257b-78c2-4918-b1ee-0534a4cf1310",
+    "topicId": "t06",
+    "factKey": "n26-t06-three-thirds-system-1940",
+    "fact": "1940年3月抗日根据地政权建设实行“三三制”原则：共产党员、非党的左派进步分子、不左不右的中间派各占三分之一。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1940年3月《抗日根据地的政权问题》指示条目",
+    "scopeNote": "抗日根据地政权建设"
+  },
+  {
+    "id": "474e7aa1-941b-4929-82f0-6306126e6ccf",
+    "topicId": "t07",
+    "factKey": "n26-t07-six-basic-requirements-count",
+    "fact": "党的二十大修改后的党章规定，党的建设必须坚决实现六项基本要求（新增“坚持新时代党的组织路线”）。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》总纲",
+    "scopeNote": "党章总纲党的建设基本要求"
+  },
+  {
+    "id": "a1b33498-0ece-4fe9-b855-21138ca12f6b",
+    "topicId": "t07",
+    "factKey": "n26-t07-highest-political-leadership",
+    "fact": "党章总纲明确“党政军民学，东西南北中，党是领导一切的”，中国共产党是最高政治领导力量。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》总纲",
+    "scopeNote": "党章总纲党的领导地位"
+  },
+  {
+    "id": "76232f10-d185-4bca-ae66-b311acbdbcb1",
+    "topicId": "t07",
+    "factKey": "n26-t07-leadership-three-aspects",
+    "fact": "党章总纲规定，党的领导主要是政治、思想和组织的领导。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》总纲",
+    "scopeNote": "党章总纲党的领导方式"
+  },
+  {
+    "id": "82f0a81b-cca3-4568-b016-eecd9b582968",
+    "topicId": "t07",
+    "factKey": "n26-t07-no-special-interest",
+    "fact": "党章总纲宣示，党除了工人阶级和最广大人民群众的利益，没有自己特殊的利益。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》总纲",
+    "scopeNote": "党的宗旨与人民立场"
+  },
+  {
+    "id": "6f8a7dc0-9bc6-42a7-b2d4-a8791a1216fb",
+    "topicId": "t07",
+    "factKey": "n26-t07-mao-thought-definition",
+    "fact": "党章总纲定义毛泽东思想是被实践证明了的关于中国革命和建设的正确的理论原则和经验总结。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》总纲",
+    "scopeNote": "党章总纲指导思想"
+  },
+  {
+    "id": "d8454a0c-2194-4241-b5e6-ab79e623eceb",
+    "topicId": "t07",
+    "factKey": "n26-t07-ethnic-relations",
+    "fact": "党章总纲规定，中国共产党维护和发展平等团结互助和谐的社会主义民族关系。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》总纲",
+    "scopeNote": "党章总纲民族政策"
+  },
+  {
+    "id": "c03adba8-bdb6-4e84-b2d8-16c213da04ab",
+    "topicId": "t07",
+    "factKey": "n26-t07-three-types-party",
+    "fact": "党章总纲提出建设学习型、服务型、创新型的马克思主义执政党。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》总纲",
+    "scopeNote": "党的建设目标"
+  },
+  {
+    "id": "07b704fe-0397-4f91-8806-41c0c19dff69",
+    "topicId": "t07",
+    "factKey": "n26-t07-state-supervision-organ",
+    "fact": "党章总纲规定，党必须保证国家的立法、司法、行政、监察机关，经济、文化组织和人民团体协调一致工作。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》总纲",
+    "scopeNote": "党同国家机关的关系"
+  },
+  {
+    "id": "fdcfa97a-6bb4-4d24-bbaf-51f26d0c4e74",
+    "topicId": "t07",
+    "factKey": "n26-t07-ordinary-working-people",
+    "fact": "党章第二条规定，中国共产党党员永远是劳动人民的普通一员。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第一章第二条",
+    "scopeNote": "共产党员的基本条件与政治本色"
+  },
+  {
+    "id": "1c22a0cf-6948-4d70-8555-5e29985defca",
+    "topicId": "t07",
+    "factKey": "n26-t07-first-political-discipline",
+    "fact": "党章第三条规定，党员必须自觉遵守党的纪律，首先是党的政治纪律和政治规矩。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第一章第三条第（四）项",
+    "scopeNote": "党员的义务"
+  },
+  {
+    "id": "764a7a2d-ffeb-4572-ad53-8816c9651194",
+    "topicId": "t07",
+    "factKey": "n26-t07-no-special-members",
+    "fact": "党章第八条规定，每个党员不论职务高低都必须编入党的一个支部、小组或其他特定组织参加组织生活，不允许有任何特殊党员。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第一章第八条",
+    "scopeNote": "党的组织生活制度"
+  },
+  {
+    "id": "cf1fc6d9-a1e5-4629-9a82-2d13f257d5b0",
+    "topicId": "t07",
+    "factKey": "n26-t07-persuade-withdraw",
+    "fact": "党章第九条规定，党员缺乏革命意志、不履行党员义务、不符合党员条件，经党支部教育限期改正仍无转变的，应当劝他退党。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第一章第九条第二款",
+    "scopeNote": "不合格党员的组织处置"
+  },
+  {
+    "id": "61357861-b231-4034-b4fa-41e8bc6928dc",
+    "topicId": "t07",
+    "factKey": "n26-t07-party-affairs-openness",
+    "fact": "党章第十条规定，党的各级组织要按规定实行党务公开，使党员对党内事务有更多的了解和参与。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第二章第十条第（四）项",
+    "scopeNote": "民主集中制与党务公开"
+  },
+  {
+    "id": "1cfb52b5-f1e0-4bf6-8f59-1beaa1a059db",
+    "topicId": "t07",
+    "factKey": "n26-t07-competitive-election",
+    "fact": "党章第十一条规定，党的各级代表大会代表和委员会的选举可以直接采用候选人数多于应选人数的差额选举办法进行正式选举。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第二章第十一条",
+    "scopeNote": "党内选举制度"
+  },
+  {
+    "id": "5103e6c3-95cd-4703-9b12-fc3801a84191",
+    "topicId": "t07",
+    "factKey": "n26-t07-create-dissolve-org",
+    "fact": "党章第十三条规定，凡是成立党的新组织，或是撤销党的原有组织，必须由上级党组织决定。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第二章第十三条第一款",
+    "scopeNote": "党组织的设立与撤销权限"
+  },
+  {
+    "id": "6c1744be-975f-44f6-b88f-ad3c7113050e",
+    "topicId": "t07",
+    "factKey": "n26-t07-lower-org-dissent",
+    "fact": "下级组织请求改变上级决定但上级坚持原决定时，下级组织必须执行且不得公开发表不同意见，但有权向再上一级组织报告。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第二章第十六条第二款",
+    "scopeNote": "上下级党组织关系"
+  },
+  {
+    "id": "e9e80a27-e696-4eff-82dd-afb968fb6be9",
+    "topicId": "t07",
+    "factKey": "n26-t07-emergency-report",
+    "fact": "党章第十七条规定，遇紧急情况必须由个人对重大问题作出决定时，事后要迅速向党组织报告。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第二章第十七条第二款",
+    "scopeNote": "集体领导与紧急情况处置"
+  },
+  {
+    "id": "9283c1c9-1cf7-4260-8331-0dc587e73e80",
+    "topicId": "t07",
+    "factKey": "n26-t07-alternate-member-fill",
+    "fact": "中央委员会和地方各级委员会委员出缺时，由候补委员按照得票多少依次递补。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第二十一条、第二十七条",
+    "scopeNote": "候补委员递补规则"
+  },
+  {
+    "id": "000ee36d-7786-4a48-ab8e-73b68a032022",
+    "topicId": "t07",
+    "factKey": "n26-t07-central-secretariat",
+    "fact": "中央书记处是中央政治局和它的常务委员会的办事机构，由中央委员会总书记主持工作。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第三章第二十二条",
+    "scopeNote": "党的中央组织架构"
+  },
+  {
+    "id": "c36383fa-e079-41f9-98e1-fffdfa76fd42",
+    "topicId": "t07",
+    "factKey": "n26-t07-local-committee-standing",
+    "fact": "党章第二十七条规定，省级及设区市党委委员和候补委员须满五年党龄，县级党委委员和候补委员须满三年党龄。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第四章第二十七条",
+    "scopeNote": "党的地方委员会委员党龄要求"
+  },
+  {
+    "id": "eb0b6be9-9eb2-4168-9143-6a399097a24d",
+    "topicId": "t07",
+    "factKey": "n26-t07-grassroots-fortress-soe",
+    "fact": "党的基层组织是党在社会基层组织中的战斗堡垒；党支部是党的基础组织；国有企业党委（党组）发挥领导作用，把方向、管大局、保落实。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第五章第三十二条至第三十四条",
+    "scopeNote": "党的基层组织定位"
+  },
+  {
+    "id": "856792a1-6d37-4e6f-9224-228cf178b80e",
+    "topicId": "t07",
+    "factKey": "n26-t07-committee-member-two-thirds",
+    "fact": "对中央和地方各级委员会的委员、候补委员给予撤销党内职务、留党察看或开除党籍处分，须由所在委员会全会三分之二以上多数决定。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第七章第四十二条第二款",
+    "scopeNote": "党的纪律处分批准程序"
+  },
+  {
+    "id": "c692ad07-bd13-4d90-af0b-035a0975d57a",
+    "topicId": "t07",
+    "factKey": "n26-t07-ccdi-and-cyl-positioning",
+    "fact": "党章规定，党的各级纪委是党内监督专责机关；共青团是党领导的先进青年的群团组织。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第四十六条、第五十一条",
+    "scopeNote": "党的纪律检查机关与党同共青团的关系"
+  },
+  {
+    "id": "1bda634e-68a6-494f-a95b-44dc6853e0b7",
+    "topicId": "t07",
+    "factKey": "n26-t07-normal-discipline-and-cc-role",
+    "fact": "对一般党员的纪律处分常规经支部大会讨论决定、报基层党委批准；全国党代会闭会期间中央委员会对外代表中国共产党。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第二十二条、第四十二条",
+    "scopeNote": "中央委员会职权与一般党员处分程序"
+  },
+  {
+    "id": "269b99bf-a870-44d6-9563-78ffa399f035",
+    "topicId": "t07",
+    "factKey": "n26-t07-six-basic-requirements-list",
+    "fact": "现行党章总纲规定党的建设六项基本要求：基本路线、解放思想实事求是、新时代党的组织路线、全心全意为人民服务、民主集中制、从严管党治党。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》总纲",
+    "scopeNote": "党章总纲党的建设六项基本要求"
+  },
+  {
+    "id": "6fe16b36-8257-4253-940c-91827d3987c8",
+    "topicId": "t07",
+    "factKey": "n26-t07-ten-persists-charter",
+    "fact": "现行党章总纲写入中国共产党百年奋斗的“十个坚持”宝贵历史经验。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》总纲",
+    "scopeNote": "党章总纲历史经验"
+  },
+  {
+    "id": "bc3867ba-f527-4f7e-adaf-281ef5a57d3d",
+    "topicId": "t07",
+    "factKey": "n26-t07-reform-three-natures",
+    "fact": "党章总纲要求更加注重改革的系统性、整体性、协同性，在实践中开创新路。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》总纲",
+    "scopeNote": "党章总纲改革开放原则"
+  },
+  {
+    "id": "bcde164b-293d-4f7e-98ed-c77447415083",
+    "topicId": "t07",
+    "factKey": "n26-t07-five-principles-vs-party-relations",
+    "fact": "党章总纲明确国家关系遵循和平共处五项原则，党际关系遵循独立自主、完全平等、互相尊重、互不干涉内部事务四项原则。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》总纲",
+    "scopeNote": "党章总纲对外政策与党际原则"
+  },
+  {
+    "id": "fbc3846e-02c6-4e48-862d-6253c11fd4de",
+    "topicId": "t07",
+    "factKey": "n26-t07-lively-political-situation",
+    "fact": "党章总纲要求努力造成又有集中又有民主，又有纪律又有自由，又有统一意志又有个人心情舒畅的生动活泼的政治局面。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》总纲",
+    "scopeNote": "党内民主与政治局面"
+  },
+  {
+    "id": "51d49b26-eb0f-4183-b443-479cd37b88a2",
+    "topicId": "t07",
+    "factKey": "n26-t07-cadre-four-izations",
+    "fact": "党章第三十五条规定，努力实现干部队伍的革命化、年轻化、知识化、专业化，并明确党员享有提出建议和倡议等权利。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第六章第三十五条",
+    "scopeNote": "党的干部队伍建设“四化”方针"
+  },
+  {
+    "id": "7aef720c-1af7-4415-adab-43d7b446b0cd",
+    "topicId": "t08",
+    "factKey": "n26-t08-political-discipline-first",
+    "fact": "在党的六项纪律中，政治纪律是最重要、最根本、最关键的纪律，必须摆在首位。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "《中国共产党纪律处分条例》第六章政治纪律总括",
+    "scopeNote": "六项纪律的统领地位"
+  },
+  {
+    "id": "7b923e06-5d98-440f-a62a-1b972921fcf9",
+    "topicId": "t08",
+    "factKey": "n26-t08-probation-two-tiers",
+    "fact": "现行《中国共产党纪律处分条例》第十二条规定，留党察看处分分为留党察看一年、留党察看二年两档。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "《中国共产党纪律处分条例》第一编第二章第十二条",
+    "scopeNote": "留党察看处分的期限档次"
+  },
+  {
+    "id": "25634203-e5b7-4bbc-bf76-89cd4ee3b72e",
+    "topicId": "t08",
+    "factKey": "n26-t08-warning-keeps-voting-rights",
+    "fact": "受到警告或严重警告处分的正式党员，在党内选举中仍享有表决权、选举权和被选举权。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "《中国共产党纪律处分条例》第十条、第十二条",
+    "scopeNote": "轻处分与党员民主权利"
+  },
+  {
+    "id": "27a2bd80-f5a7-4705-8f30-dfff00228232",
+    "topicId": "t08",
+    "factKey": "n26-t08-art50-anti-four-principles",
+    "fact": "条例第五十条规定，公开发表坚持资产阶级自由化立场、反对四项基本原则或反对改革开放决策的文章、演说等的，直接给予开除党籍处分。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "《中国共产党纪律处分条例》第六章第五十条第一款",
+    "scopeNote": "违反政治纪律行为"
+  },
+  {
+    "id": "3677e6f9-69f0-4bd0-8633-68f1abcae1a3",
+    "topicId": "t08",
+    "factKey": "n26-t08-art66-cult-org",
+    "fact": "条例第六十六条规定，组织、参加会道门或者邪教组织的，对策划者、组织者和骨干分子给予开除党籍处分。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "《中国共产党纪律处分条例》第六章第六十六条",
+    "scopeNote": "违反政治纪律行为"
+  },
+  {
+    "id": "756a29bf-ecde-4ffd-8f03-3a0ac06a3189",
+    "topicId": "t08",
+    "factKey": "n26-t08-art78-defy-superior",
+    "fact": "条例第七十八条规定，下级党组织拒不执行或者擅自改变上级党组织决定的，属于违反党的组织纪律。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "《中国共产党纪律处分条例》第七章第七十八条",
+    "scopeNote": "六大纪律分类辨析"
+  },
+  {
+    "id": "c6af7a14-9820-4a46-ba50-7404218d6bd6",
+    "topicId": "t08",
+    "factKey": "n26-t08-art91-private-exit",
+    "fact": "条例第九十一条规定，违规办理因私出国（境）证件或者未经批准出入国（边）境的，属于违反组织纪律。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "《中国共产党纪律处分条例》第七章第九十一条",
+    "scopeNote": "六大纪律分类辨析"
+  },
+  {
+    "id": "14f85796-c92d-46bb-abc1-5c0e137664f7",
+    "topicId": "t08",
+    "factKey": "n26-t08-art95-power-for-power",
+    "fact": "条例第九十五条规定，相互利用职权或职务影响为对方及其亲属谋取利益搞权权交易的，属于违反廉洁纪律。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "《中国共产党纪律处分条例》第八章第九十五条",
+    "scopeNote": "六大纪律分类辨析"
+  },
+  {
+    "id": "a9fe3644-b634-4656-b962-7ddcfe70369c",
+    "topicId": "t08",
+    "factKey": "n26-t08-art120-power-sex-trade",
+    "fact": "条例第一百二十条规定，搞权色交易或者给予财物搞钱色交易的，属于违反廉洁纪律（区分归属生活纪律的单纯不正当性关系）。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "《中国共产党纪律处分条例》第八章第一百二十条",
+    "scopeNote": "廉洁纪律与生活纪律高频易混辨析"
+  },
+  {
+    "id": "8a7a0ecc-30ed-4649-b976-e0b72b150143",
+    "topicId": "t08",
+    "factKey": "n26-t08-art122-harass-masses",
+    "fact": "条例第一百二十二条规定，在办理涉及群众事务时刁难群众、吃拿卡要，情节严重的给予开除党籍处分。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "《中国共产党纪律处分条例》第九章第一百二十二条",
+    "scopeNote": "违反群众纪律行为"
+  },
+  {
+    "id": "09212fee-2b6e-42a1-8727-6057b9a7ad53",
+    "topicId": "t08",
+    "factKey": "n26-t08-art128-transparency-masses",
+    "fact": "条例第一百二十八条规定，不按照规定公开党务、政务、厂务、村（居）务等，侵犯群众知情权的，属于违反群众纪律。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "《中国共产党纪律处分条例》第九章第一百二十八条",
+    "scopeNote": "六大纪律易混辨析"
+  },
+  {
+    "id": "513f0198-89aa-4c4a-aa9c-61cbc40a9d67",
+    "topicId": "t08",
+    "factKey": "n26-t08-art150-151-life-discipline",
+    "fact": "条例第一百五十条和第一百五十一条规定，生活奢靡、贪图享乐、追求低级趣味或与他人发生不正当性关系造成不良影响的，均属于违反生活纪律。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "《中国共产党纪律处分条例》第十一章第一百五十条、第一百五十一条",
+    "scopeNote": "违反生活纪律行为"
+  },
+  {
+    "id": "966bebd0-ead9-4201-8b46-f0976d21186f",
+    "topicId": "t08",
+    "factKey": "n26-t08-art34-crime-expulsion",
+    "fact": "条例第三十四条规定，党员犯罪除故意犯罪被判主刑（含缓刑）外，被单处或附加剥夺政治权利、因过失犯罪被判三年以上（不含三年）有期徒刑的，也应当开除党籍。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "《中国共产党纪律处分条例》第一编第四章第三十四条第一款",
+    "scopeNote": "纪法衔接与应当开除党籍情形"
+  },
+  {
+    "id": "554f6e07-41fa-44bf-a60f-9835bf84bdc1",
+    "topicId": "t08",
+    "factKey": "n26-t08-art4-five-principles",
+    "fact": "条例第四条规定党的纪律处分工作必须遵循五项原则：党要管党全面从严治党、党纪面前一律平等、实事求是、民主集中制、惩前毖后治病救人。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "《中国共产党纪律处分条例》第一编第一章第四条",
+    "scopeNote": "党的纪律处分工作原则"
+  },
+  {
+    "id": "6f7bf87b-d71e-47c7-8dc8-3fcead67291b",
+    "topicId": "t08",
+    "factKey": "n26-t08-art115-public-fund-travel",
+    "fact": "条例第一百一十五条禁止以培训调研疗养为名变相公款旅游、改变公务行程借机旅游、借参加下属单位考察活动之机旅游。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "《中国共产党纪律处分条例》第八章第一百一十五条",
+    "scopeNote": "违反廉洁纪律的公款旅游行为"
+  },
+  {
+    "id": "ce40b50b-bce4-4e3f-8d96-bb12001d5a5d",
+    "topicId": "t08",
+    "factKey": "n26-t08-art132-formalism-work",
+    "fact": "条例第一百三十二条明确脱离实际随意决策机械执行、以会议贯彻会议以文件落实文件、热衷舆论造势浮在表面等属违反工作纪律的形式主义官僚主义行为。",
+    "importance": "core",
+    "sourceId": "S19",
+    "location": "《中国共产党纪律处分条例》第十章第一百三十二条",
+    "scopeNote": "违反工作纪律的形式主义官僚主义"
+  },
+  {
+    "id": "140c77ae-7ca1-4366-b1bb-dd05e3a2add0",
+    "topicId": "t09",
+    "factKey": "n26-t09-spirit-subject-all",
+    "fact": "中央八项规定原文直接针对中央政治局全体同志，而中央八项规定精神的适用主体是全体党员干部。",
+    "importance": "core",
+    "sourceId": "S21",
+    "location": "中央八项规定和中央八项规定精神对比",
+    "scopeNote": "中央八项规定与中央八项规定精神的区别"
+  },
+  {
+    "id": "da7ae7d4-4b02-436a-b362-3fec46f79f9d",
+    "topicId": "t09",
+    "factKey": "n26-t09-style-core-blood-ties",
+    "fact": "推进党的作风建设，核心问题是保持党同人民群众的血肉联系。",
+    "importance": "core",
+    "sourceId": "S73",
+    "location": "习近平总书记关于加强党的作风建设的重要论述",
+    "scopeNote": "党的作风建设核心问题"
+  },
+  {
+    "id": "3f3c75ea-770a-4138-bf3d-a595091d313f",
+    "topicId": "t09",
+    "factKey": "n26-t09-style-repetitive-stubborn",
+    "fact": "习近平总书记强调，作风问题具有反复性和顽固性，必须经常抓、深入抓、持久抓。",
+    "importance": "core",
+    "sourceId": "S73",
+    "location": "习近平总书记关于作风建设抓常抓细抓长的重要论述",
+    "scopeNote": "作风建设常态化长效化"
+  },
+  {
+    "id": "7f7c7e0d-13f8-4ef2-9788-80df2b861213",
+    "topicId": "t09",
+    "factKey": "n26-t09-mass-line-activity-theme",
+    "fact": "党的十八大后开展的党的群众路线教育实践活动，以为民务实清廉为主要内容，以“照镜子、正衣冠、洗洗澡、治治病”为总要求。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "2013年6月党的群众路线教育实践活动启动条目",
+    "scopeNote": "党的群众路线教育实践活动"
+  },
+  {
+    "id": "a8d599cf-f72a-44c8-a13e-e45cced84f06",
+    "topicId": "t09",
+    "factKey": "n26-t09-four-winds-traits",
+    "fact": "习近平总书记强调，“四风”问题具有顽固性、长期性、复杂性，绝不能有松劲歇脚情绪。",
+    "importance": "core",
+    "sourceId": "T09-NOTICE25",
+    "location": "深入贯彻中央八项规定精神学习教育核心论述",
+    "scopeNote": "持续深化纠治“四风”"
+  },
+  {
+    "id": "5af8cefa-f0cb-4f25-b021-ac83694bbb64",
+    "topicId": "t10",
+    "factKey": "n26-t10-membership-vs-standing",
+    "fact": "党籍从被批准为预备党员之日起取得，党龄从预备期满转为正式党员之日算起。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第一章第七条",
+    "scopeNote": "党籍与党龄起算辨析"
+  },
+  {
+    "id": "ebfb1df2-ed4f-437a-9df9-c14452303af8",
+    "topicId": "t10",
+    "factKey": "n26-t10-no-early-full-member",
+    "fact": "预备党员预备期为一年，表现再突出也不得提前转正，也不能不经程序自动转正。",
+    "importance": "core",
+    "sourceId": "S35",
+    "location": "《中国共产党发展党员工作细则》预备党员转正规定",
+    "scopeNote": "预备党员教育考察与转正"
+  },
+  {
+    "id": "b0672bcb-4b35-467f-af17-aa904f3a71d8",
+    "topicId": "t10",
+    "factKey": "n26-t10-probationary-dues-start",
+    "fact": "预备党员应当从党支部党员大会通过其为预备党员之日起交纳党费。",
+    "importance": "core",
+    "sourceId": "C750-05",
+    "location": "《关于中国共产党党费收缴、使用和管理的规定》第十二条",
+    "scopeNote": "预备党员的义务与党费起算"
+  },
+  {
+    "id": "1f875e2e-d8ac-496c-8ab3-a7a4c4b140c7",
+    "topicId": "t10",
+    "factKey": "n26-t10-cancel-probationary-nature",
+    "fact": "取消不具备党员条件预备党员的资格，在性质上属于组织处理，不属于党纪处分。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第七条及《中国共产党纪律处分条例》适用规定",
+    "scopeNote": "预备党员资格取消的性质"
+  },
+  {
+    "id": "aac1ffd3-f23f-495c-a5e7-847a9e9b66ed",
+    "topicId": "t10",
+    "factKey": "n26-t10-ideological-join-party",
+    "fact": "“组织上入党一生一次，思想上入党一生一世”，成为合格共产党员不仅要组织入党，更要在思想上入党。",
+    "importance": "core",
+    "sourceId": "P17-PARTY-MOTIVE",
+    "location": "高校入党积极分子专题党课关于端正入党动机的论述",
+    "scopeNote": "端正入党动机与党性修养"
+  },
+  {
+    "id": "d19fc3fb-45c8-4e94-8cc5-e869b83cdf37",
+    "topicId": "t10",
+    "factKey": "n26-t10-apply-conditions-art1",
+    "fact": "党章第一条规定申请入党须年满十八岁、承认党的纲领和章程、愿意参加党的一个组织并在其中积极工作、执行党的决议和按期交纳党费。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》第一章第一条",
+    "scopeNote": "申请入党的基本条件"
+  },
+  {
+    "id": "905a04b1-c94e-4677-8f53-d171653e311d",
+    "topicId": "t10",
+    "factKey": "n26-t10-correct-motive-connotation",
+    "fact": "唯一正确的入党动机包含坚定共产主义和中国特色社会主义信念、全心全意为人民服务宗旨、发挥先锋模范作用觉悟三层内涵。",
+    "importance": "core",
+    "sourceId": "P17-PARTY-MOTIVE",
+    "location": "端正入党动机专题核心内涵",
+    "scopeNote": "正确入党动机的科学内涵"
+  },
+  {
+    "id": "7189978b-0e96-4b67-aee0-1efca1f57fb4",
+    "topicId": "t12",
+    "factKey": "n26-t12-flag-ratio-3to2",
+    "fact": "依据《中国共产党党徽党旗条例》，中国共产党党旗旗面长宽之比为3:2，党徽图案缀于左上方四分之一处。",
+    "importance": "core",
+    "sourceId": "S72-FLAG",
+    "location": "《中国共产党党徽党旗条例》第八条及党旗制法说明",
+    "scopeNote": "《中国共产党党徽党旗条例》"
+  },
+  {
+    "id": "3319e275-38e3-41bc-9c3b-b7f62f206082",
+    "topicId": "t12",
+    "factKey": "n26-t12-member-edu-basic-routine",
+    "fact": "《中国共产党党员教育管理工作条例》指出，党员教育管理是党的建设基础性经常性工作。",
+    "importance": "core",
+    "sourceId": "S34",
+    "location": "《中国共产党党员教育管理工作条例》第一章第二条",
+    "scopeNote": "《中国共产党党员教育管理工作条例》"
+  },
+  {
+    "id": "c6e39a5a-5833-4758-9b13-3e25d3c80c20",
+    "topicId": "t12",
+    "factKey": "n26-t12-1980-norms-5plenum",
+    "fact": "1980年2月党的十一届五中全会审议通过《关于党内政治生活的若干准则》，其主要原则和规定今天依然适用。",
+    "importance": "core",
+    "sourceId": "S17",
+    "location": "1980年2月23日至29日十一届五中全会条目",
+    "scopeNote": "党内政治生活准则历史演进"
+  },
+  {
+    "id": "58c1b8ab-2e15-422a-aba6-b5d5466b9a53",
+    "topicId": "t12",
+    "factKey": "n26-t12-pl-norms-first-task",
+    "fact": "《关于新形势下党内政治生活的若干准则》明确，必须把坚定理想信念作为开展党内政治生活的首要任务。",
+    "importance": "core",
+    "sourceId": "P17-PL-2016",
+    "location": "第一部分“坚定理想信念”",
+    "scopeNote": "《关于新形势下党内政治生活的若干准则》"
+  },
+  {
+    "id": "d170d417-8a17-4354-be44-e33058411b1f",
+    "topicId": "t12",
+    "factKey": "n26-t12-dues-monthly-intro-letter",
+    "fact": "党员一般应当按月交纳党费，纸质党员组织关系介绍信有效期一般不超过三个月。",
+    "importance": "core",
+    "sourceId": "C750-05",
+    "location": "《关于中国共产党党费收缴、使用和管理的规定》及组织关系管理规范",
+    "scopeNote": "党费交纳与党员组织关系管理"
+  },
+  {
+    "id": "0e5af41b-03c6-4029-baf4-697e60b27de3",
+    "topicId": "t12",
+    "factKey": "n26-t12-pl-four-properties",
+    "fact": "新形势下加强和规范党内政治生活，必须不断增强党内政治生活的政治性、时代性、原则性、战斗性。",
+    "importance": "core",
+    "sourceId": "P17-PL-2016",
+    "location": "《关于新形势下党内政治生活的若干准则》序言",
+    "scopeNote": "党内政治生活“四性”"
+  },
+  {
+    "id": "495baa51-8a6d-4f2b-a862-a6102a3006fe",
+    "topicId": "t12",
+    "factKey": "n26-t12-integrity-leaders-four",
+    "fact": "《中国共产党廉洁自律准则》对党员领导干部提出四条廉洁自律规范：廉洁从政、廉洁用权、廉洁修身、廉洁齐家。",
+    "importance": "core",
+    "sourceId": "SZCS-LZ2015",
+    "location": "《中国共产党廉洁自律准则》第五条至第八条",
+    "scopeNote": "《中国共产党廉洁自律准则》"
+  },
+  {
+    "id": "7b9e557c-9999-41c7-9765-a2b2c99f57f7",
+    "topicId": "t12",
+    "factKey": "n26-t12-party-style-five-aspects",
+    "fact": "党的作风建设主要包括思想作风、学风、工作作风、领导作风、干部生活作风五个方面。",
+    "importance": "core",
+    "sourceId": "P17-PL-2016",
+    "location": "党的作风建设五大主要方面",
+    "scopeNote": "党的作风建设基本内容"
+  },
+  {
+    "id": "507cdd19-bf1b-4e57-ab7d-32cac6e77808",
+    "topicId": "t13",
+    "factKey": "n26-t13-fundamental-vs-basic-building",
+    "fact": "党的政治建设是党的根本性建设，决定党的建设方向和效果；思想建设是党的基础性建设。",
+    "importance": "core",
+    "sourceId": "P14-CPC19-REPORT",
+    "location": "第十三部分“坚定不移全面从严治党”",
+    "scopeNote": "新时代党的建设总体布局"
+  },
+  {
+    "id": "d97d6c2e-98c4-4e45-bc34-894f3dc6669c",
+    "topicId": "t13",
+    "factKey": "n26-t13-political-building-first-task",
+    "fact": "保证全党服从中央，坚持党中央权威和集中统一领导，是党的政治建设的首要任务。",
+    "importance": "core",
+    "sourceId": "P14-CPC19-REPORT",
+    "location": "第十三部分“把党的政治建设摆在首位”",
+    "scopeNote": "党的政治建设首要任务"
+  },
+  {
+    "id": "5cc6ad6d-cbec-496f-a426-11ca0b126545",
+    "topicId": "t13",
+    "factKey": "n26-t13-ideological-building-first-task",
+    "fact": "要把坚定理想信念作为党的思想建设的首要任务。",
+    "importance": "core",
+    "sourceId": "P14-CPC19-REPORT",
+    "location": "第十三部分“用新时代中国特色社会主义思想武装全党”",
+    "scopeNote": "党的思想建设首要任务"
+  },
+  {
+    "id": "0a45a1d0-8757-4ec3-ae93-95b315b25ddb",
+    "topicId": "t13",
+    "factKey": "n26-t13-spiritual-calcium",
+    "fact": "理想信念是共产党人精神上的“钙”，没有理想信念，精神上就会“缺钙”，就会得“软骨病”。",
+    "importance": "core",
+    "sourceId": "P17-PL-2016",
+    "location": "习近平总书记关于理想信念是精神上“钙”的重要论述",
+    "scopeNote": "坚定理想信念"
+  },
+  {
+    "id": "ed22443b-12c0-4cfe-880e-12e3f9ac382c",
+    "topicId": "t13",
+    "factKey": "n26-t13-new-era-org-line-focus",
+    "fact": "新时代党的组织路线强调以组织体系建设为重点，着力培养忠诚干净担当的高素质干部，集聚爱国奉献优秀人才。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》总纲“新时代党的组织路线”",
+    "scopeNote": "新时代党的组织路线"
+  },
+  {
+    "id": "634f88a7-621c-44b3-aa20-6e0edd81e51b",
+    "topicId": "t13",
+    "factKey": "n26-t13-four-greats-decisive",
+    "fact": "伟大斗争、伟大工程、伟大事业、伟大梦想中，起决定性作用的是党的建设新的伟大工程。",
+    "importance": "core",
+    "sourceId": "P14-CPC19-REPORT",
+    "location": "第二部分“新时代中国共产党的历史使命”",
+    "scopeNote": "“四个伟大”的内在逻辑"
+  },
+  {
+    "id": "a2521693-c288-4975-935b-58f729cb0ae4",
+    "topicId": "t13",
+    "factKey": "n26-t13-self-revolution-hallmark",
+    "fact": "勇于自我革命是中国共产党区别于其他政党的显著标志，是我们党最鲜明的品格和最大的优势。",
+    "importance": "core",
+    "sourceId": "S52",
+    "location": "第五部分“坚持自我革命”",
+    "scopeNote": "党的自我革命"
+  },
+  {
+    "id": "6cdc8cc3-fc61-4b82-8a92-3cf4b53d3e9d",
+    "topicId": "t13",
+    "factKey": "n26-t13-reform-spirit-strict-standard",
+    "fact": "党的二十届三中全会强调坚持用改革精神和严的标准管党治党，完善党的自我革命制度规范体系。",
+    "importance": "core",
+    "sourceId": "N26-3PLENUM",
+    "location": "第十五部分“提高党对进一步全面深化改革、推进中国式现代化的领导水平”",
+    "scopeNote": "全面从严治党新要求"
+  },
+  {
+    "id": "ccdf4615-3f39-4d17-a62e-c61a486ccfe9",
+    "topicId": "t13",
+    "factKey": "n26-t13-greatest-national-condition",
+    "fact": "习近平总书记深刻指出，中国最大的国情就是中国共产党的领导；我国政治制度“众星捧月”，这个“月”就是中国共产党。",
+    "importance": "core",
+    "sourceId": "S52",
+    "location": "关于坚持党的全面领导的重要论述",
+    "scopeNote": "坚持和加强党的全面领导"
+  },
+  {
+    "id": "40ec0489-6443-4f1a-9e28-bf472b42a75b",
+    "topicId": "t13",
+    "factKey": "n26-t13-mass-line-lifeline",
+    "fact": "群众路线是党的生命线和根本工作路线，是我们党永葆青春活力和战斗力的重要传家宝。",
+    "importance": "core",
+    "sourceId": "S18",
+    "location": "《中国共产党章程》总纲及群众路线论述",
+    "scopeNote": "党的群众路线"
+  },
+  {
+    "id": "b9ce3895-806a-4dfa-b5a1-5599b35bc578",
+    "topicId": "t13",
+    "factKey": "n26-t13-investigation-research-source",
+    "fact": "调查研究是谋事之基、成事之道，是获得真知灼见的源头活水，是贯彻群众路线的有效途径。",
+    "importance": "core",
+    "sourceId": "O-THEME23",
+    "location": "在学习贯彻习近平新时代中国特色社会主义思想主题教育工作会议上的讲话",
+    "scopeNote": "大兴调查研究之风"
+  },
+  {
+    "id": "ecc2e6c6-40d3-456b-990d-1395cbfcfe7e",
+    "topicId": "t13",
+    "factKey": "n26-t13-general-requirement-elements",
+    "fact": "新时代党的建设总要求明确以加强党的长期执政能力建设、先进性和纯洁性建设为主线，以政治建设为统领，以坚定理想信念宗旨为根基，以调动全党积极性主动性创造性为着力点。",
+    "importance": "core",
+    "sourceId": "P14-CPC19-REPORT",
+    "location": "第十三部分“新时代党的建设总要求”",
+    "scopeNote": "新时代党的建设总要求"
+  },
+  {
+    "id": "8be22628-badc-45b5-bee7-dee97bcbc8d8",
+    "topicId": "t13",
+    "factKey": "n26-t13-party-four-powers",
+    "fact": "新时代全面加强党的建设，要不断增强党的政治领导力、思想引领力、群众组织力、社会号召力。",
+    "importance": "core",
+    "sourceId": "S03",
+    "location": "党的十九大、二十大报告关于增强党的“四力”的论述",
+    "scopeNote": "增强党的“四力”"
+  },
+  {
+    "id": "0a41212c-c7ee-4622-966d-bc6dfc6b6b7e",
+    "topicId": "t13",
+    "factKey": "n26-t13-three-stricts-three-earnest",
+    "fact": "“三严三实”中“三严”指严以修身、严以用权、严以律己，“三实”指谋事要实、创业要实、做人要实。",
+    "importance": "core",
+    "sourceId": "S73",
+    "location": "2014年3月习近平总书记关于“三严三实”的重要论述",
+    "scopeNote": "“三严三实”党性修养要求"
+  },
+  {
+    "id": "5b31bfc1-4e0f-4799-a2c1-dd962bc61d41",
+    "topicId": "t13",
+    "factKey": "n26-t13-study-rectify-style-three",
+    "fact": "习近平总书记阐释主题教育“以学正风”，明确提出大兴务实之风、弘扬清廉之风、养成俭朴之风。",
+    "importance": "core",
+    "sourceId": "O-THEME23",
+    "location": "2023年主题教育关于“以学正风”的重要讲话",
+    "scopeNote": "以学正风三种风气"
+  },
+  {
+    "id": "de0ef742-1949-4263-bf94-e0a44a071f9b",
+    "topicId": "t13",
+    "factKey": "n26-t13-communist-values",
+    "fact": "发展积极健康的党内政治文化，必须弘扬忠诚老实、公道正派、实事求是、清正廉洁等价值观。",
+    "importance": "core",
+    "sourceId": "P14-CPC19-REPORT",
+    "location": "第十三部分“加强党内政治文化建设”",
+    "scopeNote": "党内政治文化与共产党人价值观"
   }
 ]

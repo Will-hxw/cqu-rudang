@@ -17,6 +17,7 @@ import { useChatUnread } from '../chat/use-chat-unread'
 import { questionUrl, readPublic, rememberPublicPage, requestJson, StudyRequestError, type QuestionState, type StudyStats, type Topic, writeJson } from './api'
 import { FeedbackPage } from './feedback-page'
 import { isFocusTopic } from './practice-random'
+import { practiceRecitePreference } from './practice-recite'
 import { practiceUndonePreference, supportsUndoneMode } from './practice-undone'
 import { libraryPath, readLibraryView, type StudyPreferences, useAccountStudyPreferences, useAccountStudyScroll } from './preferences'
 import { type SyncedAttemptItem, useAttemptQueue } from './use-attempt-queue'
@@ -765,7 +766,8 @@ export function StudyShell({ userId, author, initialServerNowMs, initialPreferen
   const practiceModeLabel = siteConfig.practiceModes.find((m) => m.id === practiceMode)?.label ?? messages.shell.practiceModes.topic
   const activeTopic = topicEntries.find((entry) => entry.id === practicePref.topic) ?? topicEntries.find((entry) => entry.count > 0) ?? topicEntries[0]
   const practiceOnlyUndone = preferences.values[practiceUndonePreference] === true
-  const mobileSubtitle = `${practiceModeLabel}${messages.shell.practiceSubtitleSuffix}${practiceOnlyUndone && supportsUndoneMode(practiceMode) ? messages.shell.practiceOnlyUndoneTag : ''}`
+  const practiceReciteMode = preferences.values[practiceRecitePreference] === true
+  const mobileSubtitle = `${practiceModeLabel}${messages.shell.practiceSubtitleSuffix}${practiceOnlyUndone && supportsUndoneMode(practiceMode) ? messages.shell.practiceOnlyUndoneTag : ''}${practiceReciteMode ? messages.shell.practiceReciteTag : ''}`
   const practiceUsesTopic = practiceMode === 'topic' || practiceMode === 'topic-random'
   const mobileTitle = practiceUsesTopic ? (activeTopic?.name ?? messages.shell.topicPracticeTitle) : messages.shell.drawerSettingsTitle
   const statValues = session.stats.data
@@ -881,10 +883,10 @@ export function StudyShell({ userId, author, initialServerNowMs, initialPreferen
         {/* Main canvas */}
         <main className={`${leaderboardOpen ? 'max-w-topbar' : 'max-w-shell'} w-full mx-auto px-5 lg:px-7 flex-1 ${viewportPageOpen ? 'study-panel-main' : 'pt-4 lg:pt-7 pb-6 lg:pb-12'}`}>
           {pathname === siteConfig.routes.practice && !footerPageOpen && (
-            <div className="mb-4 flex items-center lg:hidden">
+            <div className="mb-4 flex items-center justify-between gap-2 lg:hidden">
               <button
                 type="button"
-                className="btn-surface min-w-0 max-w-full px-3 py-2 rounded-control inline-flex items-center gap-2 text-left"
+                className="btn-surface min-w-0 flex-1 px-3 py-2 rounded-control inline-flex items-center justify-between gap-2 text-left"
                 aria-label={messages.shell.openSettingsAria}
                 aria-haspopup="dialog"
                 onClick={(event) => {
@@ -898,6 +900,17 @@ export function StudyShell({ userId, author, initialServerNowMs, initialPreferen
                   <span className="mt-0.5 text-sm font-semibold truncate text-ink-primary">{mobileTitle}</span>
                 </span>
                 <ChevronDownIcon />
+              </button>
+              <button
+                type="button"
+                className={[
+                  'tactile shrink-0 h-11 px-3.5 rounded-control text-control font-medium',
+                  practiceReciteMode ? 'bg-cta text-cta-ink' : 'bg-surface text-ink-primary hover:bg-surface-hover',
+                ].join(' ')}
+                aria-pressed={practiceReciteMode}
+                onClick={() => preferences.save({ [practiceRecitePreference]: !practiceReciteMode })}
+              >
+                {messages.shell.reciteMode}
               </button>
             </div>
           )}
@@ -1031,6 +1044,18 @@ export function StudyShell({ userId, author, initialServerNowMs, initialPreferen
                       )}
                     </Fragment>
                   ))}
+                </div>
+                <div className="mt-3 pt-3 border-t border-0 border-solid border-surface-hover flex items-center justify-between gap-2">
+                  <Button
+                    variant={practiceReciteMode ? 'cta' : 'surface'}
+                    size="md"
+                    className="h-10 text-control"
+                    aria-pressed={practiceReciteMode}
+                    onClick={() => preferences.save({ [practiceRecitePreference]: !practiceReciteMode })}
+                  >
+                    {messages.shell.reciteMode}
+                  </Button>
+                  <span className="text-xs text-ink-muted">{practiceReciteMode ? '直接看答案与解析' : '独立于刷题模式'}</span>
                 </div>
               </div>
               {topicEntries.length > 0 && (() => {

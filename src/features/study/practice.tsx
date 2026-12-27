@@ -11,6 +11,7 @@ import { LoadMessage, TopicPicker } from './controls'
 import { readStudyPreference, type StudyPreferences, useStudyPreferencesReady, writeStudyPreference } from './preferences'
 import { addPracticeBookmark, findPracticeBookmark, identifyPracticeBookmark, practiceHistoryLimit,
   sameBookmark, type PracticeBookmark, type PracticeDirection, type PracticeHistory } from './practice-history'
+import { canJumpInPracticeMode, practiceRecitePreference } from './practice-recite'
 import { buildPracticeTrail, practiceUndonePreference, stepUndonePosition, supportsUndoneMode, weightedNextPool,
   type PracticePosition } from './practice-undone'
 import { useQuestionStates, useStudySessionContext } from './study-shell'
@@ -205,8 +206,8 @@ function PracticeLayout({ children, rail }: { children: React.ReactNode; rail: R
   )
 }
 
-function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, remaining, bootstrap, rightRailHeader }: {
-  mode: Mode; topic: string; topicCount: number; seed: string; start: PracticeBookmark
+function PracticeDeck({ mode, reciteMode, topic, topicCount, seed, start, rememberPosition, remaining, bootstrap, rightRailHeader }: {
+  mode: Mode; reciteMode: boolean; topic: string; topicCount: number; seed: string; start: PracticeBookmark
   rememberPosition: (bookmark: PracticeBookmark) => void
   remaining?: PracticePosition[]
   bootstrap?: BankBootstrap
@@ -237,6 +238,7 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
   const refreshed = useRef(new Set<string>())
   const seededBatch = Boolean(active.seed)
   const ordered = mode === 'topic'
+  const jumpable = canJumpInPracticeMode(mode)
   const status = mode === 'wrong' || mode === 'favorite' ? mode : ''
   const personal = Boolean(status)
   const { offset } = batchFor(requestedIndex)
@@ -374,7 +376,7 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
     <>
       <PracticeLayout rail={<>
         {rightRailHeader}
-        <PracticeSheetPanel key={index} ordered={ordered} index={index} total={total} onJump={jump} />
+        <PracticeSheetPanel key={index} ordered={jumpable} index={index} total={total} onJump={jump} />
       </>}>
         {!question ? (
           <>
@@ -421,6 +423,7 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
                 return next
               })}
               mode={mode}
+              reciteMode={reciteMode}
               index={index}
               total={total}
               fallback={fallback}
@@ -454,7 +457,7 @@ function PracticeDeck({ mode, topic, topicCount, seed, start, rememberPosition, 
         title={messages.practice.answerSheet}
         closeLabel={messages.common.close}
       >
-        <PracticeSheetPanel key={index} ordered={ordered} index={index} total={total} onJump={jump} />
+        <PracticeSheetPanel key={index} ordered={jumpable} index={index} total={total} onJump={jump} />
       </BottomDrawer>
     </>
   )
@@ -477,6 +480,7 @@ function PracticeContent({ bootstrap, initialSeed: serverSeed }: { bootstrap?: B
   const total = entries.reduce((sum, entry) => sum + entry.count, 0)
   const topicCount = usesTopic(mode) ? topic?.count ?? 0 : total
   const onlyUndone = preferences.values[practiceUndonePreference] === true
+  const reciteMode = preferences.values[practiceRecitePreference] === true
   const filtering = onlyUndone && supportsUndoneMode(mode)
   // Continue from the last bank-ordered (only-undone) question only when one was actually saved.
   const savedOnBank = randomOnBankFor(settings, mode)
@@ -569,6 +573,20 @@ function PracticeContent({ bootstrap, initialSeed: serverSeed }: { bootstrap?: B
           </Fragment>
         ))}
       </div>
+      <div className="pt-2.5 border-t border-0 border-solid border-surface-hover flex items-center justify-between gap-2">
+        <button
+          type="button"
+          className={[
+            'tactile h-8 px-3 rounded-micro text-meta font-medium',
+            reciteMode ? 'bg-cta text-cta-ink' : 'bg-canvas text-ink-primary hover:bg-surface-hover',
+          ].join(' ')}
+          aria-pressed={reciteMode}
+          onClick={() => preferences.save({ [practiceRecitePreference]: !reciteMode })}
+        >
+          {messages.shell.reciteMode}
+        </button>
+        <span className="text-micro text-ink-muted">{reciteMode ? '直接看答案与解析' : '独立于刷题模式'}</span>
+      </div>
       {usesTopic(mode) && topic && (
         <TopicPicker topics={entries} value={topic.id} onChange={(value) => saveSettings({ ...settings, topic: value })} />
       )}
@@ -587,6 +605,7 @@ function PracticeContent({ bootstrap, initialSeed: serverSeed }: { bootstrap?: B
     <PracticeDeck
       key={positionKey(mode, topicId) + (filtering ? ':filtered' : '')}
       mode={mode}
+      reciteMode={reciteMode}
       topic={range}
       topicCount={topicCount}
       seed={seed}

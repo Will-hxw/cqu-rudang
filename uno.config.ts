@@ -70,8 +70,12 @@ export default defineConfig({
     'icon-btn': 'btn-surface w-9.5 h-9.5 rounded-compact flex items-center justify-center shrink-0',
     'option-row':
       'cursor-pointer select-none border-0 w-full px-4 py-3.75 min-h-14 rounded-option flex items-center justify-between gap-3 text-left transition-colors duration-tactile',
+    'option-row-static':
+      'border-0 w-full px-4 py-3.75 min-h-14 rounded-option flex items-center justify-between gap-3 text-left',
     'option-badge':
       'w-7.5 h-7.5 rounded-micro text-meta font-semibold tabular-nums flex items-center justify-center shrink-0 transition-all duration-tactile ease-spring group-hover:scale-106 group-active:scale-95',
+    'option-badge-static':
+      'w-7.5 h-7.5 rounded-micro text-meta font-semibold tabular-nums flex items-center justify-center shrink-0',
     'stat-tile': 'p-3.5 rounded-control bg-surface',
     'sheet-cell':
       'tactile h-11 rounded-compact text-control font-semibold tabular-nums flex items-center justify-center',

@@ -18,6 +18,7 @@ export function PracticeCard({
   record,
   resetRecord,
   mode,
+  reciteMode = false,
   index,
   total,
   fallback,
@@ -37,6 +38,7 @@ export function PracticeCard({
   record: (answer: PracticeAnswer) => void
   resetRecord: () => void
   mode: typeof siteConfig.practiceModes[number]['id']
+  reciteMode?: boolean
   index: number
   total: number
   fallback: string
@@ -81,7 +83,7 @@ export function PracticeCard({
   }
 
   function submit(ids = selection) {
-    if (submittedAnswer.current) return
+    if (reciteMode || submittedAnswer.current) return
     if (!ids.length) { setMessage(messages.practice.pickAnswerPrompt); return }
     if (!question.answerIds?.length) { setMessage(messages.practice.answerUnavailable); return }
     const correct = ids.length === question.answerIds.length && ids.every((id) => question.answerIds?.includes(id))
@@ -109,7 +111,7 @@ export function PracticeCard({
   }
 
   function selectOption(id: string) {
-    if (submittedAnswer.current) return
+    if (reciteMode || submittedAnswer.current) return
     if (immediate) { submit([id]); return }
     setMessage('')
     setSelection((before) => before.includes(id) ? before.filter((value) => value !== id) : [...before, id])
@@ -156,6 +158,12 @@ export function PracticeCard({
   }
 
   useQuestionShortcuts(article, (key) => {
+    if (reciteMode) {
+      if (key === 'ArrowLeft' && previous) previous()
+      else if ((key === 'ArrowRight' || key === 'Enter') && next) next()
+      else return false
+      return true
+    }
     const option = /^[1-6]$/.test(key) ? question.options[Number(key) - 1] : undefined
     if (option && !submittedAnswer.current) selectOption(option.id)
     else if (key === 'ArrowLeft' && previous) previous()
@@ -172,13 +180,13 @@ export function PracticeCard({
 
   const enterAnim = direction === 'forward' ? 'animate-slide-next' : direction === 'backward' ? 'animate-slide-prev' : 'animate-question-enter'
 
-  const confirm = !answer && (
+  const confirm = !reciteMode && !answer && (
     <Button variant="cta" size="lg" className="flex-1 px-2 text-sm lg:px-5 lg:text-action" onClick={() => submit()}>
       {messages.common.submitConfirm}
     </Button>
   )
   const nextButton = (
-    <Button variant={answer ? 'cta' : 'surface'} size="lg" className="flex-1 px-2 text-sm lg:px-5 lg:text-action" disabled={!next} onClick={next ?? undefined}>
+    <Button variant={reciteMode || answer ? 'cta' : 'surface'} size="lg" className="flex-1 px-2 text-sm lg:px-5 lg:text-action" disabled={!next} onClick={next ?? undefined}>
       {messages.common.nextQuestion}
     </Button>
   )
@@ -190,6 +198,7 @@ export function PracticeCard({
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 flex-wrap">
             <Badge>{question.type === 'single' ? messages.common.singleChoice : messages.common.multipleChoice}</Badge>
+            {reciteMode && <Badge tone="selected" size="status">{messages.practice.reciteBadge}</Badge>}
             <span className="tabular-nums text-meta font-medium text-ink-secondary">
               {ordered && total > 0 ? `${index + 1} / ${total}` : fallback}
             </span>
@@ -218,61 +227,100 @@ export function PracticeCard({
           {question.stem}
         </h1>
 
-        {/* Options stack (6-state matrix) */}
-        <div className="flex flex-col gap-3" role="group" aria-label={messages.practice.optionsAria}>
-          {question.options.map((option, optIndex) => {
-            const chosen = selected.includes(option.id)
-            const isCorrect = Boolean(question.answerIds?.includes(option.id))
-
-            let state: OptionCardState = 'idle'
-            let indicator: React.ReactNode = null
-
-            if (!answer) {
-              if (chosen) state = 'selected'
-            } else if (chosen && isCorrect) {
-              state = 'correct'
-              indicator = (
-                <span className="text-correct-ink flex shrink-0" aria-label={messages.common.correctShort}>
-                  <CheckIcon animated />
-                </span>
+        {/* Options stack: read-only answer view in 背题模式, interactive 6-state matrix otherwise */}
+        {reciteMode ? (
+          <div className="flex flex-col gap-3" role="list" aria-label={messages.practice.optionsReadonlyAria}>
+            {question.options.map((option, optIndex) => {
+              const isCorrect = Boolean(question.answerIds?.includes(option.id))
+              return (
+                <div
+                  key={option.id}
+                  role="listitem"
+                  className={[
+                    'option-row-static',
+                    `animate-option-in stagger-${Math.min(optIndex, 6)}`,
+                    isCorrect ? 'bg-correct-fill' : 'bg-surface',
+                  ].join(' ')}
+                >
+                  <span className="flex items-center gap-3.5 min-w-0">
+                    <span className={[
+                      'option-badge-static',
+                      isCorrect ? 'bg-correct-badge text-white' : 'bg-surface-badge text-ink-secondary',
+                    ].join(' ')}>
+                      {letter(optIndex)}
+                    </span>
+                    <span className={[
+                      'text-option font-medium break-words',
+                      isCorrect ? 'text-correct-ink' : 'text-ink-body',
+                    ].join(' ')}>
+                      {option.text}
+                    </span>
+                  </span>
+                  {isCorrect && (
+                    <span className="text-correct-ink flex shrink-0" aria-label={messages.common.correctShort}>
+                      <CheckIcon />
+                    </span>
+                  )}
+                </div>
               )
-            } else if (chosen && !isCorrect) {
-              state = 'wrong'
-              indicator = (
-                <span className="text-wrong-badge flex shrink-0" aria-label={messages.common.wrongShort}>
-                  <CrossIcon />
-                </span>
-              )
-            } else if (!chosen && isCorrect) {
-              state = 'missed'
-              indicator = (
-                <span className="missed-tag animate-badge-pop">
-                  {question.type === 'multiple' ? messages.common.missed : messages.common.correctAnswer}
-                </span>
-              )
-            } else {
-              state = 'muted'
-            }
+            })}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3" role="group" aria-label={messages.practice.optionsAria}>
+            {question.options.map((option, optIndex) => {
+              const chosen = selected.includes(option.id)
+              const isCorrect = Boolean(question.answerIds?.includes(option.id))
 
-            return (
-              <OptionCard
-                key={option.id}
-                letter={letter(optIndex)}
-                text={option.text}
-                state={state}
-                staggerIndex={optIndex}
-                indicator={indicator}
-                pressed={chosen}
-                disabled={Boolean(answer)}
-                onClick={() => selectOption(option.id)}
-              />
-            )
-          })}
-        </div>
+              let state: OptionCardState = 'idle'
+              let indicator: React.ReactNode = null
+
+              if (!answer) {
+                if (chosen) state = 'selected'
+              } else if (chosen && isCorrect) {
+                state = 'correct'
+                indicator = (
+                  <span className="text-correct-ink flex shrink-0" aria-label={messages.common.correctShort}>
+                    <CheckIcon animated />
+                  </span>
+                )
+              } else if (chosen && !isCorrect) {
+                state = 'wrong'
+                indicator = (
+                  <span className="text-wrong-badge flex shrink-0" aria-label={messages.common.wrongShort}>
+                    <CrossIcon />
+                  </span>
+                )
+              } else if (!chosen && isCorrect) {
+                state = 'missed'
+                indicator = (
+                  <span className="missed-tag animate-badge-pop">
+                    {question.type === 'multiple' ? messages.common.missed : messages.common.correctAnswer}
+                  </span>
+                )
+              } else {
+                state = 'muted'
+              }
+
+              return (
+                <OptionCard
+                  key={option.id}
+                  letter={letter(optIndex)}
+                  text={option.text}
+                  state={state}
+                  staggerIndex={optIndex}
+                  indicator={indicator}
+                  pressed={chosen}
+                  disabled={Boolean(answer)}
+                  onClick={() => selectOption(option.id)}
+                />
+              )
+            })}
+          </div>
+        )}
 
         {/* Wrong & favorite error messages */}
         {favoriteControl.error && <p className="mt-3 text-meta text-wrong-ink" role="alert">{favoriteControl.error}</p>}
-        {message && <p className="mt-3 text-meta text-wrong-ink" role="alert">{message}</p>}
+        {!reciteMode && message && <p className="mt-3 text-meta text-wrong-ink" role="alert">{message}</p>}
 
         {wrongMode && (
           <Button variant="surface" size="sm" className="mt-3" disabled={removing} onClick={() => void clearWrong()}>
@@ -280,8 +328,25 @@ export function PracticeCard({
           </Button>
         )}
 
-        {/* Feedback & explanation section */}
-        {(answer || (canExplain && explanation)) && (
+        {/* Direct answer & explanation in 背题模式, or feedback section in interactive mode */}
+        {reciteMode ? (
+          <section className="mt-6 flex flex-col gap-4" aria-label={messages.practice.explanationHeading}>
+            {question.answerIds && question.answerIds.length > 0 && (
+              <div className="flex items-baseline gap-2 flex-wrap">
+                <span className="text-meta text-ink-secondary">{messages.common.correctAnswer}</span>
+                <span className="tabular-nums text-action font-semibold text-correct-ink">
+                  {answerLetters(question.options, question.answerIds)}
+                </span>
+              </div>
+            )}
+            {explanation && (
+              <div>
+                <h2 className="font-serif m-0 mb-2 text-base font-bold text-ink-primary">{messages.practice.explanationHeading}</h2>
+                <ExplanationPanel content={explanation} hideHeading />
+              </div>
+            )}
+          </section>
+        ) : (answer || (canExplain && explanation)) && (
           <section className="mt-7 animate-feedback-bloom" role="status">
             {answer && (
               <>
@@ -350,7 +415,7 @@ export function PracticeCard({
           </Button>
           {confirm}
           {nextButton}
-          <span className="text-xs text-ink-muted ml-1.5">{siteConfig.shortcutsHint}</span>
+          <span className="text-xs text-ink-muted ml-1.5">{reciteMode ? siteConfig.reciteShortcutsHint : siteConfig.shortcutsHint}</span>
         </div>
       </article>
 

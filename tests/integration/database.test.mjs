@@ -948,3 +948,112 @@ test('migration 038 enters any non-empty wrong answer into the wrong book while 
     client.release()
   }
 })
+
+test('migration 046 shuffles exam options per session and replay while preserving snapshots and keeping wrong/favorites unshuffled', async () => {
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    const owner = 'm46-option-shuffle'
+    const paper = questions.slice(24, 30)
+    const paperIds = paper.map(({ id }) => id)
+    const bankOrderByQ = new Map()
+    for (const q of paper) {
+      const { rows } = await client.query(
+        'SELECT id::text AS id FROM question_options WHERE question_id = $1 ORDER BY position',
+        [q.id],
+      )
+      bankOrderByQ.set(q.id, rows.map((row) => row.id))
+    }
+
+    const startAndRead = async () => {
+      const { rows: [{ id }] } = await client.query('SELECT start_exam($1, $2) AS id', [owner, paperIds])
+      const { rows: [{ exam }] } = await client.query('SELECT exam_snapshot($1, $2) AS exam', [owner, id])
+      return exam
+    }
+
+    const firstDraft = await startAndRead()
+    const firstDraftOrder = new Map()
+    for (const item of firstDraft.items) {
+      const ids = item.options.map((o) => o.id)
+      const bankIds = bankOrderByQ.get(item.id)
+      assert.deepEqual([...ids].sort(), [...bankIds].sort())
+      assert.notDeepEqual(ids, bankIds, `exam item ${item.id} options should differ from bank order`)
+      firstDraftOrder.set(item.id, ids)
+    }
+
+    // Submit with first question answered wrong, second answered right, rest unanswered.
+    const answers = {
+      [paper[0].id]: [paper[0].wrong],
+      [paper[1].id]: [paper[1].correct],
+    }
+    assert.equal((await client.query(
+      'SELECT update_exam($1, $2, 0, 0, ARRAY[]::uuid[], $3, true) AS status',
+      [owner, firstDraft.id, JSON.stringify(answers)],
+    )).rows[0].status, 'ok')
+
+    // Submitted snapshot & repeated reads keep the exact same shuffled option order as the draft.
+    for (let readPass = 0; readPass < 2; readPass++) {
+      const { rows: [{ exam: submitted }] } = await client.query('SELECT exam_snapshot($1, $2) AS exam', [owner, firstDraft.id])
+      assert.equal(submitted.score, 1)
+      assert.equal(submitted.correctness[paper[0].id], false)
+      assert.equal(submitted.correctness[paper[1].id], true)
+      for (const item of submitted.items) {
+        assert.deepEqual(item.options.map((o) => o.id), firstDraftOrder.get(item.id))
+        assert.ok(item.options.every((o) => typeof o.rationale === 'string' && o.rationale.length > 0))
+      }
+    }
+
+    // Replaying the submitted paper generates a fresh shuffled option order distinct from both source exam and bank order,
+    // without mutating the original submitted exam snapshot.
+    const { rows: [replayRow] } = await client.query('SELECT exam_id, outcome FROM replay_exam($1, $2)', [owner, firstDraft.id])
+    assert.equal(replayRow.outcome, 'ok')
+    const { rows: [{ exam: replayed }] } = await client.query('SELECT exam_snapshot($1, $2) AS exam', [owner, replayRow.exam_id])
+    for (const item of replayed.items) {
+      const ids = item.options.map((o) => o.id)
+      const bankIds = bankOrderByQ.get(item.id)
+      const sourceIds = firstDraftOrder.get(item.id)
+      assert.deepEqual([...ids].sort(), [...bankIds].sort())
+      assert.notDeepEqual(ids, sourceIds, `replayed item ${item.id} should re-shuffle away from source exam order`)
+      assert.notDeepEqual(ids, bankIds, `replayed item ${item.id} should also differ from bank order`)
+    }
+    assert.equal((await client.query(
+      'SELECT update_exam($1, $2, 0, 0, ARRAY[]::uuid[], $3, true) AS status',
+      [owner, replayRow.exam_id, JSON.stringify({ [paper[1].id]: [paper[1].correct] })],
+    )).rows[0].status, 'ok')
+    const { rows: [{ exam: replayedSubmitted }] } = await client.query('SELECT exam_snapshot($1, $2) AS exam', [owner, replayRow.exam_id])
+    for (const item of replayedSubmitted.items) {
+      const draftItem = replayed.items.find((entry) => entry.id === item.id)
+      assert.deepEqual(item.options.map((o) => o.id), draftItem.options.map((o) => o.id))
+    }
+    // Original submitted exam remains completely untouched after replay.
+    const { rows: [{ exam: originalAgain }] } = await client.query('SELECT exam_snapshot($1, $2) AS exam', [owner, firstDraft.id])
+    for (const item of originalAgain.items) {
+      assert.deepEqual(item.options.map((o) => o.id), firstDraftOrder.get(item.id))
+    }
+
+    // Starting a brand-new exam also shuffles every item away from bank order.
+    const secondExam = await startAndRead()
+    for (const item of secondExam.items) {
+      assert.notDeepEqual(item.options.map((o) => o.id), bankOrderByQ.get(item.id))
+    }
+
+    // Wrong book and favorites always read question_options in canonical bank order (never shuffled).
+    await client.query('SELECT set_favorite($1, $2, true)', [owner, paper[0].id])
+    for (const kind of ['wrong', 'favorite']) {
+      const { rows } = await client.query(`
+        SELECT q.id::text AS id,
+          (SELECT array_agg(o.id::text ORDER BY o.position) FROM question_options o WHERE o.question_id = q.id) AS opts
+        FROM active_bank_questions q
+        LEFT JOIN question_progress p ON p.user_id = $1 AND p.question_id = q.id
+        LEFT JOIN favorites f ON f.user_id = $1 AND f.question_id = q.id
+        WHERE CASE $2 WHEN 'wrong' THEN p.is_wrong ELSE f.question_id IS NOT NULL END
+      `, [owner, kind])
+      assert.equal(rows.length, 1)
+      assert.equal(rows[0].id, paper[0].id)
+      assert.deepEqual(rows[0].opts, bankOrderByQ.get(paper[0].id))
+    }
+  } finally {
+    await client.query('ROLLBACK')
+    client.release()
+  }
+})

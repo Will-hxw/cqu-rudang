@@ -84,6 +84,7 @@ export const messages = {
     leaveExamConfirm: '正在考试中，确定离开吗？你可以从考试入口继续草稿。',
     practiceSubtitleSuffix: '练习',
     practiceOnlyUndoneTag: ' 未做',
+    practiceReciteTag: ' 背题',
     topicPracticeTitle: '专题练习',
     syncError: '学习设置暂未同步',
     authUnavailable: '暂时无法验证登录状态。请稍后刷新页面。',
@@ -104,6 +105,7 @@ export const messages = {
     sectionModes: '刷题模式',
     sectionTopics: '练习专题',
     onlyUndone: '只刷未做',
+    reciteMode: '背题模式',
   },
 
   controls: {
@@ -169,6 +171,8 @@ export const messages = {
   practice: {
     articleAria: '练习题目',
     optionsAria: '选择答案',
+    optionsReadonlyAria: '选项与答案',
+    reciteBadge: '背题模式',
     dynamicSequenceHint: '当前模式按动态序列出题，可随时使用上一题或下一题切换。',
     answerSheet: '答题卡',
     jumpInputAria: '跳转题号',

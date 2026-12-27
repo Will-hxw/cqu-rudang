@@ -25,6 +25,7 @@ export const siteConfig = {
   authorName: 'Hua Xiaowei',
   feedbackEmail: '1176843521@qq.com',
   shortcutsHint: '快捷键 1-4 / Enter / ← →',
+  reciteShortcutsHint: '快捷键 ← → / Enter 下一题',
   routes,
   api: {
     publicPrefix: '/api/public/',
