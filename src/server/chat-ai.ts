@@ -34,8 +34,8 @@ import {
 } from './chat-ai-knowledge'
 import { query } from './db'
 
-const publicMentionPattern = /(?<![A-Za-z0-9_.@])@(?:(?:肥鱼[ \t]*)?AI(?:[（(]可@[）)])?)(?![A-Za-z0-9_@])/gi
-const privateMentionPattern = /(?<![A-Za-z0-9_.@])@(?:(?:肥鱼[ \t]*)?AI(?:[（(]可@[）)])?|(?:Hua[ \t]+Xiaowei|Xiaowei[ \t]+Hua)(?:[（(]作者[）)](?:[（(]可@AI自动回复[）)])?)?|作者)(?![A-Za-z0-9_@])/gi
+const publicMentionPattern = /(?<![A-Za-z0-9_.@])@(?:Claude(?:[（(]可@[）)])?|(?:肥鱼[ \t]*)?AI(?:[（(]可@[）)])?)(?![A-Za-z0-9_@])/gi
+const privateMentionPattern = /(?<![A-Za-z0-9_.@])@(?:Claude(?:[（(]可@[）)])?|(?:肥鱼[ \t]*)?AI(?:[（(]可@[）)])?|(?:Hua[ \t]+Xiaowei|Xiaowei[ \t]+Hua)(?:[（(]作者[）)](?:[（(]可@AI自动回复[）)])?)?|作者)(?![A-Za-z0-9_@])/gi
 const humanAuthorMentionPattern = /(?<![A-Za-z0-9_.@])@(?:(?:Hua[ \t]+Xiaowei|Xiaowei[ \t]+Hua)(?:[（(]作者[）)])?|作者|站长)(?![A-Za-z0-9_@])/i
 const anyUserMentionPattern = /(?<![A-Za-z0-9_.@])@[^\s@]+/u
 const followUpCue = /[?？]|^(?:你(?:还|也|真|又|咋|怎么|能|会|是不是)|真的假的|真能|还(?:能|会)|怎么|为啥|我不信|少来|就你)/u

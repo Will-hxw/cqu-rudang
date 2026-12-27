@@ -557,7 +557,7 @@ test('three leaderboard rankings enforce exact ordering, 100-attempt accuracy ga
   assert.match(messages.leaderboard.tabs.accuracy.noRankHint(10, 100), /\//)
 })
 
-test('profile defaults expand avatar pool to 156 and normalize nicknames without stripping ASCII s', () => {
+test('profile defaults expand avatar pool to 156 and normalize nicknames without stripping ASCII s', async () => {
   assert.equal(characterGroups.length, 13)
   assert.equal(avatarsPerCharacter, 12)
   assert.equal(totalDefaultAvatars, 156)
@@ -571,12 +571,21 @@ test('profile defaults expand avatar pool to 156 and normalize nicknames without
 
   assert.equal(isReservedNickname('Hua Xiaowei（作者）'), true)
   assert.equal(isReservedNickname('Xiaowei Hua(作者)'), true)
+  assert.equal(isReservedNickname('Claude（可@）'), true)
+  assert.equal(isReservedNickname('Claude'), true)
   assert.equal(isReservedNickname('肥鱼 AI（可@）'), true)
   assert.equal(isReservedNickname('AI（可@）'), true)
   assert.equal(isReservedNickname('作者'), true)
   assert.equal(isReservedNickname('站长'), true)
   assert.equal(isReservedNickname('全体成员'), true)
   assert.equal(isReservedNickname('爱晒太阳的小橘猫'), false)
+  const chatTypesSource = await readFile(new URL('../../src/features/chat/types.ts', import.meta.url), 'utf8')
+  assert.match(chatTypesSource, /const publicAuthorName = 'Claude'/)
+  assert.match(chatTypesSource, /publicAuthorNickname = `\$\{publicAuthorName\}（可@）`/)
+  assert.match(chatTypesSource, /publicAuthorMention = `@\$\{publicAuthorName\}`/)
+  assert.match(messages.chat.composerPublicPlaceholder, /@Claude/)
+  assert.equal(messages.chat.mentionAi, '提及 Claude')
+  assert.equal(messages.chat.announcementByAi, 'Claude（可@）发布')
 })
 
 test('buildPracticeTrail replaces unvisited placeholders in topic+undone and weightedNextPool avoids revisiting skipped items when 1 unvisited remains', () => {

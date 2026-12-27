@@ -829,6 +829,7 @@ async function runApiChecks(origin, db, items, secret) {
   await call(chatPath, { ...chatBob, method: 'PUT', body: { nickname: 'Xiaowei Hua（作者）' }, status: 400 })
   await call(chatPath, { ...chatBob, method: 'PUT', body: { nickname: '肥鱼 AI（可@）' }, status: 400 })
   await call(chatPath, { ...chatBob, method: 'PUT', body: { nickname: 'AI（可@）' }, status: 400 })
+  await call(chatPath, { ...chatBob, method: 'PUT', body: { nickname: 'Claude（可@）' }, status: 400 })
   const longName = '长昵称'.repeat(15)
   assert.equal((await call(chatPath, { ...chatBob, method: 'PUT', body: { nickname: longName } })).data.profile.nickname, longName)
   await call(chatPath, { ...chatBob, method: 'PUT', body: { nickname: longName + '长'.repeat(4) }, status: 400 })
@@ -874,11 +875,11 @@ async function runApiChecks(origin, db, items, secret) {
   const groupHint = (await write(chatPath, chatAlice, '这个头像是随机的吗？群聊记住一个词，春天 @AIStudy')).data.message
   await write(chatPath, chatBob, '另一位同学的上下文')
   await db.query("UPDATE chat_messages SET sent_at = sent_at - interval '5 seconds' WHERE id = $1", [groupHint.id])
-  const publicWrite = { ...chatAlice, method: 'POST', body: { clientId: randomUUID(), message: '@AI（可@） 刚才那个词是什么？' } }
+  const publicWrite = { ...chatAlice, method: 'POST', body: { clientId: randomUUID(), message: '@Claude（可@） 刚才那个词是什么？' } }
   const [publicAsk, retryAsk] = await Promise.all([call(chatPath, publicWrite), call(chatPath, publicWrite)])
   assert.equal(publicAsk.data.message.id, retryAsk.data.message.id)
   const publicReply = await waitForChat(chatPath, chatAlice, (message) => message.aiReplyTo === publicAsk.data.message.id)
-  assert.equal(publicReply.nickname, 'AI（可@）')
+  assert.equal(publicReply.nickname, 'Claude（可@）')
   assert.equal(publicReply.author, true)
   assert.equal(publicReply.mine, false)
   assert.match(publicReply.avatarUrl, /^\/ui-images\/feiyu\.[a-f0-9]{10}\.webp$/)
@@ -902,7 +903,7 @@ async function runApiChecks(origin, db, items, secret) {
   assert.equal(identityInput.latest, '真ai吗🤔')
   assert.ok(identityInput.history.some(({ content }) => content.includes('这个头像是随机的吗')))
   await db.query("UPDATE chat_messages SET sent_at = sent_at - interval '5 seconds' WHERE id = $1", [identityAsk.id])
-  const providerError = (await write(chatPath, chatAlice, '@AI 接口故障演练')).data.message
+  const providerError = (await write(chatPath, chatAlice, '@Claude 接口故障演练')).data.message
   const fallback = await waitForChat(chatPath, chatAlice, (message) => message.aiReplyTo === providerError.id)
   assert.match(fallback.body, /网络失礼地断了一下/)
   const failedCalls = modelCalls.filter(input => modelInput(input).latest === '接口故障演练')
