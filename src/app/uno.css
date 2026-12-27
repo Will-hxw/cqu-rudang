@@ -285,13 +285,13 @@ html:has(.winter-notice-dialog[open]) {
 }
 
 .editorial-title {
-  font-family: "Songti SC", "STZhongsong", "Source Han Serif SC", "Noto Serif SC", "Hiragino Mincho ProN", "PingFang SC", "Microsoft YaHei UI", Georgia, serif;
+  font-family: "Times New Roman", Times, "Noto Serif", "Songti SC", "STZhongsong", "Source Han Serif SC", "Noto Serif SC", "Hiragino Mincho ProN", "PingFang SC", "Microsoft YaHei UI", serif;
   letter-spacing: 0.025em;
   font-feature-settings: "palt" 1;
 }
 
 .editorial-prose {
-  font-family: "PingFang SC", "Hiragino Sans GB", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: "Times New Roman", Times, "Noto Serif", "PingFang SC", "Hiragino Sans GB", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
   letter-spacing: 0.02em;
   line-height: 1.84;
   font-feature-settings: "palt" 1;
@@ -299,7 +299,7 @@ html:has(.winter-notice-dialog[open]) {
 }
 
 .editorial-signature {
-  font-family: "Songti SC", "STZhongsong", "Source Han Serif SC", "Noto Serif SC", Georgia, "Times New Roman", serif;
+  font-family: "Times New Roman", Times, "Noto Serif", "Songti SC", "STZhongsong", "Source Han Serif SC", "Noto Serif SC", serif;
   letter-spacing: 0.035em;
 }
 

@@ -45,6 +45,7 @@ import {
   rankLeaderboardRows,
 } from '../../src/features/study/leaderboard-rank.ts'
 import { messages } from '../../src/config/messages.ts'
+import { typographyTheme } from '../../src/config/theme.ts'
 import { focusTopicIds, interleaveFocus, isFocusTopic, randomSlotIsFocus } from '../../src/features/study/practice-random.ts'
 import { readLibraryView, validLibraryEdits } from '../../src/features/study/library-view.ts'
 import { buildStudyHandoutCss, buildStudyHandoutFilename, buildStudyHandoutInnerHtml, detectPrintEnvironment, groupQuestionsByTopicOrder } from '../../src/features/study/pdf-handout.ts'
@@ -902,4 +903,11 @@ test('scheduled AI broadcasts and AI knowledge enforce focused bolding, 划重�
   assert.match(migrationSql, /\*\*速通不挂科\*\*，\*\*速通拿高分\*\*/)
   assert.match(migrationSql, /2023 级计算机学院 Hua Xiaowei\\n微信：15730810078/)
   assert.doesNotMatch(migrationSql, /学姐|重点题型与原卷|Hua Xiao Wei|\*\*「学解」\*\*/)
+
+  assert.match(typographyTheme.fontFamily.sans, /^"Times New Roman"/)
+  assert.match(typographyTheme.fontFamily.serif, /^"Times New Roman"/)
+  const unoCss = await readFile(new URL('../../src/app/uno.css', import.meta.url), 'utf8')
+  assert.match(unoCss, /\.editorial-title\s*\{\s*font-family:\s*"Times New Roman"/)
+  assert.match(unoCss, /\.editorial-prose\s*\{\s*font-family:\s*"Times New Roman"/)
+  assert.match(unoCss, /\.editorial-signature\s*\{\s*font-family:\s*"Times New Roman"/)
 })
