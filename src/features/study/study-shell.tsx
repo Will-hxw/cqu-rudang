@@ -8,7 +8,7 @@ import { createContext, Fragment, type MouseEvent, type ReactNode, useCallback, 
 import { createUuid } from '@/browser-compat'
 import { siteConfig } from '@/config/site'
 import { messages } from '@/config/messages'
-import { ChatBubbleIcon, ChevronDownIcon, MailboxIcon, MoonIcon, OverviewIcon, SponsorIcon, StarIcon, SunIcon, TrophyIcon, UserIcon } from '@/components/icons'
+import { ChatBubbleIcon, ChevronDownIcon, MailboxIcon, MoonIcon, OverviewIcon, SnowflakeIcon, SponsorIcon, StarIcon, SunIcon, TrophyIcon, UserIcon } from '@/components/icons'
 import { ActionLink, BottomDrawer, Button, StatTile, UnreadDot } from '@/components/ui'
 import { invalidateSharedChat, warmSharedChat } from '../chat/shared-chat-cache'
 import { warmSharedLeaderboard } from './shared-leaderboard-cache'
@@ -518,8 +518,8 @@ export function useQuestionAttemptCounts(
   }
 }
 
-export function StudyShell({ userId, author, initialPreferences, initialStats, initialTopics, brandSlot, sponsorSlot, children }: {
-  userId: string; author: boolean; initialPreferences: Promise<StudyPreferences | null>
+export function StudyShell({ userId, author, initialServerNowMs, initialPreferences, initialStats, initialTopics, brandSlot, sponsorSlot, children }: {
+  userId: string; author: boolean; initialServerNowMs?: number; initialPreferences: Promise<StudyPreferences | null>
   initialStats: Promise<StudyStats | null>
   initialTopics?: Promise<{ topics: Topic[] } | null>
   brandSlot: ReactNode; sponsorSlot: ReactNode; children: ReactNode
@@ -571,11 +571,13 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
   const winterNotice = useWinterNotice({
     userId,
     author,
+    initialServerNowMs,
     preferencesValues: preferences.values,
     preferencesReady: preferences.ready,
     remoteSettled: session.remotePreferencesSettled,
     blocked: footerPageOpen || overviewOpen || mobileSettingsOpen || session.examInProgress,
     savePreference: preferences.save,
+    flushPreferences: preferences.retry,
   })
   const studyScroll = useAccountStudyScroll(footerPageOpen ? '' : pathname, userId, preferences.ready)
   const publicLibrary = libraryPath('all', readLibraryView(preferences.values['library:all']))
@@ -746,6 +748,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
   }
 
   function openSponsorFromNotice() {
+    if (pathname === siteConfig.routes.exam && !session.confirmLeaveExam()) return
     winterNotice.dismiss()
     const destination = new URL(siteConfig.hashes.sponsor, location.href)
     if (destination.hash === hash) return
@@ -773,7 +776,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
     <StudyContext.Provider value={session}>
       <div ref={viewportShell} data-study-panel={viewportPageOpen ? '' : undefined} className="min-h-dvh bg-canvas text-ink-primary flex flex-col">
         <header id="site-header" hidden={chatPageOpen} className="floating-header shrink-0 bg-canvas-header backdrop-blur-md">
-          <div className="max-w-topbar mx-auto w-full px-3 py-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 lg:h-16 lg:flex lg:justify-between lg:gap-5 lg:px-7 lg:py-0">
+          <div className="max-w-topbar mx-auto w-full px-2.5 sm:px-3 py-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1.5 sm:gap-x-2 gap-y-2 lg:h-16 lg:flex lg:justify-between lg:gap-5 lg:px-7 lg:py-0">
             {brandSlot}
 
             <nav id="top-nav" ref={navRef} className="relative pointer-events-auto order-last col-span-2 flex items-center gap-0.5 bg-surface p-1 rounded-control lg:order-none lg:gap-1.5" aria-label={messages.shell.navAriaLabel}>
@@ -806,9 +809,20 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
               })}
             </nav>
 
-            <div className="pointer-events-auto flex items-center justify-end gap-1 shrink-0 lg:gap-2">
+            <div className="pointer-events-auto flex items-center justify-end gap-0.5 sm:gap-1 shrink-0 lg:gap-2">
+              <Button
+                variant="icon"
+                className="w-7.5 h-7.5 min-[390px]:w-8 min-[390px]:h-8 sm:w-9.5 sm:h-9.5 relative"
+                aria-label={winterNotice.manualTargetWave === 'post-exam' ? messages.shell.openPostExamNoticeAria : messages.shell.openWinterNoticeAria}
+                title={winterNotice.manualTargetWave === 'post-exam' ? messages.shell.postExamNoticeLink : messages.shell.winterNoticeLink}
+                aria-haspopup="dialog"
+                onClick={() => winterNotice.openManual()}
+              >
+                <SnowflakeIcon />
+                {winterNotice.hasUnseenWave && <UnreadDot className="absolute top-1 right-1 sm:top-2 sm:right-2" />}
+              </Button>
               <a
-                className="icon-btn w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 relative no-underline"
+                className="icon-btn w-7.5 h-7.5 min-[390px]:w-8 min-[390px]:h-8 sm:w-9.5 sm:h-9.5 relative no-underline"
                 href={siteConfig.hashes.leaderboard}
                 aria-label={messages.shell.openLeaderboardAria}
                 title={messages.shell.leaderboardLink}
@@ -820,7 +834,7 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
                 <TrophyIcon />
               </a>
               <a
-                className="icon-btn w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 relative no-underline"
+                className="icon-btn w-7.5 h-7.5 min-[390px]:w-8 min-[390px]:h-8 sm:w-9.5 sm:h-9.5 relative no-underline"
                 href={siteConfig.hashes.chat}
                 aria-label={messages.shell.openChatAria}
                 aria-describedby={sharedUnread ? unreadDescriptionId : undefined}
@@ -830,14 +844,14 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
                 onFocus={() => warmChat(userId)}
               >
                 <ChatBubbleIcon />
-                {sharedUnread && <UnreadDot className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2" />}
+                {sharedUnread && <UnreadDot className="absolute top-1 right-1 sm:top-2 sm:right-2" />}
               </a>
-              <Button variant="icon" className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5" onClick={toggleTheme} aria-label={messages.shell.toggleThemeAria}>
+              <Button variant="icon" className="w-7.5 h-7.5 min-[390px]:w-8 min-[390px]:h-8 sm:w-9.5 sm:h-9.5" onClick={toggleTheme} aria-label={messages.shell.toggleThemeAria}>
                 <span key={resolvedTheme} className="inline-flex animate-icon-swap">{themeIcon}</span>
               </Button>
               <Button
                 variant="icon"
-                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 relative lg:hidden"
+                className="w-7.5 h-7.5 min-[390px]:w-8 min-[390px]:h-8 sm:w-9.5 sm:h-9.5 relative lg:hidden"
                 aria-label={messages.shell.openOverviewAria}
                 aria-haspopup="dialog"
                 onClick={(event) => {
@@ -846,10 +860,10 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
                 }}
               >
                 <OverviewIcon />
-                {(unread || sharedUnread) && <UnreadDot className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2" />}
+                {(unread || sharedUnread) && <UnreadDot className="absolute top-1 right-1 sm:top-2 sm:right-2" />}
               </Button>
               <Link
-                className="icon-btn w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 relative no-underline"
+                className="icon-btn w-7.5 h-7.5 min-[390px]:w-8 min-[390px]:h-8 sm:w-9.5 sm:h-9.5 relative no-underline"
                 href={siteConfig.routes.account}
                 aria-label={messages.common.accountLabel}
                 onNavigate={navigateFromExam}
@@ -1098,6 +1112,19 @@ export function StudyShell({ userId, author, initialPreferences, initialStats, i
             <StatTile label={messages.common.favoriteStat} value={statValues?.favorites ?? '—'} />
           </div>
           <div className="flex flex-wrap gap-2">
+            <Button
+              variant="surface"
+              size="md"
+              className="h-10 text-control"
+              onClick={() => {
+                setOverviewOpen(false)
+                winterNotice.openManual()
+              }}
+            >
+              <SnowflakeIcon />
+              {winterNotice.manualTargetWave === 'post-exam' ? messages.shell.postExamNoticeLink : messages.shell.winterNoticeLink}
+              {winterNotice.hasUnseenWave && <UnreadDot />}
+            </Button>
             <ActionLink
               variant="surface"
               size="md"

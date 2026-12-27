@@ -13,7 +13,12 @@ import {
   nextWinterNoticeBoundaryMs,
   parseLocalSeenWaves,
   parseWinterNoticePreview,
+  resolveActiveWinterNoticeWave,
+  resolveAdjustedNowMs,
+  resolveClockOffsetMs,
+  resolveManualWinterNoticeWave,
   shouldShowWinterNotice,
+  winterNoticeMorningStartMs,
   winterNoticePreferenceKey,
   type WinterNoticeWave,
 } from './winter-notice-schedule'
@@ -633,23 +638,28 @@ function WinterCrestIllustration({
 }
 
 const maxTimeoutDelayMs = 2_147_483_647
+const remoteWaitFallbackMs = 1_500
 
 export function useWinterNotice({
   userId,
   author,
+  initialServerNowMs,
   preferencesValues,
   preferencesReady,
   remoteSettled,
   blocked,
   savePreference,
+  flushPreferences,
 }: {
   userId: string
   author: boolean
+  initialServerNowMs?: number
   preferencesValues: StudyPreferences
   preferencesReady: boolean
   remoteSettled: boolean
   blocked: boolean
   savePreference: (edits: StudyPreferences) => void
+  flushPreferences?: () => Promise<void>
 }) {
   const storageKey = siteConfig.storageKeys.winterNoticeSeen(userId)
   const allowPreview = author || process.env.NODE_ENV !== 'production'
@@ -657,8 +667,14 @@ export function useWinterNotice({
     parseLocalSeenWaves(readStudyPreference(storageKey)),
   )
   const [activeWave, setActiveWave] = useState<WinterNoticeWave | null>(null)
+  const [manualWave, setManualWave] = useState<WinterNoticeWave | null>(null)
   const [previewWave, setPreviewWave] = useState<WinterNoticeWave | null>(null)
+  const [remoteFallbackReady, setRemoteFallbackReady] = useState(false)
+  const [manualTargetWave, setManualTargetWave] = useState<WinterNoticeWave>(() =>
+    resolveManualWinterNoticeWave(initialServerNowMs ?? winterNoticeMorningStartMs),
+  )
   const previewConsumedRef = useRef(false)
+  const clockOffsetRef = useRef(0)
   const prefsRef = useRef(preferencesValues)
   const localSeenRef = useRef(localSeen)
 
@@ -670,6 +686,18 @@ export function useWinterNotice({
     localSeenRef.current = localSeen
   }, [localSeen])
 
+  // Calibrate against server timestamp once on mount so drifted phone clocks never miss 07:00 / 15:00.
+  useEffect(() => {
+    clockOffsetRef.current = resolveClockOffsetMs(initialServerNowMs, Date.now())
+  }, [initialServerNowMs])
+
+  // Weak mobile network ceiling: never wait indefinitely for remote preferences if stats/SSR stalls.
+  useEffect(() => {
+    if (!preferencesReady || remoteSettled || remoteFallbackReady) return
+    const timer = setTimeout(() => setRemoteFallbackReady(true), remoteWaitFallbackMs)
+    return () => clearTimeout(timer)
+  }, [preferencesReady, remoteFallbackReady, remoteSettled])
+
   // Optional author/dev preview via ?notice_preview=morning|post-exam (never mutates seen state).
   useEffect(() => {
     if (!allowPreview || previewConsumedRef.current || blocked) return
@@ -680,9 +708,11 @@ export function useWinterNotice({
     return () => clearTimeout(timer)
   }, [allowPreview, blocked])
 
-  // Real schedule watcher: fires once per wave (07:00+ and 16:30+ Asia/Shanghai) on entry or tab wakeup.
+  const canEvaluate = preferencesReady && (remoteSettled || remoteFallbackReady)
+
+  // Real schedule watcher: fires once per wave (07:00+ and 15:00+ Asia/Shanghai) on entry, BFCache pageshow, or tab wakeup.
   useEffect(() => {
-    if (!preferencesReady || !remoteSettled || blocked || previewWave) return
+    if (!canEvaluate) return
 
     let showTimer: ReturnType<typeof setTimeout> | null = null
     let boundaryTimer: ReturnType<typeof setTimeout> | null = null
@@ -698,27 +728,44 @@ export function useWinterNotice({
       }
     }
 
+    const getNow = () => resolveAdjustedNowMs(Date.now(), clockOffsetRef.current)
+
     const evaluate = (delayMs: number) => {
       clearTimers()
-      const now = Date.now()
+      const now = getNow()
+      const nextTarget = resolveManualWinterNoticeWave(now)
       const mergedLocal = parseLocalSeenWaves(readStudyPreference(storageKey))
       for (const seen of localSeenRef.current) mergedLocal.add(seen)
-      const nextWave = shouldShowWinterNotice(now, prefsRef.current, mergedLocal)
+      const nextWave = !blocked && !previewWave && !manualWave
+        ? shouldShowWinterNotice(now, prefsRef.current, mergedLocal)
+        : null
+
       if (nextWave) {
         showTimer = setTimeout(() => {
           showTimer = null
+          const confirmedNow = getNow()
+          setManualTargetWave(resolveManualWinterNoticeWave(confirmedNow))
           const latestLocal = parseLocalSeenWaves(readStudyPreference(storageKey))
           for (const seen of localSeenRef.current) latestLocal.add(seen)
-          const confirmed = shouldShowWinterNotice(Date.now(), prefsRef.current, latestLocal)
+          const confirmed = shouldShowWinterNotice(confirmedNow, prefsRef.current, latestLocal)
           if (confirmed) setActiveWave(confirmed)
         }, delayMs)
         return
       }
+
+      if (nextTarget !== manualTargetWave) {
+        showTimer = setTimeout(() => {
+          showTimer = null
+          setManualTargetWave(resolveManualWinterNoticeWave(getNow()))
+        }, delayMs)
+      }
+
       const nextBoundary = nextWinterNoticeBoundaryMs(now)
       if (nextBoundary !== null) {
         const waitMs = Math.min(Math.max(1000, nextBoundary - now + 250), maxTimeoutDelayMs)
         boundaryTimer = setTimeout(() => {
           boundaryTimer = null
+          setManualTargetWave(resolveManualWinterNoticeWave(getNow()))
           evaluate(220)
         }, waitMs)
       }
@@ -726,42 +773,79 @@ export function useWinterNotice({
 
     evaluate(360)
 
-    const onVisibilityOrFocus = () => {
+    const onWake = () => {
       if (!document.hidden) evaluate(220)
     }
-    document.addEventListener('visibilitychange', onVisibilityOrFocus)
-    window.addEventListener('focus', onVisibilityOrFocus)
+    const onPageShow = () => {
+      evaluate(220)
+    }
+    document.addEventListener('visibilitychange', onWake)
+    window.addEventListener('focus', onWake)
+    window.addEventListener('pageshow', onPageShow)
+    window.addEventListener('online', onWake)
     return () => {
       clearTimers()
-      document.removeEventListener('visibilitychange', onVisibilityOrFocus)
-      window.removeEventListener('focus', onVisibilityOrFocus)
+      document.removeEventListener('visibilitychange', onWake)
+      window.removeEventListener('focus', onWake)
+      window.removeEventListener('pageshow', onPageShow)
+      window.removeEventListener('online', onWake)
     }
-  }, [blocked, localSeen, preferencesReady, preferencesValues, previewWave, remoteSettled, storageKey])
+  }, [blocked, canEvaluate, localSeen, manualTargetWave, manualWave, preferencesValues, previewWave, storageKey])
+
+  const openManual = useCallback(() => {
+    const now = resolveAdjustedNowMs(Date.now(), clockOffsetRef.current)
+    const target = resolveManualWinterNoticeWave(now)
+    setManualTargetWave(target)
+    setManualWave(target)
+  }, [])
 
   const dismiss = useCallback(() => {
     if (previewWave) {
       setPreviewWave(null)
       return
     }
-    if (!activeWave) return
-    const waveToMark = activeWave
-    const nextSeen = parseLocalSeenWaves(readStudyPreference(storageKey))
-    for (const seen of localSeenRef.current) nextSeen.add(seen)
-    nextSeen.add(waveToMark)
-    localSeenRef.current = nextSeen
-    setLocalSeen(nextSeen)
-    writeStudyPreference(storageKey, [...nextSeen])
-    savePreference({ [winterNoticePreferenceKey(waveToMark)]: true })
+    const waveToMark = manualWave ?? activeWave
+    setManualWave(null)
     setActiveWave(null)
-  }, [activeWave, previewWave, savePreference, storageKey])
+    if (!waveToMark) return
+    const now = resolveAdjustedNowMs(Date.now(), clockOffsetRef.current)
+    const liveWave = resolveActiveWinterNoticeWave(now)
+    if (waveToMark !== activeWave && liveWave !== waveToMark) return
+    const mergedLocal = parseLocalSeenWaves(readStudyPreference(storageKey))
+    for (const seen of localSeenRef.current) mergedLocal.add(seen)
+    if (isWinterNoticeWaveSeen(waveToMark, prefsRef.current, mergedLocal)) return
+    mergedLocal.add(waveToMark)
+    localSeenRef.current = mergedLocal
+    setLocalSeen(mergedLocal)
+    writeStudyPreference(storageKey, [...mergedLocal])
+    savePreference({ [winterNoticePreferenceKey(waveToMark)]: true })
+    void flushPreferences?.()
+  }, [activeWave, flushPreferences, manualWave, previewWave, savePreference, storageKey])
 
   const visibleWave: WinterNoticeWave | null = previewWave
     ? (blocked ? null : previewWave)
-    : activeWave && !blocked && !isWinterNoticeWaveSeen(activeWave, preferencesValues, localSeen)
-      ? activeWave
-      : null
+    : manualWave
+      ? manualWave
+      : activeWave && !blocked && !isWinterNoticeWaveSeen(activeWave, preferencesValues, localSeen)
+        ? activeWave
+        : null
 
-  return { wave: visibleWave, dismiss }
+  const currentScheduledWave = activeWave ?? (
+    manualTargetWave === 'post-exam'
+      ? 'post-exam'
+      : resolveActiveWinterNoticeWave(initialServerNowMs ?? winterNoticeMorningStartMs)
+  )
+  const hasUnseenWave = preferencesReady
+    && currentScheduledWave !== null
+    && !isWinterNoticeWaveSeen(currentScheduledWave, preferencesValues, localSeen)
+
+  return {
+    wave: visibleWave,
+    manualTargetWave,
+    hasUnseenWave,
+    openManual,
+    dismiss,
+  }
 }
 
 function renderBoldInline(text: string) {
@@ -903,9 +987,7 @@ export function WinterNoticeModal({
                 </h2>
               </header>
 
-              <div className="winter-notice-divider my-4" aria-hidden="true" />
-
-              <div id={descId} className="editorial-prose flex flex-col gap-3.5 text-left text-body text-ink-body">
+              <div id={descId} className="editorial-prose mt-5 flex flex-col gap-3.5 text-left text-body text-ink-body">
                 <p className="m-0">{renderBoldInline(copy.lead)}</p>
 
                 <p className="m-0">{renderBoldInline(copy.sponsorNote)}</p>

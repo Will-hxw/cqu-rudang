@@ -12,6 +12,7 @@ export const winterNoticeSchedule = {
 
 export const winterNoticeMorningStartMs = Date.parse(winterNoticeSchedule.morningStartIso)
 export const winterNoticePostExamStartMs = Date.parse(winterNoticeSchedule.postExamStartIso)
+export const clockDriftThresholdMs = 60_000
 
 const preferenceKeys: Record<WinterNoticeWave, string> = {
   morning: 'notice-seen:2026-12-27-morning',
@@ -29,7 +30,22 @@ export function isValidWinterNoticePreferenceKey(name: string): boolean {
 }
 
 /**
- * 按当前时间戳（ms）返回应生效的通知波次：
+ * 若终端设备本地时钟与服务端时钟偏差超过 60 秒，则采用服务端校准偏移量，
+ * 避免手机系统时间不准导致错过 07:00 / 15:00 触发窗口。
+ */
+export function resolveClockOffsetMs(serverNowMs: number | undefined, clientNowMs: number): number {
+  if (typeof serverNowMs !== 'number' || !Number.isFinite(serverNowMs) || !Number.isFinite(clientNowMs)) return 0
+  const delta = serverNowMs - clientNowMs
+  return Math.abs(delta) > clockDriftThresholdMs ? delta : 0
+}
+
+export function resolveAdjustedNowMs(clientNowMs: number, clockOffsetMs: number): number {
+  if (!Number.isFinite(clientNowMs)) return clientNowMs
+  return Number.isFinite(clockOffsetMs) ? clientNowMs + clockOffsetMs : clientNowMs
+}
+
+/**
+ * 按当前时间戳（ms）返回应生效的自动弹出波次：
  * - 早于 2026-12-27 07:00+08:00：null
  * - [07:00, 15:00)：'morning'
  * - >= 15:00：'post-exam'
@@ -38,6 +54,16 @@ export function resolveActiveWinterNoticeWave(nowMs: number): WinterNoticeWave |
   if (!Number.isFinite(nowMs) || nowMs < winterNoticeMorningStartMs) return null
   if (nowMs < winterNoticePostExamStartMs) return 'morning'
   return 'post-exam'
+}
+
+/**
+ * 右上角雪花入口手动重看时的波次选择：
+ * - 2026-12-27 15:00+08:00 之前：展示考前冬日雪花弹窗（'morning'）
+ * - 2026-12-27 15:00+08:00 及之后：展示考后雪花弹窗（'post-exam'）
+ */
+export function resolveManualWinterNoticeWave(nowMs: number): WinterNoticeWave {
+  if (Number.isFinite(nowMs) && nowMs >= winterNoticePostExamStartMs) return 'post-exam'
+  return 'morning'
 }
 
 /**

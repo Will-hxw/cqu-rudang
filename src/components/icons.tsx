@@ -219,3 +219,14 @@ export function ShareIcon({ size = 16 }: { size?: number }) {
     </svg>
   )
 }
+
+export function SnowflakeIcon({ size = iconSizes.standard }: { size?: number }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox={iconViewBox} fill="none" stroke="currentColor" strokeWidth={iconStrokes.eye} strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+      <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" />
+      <path d="m10 4.6 2 1.9 2-1.9M10 19.4 12 17.5l2 1.9" />
+      <path d="m17.4 6.6-.6 2.7 2.7.7M6.6 17.4l.6-2.7-2.7-.7" />
+      <path d="m6.6 6.6.6 2.7-2.7.7M17.4 17.4l-.6-2.7 2.7-.7" />
+    </svg>
+  )
+}

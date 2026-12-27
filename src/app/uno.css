@@ -102,19 +102,15 @@ body:has([data-study-panel]) {
 [data-theme="light"],
 [data-theme="system"] {
   --winter-scrim: radial-gradient(circle at 50% 18%, rgba(28, 46, 74, 0.34), rgba(11, 18, 32, 0.56));
-  --winter-card-border: rgba(186, 210, 238, 0.58);
-  --winter-card-shadow: 0 28px 72px rgba(13, 24, 44, 0.24), 0 8px 24px rgba(17, 29, 52, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --winter-card-shadow: 0 28px 72px rgba(13, 24, 44, 0.22), 0 8px 24px rgba(17, 29, 52, 0.1);
   --winter-sky-morning: linear-gradient(180deg, #E7F0FA 0%, #F3F7FD 34%, #FFFFFF 70%);
   --winter-sky-post: linear-gradient(180deg, #E9EEF8 0%, #FAF5EC 36%, #FFFFFF 72%);
   --winter-pill-bg: rgba(255, 255, 255, 0.78);
-  --winter-pill-border: rgba(160, 190, 224, 0.42);
   --winter-pill-ink: #335072;
-  --winter-plan-bg: rgba(238, 245, 253, 0.72);
-  --winter-plan-border: rgba(168, 196, 228, 0.42);
+  --winter-plan-bg: rgba(235, 243, 252, 0.72);
   --winter-plan-dot: #3B73B9;
   --winter-close-bg: rgba(255, 255, 255, 0.72);
   --winter-close-hover: rgba(255, 255, 255, 0.95);
-  --winter-divider: linear-gradient(90deg, transparent, rgba(148, 174, 206, 0.32), transparent);
   --winter-snow-back: #DDEAF7;
   --winter-snow-mid: #EFF5FC;
   --winter-snow-top: #FFFFFF;
@@ -128,19 +124,15 @@ body:has([data-study-panel]) {
 
 [data-theme="dark"] {
   --winter-scrim: radial-gradient(circle at 50% 18%, rgba(16, 30, 54, 0.64), rgba(2, 5, 11, 0.84));
-  --winter-card-border: rgba(186, 214, 248, 0.16);
-  --winter-card-shadow: 0 32px 84px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(186, 214, 248, 0.08), inset 0 1px 0 rgba(226, 240, 255, 0.14);
+  --winter-card-shadow: 0 32px 84px rgba(0, 0, 0, 0.74), 0 10px 28px rgba(0, 0, 0, 0.44);
   --winter-sky-morning: linear-gradient(180deg, #17263D 0%, #111826 36%, #0B0C0F 72%);
   --winter-sky-post: linear-gradient(180deg, #1A243B 0%, #1B1822 36%, #0B0C0F 74%);
   --winter-pill-bg: rgba(255, 255, 255, 0.08);
-  --winter-pill-border: rgba(196, 220, 250, 0.18);
   --winter-pill-ink: #C5DAF3;
-  --winter-plan-bg: rgba(255, 255, 255, 0.05);
-  --winter-plan-border: rgba(190, 216, 248, 0.14);
+  --winter-plan-bg: rgba(255, 255, 255, 0.055);
   --winter-plan-dot: #7CB2F5;
   --winter-close-bg: rgba(255, 255, 255, 0.08);
   --winter-close-hover: rgba(255, 255, 255, 0.16);
-  --winter-divider: linear-gradient(90deg, transparent, rgba(186, 212, 245, 0.16), transparent);
   --winter-snow-back: #A7BED9;
   --winter-snow-mid: #D7E5F5;
   --winter-snow-top: #F7FBFF;
@@ -155,19 +147,15 @@ body:has([data-study-panel]) {
 @media (prefers-color-scheme: dark) {
   [data-theme="system"] {
     --winter-scrim: radial-gradient(circle at 50% 18%, rgba(16, 30, 54, 0.64), rgba(2, 5, 11, 0.84));
-    --winter-card-border: rgba(186, 214, 248, 0.16);
-    --winter-card-shadow: 0 32px 84px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(186, 214, 248, 0.08), inset 0 1px 0 rgba(226, 240, 255, 0.14);
+    --winter-card-shadow: 0 32px 84px rgba(0, 0, 0, 0.74), 0 10px 28px rgba(0, 0, 0, 0.44);
     --winter-sky-morning: linear-gradient(180deg, #17263D 0%, #111826 36%, #0B0C0F 72%);
     --winter-sky-post: linear-gradient(180deg, #1A243B 0%, #1B1822 36%, #0B0C0F 74%);
     --winter-pill-bg: rgba(255, 255, 255, 0.08);
-    --winter-pill-border: rgba(196, 220, 250, 0.18);
     --winter-pill-ink: #C5DAF3;
-    --winter-plan-bg: rgba(255, 255, 255, 0.05);
-    --winter-plan-border: rgba(190, 216, 248, 0.14);
+    --winter-plan-bg: rgba(255, 255, 255, 0.055);
     --winter-plan-dot: #7CB2F5;
     --winter-close-bg: rgba(255, 255, 255, 0.08);
     --winter-close-hover: rgba(255, 255, 255, 0.16);
-    --winter-divider: linear-gradient(90deg, transparent, rgba(186, 212, 245, 0.16), transparent);
     --winter-snow-back: #A7BED9;
     --winter-snow-mid: #D7E5F5;
     --winter-snow-top: #F7FBFF;
@@ -216,7 +204,7 @@ html:has(.winter-notice-dialog[open]) {
   flex-direction: column;
   min-height: calc(100dvh - 5rem);
   border-radius: 26px 26px 22px 22px;
-  border: 1px solid var(--winter-card-border);
+  border: 0;
   box-shadow: var(--winter-card-shadow);
   animation: winter-card-in 520ms var(--ease-silk) both;
 }
@@ -238,7 +226,7 @@ html:has(.winter-notice-dialog[open]) {
 
 .winter-notice-plan {
   background: var(--winter-plan-bg);
-  border: 1px solid var(--winter-plan-border);
+  border: 0;
   border-radius: 16px;
 }
 
@@ -248,7 +236,7 @@ html:has(.winter-notice-dialog[open]) {
 
 .winter-notice-pill {
   background: var(--winter-pill-bg);
-  border: 1px solid var(--winter-pill-border);
+  border: 0;
   color: var(--winter-pill-ink);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -261,6 +249,7 @@ html:has(.winter-notice-dialog[open]) {
   z-index: 30;
   width: 32px;
   height: 32px;
+  border: 0;
   border-radius: 9999px;
   display: flex;
   align-items: center;
@@ -293,11 +282,6 @@ html:has(.winter-notice-dialog[open]) {
   .winter-notice-body {
     padding: 50px 30px 28px;
   }
-}
-
-.winter-notice-divider {
-  height: 1px;
-  background: var(--winter-divider);
 }
 
 .editorial-title {

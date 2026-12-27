@@ -58,6 +58,9 @@ import {
   parseLocalSeenWaves,
   parseWinterNoticePreview,
   resolveActiveWinterNoticeWave,
+  resolveAdjustedNowMs,
+  resolveClockOffsetMs,
+  resolveManualWinterNoticeWave,
   shouldShowWinterNotice,
   winterNoticeMorningStartMs,
   winterNoticePostExamStartMs,
@@ -776,6 +779,22 @@ test('winter notice schedule gates 07:00 and 15:00 Asia/Shanghai waves once per 
   assert.equal(resolveActiveWinterNoticeWave(exactPostExam), 'post-exam')
   assert.equal(resolveActiveWinterNoticeWave(nextDay), 'post-exam')
 
+  // Manual top-bar snowflake trigger shows morning notice before 15:00 and post-exam notice from 15:00 onward.
+  assert.equal(resolveManualWinterNoticeWave(beforeSeven), 'morning')
+  assert.equal(resolveManualWinterNoticeWave(exactSeven), 'morning')
+  assert.equal(resolveManualWinterNoticeWave(beforePostExam), 'morning')
+  assert.equal(resolveManualWinterNoticeWave(exactPostExam), 'post-exam')
+  assert.equal(resolveManualWinterNoticeWave(nextDay), 'post-exam')
+
+  // Server clock calibration corrects >60s phone clock drift while leaving minor jitter untouched.
+  assert.equal(resolveClockOffsetMs(undefined, exactSeven), 0)
+  assert.equal(resolveClockOffsetMs(exactSeven + 30_000, exactSeven), 0)
+  const slowPhoneClock = exactSeven - 3 * 60 * 60 * 1000
+  const offset = resolveClockOffsetMs(exactSeven, slowPhoneClock)
+  assert.equal(offset, 3 * 60 * 60 * 1000)
+  assert.equal(resolveAdjustedNowMs(slowPhoneClock, offset), exactSeven)
+  assert.equal(resolveActiveWinterNoticeWave(resolveAdjustedNowMs(slowPhoneClock, offset)), 'morning')
+
   assert.equal(nextWinterNoticeBoundaryMs(beforeSeven), winterNoticeMorningStartMs)
   assert.equal(nextWinterNoticeBoundaryMs(exactSeven), winterNoticePostExamStartMs)
   assert.equal(nextWinterNoticeBoundaryMs(exactPostExam), null)
@@ -805,7 +824,7 @@ test('winter notice schedule gates 07:00 and 15:00 Asia/Shanghai waves once per 
   assert.equal(parseWinterNoticePreview('?notice_preview=other', true), null)
   assert.deepEqual([...parseLocalSeenWaves(['morning', 'bad', 123, 'post-exam'])], ['morning', 'post-exam'])
 
-  // Both waves highlight target keywords cleanly without bolding 「学解」 or embedding WeChat.
+  // Both waves focus bolding strictly on core keywords and use「划重点、题型与原卷」without bolding「学解」or embedding WeChat.
   for (const waveKey of ['morning', 'post-exam']) {
     const wave = messages.winterNotice.waves[waveKey]
     const combined = [wave.lead, wave.sponsorNote, wave.planTitle, ...wave.planItems].join(' ')
@@ -813,19 +832,20 @@ test('winter notice schedule gates 07:00 and 15:00 Asia/Shanghai waves once per 
     assert.match(wave.sponsorNote, /\*\*友情赞助\*\*/)
     assert.match(wave.sponsorNote, /后续同学使用过程中的服务器运维费用/)
     assert.match(wave.planTitle, /速通 80 分计划/)
-    assert.match(combined, /\*\*历年卷子、真题\*\*/)
-    assert.match(combined, /\*\*重点题型与原卷\*\*/)
-    assert.match(combined, /\*\*速通不挂科，速通拿高分\*\*/)
+    assert.match(combined, /CQU 核心公共课与专业课/)
+    assert.match(combined, /\*\*历年卷子真题\*\*/)
+    assert.match(combined, /划重点、题型与原卷/)
+    assert.match(combined, /\*\*速通不挂科\*\*，\*\*速通拿高分\*\*/)
     assert.match(combined, /「学解」/)
-    assert.doesNotMatch(combined, /\*\*「学解」\*\*|学姐|15730810078/)
+    assert.doesNotMatch(combined, /重点题型与原卷|\*\*「学解」\*\*|\*\*圣诞快乐\*\*|学姐|15730810078/)
   }
   assert.match(messages.winterNotice.waves.morning.title, /圣诞快乐/)
-  assert.match(messages.winterNotice.waves.morning.lead, /\*\*圣诞快乐\*\*/)
+  assert.match(messages.winterNotice.waves.morning.lead, /圣诞快乐/)
   assert.match(messages.winterNotice.waves['post-exam'].title, /顺利通过/)
   assert.equal(messages.winterNotice.signature, '2023 级计算机学院 Hua Xiaowei')
 })
 
-test('scheduled AI broadcasts and AI knowledge enforce bolding, WeChat scoping, 20h context, and migration 043 sync', async () => {
+test('scheduled AI broadcasts and AI knowledge enforce focused bolding, 划重点 wording, WeChat scoping, 20h context, and migration 044 sync', async () => {
   assert.equal(scheduledChatBroadcastSeeds.length, 2)
   assert.equal(scheduledNoonCheckinBroadcast.scheduledAtIso, '2026-12-27T12:00:00+08:00')
   assert.equal(scheduledNoonCheckinBroadcast.mentionAll, true)
@@ -836,10 +856,10 @@ test('scheduled AI broadcasts and AI knowledge enforce bolding, WeChat scoping, 
   for (const spec of scheduledChatBroadcastSeeds) {
     assert.ok(spec.body.length >= 1 && spec.body.length <= 500, `${spec.key} exceeds 500 chars: ${spec.body.length}`)
     assert.match(spec.body, /^@全体成员 /)
+    assert.match(spec.body, /\*\*推荐分享\*\*/)
     assert.match(spec.body, /\*\*友情赞助\*\*/)
-    assert.match(spec.body, /\*\*分享\*\*/)
     assert.match(spec.body, /后续同学使用过程中的服务器运维费用/)
-    assert.doesNotMatch(spec.body, /学姐|\*\*「学解」\*\*/)
+    assert.doesNotMatch(spec.body, /学姐|重点题型与原卷|\*\*「学解」\*\*/)
     if (spec.announcementTitle !== null) {
       assert.ok(spec.announcementTitle.length <= 80)
       assert.ok(spec.announcementBody && spec.announcementBody.length <= 2000)
@@ -853,26 +873,33 @@ test('scheduled AI broadcasts and AI knowledge enforce bolding, WeChat scoping, 
   assert.match(scheduledPostExamLetterBroadcast.body, /致各位同学/)
   assert.match(scheduledPostExamLetterBroadcast.body, /第 54 期结业考试结束了/)
   assert.match(scheduledPostExamLetterBroadcast.body, /\*\*速通 80 分计划\*\*/)
-  assert.match(scheduledPostExamLetterBroadcast.body, /\*\*历年卷子、真题\*\*/)
-  assert.match(scheduledPostExamLetterBroadcast.body, /\*\*重点题型与原卷\*\*/)
-  assert.match(scheduledPostExamLetterBroadcast.body, /\*\*速通不挂科，速通拿高分\*\*/)
+  assert.match(scheduledPostExamLetterBroadcast.body, /CQU 核心公共课与专业课/)
+  assert.match(scheduledPostExamLetterBroadcast.body, /\*\*历年卷子真题\*\*/)
+  assert.match(scheduledPostExamLetterBroadcast.body, /划重点、题型与原卷/)
+  assert.match(scheduledPostExamLetterBroadcast.body, /\*\*速通不挂科\*\*，\*\*速通拿高分\*\*/)
   assert.match(scheduledPostExamLetterBroadcast.body, /「学解」/)
   assert.match(scheduledPostExamLetterBroadcast.body, /2023 级计算机学院 Hua Xiaowei\n微信：15730810078$/)
   assert.match(scheduledPostExamLetterBroadcast.announcementBody ?? '', /2023 级计算机学院 Hua Xiaowei\n微信：15730810078$/)
-  assert.doesNotMatch(scheduledPostExamLetterBroadcast.announcementBody ?? '', /\*\*「学解」\*\*/)
+  assert.match(scheduledPostExamLetterBroadcast.announcementBody ?? '', /CQU 核心公共课与专业课/)
+  assert.match(scheduledPostExamLetterBroadcast.announcementBody ?? '', /划重点、题型与原卷/)
+  assert.doesNotMatch(scheduledPostExamLetterBroadcast.announcementBody ?? '', /重点题型与原卷|\*\*「学解」\*\*/)
 
   assert.match(chatAiKnowledgeBase, /速通 80 分计划/)
-  assert.match(chatAiKnowledgeBase, /重点题型与原卷/)
+  assert.match(chatAiKnowledgeBase, /CQU 核心公共课与专业课/)
+  assert.match(chatAiKnowledgeBase, /划重点、题型与原卷/)
   assert.match(chatAiKnowledgeBase, /「学解」/)
   assert.match(chatAiKnowledgeBase, /速通不挂科，速通拿高分/)
   assert.match(chatAiKnowledgeBase, /15730810078/)
   assert.match(chatAiPersona, /过去 20 小时/)
 
-  const migrationSql = await readFile(new URL('../../db/migrations/043_refine_broadcast_bolding_and_wechat.sql', import.meta.url), 'utf8')
+  const migrationSql = await readFile(new URL('../../db/migrations/044_refine_plan_wording_and_keywords.sql', import.meta.url), 'utf8')
   assert.match(migrationSql, /2026-12-27-noon-checkin/)
   assert.match(migrationSql, /2026-12-27-post-exam-letter/)
-  assert.match(migrationSql, /\*\*重点题型与原卷\*\*/)
-  assert.match(migrationSql, /\*\*速通不挂科，速通拿高分\*\*/)
+  assert.match(migrationSql, /\*\*推荐分享\*\*/)
+  assert.match(migrationSql, /CQU 核心公共课与专业课/)
+  assert.match(migrationSql, /\*\*历年卷子真题\*\*/)
+  assert.match(migrationSql, /划重点、题型与原卷/)
+  assert.match(migrationSql, /\*\*速通不挂科\*\*，\*\*速通拿高分\*\*/)
   assert.match(migrationSql, /2023 级计算机学院 Hua Xiaowei\\n微信：15730810078/)
-  assert.doesNotMatch(migrationSql, /学姐|Hua Xiao Wei|\*\*「学解」\*\*/)
+  assert.doesNotMatch(migrationSql, /学姐|重点题型与原卷|Hua Xiao Wei|\*\*「学解」\*\*/)
 })

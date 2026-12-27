@@ -6,7 +6,7 @@ import { isSiteAuthor } from '@/features/auth/server'
 import { loadStudyUser } from '@/features/auth/study-access'
 import { SponsorCard } from '@/features/study/sponsor-card'
 import { StudyShell } from '@/features/study/study-shell'
-import { initialStudyPreferencesFromStats, initialStudyStats, initialStudyTopics } from '@/server/study-bootstrap'
+import { initialServerTimestampMs, initialStudyPreferencesFromStats, initialStudyStats, initialStudyTopics } from '@/server/study-bootstrap'
 
 export default async function StudyLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const auth = await loadStudyUser()
@@ -35,11 +35,13 @@ export default async function StudyLayout({ children }: Readonly<{ children: Rea
     )
   }
   if (!auth.user) return children
+  const initialServerNowMs = initialServerTimestampMs()
 
   return (
     <StudyShell
       userId={auth.user.id}
       author={isSiteAuthor(auth.user)}
+      initialServerNowMs={initialServerNowMs}
       initialPreferences={initialStudyPreferencesFromStats(auth.user.id)}
       initialStats={initialStudyStats(auth.user.id)}
       initialTopics={initialStudyTopics()}

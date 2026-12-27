@@ -24,6 +24,10 @@ function parseValidManifest(value: unknown) {
   return validManifest(value) ? value : null
 }
 
+export function initialServerTimestampMs(): number {
+  return Date.now()
+}
+
 export const initialStudyStats = cache((userId: string) => studyStats(userId).catch(() => null))
 export const initialStudyPreferences = cache((userId: string) => readStudyPreferences(userId).catch(() => null))
 export const initialStudyPreferencesFromStats = cache((userId: string) =>
