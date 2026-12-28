@@ -7,6 +7,7 @@ import { messages } from '@/config/messages'
 import { siteConfig } from '@/config/site'
 import { answerLetters, letter, type Question } from './api'
 import { AttemptCountBadge, ExplanationPanel } from './explanation-panel'
+import { canJumpInPracticeMode } from './practice-recite'
 import { useQuestionShortcuts } from './use-question-shortcuts'
 import { useQuestionAttemptCounts, useQuestionFavorite, useStudySessionContext } from './study-shell'
 
@@ -19,6 +20,7 @@ export function PracticeCard({
   resetRecord,
   mode,
   reciteMode = false,
+  onlyUndone = false,
   index,
   total,
   fallback,
@@ -39,6 +41,7 @@ export function PracticeCard({
   resetRecord: () => void
   mode: typeof siteConfig.practiceModes[number]['id']
   reciteMode?: boolean
+  onlyUndone?: boolean
   index: number
   total: number
   fallback: string
@@ -69,7 +72,7 @@ export function PracticeCard({
   const selected = answer?.ids ?? selection
   const immediate = question.type === 'single'
   const canExplain = Boolean(answer?.eventId || (!wrongMode && attempted))
-  const ordered = mode === 'topic'
+  const showProgress = canJumpInPracticeMode(mode)
   const pct = total > 0 ? Math.max(siteConfig.examRing.minProgressPct, Math.min(100, ((index + 1) / total) * 100)) : 0
 
   function saveAnswer(ids: string[], correct: boolean) {
@@ -200,9 +203,9 @@ export function PracticeCard({
             <Badge>{question.type === 'single' ? messages.common.singleChoice : messages.common.multipleChoice}</Badge>
             {reciteMode && <Badge tone="selected" size="status">{messages.practice.reciteBadge}</Badge>}
             <span className="tabular-nums text-meta font-medium text-ink-secondary">
-              {ordered && total > 0 ? `${index + 1} / ${total}` : fallback}
+              {showProgress && total > 0 ? `${index + 1} / ${total}` : fallback}
             </span>
-            {ordered && total > 0 && <ProgressBar percent={pct} />}
+            {showProgress && total > 0 && <ProgressBar percent={pct} />}
             {attemptCount > 0 ? (
               <AttemptCountBadge attemptCount={attemptCount} correctCount={correctCount} className="animate-badge-pop" />
             ) : (answer || attempted) && (
@@ -344,6 +347,9 @@ export function PracticeCard({
                 <h2 className="font-serif m-0 mb-2 text-base font-bold text-ink-primary">{messages.practice.explanationHeading}</h2>
                 <ExplanationPanel content={explanation} hideHeading />
               </div>
+            )}
+            {onlyUndone && (
+              <p className="m-0 text-xs text-ink-muted">{messages.practice.reciteUndoneHint}</p>
             )}
           </section>
         ) : (answer || (canExplain && explanation)) && (

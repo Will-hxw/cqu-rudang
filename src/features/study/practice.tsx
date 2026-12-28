@@ -228,7 +228,6 @@ function PracticeDeck({ mode, reciteMode, topic, topicCount, seed, start, rememb
     () => userTrail ?? buildPracticeTrail(hydrated ? readStudyPreference(storageKey) : undefined, start, onlyUndone, available, undoneSeed, weighted),
     [available, hydrated, onlyUndone, start, storageKey, undoneSeed, userTrail, weighted],
   )
-  if (hydrated && !userTrail) setTrail(trail)
   const active = trail.entries[trail.cursor]
   const { position: requestedIndex } = active
   const [round, setRound] = useState(0)
@@ -236,6 +235,7 @@ function PracticeDeck({ mode, reciteMode, topic, topicCount, seed, start, rememb
   const [sheetOpen, setSheetOpen] = useState(false)
   const [navDirection, setNavDirection] = useState<'forward' | 'backward' | 'jump'>('jump')
   const refreshed = useRef(new Set<string>())
+  const relocateBudget = useRef<{ cursor: number; count: number }>({ cursor: -1, count: 0 })
   const seededBatch = Boolean(active.seed)
   const ordered = mode === 'topic'
   const jumpable = canJumpInPracticeMode(mode)
@@ -271,7 +271,15 @@ function PracticeDeck({ mode, reciteMode, topic, topicCount, seed, start, rememb
   const lastRejection = findLastItem(Object.entries(attempts.rejections), ([, id]) => id === questionId)?.[0] ?? ''
   const states = useQuestionStates(personal ? [] : visiblePage?.questions.map(({ id }) => id) ?? [])
   const activeState = questionId ? states.data?.states[questionId] : null
-  const history = useMemo(() => questionId ? identifyPracticeBookmark(trail, questionId) : trail, [trail, questionId])
+  const alignedTrail = useMemo(() => {
+    if (relocating || index === requestedIndex) return trail
+    const nextId = position.data?.position === index ? active.id : questionId
+    return {
+      ...trail,
+      entries: trail.entries.map((entry, at) => (at === trail.cursor ? { ...entry, position: index, id: nextId } : entry)),
+    }
+  }, [active.id, index, position.data?.position, questionId, relocating, requestedIndex, trail])
+  const history = useMemo(() => questionId ? identifyPracticeBookmark(alignedTrail, questionId) : alignedTrail, [alignedTrail, questionId])
   const syncPosition = useEffectEvent((bookmark: PracticeBookmark) => {
     if (!sameBookmark(start, bookmark)) rememberPosition(bookmark)
   })
@@ -289,10 +297,24 @@ function PracticeDeck({ mode, reciteMode, topic, topicCount, seed, start, rememb
     reload((path) => requestJson<QuestionPage>(path.replace(siteConfig.api.publicPrefix, siteConfig.api.mePrefix), { headers: { [siteConfig.api.accountHeader]: userId } }))
   }, [rejected, reload, userId])
 
-  if (!relocating && index !== requestedIndex) {
-    setTrail({ ...trail, entries: trail.entries.map((entry, at) => at === trail.cursor
-      ? { ...entry, position: index, id: position.data?.position === index ? active.id : questionId } : entry) })
-  }
+  useEffect(() => {
+    if (relocating || index === requestedIndex) {
+      if (relocateBudget.current.cursor !== trail.cursor) {
+        relocateBudget.current = { cursor: trail.cursor, count: 0 }
+      }
+      return
+    }
+    if (relocateBudget.current.cursor !== trail.cursor) {
+      relocateBudget.current = { cursor: trail.cursor, count: 0 }
+    }
+    if (relocateBudget.current.count >= 3) return
+    relocateBudget.current.count += 1
+    let cancelled = false
+    queueMicrotask(() => {
+      if (!cancelled) setTrail(alignedTrail)
+    })
+    return () => { cancelled = true }
+  }, [alignedTrail, index, relocating, requestedIndex, trail.cursor])
 
   function findNeighbor(direction: PracticeDirection): PracticeBookmark | undefined {
     if (available && question) {
@@ -424,6 +446,7 @@ function PracticeDeck({ mode, reciteMode, topic, topicCount, seed, start, rememb
               })}
               mode={mode}
               reciteMode={reciteMode}
+              onlyUndone={onlyUndone}
               index={index}
               total={total}
               fallback={fallback}
@@ -585,7 +608,7 @@ function PracticeContent({ bootstrap, initialSeed: serverSeed }: { bootstrap?: B
         >
           {messages.shell.reciteMode}
         </button>
-        <span className="text-micro text-ink-muted">{reciteMode ? '直接看答案与解析' : '独立于刷题模式'}</span>
+        <span className="text-micro text-ink-muted">{reciteMode ? messages.practice.reciteActiveHint : messages.practice.reciteIdleHint}</span>
       </div>
       {usesTopic(mode) && topic && (
         <TopicPicker topics={entries} value={topic.id} onChange={(value) => saveSettings({ ...settings, topic: value })} />

@@ -24,3 +24,6 @@ tmp/
 # Tencent Cloud EdgeOne
 .edgeone/
 .tef_dist/
+
+# Local raw question bank sources
+新题库/

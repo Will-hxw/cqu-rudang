@@ -16,6 +16,7 @@ import { authorChatHash, unreadDescriptionId } from '../chat/types'
 import { useChatUnread } from '../chat/use-chat-unread'
 import { questionUrl, readPublic, rememberPublicPage, requestJson, StudyRequestError, type QuestionState, type StudyStats, type Topic, writeJson } from './api'
 import { FeedbackPage } from './feedback-page'
+import { retryDynamicImport } from './error-recovery'
 import { isFocusTopic } from './practice-random'
 import { practiceRecitePreference } from './practice-recite'
 import { practiceUndonePreference, supportsUndoneMode } from './practice-undone'
@@ -24,9 +25,9 @@ import { type SyncedAttemptItem, useAttemptQueue } from './use-attempt-queue'
 import { createPersonalStudyReads, useStudyData } from './use-study-data'
 import { useWinterNotice, WinterNoticeModal } from './winter-notice-modal'
 
-const loadPracticeModule = () => import('./practice')
-const loadExamModule = () => import('./exam')
-const loadLibraryModule = () => import('./library')
+const loadPracticeModule = () => retryDynamicImport(() => import('./practice'))
+const loadExamModule = () => retryDynamicImport(() => import('./exam'))
+const loadLibraryModule = () => retryDynamicImport(() => import('./library'))
 const PracticeModule = dynamic(() => loadPracticeModule().then(({ Practice }) => Practice), {
   loading: () => <p className="py-12 text-center text-sm text-ink-muted" role="status">{messages.common.loading}</p>,
 })
@@ -36,15 +37,15 @@ const ExamModule = dynamic(() => loadExamModule().then(({ Exam }) => Exam), {
 const LibraryModule = dynamic(() => loadLibraryModule().then(({ Library }) => Library), {
   loading: () => <p className="py-12 text-center text-sm text-ink-muted" role="status">{messages.common.loading}</p>,
 })
-const loadChatPage = () => import('../chat/chat-page')
+const loadChatPage = () => retryDynamicImport(() => import('../chat/chat-page'))
 const PublicChat = dynamic(() => loadChatPage().then(({ PublicChat }) => PublicChat), {
   loading: () => <p className="py-12 text-center text-sm text-ink-secondary" role="status">{messages.shell.openingChat}</p>,
 })
-const loadAuthorChat = () => import('../chat/author-chat-page')
+const loadAuthorChat = () => retryDynamicImport(() => import('../chat/author-chat-page'))
 const AuthorChatPage = dynamic(loadAuthorChat, {
   loading: () => <p className="py-12 text-center text-sm text-ink-secondary" role="status">{messages.shell.openingAuthorChat}</p>,
 })
-const loadLeaderboard = () => import('./leaderboard-page')
+const loadLeaderboard = () => retryDynamicImport(() => import('./leaderboard-page'))
 const LeaderboardPage = dynamic(loadLeaderboard, {
   loading: () => <p className="py-12 text-center text-sm text-ink-secondary" role="status">{messages.shell.openingLeaderboard}</p>,
 })
@@ -1055,7 +1056,7 @@ export function StudyShell({ userId, author, initialServerNowMs, initialPreferen
                   >
                     {messages.shell.reciteMode}
                   </Button>
-                  <span className="text-xs text-ink-muted">{practiceReciteMode ? '直接看答案与解析' : '独立于刷题模式'}</span>
+                  <span className="text-xs text-ink-muted">{practiceReciteMode ? messages.practice.reciteActiveHint : messages.practice.reciteIdleHint}</span>
                 </div>
               </div>
               {topicEntries.length > 0 && (() => {

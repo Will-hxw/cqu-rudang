@@ -36,6 +36,15 @@ import {
   prefixMentionOnce,
 } from '../../src/server/chat-ai-knowledge.ts'
 import { canJumpInPracticeMode, practiceRecitePreference } from '../../src/features/study/practice-recite.ts'
+import {
+  chunkReloadCooldownMs,
+  chunkReloadStorageKey,
+  clearPracticeHistoryKeys,
+  formatErrorDiagnostic,
+  isChunkLoadError,
+  practiceHistoryKeyPrefix,
+  shouldAutoReloadForError,
+} from '../../src/features/study/error-recovery.ts'
 import { buildPracticeTrail, initialUndonePosition, stepUndonePosition, supportsUndoneMode, weightedNextPool } from '../../src/features/study/practice-undone.ts'
 import {
   computeAccuracyPercent,
@@ -516,6 +525,48 @@ test('library view topic validation matches the API regex and undone mode gate e
   assert.equal(canJumpInPracticeMode('favorite'), true)
   assert.equal(canJumpInPracticeMode('random'), false)
   assert.equal(canJumpInPracticeMode('topic-random'), false)
+})
+
+test('error recovery detects chunk errors with cooldown, formats safe diagnostics, and clears only practice history keys', () => {
+  const chunkErr = new Error('Loading chunk 482 failed. (missing: https://cqu.xiaoweihua.cn/_next/static/chunks/482.js)')
+  chunkErr.name = 'ChunkLoadError'
+  const dynamicErr = new TypeError('Failed to fetch dynamically imported module: https://cqu.xiaoweihua.cn/a.js')
+  const renderLoopErr = Object.assign(new Error('Too many re-renders. React limits the number of renders to prevent an infinite loop.'), { digest: 'abc_123' })
+
+  assert.equal(isChunkLoadError(chunkErr), true)
+  assert.equal(isChunkLoadError(dynamicErr), true)
+  assert.equal(isChunkLoadError(renderLoopErr), false)
+  assert.equal(formatErrorDiagnostic(chunkErr), 'ChunkLoadError')
+  assert.equal(formatErrorDiagnostic(renderLoopErr), 'Error · RenderLoop · #abc_123')
+  assert.doesNotMatch(formatErrorDiagnostic(dynamicErr), /https?:\/\//)
+
+  const mem = new Map()
+  const fakeSession = {
+    getItem: (k) => mem.get(k) ?? null,
+    setItem: (k, v) => { mem.set(k, v) },
+  }
+  const t0 = 1_700_000_000_000
+  assert.equal(shouldAutoReloadForError(renderLoopErr, fakeSession, t0), false)
+  assert.equal(shouldAutoReloadForError(chunkErr, fakeSession, t0), true)
+  assert.equal(mem.get(chunkReloadStorageKey), String(t0))
+  assert.equal(shouldAutoReloadForError(chunkErr, fakeSession, t0 + chunkReloadCooldownMs - 1), false)
+  assert.equal(shouldAutoReloadForError(chunkErr, fakeSession, t0 + chunkReloadCooldownMs), true)
+
+  const local = new Map([
+    [`${practiceHistoryKeyPrefix}u1:topic:t01`, '{"cursor":0}'],
+    [`${practiceHistoryKeyPrefix}u1:wrong`, '{"cursor":2}'],
+    ['cqu-attempts:u1', '[{"eventId":"keep"}]'],
+    ['cqu-study-preferences:u1', '{"values":{}}'],
+  ])
+  const fakeLocal = {
+    get length() { return local.size },
+    key: (i) => [...local.keys()][i] ?? null,
+    removeItem: (k) => { local.delete(k) },
+  }
+  assert.equal(clearPracticeHistoryKeys(fakeLocal), 2)
+  assert.equal(local.has('cqu-attempts:u1'), true)
+  assert.equal(local.has('cqu-study-preferences:u1'), true)
+  assert.equal(local.size, 2)
 })
 
 test('leaderboard rank returns the real rank directly for all positions and exposes top 100', () => {
