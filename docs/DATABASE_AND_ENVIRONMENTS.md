@@ -15,7 +15,7 @@
 ## 2. Public Schema 全景（37 张表 + 1 视图）
 
 ### 2.1 题库内容域（由 `scripts/content/sync.mjs` 管理）
-- `topics`：14 个专题元数据（`id`, `name`, `scope_note`, `sort_order`, `active`）
+- `topics`：15 个专题元数据（`id`, `name`, `scope_note`, `sort_order`, `active`）
 - `sources`：权威官方出处目录（共产党员网、党章、法规、通知）
 - `knowledge_points` & `question_knowledge_points`：知识点及其与题目关联（用于模考去重抽题）
 - `questions`：主表（`id`, `topic_id`, `type`, `stem`, `status` [`draft`/`approved`/`published`/`quarantined`], `content_revision`）
@@ -62,7 +62,7 @@
 - **聊天与 AI**：`send_chat_message()`（1 秒防刷 + `client_id` 幂等）、`claim_chat_ai_request()`（群聊/私信 AI 抢锁与按分钟限流）、`open_author_chat()`、`send_author_message()`、`normalize_chat_nickname()`（NFKC + 去空白与零宽字符 + 小写，保留 ASCII `s`）
 - **跟进发信**：`enqueue_signup_followups()`、`claim_signup_followup()`（满 20 次有效非空作答、避让 5 分钟内 OTP 拒收、已发账号永不重发）
 
-## 4. 迁移台账（`db/migrations/001` – `039`）
+## 4. 迁移台账（`db/migrations/001` – `046`）
 
 > **铁律**：已落库的历史迁移文件**绝不可修改任何一个字符**（`scripts/database/migrate.mjs` 会校验归一化换行后的 SHA-256，不一致直接报错回滚）。任何变更必须新增递增编号文件。
 
@@ -77,6 +77,8 @@
 - `037`：新增 `feedback_submissions` 与 `feedback_images` 意见反馈持久化表与索引
 - `038`：统一错题集规则——任何非空作答错误（含普通刷题首次答对后重做答错、手动移出后再次作答错误、模拟考试非空答错）均加入/重新加入错题集；留空（含模考留空）不触发加入或重新加入；答对或留空均不自动移出已有错题（不批量改动历史用户数据）
 - `039`：新增 `pdf_downloads` 与 `pdf_download_chunks` 临时矢量 PDF 分片下载表（15 分钟 TTL、无 Cookie `GET`/`HEAD`/`Range` 交付，彻底解决移动端下载器与微信跳转外置浏览器的 405 与断点下载问题）
+- `040`–`045`：新增 `scheduled_chat_broadcasts` 定时 AI 群广播/信件公告表及 2026-12-27 午安/考后致信文案迭代与加粗规范同步
+- `046`：新增 `shuffle_option_order()` 并更新 `start_exam()` 与 `replay_exam()`，为每场模拟考试及原卷重考独立洗牌选项顺序，同时保留交卷快照与反复查看顺序恒定，错题集与收藏夹继续按题库原序展示
 
 ## 5. 开发库与生产库安全连接及迁移实操
 

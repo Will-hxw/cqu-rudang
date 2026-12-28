@@ -18,7 +18,7 @@
 | 产品定位、需求设计、功能规格与业务红线 | [docs/PRODUCT_AND_REQUIREMENTS.md](docs/PRODUCT_AND_REQUIREMENTS.md) |
 | 前端架构、页面切换保活、UI/UX 令牌与交互规范 | [docs/FRONTEND_AND_UX.md](docs/FRONTEND_AND_UX.md) |
 | 后端服务、全部 API 清单、认证、AI 引擎与邮件系统 | [docs/BACKEND_AND_API.md](docs/BACKEND_AND_API.md) |
-| 数据库表结构、39 份迁移、开发库/生产库安全连接 | [docs/DATABASE_AND_ENVIRONMENTS.md](docs/DATABASE_AND_ENVIRONMENTS.md) |
+| 数据库表结构、46 份迁移、开发库/生产库安全连接 | [docs/DATABASE_AND_ENVIRONMENTS.md](docs/DATABASE_AND_ENVIRONMENTS.md) |
 | 题库结构、审核与下架规则、CDN 分片同步 | [docs/CONTENT_PIPELINE.md](docs/CONTENT_PIPELINE.md) |
 | 本地开发、CI/CD、Makers 部署与上线验收流程 | [docs/DEPLOYMENT_AND_OPS.md](docs/DEPLOYMENT_AND_OPS.md) |
 
@@ -36,15 +36,15 @@ src/
   features/
     auth/           # 登录流、会话缓存、OTP Webhook、QQ SMTP/SES、新用户跟进邮件
     chat/           # 公共聊天区、作者私信、@ 跳转提醒、AI 公告栏（Markdown 列表+加粗）、头像裁剪上传、未读轮询
-    study/          # 刷题、模考、总题库/错题集/收藏夹、矢量 PDF 导出、高价值易混辨析、排行榜、意见反馈、偏好与离线队列
+    study/          # 刷题（含独立背题模式）、模考（选项洗牌）、总题库/错题集/收藏夹、矢量 PDF 导出、高价值易混辨析、错误自愈、排行榜、意见反馈、偏好与离线队列
   server/           # 服务端数据库查询、矢量 PDF 引擎与领域逻辑（严禁在客户端引入）
 assets/pdf-fonts/   # 服务端真矢量中文 PDF 字体子集（NotoSerifSC-Regular/SemiBold + NotoSansSC-Bold，随 /api/me/pdf-download 打包）
 public/sw.js        # Service Worker（静态资源/题库分片离线缓存；显式放行 /api/* 避免拦截 PDF 下载）
 content/            # 题库唯一数据源（topics.json, questions.json, question-order.json）
-db/migrations/      # PostgreSQL 顺序迁移脚本（001 ~ 039）
+db/migrations/      # PostgreSQL 顺序迁移脚本（001 ~ 046）
 scripts/            # database/migrate.mjs 与 content/release.mjs, sync.mjs
 functions/          # Neon Scheduled Function（signup-followup 定时触发器）
-tests/              # tests/unit/*.test.mjs（57 个单元测试）与 tests/integration/database.test.mjs（PG16 集成测试）
+tests/              # tests/unit/*.test.mjs（61 个单元测试）与 tests/integration/database.test.mjs（PG16 集成测试）
 docs/               # 完整文档库与历史实录
 ```
 
@@ -91,8 +91,8 @@ npm run db:migrate        # 执行未应用的数据库迁移（需 DATABASE_URL
 - **PowerShell 5.1 语法**：不支持 `&&` / `||`，请用 `;` 与 `$LASTEXITCODE` 判断。
 - **CI 时区一致性**：GitHub Actions 运行在 `UTC`，所有涉及日期/倒计时的格式化必须显式指定 `timeZone: 'Asia/Shanghai'`，本地跑测试建议附加 `$env:TZ='UTC'`。
 - **Neon 5432 端口超时**：部分网络环境下直连 `pg.Client`（TCP 5432）会中断，可使用 `@neondatabase/serverless` 的 `Client`（走 443 WebSocket）直接传入 `scripts/database/migrate.mjs` 的 `migrate(client)`，详见 [docs/DATABASE_AND_ENVIRONMENTS.md](docs/DATABASE_AND_ENVIRONMENTS.md)。
-- **当前线上已验证基线（2026-12-27 交接状态）**：
-  - **题库**：14 个专题、**1,042 道就绪题**（单选 875 / 多选 167；重点 8 专题 701 题 + 其余 6 专题 341 题）+ 555 道历史已下架题；各专题内部已按考频重要度排序；
-  - **数据库**：开发库（`sweet-dew-41013944`）与生产库（`raspy-mud-91046199`）均已同步至 **`039_pdf_downloads.sql`**；
-  - **自动化测试**：57 个单元测试 + PostgreSQL 16 全量集成测试均在 GitHub Actions CI 全绿；
-  - **已确认的后续计划需求**：待站长提供素材后，补充「重庆大学校史、校训」相关专题（新增题目时同步检查 `assets/pdf-fonts/*.ttf` 覆盖率、更新 `content/topics.json` / `content/question-order.json` / `src/server/chat-ai-knowledge.ts` 并按 [docs/CONTENT_PIPELINE.md](docs/CONTENT_PIPELINE.md) 走完双轮审校与同步）。
+- **当前线上已验证基线（2026-12-28 交接状态）**：
+  - **题库**：15 个专题、**1,264 道就绪题**（单选 1,042 / 多选 222；重点 8 专题 854 题 + 拓展 7 专题 410 题，含「重庆大学校史」40 题及精选新增 182 题）+ 555 道历史已下架题；全库真矢量 PDF 字库 0 缺字；
+  - **核心体验与容错**：模拟考试每场与原卷重考均在数据库层随机洗牌选项（已交卷快照恒定不变），错题集与收藏夹保持题库原序；刷题页支持独立「背题模式」（专题/错题/收藏统一展示题号进度条，不计入已做与排行榜）；刷题渲染期 `setTrail` 已改为安全异步对齐，`next/dynamic` 与 `(study)/error.tsx` 已具备 `ChunkLoadError` 自动刷新自愈与诊断码展示；
+  - **数据库**：开发库（`sweet-dew-41013944`）与生产库（`raspy-mud-91046199`）均已 100% 对齐至 **`046_shuffle_exam_options.sql`** 及全部 1,264 道就绪题（`content_release` 一致）；
+  - **自动化测试**：61 个单元测试 + PostgreSQL 16 全量集成测试（含 `046` 模考选项洗牌与错题/收藏保序）均在 GitHub Actions CI 全绿。
